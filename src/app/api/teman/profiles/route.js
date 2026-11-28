@@ -106,7 +106,7 @@ export async function GET(request) {
     });
   } catch (err) {
     console.error("GET /api/teman/profiles error:", err);
-    return NextResponse.json({ error: err.message || "Gagal memuat profil" }, { status: 500 });
+    return NextResponse.json({ error: "Gagal memuat profil" }, { status: 500 });
   }
 }
 
@@ -241,7 +241,7 @@ export async function POST(request) {
     });
   } catch (err) {
     console.error("POST /api/teman/profiles error:", err);
-    return NextResponse.json({ error: err.message || "Gagal menyimpan profil" }, { status: 500 });
+    return NextResponse.json({ error: "Gagal menyimpan profil" }, { status: 500 });
   }
 }
 
@@ -273,6 +273,6 @@ export async function PATCH(request) {
     return NextResponse.json({ ok: true, profile: data });
   } catch (err) {
     console.error("PATCH /api/teman/profiles error:", err);
-    return NextResponse.json({ error: err.message || "Gagal mengubah status" }, { status: 500 });
+    return NextResponse.json({ error: "Gagal mengubah status" }, { status: 500 });
   }
 }

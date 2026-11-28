@@ -139,7 +139,7 @@ export async function GET(req) {
   } catch (err) {
     console.error("[api/admin/whatsapp/channels] GET Error:", err);
     return NextResponse.json(
-      { error: "Gagal memuat saluran WhatsApp.", details: err.message },
+      { error: "Gagal memuat saluran WhatsApp." },
       { status: 500 }
     );
   }
@@ -216,7 +216,8 @@ export async function POST(req) {
         },
       });
     } catch (err) {
-      return NextResponse.json({ error: "Gagal memproses saluran: " + err.message }, { status: 500 });
+      console.error("[/api/admin/whatsapp/channels] Error:", err);
+      return NextResponse.json({ error: "Gagal memproses saluran." }, { status: 500 });
     }
   }
 
@@ -287,7 +288,7 @@ export async function POST(req) {
       return NextResponse.json({ ok: true, message: "Kanal WhatsApp berhasil disimpan." });
     } catch (err) {
       console.error("[upsert_channel] Error:", err);
-      return NextResponse.json({ error: "Gagal menyimpan kanal: " + err.message }, { status: 500 });
+      return NextResponse.json({ error: "Gagal menyimpan kanal." }, { status: 500 });
     }
   }
 
@@ -334,7 +335,8 @@ export async function POST(req) {
       const res = await sendWa(cleanJid, testMsg);
       return NextResponse.json({ ok: res.ok, message: res.ok ? "Pesan terkirim!" : res.galat });
     } catch (err) {
-      return NextResponse.json({ ok: false, error: err.message }, { status: 500 });
+      console.error("[test_channel] Error:", err);
+      return NextResponse.json({ ok: false, error: "Gagal mengirim pesan uji coba." }, { status: 500 });
     }
   }
 
@@ -357,7 +359,8 @@ export async function POST(req) {
       if (error) throw error;
       return NextResponse.json({ ok: true, message: "Kanal berhasil dihapus." });
     } catch (err) {
-      return NextResponse.json({ error: err.message }, { status: 500 });
+      console.error("[delete_channel] Error:", err);
+      return NextResponse.json({ error: "Gagal menghapus kanal." }, { status: 500 });
     }
   }
 

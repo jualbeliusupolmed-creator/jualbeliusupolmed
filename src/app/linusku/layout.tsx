@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import PwaRegistration from '@/components/PwaRegistration';
-import PrimaryNavigation from '@/components/PrimaryNavigation';
 import FrontendThemeShell from './frontend-theme';
 import './globals.css';
 
@@ -34,12 +33,6 @@ export default function LinuskuLayout({
     <FrontendThemeShell>
       <PwaRegistration />
       {children}
-      <PrimaryNavigation variant="mobile" />
-      <div
-        aria-hidden="true"
-        className="xl:hidden"
-        style={{ height: 'calc(66px + env(safe-area-inset-bottom, 0px))' }}
-      />
     </FrontendThemeShell>
   );
 }

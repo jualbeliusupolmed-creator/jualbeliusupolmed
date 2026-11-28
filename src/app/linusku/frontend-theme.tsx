@@ -45,7 +45,7 @@ export default function FrontendThemeShell({
   children,
 }: FrontendThemeShellProps) {
   const pathname = usePathname();
-  const [theme, setTheme] = useState<ThemePreference>('system');
+  const [theme, setTheme] = useState<ThemePreference>('light');
   const [hasHydrated, setHasHydrated] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const [mainTarget, setMainTarget] = useState('main-content');
@@ -71,7 +71,7 @@ export default function FrontendThemeShell({
       storedTheme = null;
     }
 
-    const initialTheme = isThemePreference(storedTheme) ? storedTheme : 'system';
+    const initialTheme = isThemePreference(storedTheme) ? storedTheme : 'light';
     setTheme(initialTheme);
     setHasHydrated(true);
     applyTheme(initialTheme);
@@ -85,7 +85,7 @@ export default function FrontendThemeShell({
     };
     const handleStorage = (event: StorageEvent) => {
       if (event.key !== THEME_STORAGE_KEY) return;
-      const nextTheme = isThemePreference(event.newValue) ? event.newValue : 'system';
+      const nextTheme = isThemePreference(event.newValue) ? event.newValue : 'light';
       setTheme(nextTheme);
       applyTheme(nextTheme);
       setAnnouncement(`Tema ${themeLabels[nextTheme]} dipilih.`);

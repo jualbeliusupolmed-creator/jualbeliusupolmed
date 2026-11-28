@@ -99,24 +99,24 @@ export default function MinatButton({ listing, className, children }) {
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/70 p-4"
           onClick={(e) => e.target === e.currentTarget && setShowPicker(false)}
         >
-          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 shadow-xl overflow-hidden motion-safe:animate-fade-in motion-reduce:animate-none">
+          <div className="w-full max-w-sm rounded-3xl border border-[#e2f0e6] dark:border-white/10 bg-white dark:bg-[#112218] shadow-xl overflow-hidden motion-safe:animate-fade-in motion-reduce:animate-none">
             {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
-              <p className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#e2f0e6] dark:border-white/10">
+              <p className="font-extrabold text-sm text-[#101f15] dark:text-[#ecfeee] flex items-center gap-1.5">
                 {isWaMode ? "Chat WhatsApp Penjual" : "Pilih Pesan ke Penjual"}
               </p>
               <button
                 type="button"
                 onClick={() => setShowPicker(false)}
                 aria-label="Tutup pilihan pesan"
-                className="text-slate-400 hover:text-slate-600 text-lg leading-none transition-colors active:translate-y-px focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:opacity-50"
+                className="text-[#707972] hover:text-[#101f15] text-lg leading-none transition-colors active:translate-y-px focus-visible:outline-2 focus-visible:outline-[#003622] disabled:opacity-50"
               >
                 <svg aria-hidden="true" viewBox="0 0 24 24" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.125em] fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
               </button>
             </div>
 
             {/* Templates */}
-            <div className="p-3 space-y-2">
+            <div className="p-4 space-y-2">
               {TEMPLATES.map((tpl, i) => {
                 const msg = tpl(listing.title);
                 return (
@@ -124,7 +124,7 @@ export default function MinatButton({ listing, className, children }) {
                     key={i}
                     type="button"
                     onClick={() => sendMinat(msg)}
-                    className="w-full text-left rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 px-4 py-3 text-sm text-slate-800 dark:text-slate-200 hover:bg-emerald-50 hover:border-emerald-200 dark:hover:bg-emerald-950/30 dark:hover:border-emerald-800 transition-colors active:translate-y-px focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:opacity-50"
+                    className="w-full text-left rounded-2xl border border-[#e2f0e6] dark:border-white/10 bg-[#f4faf5] dark:bg-white/5 px-4 py-3 text-sm text-[#101f15] dark:text-[#ecfeee] hover:bg-[#e6f8e8] hover:border-[#134e35] dark:hover:bg-[#134e35]/30 transition-colors active:translate-y-px focus-visible:outline-2 focus-visible:outline-[#003622] disabled:opacity-50"
                   >
                     {msg}
                   </button>

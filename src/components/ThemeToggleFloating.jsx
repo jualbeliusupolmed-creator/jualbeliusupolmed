@@ -28,7 +28,8 @@ export default function ThemeToggleFloating() {
     terapkanTema(isDark ? "gelap" : "terang");
   };
 
-  if (!mounted || pathname?.startsWith("/chat")) return null;
+  // LINUSKU membawa pengalih tema sendiri (frontend-theme.tsx); dua tombol mengambang saling menimpa.
+  if (!mounted || pathname?.startsWith("/chat") || pathname?.startsWith("/linusku")) return null;
 
   return (
     <aside

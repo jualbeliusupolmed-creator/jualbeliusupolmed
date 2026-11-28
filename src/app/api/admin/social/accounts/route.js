@@ -103,7 +103,7 @@ export async function GET(req) {
   } catch (err) {
     console.error("[api/admin/social/accounts] GET Error:", err);
     return NextResponse.json(
-      { error: "Gagal mengambil data akun sosial.", details: err.message },
+      { error: "Gagal mengambil data akun sosial." },
       { status: 500 }
     );
   }
@@ -390,7 +390,7 @@ export async function POST(req) {
       return NextResponse.json({ ok: true, accountId: savedAccountId, message: tokenReady ? "Akun tersimpan dan koneksi Meta berhasil diuji." : "Akun tersimpan. Tambahkan token Meta untuk mengaktifkan publikasi." });
     } catch (err) {
       console.error("[upsert_account] Error:", err);
-      return NextResponse.json({ error: "Gagal menyimpan akun: " + err.message }, { status: 500 });
+      return NextResponse.json({ error: "Gagal menyimpan akun." }, { status: 500 });
     }
   }
 
@@ -417,7 +417,8 @@ export async function POST(req) {
       if (error) throw error;
       return NextResponse.json({ ok: true, message: "Koneksi akun dinonaktifkan." });
     } catch (err) {
-      return NextResponse.json({ error: err.message }, { status: 500 });
+      console.error("[deactivate_account] Error:", err);
+      return NextResponse.json({ error: "Gagal menonaktifkan koneksi akun." }, { status: 500 });
     }
   }
 

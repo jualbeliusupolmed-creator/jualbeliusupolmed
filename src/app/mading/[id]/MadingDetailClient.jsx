@@ -254,7 +254,7 @@ export default function MadingDetailClient({ post: initialPost }) {
                 <span className="material-symbols-outlined text-[22px]">arrow_back</span>
               </Link>
               <div className="flex items-center gap-1.5">
-                <span className="material-symbols-fill text-[#134e35] dark:text-[#bef264] text-[20px]">newspaper</span>
+                <span className="material-symbols-outlined material-symbols-fill text-[#134e35] dark:text-[#bef264] text-[20px]">newspaper</span>
                 <span className="font-extrabold text-[17px] tracking-tight text-[#134e35] dark:text-white">
                   Kampus Kita
                 </span>
@@ -330,7 +330,7 @@ export default function MadingDetailClient({ post: initialPost }) {
                 <span className="text-sm font-bold text-[#101f15] dark:text-white truncate">
                   {post.sender_name || "Tim Redaksi Kampus Kita"}
                 </span>
-                <span className="material-symbols-fill text-[#134e35] dark:text-[#bef264] text-[15px]">verified</span>
+                <span className="material-symbols-outlined material-symbols-fill text-[#134e35] dark:text-[#bef264] text-[15px]">verified</span>
               </div>
               <p className="text-xs text-[#707972] dark:text-slate-400 flex items-center gap-1.5" suppressHydrationWarning>
                 <span>{formattedDate}</span>
@@ -458,7 +458,7 @@ export default function MadingDetailClient({ post: initialPost }) {
                   disabled={submittingComment || !newCommentText.trim()}
                   className="text-[#134e35] dark:text-[#bef264] font-extrabold text-xs disabled:opacity-40"
                 >
-                  {submittingComment ? "..." : <span className="material-symbols-fill text-[18px]">send</span>}
+                  {submittingComment ? "..." : <span className="material-symbols-outlined material-symbols-fill text-[18px]">send</span>}
                 </button>
               </div>
             </div>
@@ -597,7 +597,7 @@ export default function MadingDetailClient({ post: initialPost }) {
                   <span className="text-sm font-bold text-[#101f15] dark:text-white">
                     {post.sender_name || "Tim Redaksi Kampus Kita"}
                   </span>
-                  <span className="material-symbols-fill text-[#134e35] dark:text-[#bef264] text-[16px]">verified</span>
+                  <span className="material-symbols-outlined material-symbols-fill text-[#134e35] dark:text-[#bef264] text-[16px]">verified</span>
                 </div>
                 <p className="text-xs text-[#404943] dark:text-slate-400" suppressHydrationWarning>
                   {formattedDate} • {post.views_count || 0} dibaca • {comments.length} komentar

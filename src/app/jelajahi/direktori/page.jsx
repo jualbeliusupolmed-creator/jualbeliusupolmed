@@ -5,14 +5,11 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 const LOCATION_CATS = [
-  "Semua Lokasi",
-  "Fakultas",
-  "Gedung & Ruang",
-  "Laboratorium",
-  "Perpustakaan",
-  "Kantin",
-  "ATM Center",
-  "Layanan Kesehatan",
+  { id: "Semua Lokasi", icon: "apartment", count: 4 },
+  { id: "Fakultas", icon: "school", count: 1 },
+  { id: "Gedung & Ruang", icon: "domain", count: 1 },
+  { id: "Perpustakaan", icon: "local_library", count: 1 },
+  { id: "Layanan Kesehatan", icon: "local_hospital", count: 1 },
 ];
 
 const LOCATIONS = [
@@ -24,15 +21,17 @@ const LOCATIONS = [
     address: "Jl. Universitas No. 1, Medan",
     phone: "(061) 8211633",
     hours: "Buka • 08.00 – 17.00 WIB",
+    pin: { x: 52, y: 42 },
   },
   {
     id: 2,
     cat: "Fakultas",
-    name: "Fakultas Ilmu Komputer dan Teknologi Informasi (FASILKOM-TI)",
+    name: "Fakultas Ilmu Komputer & TI (FASILKOM-TI)",
     type: "Fakultas",
     address: "Jl. Alumni No. 3, Kampus USU",
     phone: "(061) 8228048",
     hours: "Buka • 08.00 – 16.30 WIB",
+    pin: { x: 38, y: 30 },
   },
   {
     id: 3,
@@ -42,6 +41,7 @@ const LOCATIONS = [
     address: "Jl. Dr. T. Mansyur No. 66, Medan",
     phone: "(061) 8216255",
     hours: "Buka • 24 Jam (IGD)",
+    pin: { x: 74, y: 32 },
   },
   {
     id: 4,
@@ -51,12 +51,14 @@ const LOCATIONS = [
     address: "Jl. Dr. T. Mansyur No. 9, Medan",
     phone: "(061) 8211633",
     hours: "Buka • 08.00 – 16.00 WIB",
+    pin: { x: 70, y: 58 },
   },
 ];
 
 export default function DirektoriKampusPage() {
   const [cat, setCat] = useState("Semua Lokasi");
   const [search, setSearch] = useState("");
+  const [viewMode, setViewMode] = useState("map");
   const [selectedLoc, setSelectedLoc] = useState(LOCATIONS[0]);
 
   const filtered = useMemo(() => {
@@ -70,100 +72,215 @@ export default function DirektoriKampusPage() {
 
   return (
     <div className="min-h-screen bg-[#ecfeee] dark:bg-[#0a1710] text-[#101f15] dark:text-[#ecfeee]">
-      <div className="max-w-7xl mx-auto px-4 lg:px-6 py-5 pb-28 lg:pb-16 space-y-5">
-        {/* Header */}
-        <div className="bg-white dark:bg-[#112218] rounded-3xl p-5 lg:p-6 shadow-stitch-card space-y-4">
-          <div className="flex items-center gap-4">
+      <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6 pb-28 lg:pb-16 space-y-5">
+        {/* Header (Stitch direktori_kampus) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
             <Link
               href="/jelajahi"
-              className="w-10 h-10 rounded-full bg-[#e6f8e8] text-[#003622] flex items-center justify-center shrink-0"
+              className="w-11 h-11 rounded-2xl bg-white dark:bg-[#112218] text-[#003622] dark:text-[#ceeb7a] shadow-sm flex items-center justify-center shrink-0"
             >
-              <span className="material-symbols-outlined text-[20px]">arrow_back</span>
+              <span className="material-symbols-outlined text-[22px]">domain</span>
             </Link>
             <div>
-              <h1 className="text-xl lg:text-2xl font-extrabold text-[#003622] dark:text-white">Direktori Kampus</h1>
+              <h1 className="text-xl lg:text-2xl font-extrabold text-[#003622] dark:text-white">
+                Direktori Kampus
+              </h1>
               <p className="text-xs text-[#404943] dark:text-[#99d3b2]">
-                Cari lokasi gedung, fakultas, fasilitas, dan layanan resmi di lingkungan kampus.
+                Cari lokasi gedung, fakultas, fasilitas, dan layanan di lingkungan kampus.
               </p>
             </div>
           </div>
 
-          <div className="relative">
-            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#707972] text-[19px]">
-              search
-            </span>
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder='Cari gedung, fakultas, fasilitas (mis. "FISIP", "perpustakaan")'
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#e6f8e8] dark:bg-[#183022] text-xs outline-none"
-            />
+          <div className="inline-flex p-1 rounded-full bg-white dark:bg-[#112218] shadow-sm self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              className={cn(
+                "inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-colors",
+                viewMode === "list"
+                  ? "bg-[#003622] text-white"
+                  : "text-[#404943] dark:text-[#99d3b2]"
+              )}
+            >
+              <span className="material-symbols-outlined text-[16px]">format_list_bulleted</span>
+              <span>Daftar</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("map")}
+              className={cn(
+                "inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-colors",
+                viewMode === "map"
+                  ? "bg-[#003622] text-white"
+                  : "text-[#404943] dark:text-[#99d3b2]"
+              )}
+            >
+              <span className="material-symbols-outlined text-[16px]">map</span>
+              <span>Denah Kampus</span>
+            </button>
           </div>
         </div>
 
-        {/* Grid */}
+        {/* Full Width Search */}
+        <div className="relative">
+          <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#707972] text-[20px]">
+            search
+          </span>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder='Cari gedung, fakultas, fasilitas (mis. "FISIP", "perpustakaan")'
+            className="w-full pl-11 pr-4 py-3.5 rounded-full bg-white dark:bg-[#112218] text-xs sm:text-sm outline-none shadow-sm focus:ring-2 focus:ring-[#134e35]"
+          />
+        </div>
+
+        {/* Main Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Categories */}
-          <aside className="lg:col-span-3 bg-white dark:bg-[#112218] rounded-3xl p-4 shadow-stitch-card flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar">
-            {LOCATION_CATS.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => setCat(c)}
-                className={cn(
-                  "px-3.5 py-2.5 rounded-xl text-xs font-bold text-left whitespace-nowrap transition-colors",
-                  cat === c ? "bg-[#e6f8e8] text-[#003622]" : "text-[#404943] dark:text-[#99d3b2] hover:bg-[#e6f8e8]/50"
-                )}
-              >
-                {c}
-              </button>
-            ))}
-          </aside>
-
-          {/* List + Selected Card */}
-          <div className="lg:col-span-9 space-y-4">
-            {selectedLoc && (
-              <div className="bg-white dark:bg-[#112218] rounded-3xl p-5 shadow-stitch-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-[#134e35]/10">
-                <div className="space-y-1">
-                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#ceeb7a] text-[#161f00] text-[10px] font-bold">
-                    {selectedLoc.type}
-                  </span>
-                  <h2 className="text-lg font-extrabold text-[#003622] dark:text-white">{selectedLoc.name}</h2>
-                  <p className="text-xs text-[#404943] dark:text-[#99d3b2]">{selectedLoc.address}</p>
-                  <p className="text-xs font-semibold text-[#134e35] dark:text-[#bef264]">
-                    {selectedLoc.phone} • {selectedLoc.hours}
-                  </p>
-                </div>
-                <a
-                  href={`https://maps.google.com/?q=${encodeURIComponent(selectedLoc.name)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-5 py-2.5 rounded-full bg-[#003622] text-white text-xs font-bold text-center shrink-0"
-                >
-                  Buka di Maps ↗
-                </a>
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {filtered.map((loc) => (
+          {/* Categories Sidebar with Icons & Count */}
+          <aside className="lg:col-span-3 bg-white dark:bg-[#112218] rounded-3xl p-3.5 shadow-stitch-card flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar">
+            {LOCATION_CATS.map((c) => {
+              const active = cat === c.id;
+              return (
                 <button
-                  key={loc.id}
+                  key={c.id}
                   type="button"
-                  onClick={() => setSelectedLoc(loc)}
+                  onClick={() => setCat(c.id)}
                   className={cn(
-                    "bg-white dark:bg-[#112218] rounded-2xl p-4 text-left shadow-stitch-card border transition-all space-y-1.5",
-                    selectedLoc?.id === loc.id ? "border-[#003622] ring-2 ring-[#003622]/15" : "border-transparent"
+                    "px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-between gap-2 whitespace-nowrap transition-colors shrink-0",
+                    active
+                      ? "bg-[#e6f8e8] text-[#003622] dark:bg-[#134e35] dark:text-white"
+                      : "text-[#404943] dark:text-[#99d3b2] hover:bg-[#e6f8e8]/50"
                   )}
                 >
-                  <span className="text-[10px] font-bold text-[#506600] uppercase">{loc.type}</span>
-                  <h3 className="text-sm font-bold text-[#101f15] dark:text-white">{loc.name}</h3>
-                  <p className="text-xs text-[#404943] dark:text-[#99d3b2]">{loc.address}</p>
-                  <p className="text-[11px] font-semibold text-[#003622] dark:text-[#bef264]">{loc.hours}</p>
+                  <span className="flex items-center gap-2.5">
+                    <span className="material-symbols-outlined text-[18px]">{c.icon}</span>
+                    <span>{c.id}</span>
+                  </span>
+                  <span
+                    className={cn(
+                      "px-2 py-0.5 rounded-full text-[10px] font-extrabold",
+                      active ? "bg-[#003622] text-white dark:bg-[#ceeb7a] dark:text-[#161f00]" : "text-[#707972]"
+                    )}
+                  >
+                    {c.count}
+                  </span>
                 </button>
-              ))}
-            </div>
+              );
+            })}
+          </aside>
+
+          {/* Right Area: Interactive Campus Map OR List */}
+          <div className="lg:col-span-9 space-y-4">
+            {viewMode === "map" ? (
+              <div className="relative rounded-3xl bg-[#e6f8e8] dark:bg-[#112218] border border-[#d5e7d8] dark:border-white/10 overflow-hidden shadow-stitch-card min-h-[420px] sm:min-h-[480px] flex flex-col justify-between p-4 sm:p-5">
+                {/* Stylized Campus Map SVG Background */}
+                <svg
+                  className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                  viewBox="0 0 800 500"
+                  preserveAspectRatio="xMidYMid slice"
+                  aria-hidden="true"
+                >
+                  <rect width="800" height="500" fill="#e6f8e8" className="dark:fill-[#0f1f16]" />
+                  <ellipse cx="400" cy="250" rx="280" ry="170" fill="none" stroke="#ffffff" strokeWidth="14" opacity="0.9" />
+                  <path d="M80 120 Q 400 220 720 140" fill="none" stroke="#b4f0cd" strokeWidth="18" opacity="0.55" />
+                  <path d="M520 40 L 440 460" fill="none" stroke="#b4f0cd" strokeWidth="16" opacity="0.55" />
+                  <path d="M120 260 L 680 280" fill="none" stroke="#ffffff" strokeWidth="10" opacity="0.8" />
+                  <rect x="330" y="230" width="90" height="60" rx="12" fill="#cddfcf" opacity="0.7" />
+                  <circle cx="230" cy="180" r="45" fill="#cddfcf" opacity="0.6" />
+                  <circle cx="580" cy="300" r="55" fill="#cddfcf" opacity="0.6" />
+                </svg>
+
+                {/* Interactive Map Pins */}
+                <div className="relative flex-1 min-h-[260px]">
+                  {filtered.map((loc) => {
+                    const isSelected = selectedLoc?.id === loc.id;
+                    return (
+                      <button
+                        key={loc.id}
+                        type="button"
+                        onClick={() => setSelectedLoc(loc)}
+                        style={{ left: `${loc.pin.x}%`, top: `${loc.pin.y}%` }}
+                        className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 group focus:outline-none"
+                      >
+                        {isSelected && (
+                          <span className="px-3 py-1 rounded-full bg-[#003622] text-white text-[11px] font-bold shadow-md whitespace-nowrap">
+                            {loc.name}
+                          </span>
+                        )}
+                        <span
+                          className={cn(
+                            "w-9 h-9 rounded-full flex items-center justify-center shadow-md transition-transform",
+                            isSelected
+                              ? "bg-[#003622] text-[#ceeb7a] scale-110 ring-4 ring-white"
+                              : "bg-[#134e35] text-white group-hover:scale-110 ring-2 ring-white"
+                          )}
+                        >
+                          <span className="material-symbols-outlined text-[18px]">location_on</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Floating Detail Card at Bottom (Stitch direktori_kampus) */}
+                {selectedLoc && (
+                  <div className="relative z-10 bg-white dark:bg-[#13261b] rounded-2xl p-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-base font-extrabold text-[#003622] dark:text-white">
+                          {selectedLoc.name}
+                        </h2>
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#e6f8e8] text-[#404943] text-[10px] font-bold">
+                          {selectedLoc.type}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#404943] dark:text-[#99d3b2]">
+                        {selectedLoc.address} &bull; {selectedLoc.phone}
+                      </p>
+                      <p className="text-xs font-bold text-[#134e35] dark:text-[#ceeb7a] flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                        {selectedLoc.hours}
+                      </p>
+                    </div>
+
+                    <a
+                      href={`https://maps.google.com/?q=${encodeURIComponent(selectedLoc.name)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-5 py-2.5 rounded-full bg-[#e6f8e8] hover:bg-[#ceeb7a] text-[#003622] text-xs font-extrabold text-center shrink-0 transition-colors"
+                    >
+                      Buka di Maps &rarr;
+                    </a>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {filtered.map((loc) => (
+                  <button
+                    key={loc.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedLoc(loc);
+                      setViewMode("map");
+                    }}
+                    className={cn(
+                      "bg-white dark:bg-[#112218] rounded-2xl p-5 text-left shadow-stitch-card border transition-all space-y-1.5 hover:shadow-md",
+                      selectedLoc?.id === loc.id ? "border-[#003622]" : "border-transparent"
+                    )}
+                  >
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#ceeb7a] text-[#161f00] text-[10px] font-extrabold">
+                      {loc.type}
+                    </span>
+                    <h3 className="text-sm font-extrabold text-[#101f15] dark:text-white pt-1">{loc.name}</h3>
+                    <p className="text-xs text-[#404943] dark:text-[#99d3b2]">{loc.address}</p>
+                    <p className="text-[11px] font-semibold text-[#003622] dark:text-[#bef264]">{loc.hours}</p>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

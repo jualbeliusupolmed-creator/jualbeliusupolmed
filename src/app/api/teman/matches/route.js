@@ -82,6 +82,6 @@ export async function GET(request) {
     });
   } catch (err) {
     console.error("GET /api/teman/matches error:", err);
-    return NextResponse.json({ error: err.message || "Gagal memuat matches" }, { status: 500 });
+    return NextResponse.json({ error: "Gagal memuat matches" }, { status: 500 });
   }
 }

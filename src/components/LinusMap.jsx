@@ -17,24 +17,28 @@ import {
   createMapTooltip,
 } from "@/lib/linusku/mapDom";
 
-const CARTO_API_KEY = process.env.NEXT_PUBLIC_CARTO_API_KEY?.trim();
+const CARTO_VOYAGER_URL = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+const CARTO_DARK_URL = "https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png";
+const FALLBACK_OSM_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
-const CITY_TILE_URL =
-  process.env.NEXT_PUBLIC_MAP_TILE_URL?.trim() ||
-  (CARTO_API_KEY
-    ? `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${CARTO_API_KEY}`
-    : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png");
+function sanitizeCartoTileUrl(rawUrl, fallbackUrl) {
+  const trimmed = rawUrl?.trim();
+  if (!trimmed || trimmed.includes("basemaps.cartocdn.com")) return FALLBACK_OSM_URL;
+  return trimmed;
+}
 
-const CITY_DARK_TILE_URL = CARTO_API_KEY
-  ? `https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=${CARTO_API_KEY}`
-  : "https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png";
+const CITY_TILE_URL = sanitizeCartoTileUrl(
+  process.env.NEXT_PUBLIC_LINUSKU_MAP_TILE_URL || process.env.NEXT_PUBLIC_MAP_TILE_URL,
+  FALLBACK_OSM_URL
+);
+
+const CITY_DARK_TILE_URL = FALLBACK_OSM_URL;
 
 const SATELLITE_TILE_URL =
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 
-const SATELLITE_LABELS_URL = CARTO_API_KEY
-  ? `https://basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png?key=${CARTO_API_KEY}`
-  : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png";
+const SATELLITE_LABELS_URL =
+  "https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png";
 
 const CARTO_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
@@ -68,7 +72,7 @@ export default function LinusMap({
   isLocating = false,
   currentLocation = null,
   etaSettings = DEFAULT_ETA_SETTINGS,
-  heightClass = "h-[360px] lg:h-[460px]",
+  heightClass = "h-full min-h-[340px] lg:min-h-[460px]",
 }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
@@ -166,14 +170,26 @@ export default function LinusMap({
         }).addTo(map);
         layersRef.current.labels = L.tileLayer(SATELLITE_LABELS_URL, {
           attribution: CARTO_ATTRIBUTION,
+          subdomains: "abcd",
           maxZoom: 19,
         }).addTo(map);
       } else {
-        layersRef.current.tile = L.tileLayer(isDark ? CITY_DARK_TILE_URL : CITY_TILE_URL, {
+        const primaryUrl = isDark ? CITY_DARK_TILE_URL : CITY_TILE_URL;
+        const tileLayer = L.tileLayer(primaryUrl, {
           attribution: CARTO_ATTRIBUTION,
+          subdomains: "abcd",
           maxZoom: 19,
-        }).addTo(map);
+        });
+        let switchedToFallback = false;
+        tileLayer.on("tileerror", () => {
+          if (!switchedToFallback && mapRef.current) {
+            switchedToFallback = true;
+            tileLayer.setUrl(FALLBACK_OSM_URL);
+          }
+        });
+        layersRef.current.tile = tileLayer.addTo(map);
       }
+      setTimeout(() => map.invalidateSize(), 150);
     }
     syncTiles();
     return () => {

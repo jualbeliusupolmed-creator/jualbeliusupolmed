@@ -249,7 +249,7 @@ export default function BlogPenulisPanel() {
     <div className="space-y-4">
       {/* Badge Status */}
       <div className="rounded-2xl bg-[#e6f8e8] dark:bg-[#134e35]/30 border border-[#ceeb7a]/60 dark:border-white/10 p-4 flex items-start gap-3">
-        <span className="material-symbols-fill text-[#134e35] dark:text-[#bef264] text-[22px] shrink-0">
+        <span className="material-symbols-outlined material-symbols-fill text-[#134e35] dark:text-[#bef264] text-[22px] shrink-0">
           {berbadge ? "verified" : "edit_note"}
         </span>
         <div>

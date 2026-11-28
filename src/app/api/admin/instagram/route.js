@@ -116,7 +116,8 @@ export async function POST(req) {
       const totalProcessed = resultsMading.length + resultsListing.length;
       return NextResponse.json({ ok: true, message: `Berhasil memproses ${totalProcessed} item antrean.` });
     } catch (error) {
-      return NextResponse.json({ error: error.message || "Gagal memproses antrean." }, { status: 500 });
+      console.error("[/api/admin/instagram] Error:", error);
+      return NextResponse.json({ error: "Gagal memproses antrean." }, { status: 500 });
     }
   }
 

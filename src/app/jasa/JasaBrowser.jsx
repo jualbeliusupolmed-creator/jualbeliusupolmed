@@ -298,59 +298,50 @@ export default function JasaBrowser({
       case "hero":
         return (
           <section key="hero" className="pb-5 pt-0">
-            <h1 className="whitespace-nowrap text-xs font-extrabold uppercase tracking-widest text-gray-900 dark:text-white">
-              Marketplace Jasa Mahasiswa
-            </h1>
-            <p className="mt-1 text-[11px] text-gray-400 dark:text-slate-500">
-              Temukan berbagai Jasa Mahasiswa (Tugas, Desain, IT, dll).
-            </p>
+            <div className="rounded-3xl bg-white dark:bg-[#112218] p-5 sm:p-6 border border-[#e2f0e6] dark:border-white/10 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start sm:items-center gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-[#134e35] text-[#ceeb7a] flex items-center justify-center shrink-0 shadow-sm">
+                  <span className="material-symbols-outlined text-[26px]">work</span>
+                </div>
+                <div>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f8e8] dark:bg-[#134e35]/40 px-2.5 py-0.5 text-[10px] font-bold text-[#134e35] dark:text-[#ceeb7a] mb-1">
+                    Ekosistem Jasa Mahasiswa
+                  </span>
+                  <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#003622] dark:text-white">
+                    Marketplace Jasa Mahasiswa
+                  </h1>
+                  <p className="mt-0.5 text-xs text-[#404943] dark:text-[#99d3b2]">
+                    Temukan berbagai Jasa Mahasiswa (Tugas, Desain, IT, Fotografi, Jastip, dll).
+                  </p>
+                </div>
+              </div>
 
-            {/* CTAs — single row, pill style */}
-            <div className="mt-3 flex items-center gap-2">
-              <Link
-                href="/jasa/tawarkan"
-                className="whitespace-nowrap rounded-full bg-gray-900 px-3.5 py-1 text-xs font-semibold text-white transition hover:bg-gray-700 active:scale-95 dark:bg-white dark:text-gray-900"
-              >
-                + Tawarkan Jasa
-              </Link>
-              <Link
-                href="/dicari"
-                className="whitespace-nowrap rounded-full border border-gray-200 px-3.5 py-1 text-xs font-medium text-gray-500 transition hover:bg-gray-50 active:scale-95 dark:border-slate-800 dark:text-slate-400"
-              >
-                Cari Jasa
-              </Link>
-              <button
-                onClick={pwaReady ? handlePwaInstall : undefined}
-                className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-gray-200 px-3.5 py-1 text-xs font-medium text-gray-500 transition hover:bg-gray-50 active:scale-95 dark:border-slate-800 dark:text-slate-400"
-                title="Install Aplikasi"
-              >
-                <Icon.Download className="h-3 w-3" />
-                Install
-              </button>
+              <div className="flex items-center gap-2 flex-wrap">
+                <Link
+                  href="/jasa/tawarkan"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#003622] hover:bg-[#134e35] px-4 py-2.5 text-xs font-extrabold text-white transition active:scale-95 shadow-sm"
+                >
+                  <span className="material-symbols-outlined text-[16px]">add</span>
+                  <span>Tawarkan Jasa</span>
+                </Link>
+                <Link
+                  href="/dicari"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#e2f0e6] bg-[#e6f8e8]/70 hover:bg-[#e6f8e8] px-4 py-2.5 text-xs font-bold text-[#003622] transition active:scale-95 dark:border-white/10 dark:bg-[#183022] dark:text-[#ceeb7a]"
+                >
+                  <span>Cari Jasa (WTB)</span>
+                </Link>
+                {pwaReady && (
+                  <button
+                    onClick={handlePwaInstall}
+                    className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#e2f0e6] bg-white px-3.5 py-2 text-xs font-bold text-[#003622] transition hover:bg-[#e6f8e8] active:scale-95 dark:border-white/10 dark:bg-[#112218] dark:text-white"
+                    title="Install Aplikasi"
+                  >
+                    <Icon.Download className="h-3.5 w-3.5" />
+                    Install
+                  </button>
+                )}
+              </div>
             </div>
-
-            {/* Stats — inline compact */}
-            {(() => {
-              const proof = [
-                total > 0 && { v: total, l: "jasa" },
-                stats?.sellers > 1 && { v: stats.sellers, l: "penjual" },
-                stats?.wanted > 0 && { v: stats.wanted, l: "dicari" },
-                stats?.sold > 0 && { v: stats.sold, l: "terjual" },
-                campuses.length > 0 && { v: campuses.length, l: "kampus" },
-              ].filter(Boolean);
-              if (!proof.length) return null;
-              return (
-                <p className="mt-2 text-[11px] text-gray-400 dark:text-slate-500">
-                  {proof.map((p, i) => (
-                    <span key={p.l}>
-                      {i > 0 && <span className="mx-1.5">·</span>}
-                      <span className="font-bold text-gray-600 dark:text-slate-300">{p.v}</span>
-                      {" "}{p.l}
-                    </span>
-                  ))}
-                </p>
-              );
-            })()}
           </section>
         );
 
@@ -433,7 +424,7 @@ export default function JasaBrowser({
             {/* Search bar — pill shaped */}
             <div className="relative">
               <svg
-                className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#707972]"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -447,8 +438,8 @@ export default function JasaBrowser({
                 value={q}
                 onChange={(e) => handleSearch(e.target.value)}
                 aria-label="Cari jasa mahasiswa"
-                placeholder="Cari jasa… joki, desain, service laptop"
-                className="w-full rounded-full border border-gray-200 bg-white py-3 pl-11 pr-4 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-400 focus:ring-2 focus:ring-gray-900/5 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-slate-600"
+                placeholder="Cari jasa… desain poster, ketik skripsi, fotografi, service laptop"
+                className="w-full rounded-full border border-[#e2f0e6] bg-white py-3 pl-11 pr-4 text-sm text-[#101f15] outline-none transition placeholder:text-[#707972] shadow-xs focus:border-[#003622] focus:ring-2 focus:ring-[#003622]/15 dark:border-white/10 dark:bg-[#112218] dark:text-white"
               />
             </div>
 
@@ -459,7 +450,7 @@ export default function JasaBrowser({
                 value={sort}
                 onChange={(e) => handleSort(e.target.value)}
                 aria-label="Urutkan"
-                className="shrink-0 cursor-pointer appearance-none rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 outline-none transition dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                className="shrink-0 cursor-pointer appearance-none rounded-full border border-[#e2f0e6] bg-white px-3.5 py-1.5 text-xs font-bold text-[#101f15] outline-none transition dark:border-white/10 dark:bg-[#112218] dark:text-white"
               >
                 {SORT_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>{o.label}</option>
@@ -605,28 +596,20 @@ export default function JasaBrowser({
                 ))}
               </div>
             ) : listings.length === 0 ? (
-              <div className="mt-8 mb-12 flex flex-col items-center justify-center py-16 px-4 text-center bg-gray-50/50 dark:bg-slate-900/20 rounded-3xl border border-gray-100 dark:border-slate-800/60">
-                <div className="relative mb-6">
-                  <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full w-32 h-32 -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2"></div>
-                  <svg className="w-32 h-32 text-gray-300 dark:text-slate-700 relative z-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                  </svg>
+              <div className="mt-8 mb-12 flex flex-col items-center justify-center py-14 px-4 text-center bg-white dark:bg-[#112218] rounded-3xl border border-[#e2f0e6] dark:border-white/10 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]">
+                <div className="w-16 h-16 rounded-2xl bg-[#e6f8e8] text-[#003622] flex items-center justify-center mb-4">
+                  <span className="material-symbols-outlined text-[32px]">work</span>
                 </div>
-                <h3 className="text-xl font-extrabold text-gray-900 dark:text-white mb-2">Belum ada jasa di kategori ini</h3>
-                <p className="max-w-md text-sm text-gray-500 dark:text-slate-400 mb-8 leading-relaxed">
-                  Jadilah yang pertama menawarkan jasamu di sini!
+                <h3 className="text-lg font-extrabold text-[#101f15] dark:text-white mb-1.5">Belum ada jasa di kategori ini</h3>
+                <p className="max-w-md text-xs text-[#404943] dark:text-[#99d3b2] mb-6 leading-relaxed">
+                  Jadilah mahasiswa pertama yang menawarkan keahlian dan jasamu di kategori ini!
                 </p>
                 <Link
                   href="/jasa/tawarkan"
-                  className="group relative inline-flex items-center justify-center overflow-hidden rounded-full p-4 px-8 font-bold text-white bg-primary hover:bg-primary-dark transition-all duration-300 active:scale-95 shadow-lg shadow-primary/30"
+                  className="inline-flex items-center justify-center gap-2 rounded-full py-3 px-6 text-xs font-extrabold text-white bg-[#003622] hover:bg-[#134e35] transition-all active:scale-95 shadow-sm"
                 >
-                  <span className="absolute inset-0 w-full h-full -mt-1 rounded-lg opacity-30 bg-gradient-to-b from-transparent via-transparent to-black"></span>
-                  <span className="relative flex items-center gap-2">
-                    <svg className="w-5 h-5 transition-transform group-hover:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-                    </svg>
-                    + Tawarkan Jasa Sekarang
-                  </span>
+                  <span className="material-symbols-outlined text-[18px]">add</span>
+                  <span>Tawarkan Jasa Sekarang</span>
                 </Link>
               </div>
             ) : (

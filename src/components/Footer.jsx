@@ -28,6 +28,12 @@ export default function Footer() {
           <Link href="/panduan-aman" className="hover:text-[#003622] dark:hover:text-white transition-colors">
             Panduan Aman COD
           </Link>
+          <Link href="/refund-policy" className="hover:text-[#003622] dark:hover:text-white transition-colors">
+            Kebijakan Refund
+          </Link>
+          <Link href="/return-policy" className="hover:text-[#003622] dark:hover:text-white transition-colors">
+            Kebijakan Pengembalian
+          </Link>
         </nav>
 
         <p className="text-xs text-[#707972] dark:text-[#85be9e]">

@@ -46,10 +46,11 @@ export async function GET() {
 
   if (error) {
     const belumMigrasi = /author_wa|column .* does not exist|schema cache/i.test(error.message || "");
+    if (!belumMigrasi) console.error("GET /api/blog/penulis error:", error);
     return NextResponse.json({
       error: belumMigrasi
         ? "Fitur tulis blog belum aktif di database — jalankan migrasi BAGIAN 29 dulu."
-        : error.message,
+        : "Gagal memuat daftar artikel.",
     }, { status: 500 });
   }
 
@@ -162,10 +163,11 @@ export async function POST(req) {
 
   if (hasil.error) {
     const belumMigrasi = /author_wa|blog_badge|column .* does not exist|schema cache/i.test(hasil.error.message || "");
+    if (!belumMigrasi) console.error("POST /api/blog/penulis error:", hasil.error);
     return NextResponse.json({
       error: belumMigrasi
         ? "Fitur tulis blog belum aktif di database — jalankan migrasi BAGIAN 29 dulu."
-        : hasil.error.message,
+        : "Gagal menyimpan artikel.",
     }, { status: 500 });
   }
 

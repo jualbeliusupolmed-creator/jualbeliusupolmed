@@ -54,10 +54,11 @@ export async function POST(req) {
       // Paling mungkin: BAGIAN 25 belum dijalankan, jadi kolom wa masih NOT NULL.
       // Sebutkan apa yang harus dilakukan, jangan cuma "gagal".
       const belumMigrasi = /null value in column "wa"|not-null/i.test(error.message || "");
+      if (!belumMigrasi) console.error("POST /api/push/subscribe error:", error);
       return NextResponse.json({
         error: belumMigrasi
           ? "Langganan tanpa nomor WA belum diizinkan database — jalankan migrasi BAGIAN 25 dulu."
-          : error.message,
+          : "Gagal menyimpan langganan notifikasi.",
       }, { status: 500 });
     }
 

@@ -53,7 +53,7 @@ export default function FavoritPage() {
         <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-900/30 text-rose-600 flex items-center justify-center shrink-0">
-              <span className="material-symbols-fill text-[24px]">favorite</span>
+              <span className="material-symbols-outlined material-symbols-fill text-[24px]">favorite</span>
             </div>
             <div>
               <h1 className="text-2xl font-extrabold tracking-tight text-[#003622] dark:text-white">Barang Favorit</h1>
@@ -103,7 +103,7 @@ export default function FavoritPage() {
                   aria-label="Hapus dari favorit"
                   className="absolute right-2 top-2 z-20 w-7 h-7 rounded-full bg-white/90 dark:bg-[#0a1710]/90 text-rose-500 shadow-xs flex items-center justify-center hover:bg-rose-500 hover:text-white transition"
                 >
-                  <span className="material-symbols-fill text-[16px]">favorite</span>
+                  <span className="material-symbols-outlined material-symbols-fill text-[16px]">favorite</span>
                 </button>
               </div>
             ))}

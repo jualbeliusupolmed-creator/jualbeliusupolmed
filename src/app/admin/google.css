@@ -3,32 +3,32 @@
  */
 
 .g-admin {
-  --g-blue: #0f172a;
-  --g-blue-hover: #1e293b;
-  --g-blue-soft: #f1f5f9;
-  --g-blue-ink: #0f172a;
+  --g-blue: #134e35;
+  --g-blue-hover: #0d3826;
+  --g-blue-soft: #e6f8e8;
+  --g-blue-ink: #003622;
 
-  --g-green: #10b981;
+  --g-green: #15803d;
   --g-green-soft: #ecfdf5;
   --g-green-ink: #047857;
 
-  --g-yellow: #f59e0b;
+  --g-yellow: #d97706;
   --g-yellow-soft: #fffbeb;
   --g-yellow-ink: #b45309;
 
-  --g-red: #ef4444;
+  --g-red: #dc2626;
   --g-red-soft: #fef2f2;
   --g-red-ink: #b91c1c;
 
-  --g-bg: #f8fafc;
+  --g-bg: #f4f7f5;
   --g-surface: #ffffff;
-  --g-surface-2: #f1f5f9;
-  --g-line: #e2e8f0;
-  --g-divider: #f1f5f9;
-  --g-ink: #0f172a;
-  --g-ink-soft: #64748b;
-  --g-ink-faint: #94a3b8;
-  --g-hover: #f8fafc;
+  --g-surface-2: #eef5f0;
+  --g-line: #e2ece5;
+  --g-divider: #eef5f0;
+  --g-ink: #101f15;
+  --g-ink-soft: #404943;
+  --g-ink-faint: #707972;
+  --g-hover: #f4faf5;
 
   font-family: var(--font-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: var(--g-ink);
@@ -221,8 +221,9 @@
     flex: 0 0 auto;
     width: 260px;
     flex-direction: column;
-    background: var(--g-surface);
-    border-right: 1px solid var(--g-line);
+    background: #0d3826;
+    color: #ffffff;
+    border-right: 1px solid #08281b;
     overflow: hidden;
     z-index: 50;
   }
@@ -245,8 +246,9 @@
   width: 280px;
   max-width: 85vw;
   height: 100%;
-  background: var(--g-surface);
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.2);
+  background: #0d3826;
+  color: #ffffff;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.25);
   display: flex;
   flex-direction: column;
   animation: slideInLeft 0.22s cubic-bezier(0.16, 1, 0.3, 1);
@@ -269,7 +271,7 @@
   height: 64px;
   padding: 0 18px;
   flex: 0 0 auto;
-  border-bottom: 1px solid var(--g-line);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .g-rail-nav {
@@ -285,7 +287,7 @@
   font-weight: 800;
   letter-spacing: .08em;
   text-transform: uppercase;
-  color: var(--g-ink-faint);
+  color: rgba(167, 243, 208, 0.6);
 }
 
 .g-nav-section-btn {
@@ -299,7 +301,7 @@
   font-weight: 800;
   letter-spacing: .06em;
   text-transform: uppercase;
-  color: var(--g-ink-faint);
+  color: rgba(167, 243, 208, 0.65) !important;
   background: transparent;
   border: 0;
   border-radius: 8px;
@@ -308,8 +310,8 @@
 }
 
 .g-nav-section-btn:hover {
-  background: var(--g-surface-2);
-  color: var(--g-ink);
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
 }
 
 .g-nav-section:first-child {
@@ -330,21 +332,21 @@
   background: transparent;
   font-size: .82rem;
   font-weight: 600;
-  color: var(--g-ink-soft);
+  color: rgba(236, 253, 245, 0.8);
   text-align: left;
   transition: all .15s ease;
 }
 
 .g-nav-item:hover {
-  background: var(--g-surface-2);
-  color: var(--g-ink);
+  background: rgba(19, 78, 53, 0.6);
+  color: #ffffff;
 }
 
 .g-nav-item.is-active {
-  background: var(--g-surface-2);
-  color: var(--g-ink);
-  font-weight: 800;
-  border: 1px solid var(--g-line);
+  background: #134e35;
+  color: #ffffff;
+  font-weight: 700;
+  border: 1px solid rgba(206, 235, 122, 0.25);
 }
 
 .dark .g-nav-item.is-active {

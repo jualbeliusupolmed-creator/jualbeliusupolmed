@@ -139,7 +139,7 @@ export async function GET(req) {
     });
   } catch (err) {
     console.error("[GET /api/admin/distribution] Error:", err);
-    return NextResponse.json({ error: "Gagal mengambil data distribusi: " + err.message }, { status: 500 });
+    return NextResponse.json({ error: "Gagal mengambil data distribusi." }, { status: 500 });
   }
 }
 
@@ -298,6 +298,6 @@ export async function POST(req) {
     return NextResponse.json({ error: "Aksi tidak valid" }, { status: 400 });
   } catch (err) {
     console.error("[POST /api/admin/distribution] Error:", err);
-    return NextResponse.json({ error: "Gagal memproses distribusi: " + err.message }, { status: 500 });
+    return NextResponse.json({ error: "Gagal memproses distribusi." }, { status: 500 });
   }
 }

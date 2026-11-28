@@ -93,6 +93,6 @@ export async function POST(request) {
     return NextResponse.json({ roomId: newRoom.id });
   } catch (err) {
     console.error("POST /api/teman/match-dm error:", err);
-    return NextResponse.json({ error: err.message || "Gagal membuat DM" }, { status: 500 });
+    return NextResponse.json({ error: "Gagal membuat DM" }, { status: 500 });
   }
 }

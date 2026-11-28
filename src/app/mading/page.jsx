@@ -37,14 +37,19 @@ async function getInitialMadingPosts() {
         .limit(20),
       supa
         .from("blogs")
-        .select("id, title, slug, content, image_url, author_name, views, created_at", { count: "exact" })
+        .select("id, title, slug, excerpt, content_markdown, image_url, author, created_at", { count: "exact" })
         .eq("status", "published")
         .order("created_at", { ascending: false })
         .limit(5),
     ]);
 
     const madingItems = (resMading.data || []).map((p) => ({ ...p, _kind: "mading" }));
-    const blogItems = (resBlog.data || []).map((b) => ({ ...b, _kind: "blog" }));
+    const blogItems = (resBlog.data || []).map((b) => ({
+      ...b,
+      content: b.excerpt || b.content_markdown || "",
+      author_name: b.author || "Redaksi",
+      _kind: "blog",
+    }));
 
     return {
       posts: [...madingItems, ...blogItems].sort(

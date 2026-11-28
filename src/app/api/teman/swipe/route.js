@@ -210,6 +210,6 @@ export async function POST(request) {
     });
   } catch (err) {
     console.error("POST /api/teman/swipe error:", err);
-    return NextResponse.json({ error: err.message || "Gagal memproses swipe" }, { status: 500 });
+    return NextResponse.json({ error: "Gagal memproses swipe" }, { status: 500 });
   }
 }

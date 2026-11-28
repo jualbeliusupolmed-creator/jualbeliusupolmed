@@ -8,7 +8,6 @@
     "dev:clean": "node -e \"require('node:fs').rmSync('.next', { recursive: true, force: true })\" && node scripts/dev-with-meta-docs.mjs dev",
     "dev:turbo": "node scripts/dev-with-meta-docs.mjs dev --turbo",
     "build": "npm run sync:meta-docs && next build",
-    "postbuild": "next-sitemap --config next-sitemap.config.cjs",
     "start": "next start",
     "cloudflare:build": "node scripts/build-cloudflare.mjs",
     "deploy": "npm run cloudflare:build && opennextjs-cloudflare deploy",

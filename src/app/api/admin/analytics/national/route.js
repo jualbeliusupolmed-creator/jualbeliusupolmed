@@ -30,7 +30,7 @@ export async function GET() {
     return NextResponse.json({ ok: true, ...data });
   } catch (err) {
     console.error("[GET /api/admin/analytics/national] Error:", err);
-    return NextResponse.json({ error: "Gagal memuat analitik nasional: " + err.message }, { status: 500 });
+    return NextResponse.json({ error: "Gagal memuat analitik nasional." }, { status: 500 });
   }
 }
 
@@ -146,7 +146,7 @@ export async function POST(req) {
     return NextResponse.json({ error: "Aksi tidak dikenal" }, { status: 400 });
   } catch (err) {
     console.error("[POST /api/admin/analytics/national] Error:", err);
-    return NextResponse.json({ error: "Gagal memperbarui status rollout: " + err.message }, { status: 500 });
+    return NextResponse.json({ error: "Gagal memperbarui status rollout." }, { status: 500 });
   }
 }
 

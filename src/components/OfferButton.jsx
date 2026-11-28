@@ -97,9 +97,9 @@ export default function OfferButton({ listing, className, children }) {
     <>
       <button
         onClick={() => setOpen(true)}
-        className={className || "btn-outline w-full flex items-center justify-center gap-2 border-indigo-200 text-indigo-700 hover:bg-indigo-50 dark:border-indigo-900 dark:text-indigo-400 dark:hover:bg-indigo-900/30"}
+        className={className || "w-full flex items-center justify-center gap-2 rounded-full border border-[#e2f0e6] bg-white px-4 py-2.5 text-xs font-bold text-[#003622] hover:bg-[#e6f8e8] dark:border-white/15 dark:bg-[#112218] dark:text-[#ecfeee] dark:hover:bg-white/5 transition-colors"}
       >
-        {children || " Ajukan Tawaran Harga"}
+        {children || "Ajukan Tawaran Harga"}
       </button>
 
       {open && (
@@ -107,15 +107,15 @@ export default function OfferButton({ listing, className, children }) {
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
           onClick={(e) => e.target === e.currentTarget && setOpen(false)}
         >
-          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 shadow-2xl overflow-hidden animate-fade-in">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-slate-800">
-              <p className="font-bold text-sm text-gray-900 dark:text-white"> Tawaran Harga</p>
-              <button onClick={() => setOpen(false)} className="text-gray-400 hover:text-gray-600 text-lg leading-none"></button>
+          <div className="w-full max-w-sm rounded-3xl border border-[#e2f0e6] dark:border-white/10 bg-white dark:bg-[#112218] shadow-2xl overflow-hidden animate-fade-in">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#e2f0e6] dark:border-white/10">
+              <p className="font-extrabold text-sm text-[#101f15] dark:text-[#ecfeee]">Tawaran Harga</p>
+              <button onClick={() => setOpen(false)} className="text-[#707972] hover:text-[#101f15] text-lg leading-none">×</button>
             </div>
 
-            <form onSubmit={submit} className="p-4 space-y-3">
-              <p className="text-xs text-gray-500 dark:text-slate-400">
-                Harga listing: <strong className="text-gray-800 dark:text-white">{rupiah(listing.price)}</strong>
+            <form onSubmit={submit} className="p-5 space-y-3.5">
+              <p className="text-xs text-[#404943] dark:text-[#9db8a2]">
+                Harga listing: <strong className="text-[#003622] dark:text-[#ceeb7a]">{rupiah(listing.price)}</strong>
               </p>
 
               <div>
@@ -135,14 +135,14 @@ export default function OfferButton({ listing, className, children }) {
                 <input type="text" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Misal: bisa COD hari ini?" className="input text-sm" />
               </div>
 
-              <button type="submit" disabled={busy} className="btn-primary w-full disabled:opacity-50">
+              <button type="submit" disabled={busy} className="w-full rounded-full bg-[#003622] hover:bg-[#134e35] text-white font-extrabold text-xs py-3 px-5 transition-colors disabled:opacity-50">
                 {busy
                   ? "Memproses…"
                   : isWaMode
-                  ? " Kirim Tawaran via WhatsApp"
-                  : " Chat Penjual & Ajukan Tawaran"}
+                  ? "Kirim Tawaran via WhatsApp"
+                  : "Chat Penjual & Ajukan Tawaran"}
               </button>
-              <p className="text-[10px] text-center text-gray-400">
+              <p className="text-[10px] text-center text-[#707972] dark:text-[#9db8a2]">
                 {isWaMode
                   ? "Tawaran akan dikirimkan langsung ke nomor WhatsApp penjual."
                   : "Kamu akan diarahkan ke ruang Obrolan Transaksi."}

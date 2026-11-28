@@ -1,8 +1,6 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
-import PrimaryNavigation from '@/components/PrimaryNavigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
@@ -140,6 +138,7 @@ export default function HomePage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isOnline, setIsOnline] = useState<boolean>(true);
   const [showGuide, setShowGuide] = useState<boolean>(false);
+  const [desktopTab, setDesktopTab] = useState<'map' | 'routes' | 'stops' | 'info'>('map');
   const [sortByNearest, setSortByNearest] = useState<boolean>(false);
   const [nearestStopSuggestion, setNearestStopSuggestion] = useState<{
     stopId: string;
@@ -183,7 +182,7 @@ export default function HomePage() {
     let isDismissed = false;
     try {
       isDismissed = localStorage.getItem('linusku:pwa-dismissed') === '1';
-    } catch {}
+    } catch { }
 
     const handleBeforeInstall = (e: Event) => {
       e.preventDefault();
@@ -226,7 +225,7 @@ export default function HomePage() {
     setShowInstallBanner(false);
     try {
       localStorage.setItem('linusku:pwa-dismissed', '1');
-    } catch {}
+    } catch { }
   };
 
   // Auto-dismiss floating toast notification
@@ -256,14 +255,14 @@ export default function HomePage() {
     try {
       const dismissed = localStorage.getItem('linusku:hideQuickGuide');
       if (!dismissed) setShowGuide(true);
-    } catch {}
+    } catch { }
   }, []);
 
   const dismissGuide = () => {
     setShowGuide(false);
     try {
       localStorage.setItem('linusku:hideQuickGuide', '1');
-    } catch {}
+    } catch { }
   };
 
   // Muat pengaturan yang diubah admin beserta geometri rute terbaru.
@@ -844,10 +843,10 @@ export default function HomePage() {
     const q = stopQuery.trim().toLowerCase();
     const matching = q
       ? stops.filter(
-          (s) =>
-            s.name.toLowerCase().includes(q) ||
-            s.area.toLowerCase().includes(q)
-        )
+        (s) =>
+          s.name.toLowerCase().includes(q) ||
+          s.area.toLowerCase().includes(q)
+      )
       : stops;
 
     return [...matching].sort((a, b) => {
@@ -887,71 +886,6 @@ export default function HomePage() {
 
   return (
     <div className="app-shell">
-      <header className="topbar">
-        <div className="topbar-inner">
-          <Link href="/linusku" className="brand" aria-label="LINUSKU, kembali ke beranda">
-            <span className="brand-mark"><img src="/linusku/icon.svg" alt="" /></span>
-            <span>
-              <span className="brand-name">LINUSKU</span>
-              <span className="brand-place">Universitas Sumatera Utara</span>
-            </span>
-          </Link>
-
-          <PrimaryNavigation variant="desktop" />
-
-          <div className="topbar-actions">
-            {statusMessage && (
-              <span className="visually-hidden" role="status">{statusMessage}</span>
-            )}
-            <button
-              type="button"
-              onClick={() => fetchPositions(true)}
-              title="Segarkan posisi bus"
-              aria-label="Segarkan posisi bus Linus"
-              className="live-chip active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-              disabled={isRefreshing}
-            >
-              <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} />
-              <span>{lastSyncedAt ? `${lastSyncedAt}` : 'Segarkan'}</span>
-            </button>
-            <button
-              type="button"
-              className={`live-chip focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${feedMode === 'live' ? 'is-live' : ''}`}
-              role="status"
-              aria-label="Sumber data posisi bus"
-              onClick={() => {
-                const messages: Record<string, string> = {
-                  live: operatingStatus.isOpen
-                    ? 'Posisi segar: dikirim langsung oleh GPS supir tiap 3–5 detik'
-                    : 'Di luar jam operasional: peta menampilkan simulasi demo',
-                  community: operatingStatus.isOpen
-                    ? 'Laporan mahasiswa: posisi berbasis laporan sukarela mahasiswa'
-                    : 'Di luar jam operasional: peta menampilkan simulasi demo',
-                  simulation: 'Simulasi: pergerakan contoh untuk demo, bukan bus nyata',
-                  offline: operatingStatus.isOpen
-                    ? 'Offline: periksa koneksi internet untuk mengambil posisi'
-                    : 'Di luar jam operasional: peta menampilkan simulasi demo',
-                };
-                setToastMessage(messages[feedMode] ?? messages.offline);
-              }}
-            >
-              <Radio size={14} />
-              <span>
-                {!operatingStatus.isOpen
-                  ? 'Demo / Simulasi'
-                  : feedMode === 'live'
-                    ? 'Posisi Segar'
-                    : feedMode === 'community'
-                      ? 'Laporan Mhs'
-                      : feedMode === 'simulation'
-                        ? 'Simulasi'
-                        : 'Offline'}
-              </span>
-            </button>
-          </div>
-        </div>
-      </header>
-
       {!isOnline && (
         <div className="offline-alert-strip" role="alert">
           <WifiOff size={14} aria-hidden="true" />
@@ -999,63 +933,81 @@ export default function HomePage() {
         </div>
       )}
 
-      <div className="operations-strip">
-        <div
-          className={`operating-banner ${
-            operationsError || statusMessage || !operatingStatus.isOpen ? 'is-warning' : ''
-          }`}
-          role="status"
-          aria-live="polite"
-        >
-          <Clock size={16} aria-hidden="true" />
-          <span>
-            <strong>
-              {maintenanceMode
-                ? 'Pemeliharaan'
-                : operationsError
-                  ? 'Jadwal bawaan'
-                  : statusMessage
-                    ? 'Peringatan data'
-                    : operatingStatus.label}
-            </strong>
-            <small>
-              {maintenanceMode
-                ? 'Pelaporan sementara dihentikan.'
-                : operationsError
-                  ? 'Online belum tersedia.'
-                  : statusMessage || operatingStatus.detail}
-            </small>
-          </span>
+      <div className="operations-strip" aria-label="Status layanan LINUSKU">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#112218] px-5 py-3 rounded-2xl shadow-sm border border-[#e2f0e6] dark:border-white/10">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-flex w-2.5 h-2.5 rounded-full bg-[#506600] animate-pulse shrink-0" aria-hidden="true" />
+            <span className="text-xs font-extrabold text-[#003622] dark:text-white uppercase tracking-wider truncate">
+              LINUSKU • Layanan Bus Internal Kampus
+            </span>
+            <span className="hidden md:inline text-xs text-[#707972] dark:text-[#99d3b2]">
+              • Universitas Sumatera Utara
+            </span>
+          </div>
+          <div className="flex items-center gap-3 text-[11px]">
+            <div className="flex items-center gap-1.5 text-[#404943] dark:text-[#99d3b2]">
+              <span className="material-symbols-outlined text-[16px] text-[#003622] dark:text-[#ceeb7a]">schedule</span>
+              <span>
+                Pembaruan:{' '}
+                <strong className="text-[#003622] dark:text-white">
+                  {lastSyncedAt || '--:-- WIB'}
+                </strong>
+              </span>
+            </div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#dbeddd] dark:bg-[#134e35] text-[#003622] dark:text-[#ceeb7a] text-[10px] font-bold">
+              <span className="material-symbols-outlined text-[14px]">sensors</span>
+              <span>
+                {!operatingStatus.isOpen
+                  ? 'Mode Simulasi'
+                  : mapStatus === 'live'
+                    ? 'GPS Live Terhubung'
+                    : mapStatus === 'community'
+                      ? 'Laporan Mahasiswa'
+                      : 'Siaga Kampus'}
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={() => fetchPositions(true)}
+              aria-label="Segarkan posisi bus LINUSKU"
+              disabled={isRefreshing}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#e6f8e8] hover:bg-[#ceeb7a] text-[#003622] text-[10px] font-bold transition-colors"
+            >
+              <RefreshCw size={12} className={isRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
+              <span>{isRefreshing ? 'Memuat' : 'Segarkan'}</span>
+            </button>
+          </div>
         </div>
-        <a
-          className="marketplace-button"
-          href="/jual-beli"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Buka Marketplace USU Polmed dan Open PO"
-        >
-          <span>
-            <strong>Marketplace USU Polmed</strong>
-            <small>Jual beli &amp; Open PO mahasiswa</small>
-          </span>
-          <ExternalLink size={16} aria-hidden="true" />
-        </a>
+        {maintenanceMode && (
+          <div className="operating-banner" role="status" aria-live="polite">
+            <Clock size={16} aria-hidden="true" />
+            <span>
+              <strong>Pemeliharaan</strong>
+              <small>Pelaporan sementara dihentikan.</small>
+            </span>
+          </div>
+        )}
       </div>
 
       <nav
-        aria-label="Navigasi bagian LINUSKU"
-        className="mx-auto flex w-full max-w-[1440px] gap-2 px-4 pt-3 sm:px-6 xl:hidden"
+        aria-label="Bagian layanan LINUSKU"
+        className="mobile-service-tabs"
       >
         <a
           href="#peta"
-          className="inline-flex min-h-11 items-center rounded-lg border border-[#134e35] px-4 text-sm font-bold text-[#134e35] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#134e35] dark:border-[#bef264] dark:text-[#bef264]"
+          className="is-current"
         >
+          <Bus size={16} aria-hidden="true" />
           Peta
+        </a>
+        <a href="#rute">
+          <Compass size={16} aria-hidden="true" />
+          Rute
         </a>
         <a
           href="#halte"
-          className="inline-flex min-h-11 items-center rounded-lg border border-[#134e35] px-4 text-sm font-bold text-[#134e35] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#134e35] dark:border-[#bef264] dark:text-[#bef264]"
         >
+          <MapPin size={16} aria-hidden="true" />
           Halte
         </a>
       </nav>
@@ -1063,85 +1015,228 @@ export default function HomePage() {
       <main className="app-main">
         <section className="map-column" id="peta" aria-label="Peta rute Linus">
           <div className="map-frame">
-            <span
-              className={`map-status-chip ${
-                mapStatus === 'live'
+            <div className="map-canvas-wrap">
+              <span
+                className={`map-status-chip ${mapStatus === 'live'
                   ? 'is-live'
                   : mapStatus === 'simulation'
                     ? 'is-simulation'
                     : 'is-delayed'
-              }`}
-              role="status"
-              style={{ position: 'absolute', top: 52, left: 12, zIndex: 500 }}
-            >
-              <i aria-hidden="true" />
-              {mapStatus === 'simulation'
-                ? 'DEMO / SIMULASI'
-                : mapStatus === 'loading'
-                  ? 'MEMUAT POSISI'
-                : mapStatus === 'live'
-                  ? 'POSISI SEGAR'
-                  : mapStatus === 'delayed'
-                    ? 'POSISI TERLAMBAT'
-                    : mapStatus === 'community'
-                      ? 'LAPORAN MAHASISWA'
-                      : 'GPS TIDAK TERSEDIA'}
-            </span>
-            <LinusMap
-              buses={buses}
-              stops={stops}
-              routePolyline={activePolyline}
-              etaSettings={etaSettings}
-              mapSettings={mapSettings}
-              selectedStopId={selectedStop.id}
-              onSelectStop={(stop) => handleSelectStop(stop.id)}
-              onLocateMe={findNearestFromLocation}
-              isLocating={locationStatus.startsWith('Membaca')}
-              currentLocation={currentLocation}
-              feedMode={feedMode}
-              isOperating={operatingStatus.isOpen}
-            />
-            {/* Overlay saat bus tidak beroperasi, dapat ditutup agar peta tetap terlihat */}
-            {!operatingStatus.isOpen && !isClosedOverlayDismissed && (
-              <div
-                className="map-closed-overlay cursor-pointer"
+                  }`}
                 role="status"
-                aria-live="polite"
-                onClick={() => setIsClosedOverlayDismissed(true)}
+                style={{ position: 'absolute', top: 12, left: 56, zIndex: 500 }}
               >
-                <div
-                  className="map-closed-card cursor-auto"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <button
-                    type="button"
-                    className="map-closed-close-btn"
-                    onClick={() => setIsClosedOverlayDismissed(true)}
-                    aria-label="Tutup pesan simulasi dan lihat peta"
-                    title="Tutup pesan simulasi"
-                  >
-                    <X size={18} />
-                  </button>
-                  <img src="/linusku/stickers/mascot-halte.png" alt="" className="w-14 h-14 object-contain" aria-hidden="true" />
-                  <p className="map-closed-title">Bus Linus Sedang Istirahat</p>
-                  <p className="map-closed-sub">
-                    Pergerakan di bawah adalah <strong>simulasi demo</strong>, bukan posisi bus nyata.
-                    <br />Beroperasi <strong>Senin-Jumat 07.00-17.00 WIB</strong>.
-                  </p>
-                  <button
-                    type="button"
-                    className="map-closed-btn"
-                    onClick={() => setIsClosedOverlayDismissed(true)}
-                  >
-                    Lihat Peta (Simulasi)
-                  </button>
-                </div>
+                <i aria-hidden="true" />
+                {mapStatus === 'simulation'
+                  ? 'DEMO / SIMULASI'
+                  : mapStatus === 'loading'
+                    ? 'MEMUAT POSISI'
+                    : mapStatus === 'live'
+                      ? 'POSISI SEGAR'
+                      : mapStatus === 'delayed'
+                        ? 'POSISI TERLAMBAT'
+                        : mapStatus === 'community'
+                          ? 'LAPORAN MAHASISWA'
+                          : 'GPS TIDAK TERSEDIA'}
+              </span>
+              <LinusMap
+                buses={buses}
+                stops={stops}
+                routePolyline={activePolyline}
+                etaSettings={etaSettings}
+                mapSettings={mapSettings}
+                selectedStopId={selectedStop.id}
+                onSelectStop={(stop) => handleSelectStop(stop.id)}
+                onLocateMe={findNearestFromLocation}
+                isLocating={locationStatus.startsWith('Membaca')}
+                currentLocation={currentLocation}
+                feedMode={feedMode}
+                isOperating={operatingStatus.isOpen}
+              />
+            {/* Floating Legend (Bottom-Left above locate button) matching Stitch linusku/code.html */}
+            <div className="hidden lg:flex absolute bottom-20 left-3 z-[450] bg-white/90 backdrop-blur-md px-3 py-2 rounded-xl shadow-sm items-center gap-4 text-[#404943] text-[10px] font-bold pointer-events-none">
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-1.5 rounded-full bg-[#003622] inline-block" />
+                <span>Jalur Bus Utama</span>
               </div>
-            )}
+              <div className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#d1ee7c] border border-[#003622] inline-block" />
+                <span>Bus Aktif</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#d5e7d8] border border-[#707972] inline-block" />
+                <span>Halte Transit</span>
+              </div>
+            </div>
           </div>
-        </section>
 
-        <aside className="board-column" aria-label="Informasi kedatangan dan halte">
+          {/* Bottom Micro Status Strip (Stitch linusku/code.html) */}
+          <div className="hidden lg:flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#e6f8e8] text-[#404943] text-[11px]">
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-[16px] text-[#506600]">verified</span>
+              <span>
+                Status armada:{' '}
+                <strong className="text-[#003622]">
+                  {operatingStatus.isOpen
+                    ? 'Beroperasi • Kecepatan rata-rata 25 km/jam'
+                    : 'Di luar jam operasional (Simulasi rute tersedia)'}
+                </strong>
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDesktopTab('stops')}
+              className="font-bold text-[#003622] hover:underline flex items-center gap-1"
+            >
+              <span>Lihat daftar halte</span>
+              <span className="material-symbols-outlined text-[14px]">open_in_full</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Campus Transit Highlights Banner (Stitch linusku/code.html) */}
+        <div className="hidden lg:flex items-center gap-4 bg-white dark:bg-[#112218] p-4 rounded-2xl shadow-sm border border-[#e2f0e6] dark:border-white/10 mt-4">
+          <div className="w-24 h-20 rounded-xl overflow-hidden shrink-0 bg-gradient-to-br from-[#003622] to-[#134e35] flex items-center justify-center text-[#d1ee7c]">
+            <span className="material-symbols-outlined text-[36px]">directions_bus</span>
+          </div>
+          <div className="flex flex-col flex-1 min-w-0">
+            <span className="text-[10px] text-[#506600] font-bold uppercase tracking-wider">
+              Armada Ramah Lingkungan
+            </span>
+            <h4 className="text-sm text-[#003622] dark:text-white font-bold truncate">
+              Shuttle Bus Listrik Generasi Baru USU
+            </h4>
+            <p className="text-[11px] text-[#404943] dark:text-[#99d3b2] line-clamp-1">
+              Dilengkapi pendingin ruangan, rute halte terpadu, dan pemantauan posisi langsung.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setDesktopTab('info')}
+            className="flex items-center justify-center px-4 py-2 rounded-full bg-[#e0f3e3] hover:bg-[#d1ee7c] text-[#003622] text-[11px] font-bold transition-colors shrink-0"
+          >
+            Detail Armada
+          </button>
+        </div>
+      </section>
+
+      <aside className="board-column" aria-label="Informasi kedatangan dan halte">
+        {/* Desktop Panel 1: Bus Aktif (Stitch linusku/code.html) */}
+        <div className={`${desktopTab === 'map' ? 'hidden lg:flex' : 'hidden'} bg-white dark:bg-[#112218] p-5 rounded-2xl shadow-sm border border-[#e2f0e6] dark:border-white/10 flex-col gap-4`}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <h3 className="text-lg font-extrabold text-[#003622] dark:text-white tracking-tight">
+                Bus Aktif
+              </h3>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#d1ee7c] text-[#161f00] text-xs font-extrabold">
+                {buses.length}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => fetchPositions(true)}
+              className="text-[#003622] dark:text-[#ceeb7a] hover:text-[#506600] text-[11px] font-bold"
+            >
+              {isRefreshing ? 'Memuat...' : 'Refresh'}
+            </button>
+          </div>
+
+          {buses.length === 0 ? (
+            <div className="p-3.5 rounded-2xl bg-[#e6f8e8] dark:bg-[#162d20] text-xs text-[#404943] dark:text-[#99d3b2] space-y-1.5">
+              <p className="font-bold text-[#003622] dark:text-white">
+                Belum ada armada aktif saat ini.
+              </p>
+              <p className="text-[11px]">
+                Beroperasi Senin–Jumat {serviceSettings.openingTime}–{serviceSettings.closingTime} WIB.
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2.5">
+              {buses.slice(0, 3).map((bus) => (
+                <div
+                  key={bus.busId}
+                  className="p-3 rounded-2xl bg-[#e6f8e8] dark:bg-[#162d20] hover:bg-[#e0f3e3] transition-all flex flex-col gap-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#003622] flex items-center justify-center text-[#d1ee7c] shrink-0">
+                        <span className="material-symbols-outlined text-[20px]">directions_bus</span>
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-xs text-[#003622] dark:text-white font-bold truncate">
+                          {bus.name || bus.busId}
+                        </span>
+                        <span className="text-[10px] text-[#707972] truncate">
+                          {Math.round(bus.speedKmh || 0)} km/jam &bull; {bus.busId}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-[#ceeb7a] text-[#536b00] text-[10px] font-bold shrink-0">
+                      {operatingStatus.isOpen ? 'Beroperasi' : 'Simulasi'}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Panel 2: Rute Populer (Stitch linusku/code.html) */}
+        <div className={`${desktopTab === 'map' ? 'hidden lg:flex' : 'hidden'} bg-white dark:bg-[#112218] p-5 rounded-2xl shadow-sm border border-[#e2f0e6] dark:border-white/10 flex-col gap-3.5 mt-4`}>
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-extrabold text-[#003622] dark:text-white tracking-tight">
+              Rute Populer
+            </h3>
+            <span className="material-symbols-outlined text-[#707972] text-[18px]">trending_up</span>
+          </div>
+          <div className="flex flex-col gap-2.5">
+            {[
+              { name: 'Rute Lingkar Kampus', desc: 'Pintu 1 – FMIPA – FISIP – Perpustakaan', stopIndex: 0 },
+              { name: 'Rute Fakultas Teknik', desc: 'Rektorat – Fakultas Teknik – FMIPA', stopIndex: 4 },
+              { name: 'Koridor Perpustakaan', desc: 'Halte FK – Pancasila – Perpustakaan USU', stopIndex: 6 },
+            ].map((route) => {
+              const targetStop = stops[route.stopIndex] || stops[0];
+              return (
+                <button
+                  key={route.name}
+                  type="button"
+                  onClick={() => {
+                    if (targetStop) handleSelectStop(targetStop.id);
+                    setDesktopTab('stops');
+                  }}
+                  className="p-3 rounded-2xl bg-[#e6f8e8] dark:bg-[#162d20] hover:bg-[#d1ee7c]/30 transition-all group flex items-center justify-between gap-2 text-left"
+                >
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-full bg-[#d5e7d8] dark:bg-[#134e35] flex items-center justify-center text-[#003622] dark:text-[#d1ee7c] group-hover:bg-[#003622] group-hover:text-[#d1ee7c] transition-colors shrink-0 mt-0.5">
+                      <span className="material-symbols-outlined text-[17px]">route</span>
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-xs text-[#003622] dark:text-white font-bold truncate">
+                        {route.name}
+                      </span>
+                      <span className="text-[11px] text-[#404943] dark:text-[#99d3b2] line-clamp-1">
+                        {route.desc}
+                      </span>
+                    </div>
+                  </div>
+                  <span className="material-symbols-outlined text-[#707972] group-hover:text-[#003622] text-[18px] shrink-0">
+                    arrow_forward
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            onClick={() => setDesktopTab('stops')}
+            className="w-full py-2.5 rounded-full bg-[#003622] hover:bg-[#134e35] !text-white text-xs font-bold transition-colors flex items-center justify-center gap-2"
+          >
+            <span className="material-symbols-outlined text-[16px]">map</span>
+            <span>Lihat Semua Halte ({stops.length})</span>
+          </button>
+        </div>
+
+        <div className={desktopTab === 'map' ? 'lg:hidden space-y-4' : 'space-y-4'}>
           {showGuide && (
             <div className="quick-guide-banner" role="complementary" aria-label="Panduan cepat">
               <div className="quick-guide-content">
@@ -1152,9 +1247,9 @@ export default function HomePage() {
                   aria-hidden="true"
                 />
                 <div className="quick-guide-text">
-                      <h4>Panduan singkat Linus</h4>
+                  <h4>Panduan singkat Linus</h4>
                   <p>
-                        1. Pilih halte. 2. Cek perkiraan kedatangan. 3. Aktifkan pengingat atau bagikan posisi langsung dari halte.
+                    1. Pilih halte. 2. Cek perkiraan kedatangan. 3. Aktifkan pengingat atau bagikan posisi langsung dari halte.
                   </p>
                 </div>
               </div>
@@ -1265,7 +1360,7 @@ export default function HomePage() {
                       <BellRing size={15} style={{ color: 'var(--utility-emerald-600)' }} />
                       Pengingat Halte Aktif
                     </h4>
-                        <p>Notifikasi muncul saat bus diperkirakan 10 menit dari {selectedStop.name}.</p>
+                    <p>Notifikasi muncul saat bus diperkirakan 10 menit dari {selectedStop.name}.</p>
                   </div>
                 </div>
                 <button
@@ -1348,8 +1443,8 @@ export default function HomePage() {
                     : isDelayed
                       ? `Lokasi tertunda (${diffSec} dtk lalu)`
                       : diffSec < 20
-                    ? 'GPS baru (<20 dtk)'
-                    : `Update ${diffSec < 60 ? `${diffSec} dtk` : `${Math.floor(diffSec / 60)} mnt`} lalu`;
+                        ? 'GPS baru (<20 dtk)'
+                        : `Update ${diffSec < 60 ? `${diffSec} dtk` : `${Math.floor(diffSec / 60)} mnt`} lalu`;
 
                 const isHighConfidence = details.confidence >= 0.75;
                 const isMediumConfidence = details.confidence >= 0.45;
@@ -1398,11 +1493,10 @@ export default function HomePage() {
                                 return (
                                   <span key={seqStop.id} className="flex items-center gap-1 shrink-0">
                                     <span
-                                      className={`px-1.5 py-0.5 rounded text-[10px] ${
-                                        isCurrentTarget
-                                          ? 'bg-emerald-600 text-white font-bold shadow-xs'
-                                          : 'bg-white border border-emerald-200 text-slate-700'
-                                      }`}
+                                      className={`px-1.5 py-0.5 rounded text-[10px] ${isCurrentTarget
+                                        ? 'bg-emerald-600 text-white font-bold shadow-xs'
+                                        : 'bg-white border border-emerald-200 text-slate-700'
+                                        }`}
                                     >
                                       {seqStop.name.replace('Halte ', '')}
                                     </span>
@@ -1436,13 +1530,12 @@ export default function HomePage() {
                           {occupancyBadge[bus.occupancy].label}
                         </span>
                         <span
-                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                            isHighConfidence
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : isMediumConfidence
-                                ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                                : 'bg-slate-50 text-slate-600 border border-slate-200'
-                          }`}
+                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${isHighConfidence
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : isMediumConfidence
+                              ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                              : 'bg-slate-50 text-slate-600 border border-slate-200'
+                            }`}
                           title={`Tingkat keyakinan estimasi: ${Math.round(details.confidence * 100)}%`}
                         >
                           {isHighConfidence ? 'Posisi Baru' : isMediumConfidence ? 'Diperkirakan' : 'Posisi Lama'}
@@ -1511,99 +1604,99 @@ export default function HomePage() {
                 Laporkan bus atau kepadatan
               </summary>
               <div className="crowd-report-content">
-              <p className="mt-0.5 text-[11px] text-slate-500">
-                Pilih satu mode, lalu kirim kepadatan bus. Laporan tidak menggantikan posisi GPS supir.
-              </p>
+                <p className="mt-0.5 text-[11px] text-slate-500">
+                  Pilih satu mode, lalu kirim kepadatan bus. Laporan tidak menggantikan posisi GPS supir.
+                </p>
 
-              <div className="density-chips" role="group" aria-label="Pilih tingkat kepadatan bus">
-                <button
-                  type="button"
-                  className={`density-chip-btn ${crowdOccupancy === 'low' ? 'is-active' : ''}`}
-                  onClick={() => setCrowdOccupancy('low')}
-                  aria-pressed={crowdOccupancy === 'low'}
-                  aria-label="Kepadatan Lega: penumpang sedikit, banyak kursi kosong"
-                >
-                  Lega
-                </button>
-                <button
-                  type="button"
-                  className={`density-chip-btn ${crowdOccupancy === 'medium' ? 'is-active' : ''}`}
-                  onClick={() => setCrowdOccupancy('medium')}
-                  aria-pressed={crowdOccupancy === 'medium'}
-                  aria-label="Kepadatan Sedang: penumpang lumayan, beberapa kursi kosong"
-                >
-                  Sedang
-                </button>
-                <button
-                  type="button"
-                  className={`density-chip-btn ${crowdOccupancy === 'full' ? 'is-active' : ''}`}
-                  onClick={() => setCrowdOccupancy('full')}
-                  aria-pressed={crowdOccupancy === 'full'}
-                  aria-label="Kepadatan Penuh: penumpang penuh dan ada yang berdiri"
-                >
-                  Penuh
-                </button>
-              </div>
-
-              <button
-                type="button"
-                className="crowd-button mt-2 active:translate-y-px"
-                onClick={() => void shareCrowdAtStop()}
-                disabled={
-                  maintenanceMode ||
-                  !operatingStatus.isOpen ||
-                  !crowdReportingEnabled ||
-                  crowdStatus.startsWith('Mengirim') ||
-                  fleet.length === 0
-                }
-              >
-                <MapPin size={15} />
-                {operatingStatus.isOpen
-                  ? 'Bus terlihat di halte ini'
-                  : 'Aktif saat jam operasional bus'}
-              </button>
-              <p className="mt-1 text-[10px] text-slate-500">
-                Bus terlihat di halte ini: kamu sedang berada di halte dan melihat bus lewat atau berhenti.
-              </p>
-
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-500">
-                <label className="flex items-center gap-1">
-                  <span>Nama bus:</span>
-                  <select
-                    value={crowdBusId}
-                    disabled={fleet.length === 0}
-                    onChange={(e) => setCrowdBusId(e.target.value)}
-                    className="border border-slate-300 bg-white px-1 py-0.5 text-[11px]"
+                <div className="density-chips" role="group" aria-label="Pilih tingkat kepadatan bus">
+                  <button
+                    type="button"
+                    className={`density-chip-btn ${crowdOccupancy === 'low' ? 'is-active' : ''}`}
+                    onClick={() => setCrowdOccupancy('low')}
+                    aria-pressed={crowdOccupancy === 'low'}
+                    aria-label="Kepadatan Lega: penumpang sedikit, banyak kursi kosong"
                   >
-                    {fleet.map((bus) => (
-                      <option value={bus.id} key={bus.id}>
-                        {bus.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    Lega
+                  </button>
+                  <button
+                    type="button"
+                    className={`density-chip-btn ${crowdOccupancy === 'medium' ? 'is-active' : ''}`}
+                    onClick={() => setCrowdOccupancy('medium')}
+                    aria-pressed={crowdOccupancy === 'medium'}
+                    aria-label="Kepadatan Sedang: penumpang lumayan, beberapa kursi kosong"
+                  >
+                    Sedang
+                  </button>
+                  <button
+                    type="button"
+                    className={`density-chip-btn ${crowdOccupancy === 'full' ? 'is-active' : ''}`}
+                    onClick={() => setCrowdOccupancy('full')}
+                    aria-pressed={crowdOccupancy === 'full'}
+                    aria-label="Kepadatan Penuh: penumpang penuh dan ada yang berdiri"
+                  >
+                    Penuh
+                  </button>
+                </div>
+
                 <button
                   type="button"
-                  onClick={shareCrowdLocation}
+                  className="crowd-button mt-2 active:translate-y-px"
+                  onClick={() => void shareCrowdAtStop()}
                   disabled={
                     maintenanceMode ||
                     !operatingStatus.isOpen ||
                     !crowdReportingEnabled ||
-                    crowdStatus.startsWith('Membaca') ||
+                    crowdStatus.startsWith('Mengirim') ||
                     fleet.length === 0
                   }
-                  className="font-semibold text-emerald-700 hover:underline"
-                  title="Gunakan hanya jika lokasi kamu sedang berada di dalam bus Linus"
                 >
-                  Saya di dalam bus
+                  <MapPin size={15} />
+                  {operatingStatus.isOpen
+                    ? 'Bus terlihat di halte ini'
+                    : 'Aktif saat jam operasional bus'}
                 </button>
-              </div>
-              <p className="mt-1.5 text-[10px] text-slate-500">
-                Laporan mahasiswa berlaku 3 menit dan hanya membantu perkiraan kepadatan. Ini bukan panggilan bus.
-              </p>
-              <p className="mt-1 text-[10px] text-slate-500">
-                Saya di dalam bus: kamu sedang naik Linus. Nama armada dapat dilihat pada daftar LINUS-01/02/03 atau ditanyakan kepada supir. Pada mode ini, lokasi perangkat dikirim ke server bersama laporan kepadatan.
-              </p>
+                <p className="mt-1 text-[10px] text-slate-500">
+                  Bus terlihat di halte ini: kamu sedang berada di halte dan melihat bus lewat atau berhenti.
+                </p>
+
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-500">
+                  <label className="flex items-center gap-1">
+                    <span>Nama bus:</span>
+                    <select
+                      value={crowdBusId}
+                      disabled={fleet.length === 0}
+                      onChange={(e) => setCrowdBusId(e.target.value)}
+                      className="border border-slate-300 bg-white px-1 py-0.5 text-[11px]"
+                    >
+                      {fleet.map((bus) => (
+                        <option value={bus.id} key={bus.id}>
+                          {bus.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={shareCrowdLocation}
+                    disabled={
+                      maintenanceMode ||
+                      !operatingStatus.isOpen ||
+                      !crowdReportingEnabled ||
+                      crowdStatus.startsWith('Membaca') ||
+                      fleet.length === 0
+                    }
+                    className="font-semibold text-emerald-700 hover:underline"
+                    title="Gunakan hanya jika lokasi kamu sedang berada di dalam bus Linus"
+                  >
+                    Saya di dalam bus
+                  </button>
+                </div>
+                <p className="mt-1.5 text-[10px] text-slate-500">
+                  Laporan mahasiswa berlaku 3 menit dan hanya membantu perkiraan kepadatan. Ini bukan panggilan bus.
+                </p>
+                <p className="mt-1 text-[10px] text-slate-500">
+                  Saya di dalam bus: kamu sedang naik Linus. Nama armada dapat dilihat pada daftar LINUS-01/02/03 atau ditanyakan kepada supir. Pada mode ini, lokasi perangkat dikirim ke server bersama laporan kepadatan.
+                </p>
               </div>
             </details>
 
@@ -1705,13 +1798,13 @@ export default function HomePage() {
 
                 const distMeters = currentLocation
                   ? Math.round(
-                      haversineDistanceKm(
-                        currentLocation.lat,
-                        currentLocation.lng,
-                        stop.lat,
-                        stop.lng
-                      ) * 1000
-                    )
+                    haversineDistanceKm(
+                      currentLocation.lat,
+                      currentLocation.lng,
+                      stop.lat,
+                      stop.lng
+                    ) * 1000
+                  )
                   : null;
 
                 return (
@@ -1759,28 +1852,45 @@ export default function HomePage() {
             </div>
           </section>
 
-          {/* Ekosistem Mahasiswa USU */}
+          {/* Ekosistem Mahasiswa USU & Akses Petugas */}
           <div className="campus-ecosystem-card">
             <div className="ecosystem-heading">
               <span className="font-bold text-xs uppercase tracking-wider text-slate-500">
-                Ekosistem Kampus USU
+                Ekosistem &amp; Petugas LINUSKU
               </span>
             </div>
             <div className="ecosystem-links">
               <a
                 className="ecosystem-link-item active:translate-y-px"
-                href="https://www.kampuskita.my.id/jual-beli"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/jual-beli"
                 aria-label="Buka Marketplace KampusKita"
               >
                 <ShoppingBag size={18} className="text-emerald-700 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <div className="font-bold text-xs text-slate-900">Marketplace KampusKita</div>
-                  <div className="text-[11px] text-slate-500 truncate">Jual-beli & Open PO mahasiswa USU</div>
+                  <div className="text-[11px] text-slate-500 truncate">Jual-beli &amp; Open PO mahasiswa USU</div>
                 </div>
-                <ExternalLink size={13} className="text-slate-400 shrink-0" />
+                <ChevronRight size={14} className="text-slate-400 shrink-0" />
               </a>
+
+              <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+                <a
+                  className="ecosystem-link-item active:translate-y-px justify-center text-center"
+                  href="/linusku/driver"
+                  aria-label="Portal Pramudi / Driver LINUSKU"
+                >
+                  <Bus size={15} className="text-emerald-700 shrink-0" />
+                  <span className="font-bold text-xs text-slate-800">Mode Driver</span>
+                </a>
+                <a
+                  className="ecosystem-link-item active:translate-y-px justify-center text-center"
+                  href="/linusku/admin"
+                  aria-label="Panel Admin LINUSKU"
+                >
+                  <Radio size={15} className="text-emerald-700 shrink-0" />
+                  <span className="font-bold text-xs text-slate-800">Admin Bus</span>
+                </a>
+              </div>
 
               {process.env.NEXT_PUBLIC_LINUSKU_CONTACT_URL?.trim() && (
                 <a
@@ -1800,47 +1910,181 @@ export default function HomePage() {
               )}
             </div>
           </div>
-        </aside>
-      </main>
+        </div>
+      </aside>
 
-      {showInstallBanner && deferredPrompt && (
-        <aside className="pwa-install-banner" aria-label="Pasang Aplikasi LINUSKU">
-          <div className="pwa-install-content">
-            <img
-              src="/linusku/icon.svg"
-              alt="Logo LINUSKU"
-              className="pwa-install-app-icon"
-            />
-            <div className="pwa-install-text">
-              <h4>Pasang Aplikasi LINUSKU</h4>
-              <p>Akses cepat posisi bus USU langsung dari layar HP.</p>
+      <aside className="service-column" aria-label="Informasi layanan LINUSKU">
+        {/* Card 1: Header Brand Card (Stitch linusku/code.html) */}
+        <section className="service-intro-card">
+          <div className="service-intro-heading">
+            <span className="service-intro-icon" aria-hidden="true">
+              <Bus size={25} />
+            </span>
+            <div>
+              <h1>LINUSKU</h1>
+              <p>USU Smart Shuttle</p>
             </div>
           </div>
-          <div className="pwa-install-actions">
-            <button
-              type="button"
-              className="pwa-install-btn"
-              onClick={() => void handleInstallApp()}
-            >
-              Pasang
-            </button>
-            <button
-              type="button"
-              className="pwa-install-dismiss"
-              onClick={dismissInstallBanner}
-              aria-label="Tutup saran pemasangan"
-            >
-              <X size={16} />
-            </button>
-          </div>
-        </aside>
-      )}
+          <p className="service-intro-copy">
+            Pantau bus kampus, rute, dan halte secara real-time di seluruh area Padang Bulan.
+          </p>
+        </section>
 
-      {toastMessage && (
-        <div className="linus-toast" role="status" aria-live="polite">
-          <span>{toastMessage}</span>
+        {/* Card 2: Service Navigation Menu (Stitch linusku/code.html) */}
+        <nav className="service-nav-card" aria-label="Pintasan layanan">
+          <div className="flex flex-col gap-1.5">
+            {[
+              { id: 'map', icon: 'map', label: 'Peta & Bus' },
+              { id: 'routes', icon: 'alt_route', label: 'Rute & Koridor' },
+              { id: 'stops', icon: 'departure_board', label: 'Daftar Halte', badge: `${stops.length} Halte` },
+              { id: 'info', icon: 'info', label: 'Informasi Layanan' },
+            ].map((nav) => {
+              const active = desktopTab === nav.id;
+              return (
+                <button
+                  key={nav.id}
+                  type="button"
+                  onClick={() => setDesktopTab(nav.id as 'map' | 'routes' | 'stops' | 'info')}
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] transition-all text-left ${active
+                    ? 'bg-[#d1ee7c] text-[#161f00] font-bold shadow-sm'
+                    : 'hover:bg-[#e6f8e8] text-[#404943] hover:text-[#003622] font-medium'
+                    }`}
+                >
+                  <span className="material-symbols-outlined text-[20px]">{nav.icon}</span>
+                  <span>{nav.label}</span>
+                  {active && <span className="ml-auto w-2 h-2 rounded-full bg-[#506600]" />}
+                  {!active && nav.badge && (
+                    <span className="ml-auto px-2 py-0.5 rounded-full bg-[#e0f3e3] text-[#003622] text-[10px] font-bold">
+                      {nav.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+
+        {/* Card 3: Jam Operasional Card (Stitch linusku/code.html) */}
+        {/* Card 2: Service Navigation Menu (Stitch linusku/code.html) */}
+        <nav className="service-nav-card" aria-label="Pintasan layanan">
+          <div className="service-section-links">
+            <a href="#peta">
+              <span className="material-symbols-outlined text-[20px]">map</span>
+              <span>Peta &amp; Bus</span>
+              <span className="ml-auto w-2 h-2 rounded-full bg-[#506600]" />
+            </a>
+            <a href="#rute">
+              <span className="material-symbols-outlined text-[20px]">alt_route</span>
+              <span>Rute &amp; Koridor</span>
+            </a>
+            <a href="#halte">
+              <span className="material-symbols-outlined text-[20px]">departure_board</span>
+              <span>Daftar Halte</span>
+              <span className="ml-auto px-2 py-0.5 rounded-full bg-[#e0f3e3] text-[#003622] text-[10px] font-bold">
+                {stops.length} Halte
+              </span>
+            </a>
+            <a href="#informasi-layanan">
+              <span className="material-symbols-outlined text-[20px]">info</span>
+              <span>Informasi Layanan</span>
+            </a>
+          </div>
+        </nav>
+
+        {/* Card 3: Jam Operasional Card (Stitch linusku/code.html) */}
+        <section className="service-schedule-card" id="informasi-layanan" aria-labelledby="service-hours-title">
+          <div className="service-card-heading">
+            <h2 id="service-hours-title"><Clock size={18} aria-hidden="true" />Jam Operasional</h2>
+            <span className={`service-open-state ${operatingStatus.isOpen ? 'is-open' : 'is-closed'}`}>
+              {operatingStatus.isOpen ? 'Aktif Hari Ini' : 'Di luar jam'}
+            </span>
+          </div>
+          <div className="flex flex-col gap-2.5 mt-3">
+            <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#e6f8e8]">
+              <span className="material-symbols-outlined text-[#506600] text-[18px] mt-0.5">schedule</span>
+              <div className="flex flex-col">
+                <span className="text-xs font-bold text-[#003622]">Senin – Jumat</span>
+                <span className="text-[11px] text-[#404943]">
+                  {serviceSettings.openingTime} – {serviceSettings.closingTime} WIB
+                </span>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#e6f8e8]">
+              <span className="material-symbols-outlined text-[#506600] text-[18px] mt-0.5">schedule</span>
+              <div className="flex flex-col">
+                <span className="text-xs font-bold text-[#003622]">Sabtu</span>
+                <span className="text-[11px] text-[#404943]">07.00 – 13.00 WIB</span>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#e6f8e8] opacity-80">
+              <span className="material-symbols-outlined text-[#ba1a1a] text-[18px] mt-0.5">block</span>
+              <div className="flex flex-col">
+                <span className="text-xs font-bold text-[#101f15]">Minggu / Libur Nasional</span>
+                <span className="text-[11px] text-[#ba1a1a] font-semibold">Tidak beroperasi</span>
+              </div>
+            </div>
+          </div>
+          <div className="pt-3 flex items-center justify-between text-[#707972] text-[11px] font-semibold">
+            <span>Interval kedatangan: ± {scheduleSettings.headwayMinutes} menit</span>
+            <span className="font-bold text-[#506600]">Gratis Mahasiswa</span>
+          </div>
+        </section>
+
+        {/* Card 4: Tips LINUSKU (Stitch linusku/code.html) */}
+        <section className="service-tips-card" aria-labelledby="service-tips-title">
+          <div className="flex items-center gap-2 text-[#d1ee7c] mb-1.5">
+            <span className="material-symbols-outlined text-[18px]">electric_bolt</span>
+            <h2 id="service-tips-title">TIPS LINUSKU</h2>
+          </div>
+          <p>
+            Naik dan turunlah hanya di halte yang telah ditentukan. Tunjukkan Kartu Tanda Mahasiswa (KTM) fisik maupun digital bila diminta oleh pramudi.
+          </p>
+        </section>
+      </aside>
+    </main>
+
+      {
+    showInstallBanner && deferredPrompt && (
+      <aside className="pwa-install-banner" aria-label="Pasang Aplikasi LINUSKU">
+        <div className="pwa-install-content">
+          <img
+            src="/linusku/icon.svg"
+            alt="Logo LINUSKU"
+            className="pwa-install-app-icon"
+          />
+          <div className="pwa-install-text">
+            <h4>Pasang Aplikasi LINUSKU</h4>
+            <p>Akses cepat posisi bus USU langsung dari layar HP.</p>
+          </div>
         </div>
-      )}
-    </div>
+        <div className="pwa-install-actions">
+          <button
+            type="button"
+            className="pwa-install-btn"
+            onClick={() => void handleInstallApp()}
+          >
+            Pasang
+          </button>
+          <button
+            type="button"
+            className="pwa-install-dismiss"
+            onClick={dismissInstallBanner}
+            aria-label="Tutup saran pemasangan"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      </aside>
+    )
+  }
+
+  {
+    toastMessage && (
+      <div className="linus-toast" role="status" aria-live="polite">
+        <span>{toastMessage}</span>
+      </div>
+    )
+  }
+    </div >
   );
 }

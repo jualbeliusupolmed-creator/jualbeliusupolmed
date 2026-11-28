@@ -7,7 +7,7 @@ import { catatIdentitasWa } from "@/lib/chatIdentity";
 import { getUserSessionAsync } from "@/lib/auth";
 import { autoPublishMadingInstagram, publishQueuedMadingInstagram, siteOriginFromRequest } from "@/lib/madingInstagram";
 import { getSettings, isAllowedCampus, getCampusProvinceId } from "@/lib/settings";
-import { waitUntil } from "@vercel/functions";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
 import { evaluateModerationRules } from "@/lib/moderationRules";
 import { sendWa } from "@/lib/fonnte";
 

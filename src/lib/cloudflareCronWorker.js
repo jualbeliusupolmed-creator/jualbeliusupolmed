@@ -20,7 +20,7 @@ export function getCloudflareCronRoutes(schedule, scheduledTime) {
       case 2:
         return ["/api/cron/deal-followup"];
       case 3:
-        return ["/api/cron/instagram-menfess"];
+        return ["/api/cron/instagram-menfess", "/api/cron/omnichannel-distribution"];
       default:
         throw new Error(`Unexpected hour for grouped Cloudflare cron schedule: ${scheduledDate.getUTCHours()}`);
     }

@@ -34,7 +34,7 @@ export default function QRButton({ listing }) {
       const png = await QR.toDataURL(productUrl(), {
         width: 480,
         margin: 1,
-        color: { dark: "#4C1D95", light: "#ffffff" },
+        color: { dark: "#003622", light: "#ffffff" },
       });
       setQr(png);
     } catch (e) {
@@ -83,27 +83,27 @@ export default function QRButton({ listing }) {
           aria-modal="true"
         >
           <div
-            className="max-h-[90vh] overflow-auto rounded-2xl bg-white p-4"
+            className="max-h-[90vh] overflow-auto rounded-3xl border border-[#e2f0e6] dark:border-white/10 bg-white dark:bg-[#112218] p-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Poster yang akan diunduh */}
             <div
               ref={ref}
               style={{ width: 300 }}
-              className="rounded-xl border border-gray-100 p-5 text-center"
+              className="rounded-2xl border border-[#e2f0e6] bg-white p-5 text-center"
             >
-              <p className="text-sm font-extrabold tracking-wide text-primary">
+              <p className="text-sm font-extrabold tracking-wide text-[#003622]">
                 Kampus Kita
               </p>
               {listing.listing_code && (
-                <p className="mt-0.5 text-xs font-medium text-slate-500">
+                <p className="mt-0.5 text-xs font-medium text-[#707972]">
                   Kode: {listing.listing_code}
                 </p>
               )}
-              <p className="mt-3 line-clamp-2 text-base font-bold text-gray-900">
+              <p className="mt-3 line-clamp-2 text-base font-bold text-[#101f15]">
                 {listing.title}
               </p>
-              <p className="text-lg font-extrabold text-primary">
+              <p className="text-lg font-extrabold text-[#003622]">
                 {rupiah(listing.price)}
               </p>
               <div className="mt-3 grid place-items-center">

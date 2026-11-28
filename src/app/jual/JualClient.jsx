@@ -449,7 +449,7 @@ export default function JualPage() {
                   <span className="material-symbols-outlined text-[24px]">photo_camera</span>
                 </div>
                 <span className="text-[10px] font-extrabold tracking-wider text-[#003622] uppercase">
-                  CEPAT &amp; TERVERIFIKASI
+                  CEPAT & TERVERIFIKASI
                 </span>
               </div>
             </div>

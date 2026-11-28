@@ -48,19 +48,27 @@ interface LinusMapProps {
 type MapMode = 'city' | 'satellite';
 
 const STORAGE_MAP_MODE_KEY = 'linusku:mapMode';
-const CARTO_API_KEY = process.env.NEXT_PUBLIC_LINUSKU_CARTO_API_KEY?.trim();
-
-const CITY_TILE_URL =
-  process.env.NEXT_PUBLIC_LINUSKU_MAP_TILE_URL?.trim() ||
-  (CARTO_API_KEY
-    ? `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${CARTO_API_KEY}`
-    : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png');
-
-const CITY_DARK_TILE_URL = CARTO_API_KEY
-  ? `https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=${CARTO_API_KEY}`
-  : 'https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png';
-
 const FALLBACK_OSM_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const CARTO_VOYAGER_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+const CARTO_DARK_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png';
+
+function sanitizeCartoTileUrl(rawUrl: string | undefined, fallbackUrl: string): string {
+  const trimmed = rawUrl?.trim();
+  if (!trimmed) return fallbackUrl;
+  // CARTO's basemaps.cartocdn.com CDN returns 403 for invalid ?key= or a 200 "API KEY REQUIRED" watermark without an authorized key.
+  if (trimmed.includes('basemaps.cartocdn.com')) {
+    return FALLBACK_OSM_URL;
+  }
+  return trimmed;
+}
+
+const CITY_TILE_URL = sanitizeCartoTileUrl(
+  process.env.NEXT_PUBLIC_LINUSKU_MAP_TILE_URL || process.env.NEXT_PUBLIC_MAP_TILE_URL,
+  FALLBACK_OSM_URL
+);
+
+const CITY_DARK_TILE_URL = FALLBACK_OSM_URL;
+
 const OSM_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
 const CARTO_ATTRIBUTION =
@@ -69,9 +77,8 @@ const CARTO_ATTRIBUTION =
 const SATELLITE_TILE_URL =
   'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 
-const SATELLITE_LABELS_URL = CARTO_API_KEY
-  ? `https://basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png?key=${CARTO_API_KEY}`
-  : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png';
+const SATELLITE_LABELS_URL =
+  'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png';
 
 const [[SOUTH, WEST], [NORTH, EAST]] = USU_MAP_BOUNDS;
 
@@ -270,21 +277,17 @@ export default function LinusMap({
   };
 
   const configuredTileUrl =
-    mapSettings.tileProvider === 'osm'
-      ? FALLBACK_OSM_URL
-      : mapSettings.tileProvider === 'pmtiles_r2'
-        ? process.env.NEXT_PUBLIC_LINUSKU_MAP_TILE_URL?.trim() || FALLBACK_OSM_URL
-        : CARTO_API_KEY || process.env.NEXT_PUBLIC_LINUSKU_MAP_TILE_URL?.trim()
-          ? isDarkTheme
-            ? CITY_DARK_TILE_URL
-            : CITY_TILE_URL
-          : FALLBACK_OSM_URL;
+    mapSettings.tileProvider === 'pmtiles_r2'
+      ? sanitizeCartoTileUrl(process.env.NEXT_PUBLIC_LINUSKU_MAP_TILE_URL, CITY_TILE_URL)
+      : isDarkTheme
+        ? CITY_DARK_TILE_URL
+        : CITY_TILE_URL;
   const cityTileUrl = useFallbackOsm ? FALLBACK_OSM_URL : configuredTileUrl;
   const cityTileAttribution =
     cityTileUrl === FALLBACK_OSM_URL ? OSM_ATTRIBUTION : CARTO_ATTRIBUTION;
 
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full min-h-[310px]">
       {/* Toggle Mode Kota / Satelit */}
       <div className="map-mode-toggle">
         <button
@@ -294,7 +297,7 @@ export default function LinusMap({
           aria-pressed={mapMode === 'city'}
         >
           <MapIcon className="h-3.5 w-3.5" />
-          Kota
+          CARTO
         </button>
         <button
           type="button"
@@ -315,8 +318,8 @@ export default function LinusMap({
           aria-label="Cari halte terdekat dari lokasi saya"
           title="Cari halte terdekat dari lokasi saya"
         >
-          <Crosshair size={20} aria-hidden="true" />
-          <span>{isLocating ? 'Mencari lokasi…' : 'Lokasi saya'}</span>
+          <Crosshair size={18} aria-hidden="true" />
+          <span>{isLocating ? 'Mencari lokasi…' : 'Halte Terdekat'}</span>
         </button>
       )}
 
@@ -324,8 +327,9 @@ export default function LinusMap({
         center={USU_CENTER}
         zoom={16}
         minZoom={10}
-        maxZoom={18}
+        maxZoom={19}
         scrollWheelZoom={true}
+        style={{ height: '100%', width: '100%', minHeight: '310px' }}
         className="h-full w-full rounded-2xl z-0"
       >
         {mapMode === 'city' ? (
@@ -333,10 +337,11 @@ export default function LinusMap({
             key={`city-${cityTileUrl}`}
             attribution={cityTileAttribution}
             url={cityTileUrl}
-            maxZoom={18}
+            subdomains="abcd"
+            maxZoom={19}
             eventHandlers={{
               tileerror: () => {
-                if (mapSettings.fallbackToOsm && !useFallbackOsm) {
+                if (!useFallbackOsm) {
                   setUseFallbackOsm(true);
                 }
               },
@@ -348,16 +353,15 @@ export default function LinusMap({
               key="satellite-base"
               attribution='Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics'
               url={SATELLITE_TILE_URL}
-              maxZoom={18}
+              maxZoom={19}
             />
-            {CARTO_API_KEY && (
-              <TileLayer
-                key="satellite-labels"
-                attribution={CARTO_ATTRIBUTION}
-                url={SATELLITE_LABELS_URL}
-                maxZoom={18}
-              />
-            )}
+            <TileLayer
+              key="satellite-labels"
+              attribution={CARTO_ATTRIBUTION}
+              url={SATELLITE_LABELS_URL}
+              subdomains="abcd"
+              maxZoom={19}
+            />
           </>
         )}
 
@@ -420,10 +424,10 @@ export default function LinusMap({
           const isSelected = stop.id === selectedStopId;
           const nearestEta = buses.length
             ? Math.min(
-                ...buses.map((b) =>
-                  estimateEtaMinutes(b, stop, routePolyline, etaSettings)
-                )
+              ...buses.map((b) =>
+                estimateEtaMinutes(b, stop, routePolyline, etaSettings)
               )
+            )
             : null;
 
           return (

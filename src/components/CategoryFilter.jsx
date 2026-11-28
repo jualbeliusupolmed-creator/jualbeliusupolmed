@@ -32,13 +32,13 @@ export default function CategoryFilter({ active, onChange, categories }) {
           key={c.slug}
           type="button"
           onClick={() => onChange(c.slug)}
-          className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors active:translate-y-px focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:opacity-50 ${
+          className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-colors active:translate-y-px focus-visible:outline-2 focus-visible:outline-[#003622] disabled:opacity-50 ${
             active === c.slug
-              ? "bg-emerald-800 text-white shadow-xs dark:bg-emerald-700 dark:text-white"
-              : "bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-slate-750"
+              ? "bg-[#003622] text-white shadow-xs dark:bg-[#ceeb7a] dark:text-[#003622]"
+              : "bg-white text-[#404943] hover:bg-[#e6f8e8] hover:text-[#003622] border border-[#e2f0e6] dark:bg-[#112218] dark:text-[#9db8a2] dark:border-white/10 dark:hover:bg-white/5"
           }`}
         >
-          <span className={active === c.slug ? "text-emerald-200" : "text-slate-400 dark:text-slate-400"}>
+          <span className={active === c.slug ? "text-[#ceeb7a] dark:text-[#003622]" : "text-[#707972] dark:text-[#9db8a2]"}>
             {getCategoryIcon(c.slug)}
           </span>
           {c.name}

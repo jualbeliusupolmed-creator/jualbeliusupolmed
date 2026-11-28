@@ -154,18 +154,24 @@ export default function LostFoundPage() {
 
           {/* Right List */}
           <div className="lg:col-span-9 space-y-4">
-            {/* Search */}
-            <div className="relative">
-              <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#707972] text-[20px]">
-                search
-              </span>
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari nama barang, ciri khusus, atau lokasi..."
-                className="w-full pl-11 pr-4 py-3 rounded-full bg-white dark:bg-[#112218] text-sm text-[#101f15] dark:text-white placeholder:text-[#707972] shadow-[0_2px_10px_-2px_rgba(19,78,53,0.06)] focus:outline-none focus:ring-2 focus:ring-[#134e35]"
-              />
+            {/* Search + Sort (Stitch lost_found) */}
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="relative flex-1">
+                <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#707972] text-[20px]">
+                  search
+                </span>
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Cari nama barang, ciri khusus, atau lokasi..."
+                  className="w-full pl-11 pr-4 py-3 rounded-full bg-white dark:bg-[#112218] text-sm text-[#101f15] dark:text-white placeholder:text-[#707972] shadow-[0_2px_10px_-2px_rgba(19,78,53,0.06)] focus:outline-none focus:ring-2 focus:ring-[#134e35]"
+                />
+              </div>
+              <div className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-white dark:bg-[#112218] text-xs font-bold text-[#404943] dark:text-slate-300 shadow-[0_2px_10px_-2px_rgba(19,78,53,0.06)] shrink-0">
+                <span className="text-[#707972] font-medium">Urutkan:</span>
+                <span>Terbaru</span>
+              </div>
             </div>
 
             {filtered.length === 0 ? (

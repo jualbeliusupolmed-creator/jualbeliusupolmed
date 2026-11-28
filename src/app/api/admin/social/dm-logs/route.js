@@ -99,7 +99,7 @@ export async function GET(req) {
   } catch (err) {
     console.error("[api/admin/social/dm-logs] GET Error:", err);
     return NextResponse.json(
-      { error: "Gagal mengambil log DM Instagram.", details: err.message },
+      { error: "Gagal mengambil log DM Instagram." },
       { status: 500 }
     );
   }

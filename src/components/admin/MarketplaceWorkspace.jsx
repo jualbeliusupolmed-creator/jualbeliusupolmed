@@ -30,9 +30,9 @@ const STORE_FILTERS = [
 
 function ActionButton({ busy, onClick, label, icon: Icon, tone = "neutral" }) {
   const colors = {
-    neutral: "border border-slate-200 text-slate-600 hover:bg-slate-50",
+    neutral: "border border-[#e2f0e6] text-[#404943] hover:bg-[#f4faf5]",
     danger: "border border-rose-200 text-rose-700 hover:bg-rose-50",
-    primary: "bg-emerald-800 text-white hover:bg-emerald-900",
+    primary: "bg-[#003622] text-white hover:bg-[#134e35]",
   };
   return <button disabled={busy} onClick={onClick} className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[11px] font-extrabold active:opacity-85 disabled:opacity-50 ${colors[tone]}`}>{busy ? <LoaderCircle className="h-3.5 w-3.5 motion-safe:animate-spin" /> : <Icon className="h-3.5 w-3.5" />}{label}</button>;
 }

@@ -184,11 +184,14 @@ export default function JasaClient() {
           </p>
         </div>
 
-        <form onSubmit={handlePreviewClick} className="mt-6 grid gap-6 lg:grid-cols-3">
-          <div className="space-y-4 lg:col-span-2">
-            {/* Upload */}
-            <div className="card p-4">
-              <label className="label">Foto Barang</label>
+        <form onSubmit={handlePreviewClick} className="mt-6 grid gap-6 lg:grid-cols-12 items-start">
+          {/* Column 1: Upload Foto (3 cols) */}
+          <div className="space-y-4 lg:col-span-4">
+            <div className="rounded-3xl bg-white dark:bg-[#112218] p-5 border border-[#e2f0e6] dark:border-white/10 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="material-symbols-outlined text-[#003622] dark:text-[#ceeb7a] text-[20px]">add_a_photo</span>
+                <label className="text-sm font-extrabold text-[#101f15] dark:text-white">Foto / Portofolio Jasa</label>
+              </div>
               <MediaUploader
                 media={media}
                 setMedia={setMedia}
@@ -196,12 +199,25 @@ export default function JasaClient() {
                 error={fileError}
                 setError={setFileError}
               />
+              <p className="mt-2.5 text-[11px] text-[#707972] dark:text-[#99d3b2]">
+                Unggah contoh hasil kerja, poster jasa, atau portofolio terbaikmu (maks. 5 foto).
+              </p>
             </div>
+          </div>
 
-            <div className="card grid gap-5 p-5 sm:grid-cols-2">
+          {/* Column 2: Form Detail Jasa (5 cols) */}
+          <div className="space-y-4 lg:col-span-5">
+            <div className="rounded-3xl bg-white dark:bg-[#112218] p-5 sm:p-6 border border-[#e2f0e6] dark:border-white/10 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="jasa-category" className="label">Kategori Jasa</label>
-                <select id="jasa-category" className="input focus:ring-4 focus:ring-accent/10 focus:border-accent" value={form.category} onChange={set("category")}>
+                <label htmlFor="jasa-category" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                  Kategori Jasa
+                </label>
+                <select
+                  id="jasa-category"
+                  className="w-full rounded-xl bg-[#f4faf5] dark:bg-[#183022] border border-[#e2f0e6] dark:border-white/10 px-3.5 py-2.5 text-xs font-semibold text-[#101f15] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#003622]"
+                  value={form.category}
+                  onChange={set("category")}
+                >
                   {cats.map((c) => (
                     <option key={c} value={c}>
                       {c}
@@ -210,10 +226,12 @@ export default function JasaClient() {
                 </select>
               </div>
               <div>
-                <label htmlFor="jasa-work-system" className="label">Sistem Kerja</label>
+                <label htmlFor="jasa-work-system" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                  Sistem Kerja
+                </label>
                 <select
                   id="jasa-work-system"
-                  className="input focus:ring-4 focus:ring-accent/10 focus:border-accent"
+                  className="w-full rounded-xl bg-[#f4faf5] dark:bg-[#183022] border border-[#e2f0e6] dark:border-white/10 px-3.5 py-2.5 text-xs font-semibold text-[#101f15] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#003622]"
                   value={areaOption}
                   onChange={handleAreaOptionChange}
                 >
@@ -225,123 +243,136 @@ export default function JasaClient() {
                 </select>
               </div>
               {areaOption === "Lainnya" && (
-                <div className="floating-group mt-5">
+                <div className="sm:col-span-2">
+                  <label htmlFor="form-area" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                    Ketik Manual Sistem Kerja
+                  </label>
                   <input
                     id="form-area"
-                    className="floating-input peer"
+                    className="w-full rounded-xl bg-[#f4faf5] dark:bg-[#183022] border border-[#e2f0e6] dark:border-white/10 px-3.5 py-2.5 text-xs text-[#101f15] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#003622]"
                     value={form.area}
                     onChange={set("area")}
-                    placeholder=" "
+                    placeholder="Contoh: COD Fakultas Teknik / Online"
                     required
                   />
-                  <label htmlFor="form-area" className="floating-label">Ketik Manual Sistem Kerja</label>
                 </div>
               )}
 
-              {/* Floating Input Groups */}
-              <div className="sm:col-span-2 floating-group">
+              <div className="sm:col-span-2">
+                <label htmlFor="form-title" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                  Nama / Judul Jasa
+                </label>
                 <input
                   id="form-title"
-                  className="floating-input peer"
+                  className="w-full rounded-xl bg-[#f4faf5] dark:bg-[#183022] border border-[#e2f0e6] dark:border-white/10 px-3.5 py-2.5 text-xs text-[#101f15] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#003622]"
                   value={form.title}
                   onChange={set("title")}
-                  placeholder=" "
+                  placeholder="Contoh: Jasa Desain Poster & Feed IG Organisasi"
                   required
                 />
-                <label htmlFor="form-title" className="floating-label">Nama / Judul Barang</label>
               </div>
 
-              <div className="sm:col-span-2 floating-group">
+              <div className="sm:col-span-2">
+                <label htmlFor="form-description" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                  Deskripsi Lengkap (cakupan layanan, revisi, estimasi selesai)
+                </label>
                 <textarea
                   id="form-description"
-                  className="floating-input peer min-h-24"
+                  className="w-full rounded-xl bg-[#f4faf5] dark:bg-[#183022] border border-[#e2f0e6] dark:border-white/10 px-3.5 py-2.5 text-xs text-[#101f15] dark:text-white min-h-28 focus:outline-none focus:ring-2 focus:ring-[#003622]"
                   value={form.description}
                   onChange={set("description")}
-                  placeholder=" "
+                  placeholder="Jelaskan detail layanan yang kamu berikan..."
                 />
-                <label htmlFor="form-description" className="floating-label">Deskripsi Lengkap (kondisi, minus, dll)</label>
               </div>
 
-              <div className="floating-group">
+              <div>
+                <label htmlFor="form-price" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                  Mulai dari Harga (Rp)
+                </label>
                 <input
                   id="form-price"
                   type="text"
-                  className="floating-input peer"
+                  className="w-full rounded-xl bg-[#f4faf5] dark:bg-[#183022] border border-[#e2f0e6] dark:border-white/10 px-3.5 py-2.5 text-xs font-bold text-[#003622] dark:text-[#ceeb7a] focus:outline-none focus:ring-2 focus:ring-[#003622]"
                   value={form.price ? Number(form.price).toLocaleString("id-ID") : ""}
                   onChange={(e) => {
                     const cleaned = e.target.value.replace(/\D/g, "");
                     setForm((f) => ({ ...f, price: cleaned }));
                   }}
-                  placeholder=" "
+                  placeholder="25.000"
                   required
                 />
-                <label htmlFor="form-price" className="floating-label">Mulai dari Harga (Rp)</label>
               </div>
 
-              <div className="floating-group">
+              <div>
+                <label htmlFor="form-seller-name" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                  Nama Penyedia Jasa
+                </label>
                 <input
                   id="form-seller-name"
-                  className="floating-input peer"
+                  className="w-full rounded-xl bg-[#f4faf5] dark:bg-[#183022] border border-[#e2f0e6] dark:border-white/10 px-3.5 py-2.5 text-xs text-[#101f15] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#003622]"
                   value={form.seller_name}
                   onChange={set("seller_name")}
-                  placeholder=" "
+                  placeholder="Nama lengkap / panggilan"
                   required
                 />
-                <label htmlFor="form-seller-name" className="floating-label">Nama Penjual</label>
               </div>
 
-              <div className="floating-group">
+              <div className="sm:col-span-2">
+                <label htmlFor="form-seller-wa" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                  Nomor WhatsApp Aktif
+                </label>
                 <input
                   id="form-seller-wa"
-                  className="floating-input peer"
+                  className="w-full rounded-xl bg-[#f4faf5] dark:bg-[#183022] border border-[#e2f0e6] dark:border-white/10 px-3.5 py-2.5 text-xs text-[#101f15] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#003622]"
                   value={form.seller_wa}
                   onChange={set("seller_wa")}
-                  placeholder=" "
+                  placeholder="08xxxxxxxxxx"
                   required
                 />
-                <label htmlFor="form-seller-wa" className="floating-label">Nomor WhatsApp</label>
               </div>
             </div>
-
-
           </div>
 
-          {/* Summary */}
-          <div className="space-y-4">
-            <div className="card p-4">
-              <h3 className="font-bold dark:text-white">Ringkasan</h3>
-              <dl className="mt-3 space-y-2 text-sm">
+          {/* Column 3: Ringkasan & Tips (3 cols) */}
+          <div className="space-y-4 lg:col-span-3">
+            <div className="rounded-3xl bg-white dark:bg-[#112218] p-5 border border-[#e2f0e6] dark:border-white/10 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]">
+              <h3 className="text-sm font-extrabold text-[#003622] dark:text-white">Ringkasan Tayang</h3>
+              <dl className="mt-3 space-y-2 text-xs">
                 <div className="flex justify-between">
-                  <dt className="text-gray-500 dark:text-slate-400">Tipe</dt>
-                  <dd className="font-medium capitalize dark:text-white">{form.type}</dd>
+                  <dt className="text-[#707972] dark:text-[#99d3b2]">Tipe Listing</dt>
+                  <dd className="font-bold capitalize text-[#101f15] dark:text-white">{form.type}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-gray-500 dark:text-slate-400">Metode</dt>
-                  <dd className="font-medium capitalize dark:text-white">{paymentMethod}</dd>
+                  <dt className="text-[#707972] dark:text-[#99d3b2]">Metode</dt>
+                  <dd className="font-bold capitalize text-[#101f15] dark:text-white">{paymentMethod}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-gray-500 dark:text-slate-400">Biaya tayang</dt>
-                  <dd className="font-medium dark:text-white">{rupiah(fee)}</dd>
+                  <dt className="text-[#707972] dark:text-[#99d3b2]">Biaya tayang</dt>
+                  <dd className="font-bold text-[#101f15] dark:text-white">{rupiah(fee)}</dd>
                 </div>
-                <div className="my-2 border-t dark:border-slate-800" />
-                <div className="flex justify-between text-base">
-                  <dt className="font-semibold dark:text-white">Total bayar</dt>
-                  <dd className="font-extrabold text-primary dark:text-white">{rupiah(fee)}</dd>
+                <div className="my-2 border-t border-[#e2f0e6] dark:border-white/10" />
+                <div className="flex justify-between text-sm">
+                  <dt className="font-bold text-[#101f15] dark:text-white">Total bayar</dt>
+                  <dd className="font-extrabold text-[#003622] dark:text-[#ceeb7a]">{rupiah(fee)}</dd>
                 </div>
               </dl>
-              <button type="submit" disabled={busy || !!fileError} className="rounded-full bg-[#003622] hover:bg-[#134e35] text-white font-extrabold text-sm py-3 px-5 mt-4 w-full transition-colors disabled:opacity-50">
-                Preview Barang
+              <button
+                type="submit"
+                disabled={busy || !!fileError}
+                className="rounded-full bg-[#003622] hover:bg-[#134e35] text-white font-extrabold text-xs py-3 px-5 mt-4 w-full transition-colors disabled:opacity-50 shadow-sm"
+              >
+                Preview Jasa
               </button>
-              {msg && <p className="mt-3 text-sm text-rose-600">{msg}</p>}
+              {msg && <p className="mt-3 text-xs text-rose-600">{msg}</p>}
             </div>
 
-            <div className="rounded-3xl p-5 text-sm text-[#134e35] bg-[#e6f8e8] dark:bg-[#134e35]/30 dark:text-[#ceeb7a] border border-[#c8ecd0] dark:border-[#134e35]/50">
+            <div className="rounded-3xl p-5 text-xs text-[#134e35] bg-[#e6f8e8] dark:bg-[#134e35]/30 dark:text-[#ceeb7a] border border-[#c8ecd0] dark:border-[#134e35]/50">
               <p className="font-extrabold flex items-center gap-1.5">
-                <span>GRATIS 7 Hari (Khusus Postingan Pertama)</span>
+                <span className="material-symbols-outlined text-[16px]">verified</span>
+                <span>GRATIS 7 Hari (Postingan Pertama)</span>
               </p>
               <p className="mt-1.5 leading-relaxed text-[#404943] dark:text-[#9db8a2]">
                 Jika ini adalah tawaran jasa pertamamu, penayangan 100% GRATIS untuk 7 hari pertama.
-                Untuk tawaran jasa kedua dan seterusnya, atau jika masa aktif habis, biayanya hanya <strong>Rp 10.000/bulan</strong>.
               </p>
             </div>
           </div>

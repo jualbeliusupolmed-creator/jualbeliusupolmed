@@ -46,7 +46,8 @@ export async function GET(request) {
 
     return NextResponse.json({ error: "Invalid action" }, { status: 400 });
   } catch (err) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    console.error("[/api/admin/broadcast-grup] Error:", err);
+    return NextResponse.json({ error: "Gagal memproses broadcast grup." }, { status: 500 });
   }
 }
 
@@ -80,6 +81,7 @@ export async function POST(request) {
     const data = await res.json().catch(() => ({}));
     return NextResponse.json(data, { status: res.status });
   } catch (err) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    console.error("[/api/admin/broadcast-grup] Error:", err);
+    return NextResponse.json({ error: "Gagal memproses broadcast grup." }, { status: 500 });
   }
 }

@@ -19,6 +19,7 @@ describe("Cloudflare scheduled jobs", () => {
     ]);
     expect(getCloudflareCronRoutes("0 1,2,3 * * *", Date.UTC(2026, 10, 25, 3))).toEqual([
       "/api/cron/instagram-menfess",
+      "/api/cron/omnichannel-distribution",
     ]);
     expect(() => getCloudflareCronRoutes("0 4 * * *")).toThrow(
       "Unknown Cloudflare cron schedule"

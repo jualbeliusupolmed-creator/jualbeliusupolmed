@@ -10,6 +10,7 @@ export default function OrganisasiClient({ initialOrganisasi = [] }) {
   const [organisasi, setOrganisasi] = useState(initialOrganisasi);
   const [loading, setLoading] = useState(initialOrganisasi.length === 0);
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedFaculty, setSelectedFaculty] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
@@ -35,201 +36,283 @@ export default function OrganisasiClient({ initialOrganisasi = [] }) {
   }, [selectedCategory, searchQuery]);
 
   return (
-    <div className="min-h-screen bg-[#f5f5f7] dark:bg-[#0b0b0f] pb-[calc(6.5rem+env(safe-area-inset-bottom))] font-sans selection:bg-primary/20">
-      {/* HEADER SECTION */}
-      <div className="bg-white/80 dark:bg-[#1c1c1e]/80 backdrop-blur-xl border-b border-black/[0.06] dark:border-white/[0.08] py-8 sm:py-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-0.5 text-xs font-bold text-primary border border-primary/20">
-                <Icon.Landmark className="h-4 w-4" /><span>Ekosistem Komunitas Mahasiswa</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
-                Direktori UKM & Organisasi Kampus
-              </h1>
-              <p className="text-xs sm:text-sm text-gray-500 dark:text-slate-400 max-w-2xl">
-                Temukan dan ikuti kegiatan BEM, HIMA, lembaga, dan Unit Kegiatan Mahasiswa dari berbagai perguruan tinggi.
-              </p>
-            </div>
-
-            <Link
-              href="/organisasi/daftar"
-              className="btn-primary py-2.5 px-4 text-xs font-bold shadow-lg shadow-primary/20 flex items-center justify-center gap-2 shrink-0 self-start md:self-auto"
-            >
-              <span>+ Daftarkan Akun Organisasi</span>
-            </Link>
-          </div>
-
-          {/* SEARCH & FILTERS */}
-          <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3">
-            {/* Search Input */}
-            <div className="relative flex-1">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label="Cari organisasi, kampus, atau fakultas"
-                placeholder="Cari organisasi, kampus, atau fakultas..."
-                className="input py-2.5 pl-9 pr-4 text-xs shadow-sm bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-800"
-              />
-              <Icon.Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-            </div>
-          </div>
-
-          {/* CATEGORIES PILLS */}
-          <div className="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            <button
-              onClick={() => setSelectedCategory("all")}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border ${selectedCategory === "all"
-                ? "bg-primary text-white border-primary shadow-sm"
-                : "bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-50"
-                }`}
-            >
-              Semua Kategori
-            </button>
-            {UKM_CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border flex items-center gap-1.5 ${selectedCategory === cat.id
-                  ? "bg-primary text-white border-primary shadow-sm"
-                  : "bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-50"
-                  }`}
-              >
-                <span>{cat.icon}</span>
-                <span>{cat.label.replace(/^[^\w]+/, "").trim()}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* DIRECTORY GRID CONTENT */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 animate-pulse">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="h-56 rounded-3xl bg-gray-200/70 dark:bg-slate-800/60" />
-            ))}
-          </div>
-        ) : organisasi.length === 0 ? (
-          <div className="card p-12 text-center max-w-md mx-auto space-y-4">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-3xl text-primary">
-              <Icon.Landmark className="h-8 w-8" />
+    <div className="min-h-screen bg-[#f4faf5] lg:bg-[#ecfeee] dark:bg-[#0a1710] pb-28 lg:pb-16 font-sans text-[#101f15] dark:text-[#ecfeee]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+        {/* HEADER SECTION (Exact Stitch komunitas_ukm/code.html) */}
+        <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-[#134e35] flex items-center justify-center text-[#ceeb7a] shadow-sm flex-shrink-0">
+              <span className="material-symbols-outlined text-[30px]">groups</span>
             </div>
             <div>
-              <h3 className="text-base font-bold text-gray-900 dark:text-white">
-                Organisasi Tidak Ditemukan
-              </h3>
-              <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
-                Belum ada organisasi yang cocok dengan saringan atau kata kunci pencarian.
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#003622] dark:text-white tracking-tight">
+                Komunitas &amp; UKM
+              </h1>
+              <p className="text-xs sm:text-sm text-[#404943] dark:text-[#99d3b2] mt-0.5 max-w-xl">
+                Jelajahi Unit Kegiatan Mahasiswa, himpunan, BEM, dan organisasi resmi di lingkungan kampus.
               </p>
             </div>
-            <Link href="/organisasi/daftar" className="btn-primary inline-flex text-xs py-2 px-4">
-              <span>+ Daftarkan Organisasimu Sekarang</span>
+          </div>
+
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <Link
+              href="/organisasi/daftar"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#003622] hover:bg-[#134e35] text-white text-xs font-extrabold transition-all shadow-sm active:scale-95"
+            >
+              <span className="material-symbols-outlined text-[18px]">add</span>
+              <span>Daftarkan Komunitas</span>
+            </Link>
+            <Link
+              href="/oprec"
+              className="inline-flex items-center gap-1.5 px-4 py-3 rounded-full bg-white dark:bg-[#112218] border border-[#e2f0e6] dark:border-white/10 text-[#003622] dark:text-[#ceeb7a] text-xs font-bold hover:bg-[#e6f8e8] transition-all"
+            >
+              <span>Portal Oprec</span>
             </Link>
           </div>
+        </section>
+
+        {/* CATEGORIES PILLS */}
+        <section className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button
+            type="button"
+            onClick={() => setSelectedCategory("all")}
+            className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all shrink-0 ${selectedCategory === "all"
+              ? "bg-[#003622] text-white shadow-sm"
+              : "bg-white dark:bg-[#112218] text-[#404943] dark:text-[#99d3b2] hover:bg-[#e6f8e8]"
+              }`}
+          >
+            Semua
+          </button>
+          {UKM_CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setSelectedCategory(cat.id)}
+              className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all shrink-0 flex items-center gap-1.5 ${selectedCategory === cat.id
+                ? "bg-[#003622] text-white shadow-sm"
+                : "bg-white dark:bg-[#112218] text-[#404943] dark:text-[#99d3b2] hover:bg-[#e6f8e8]"
+                }`}
+            >
+              <span>{cat.label.replace(/^[^\w]+/, "").trim()}</span>
+            </button>
+          ))}
+        </section>
+
+        {/* SEARCH BAR & FACULTY DROPDOWN (Stitch komunitas_ukm) */}
+        <section className="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div className="md:col-span-9 relative">
+            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#707972] text-[20px]">
+              search
+            </span>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Cari organisasi, kampus, atau fakultas"
+              placeholder='Cari UKM atau komunitas (mis. "Paduan Suara", "HMIF", "Robotika")...'
+              className="w-full pl-11 pr-4 py-3 bg-white dark:bg-[#112218] text-[#101f15] dark:text-white text-xs sm:text-sm rounded-full outline-none transition-all placeholder:text-[#707972] shadow-sm focus:ring-2 focus:ring-[#003622]/20"
+            />
+          </div>
+          <div className="md:col-span-3 relative flex items-center">
+            <select
+              value={selectedFaculty}
+              onChange={(e) => setSelectedFaculty(e.target.value)}
+              aria-label="Filter Fakultas"
+              className="w-full appearance-none pl-4 pr-10 py-3 rounded-full bg-white dark:bg-[#112218] text-[#101f15] dark:text-white text-xs sm:text-sm font-semibold shadow-sm outline-none focus:ring-2 focus:ring-[#003622]/20 cursor-pointer"
+            >
+              <option value="">Semua Fakultas</option>
+              <option value="Fasilkom-TI">Fasilkom-TI</option>
+              <option value="Fakultas Teknik">Fakultas Teknik</option>
+              <option value="Ekonomi & Bisnis">Ekonomi &amp; Bisnis</option>
+              <option value="Kedokteran">Kedokteran</option>
+              <option value="FISIP">FISIP</option>
+              <option value="Ilmu Budaya">Ilmu Budaya</option>
+              <option value="Hukum">Hukum</option>
+            </select>
+            <span className="material-symbols-outlined absolute right-4 text-[#707972] text-[20px] pointer-events-none">
+              expand_more
+            </span>
+          </div>
+        </section>
+
+        {/* DIRECTORY GRID CONTENT (3-Col Cards matching Stitch komunitas_ukm) */}
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 animate-pulse">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="h-72 rounded-2xl bg-white/70 dark:bg-[#112218]" />
+            ))}
+          </div>
+        ) : organisasi.filter((o) => !selectedFaculty || (o.faculty || "").toLowerCase().includes(selectedFaculty.toLowerCase())).length === 0 ? (
+          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="sm:col-span-2 bg-white dark:bg-[#112218] rounded-2xl p-10 text-center flex flex-col items-center justify-center space-y-4 shadow-sm">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#e6f8e8] text-[#003622]">
+                <span className="material-symbols-outlined text-[32px]">groups</span>
+              </div>
+              <div>
+                <h3 className="text-base font-extrabold text-[#101f15] dark:text-white">
+                  Organisasi Tidak Ditemukan
+                </h3>
+                <p className="mt-1 text-xs text-[#404943] dark:text-[#99d3b2] max-w-sm">
+                  Belum ada organisasi terdaftar yang cocok dengan saringan atau kata kunci pencarian saat ini.
+                </p>
+              </div>
+              <Link
+                href="/organisasi/daftar"
+                className="inline-flex items-center gap-2 rounded-full bg-[#003622] text-white text-xs font-extrabold py-2.5 px-5"
+              >
+                <span>+ Daftarkan Organisasimu Sekarang</span>
+              </Link>
+            </div>
+
+            <article className="bg-[#ceeb7a]/65 dark:bg-[#134e35] rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden group">
+              <div className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-[#ceeb7a]/60 pointer-events-none" />
+              <div className="relative z-10">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-[#003622] text-[#003622] dark:text-[#ceeb7a] text-[10px] font-bold mb-4">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#506600] animate-ping" />
+                  <span>Informasi Terkini</span>
+                </div>
+                <h3 className="text-xl font-extrabold text-[#003622] dark:text-white mb-2">
+                  Open Recruitment UKM &amp; Komunitas
+                </h3>
+                <p className="text-[13px] text-[#404943] dark:text-[#e6f8e8] leading-relaxed">
+                  Lihat daftar UKM dan organisasi mahasiswa yang sedang membuka pendaftaran anggota baru untuk semester ini.
+                </p>
+              </div>
+              <div className="relative z-10 pt-4">
+                <Link
+                  href="/oprec"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#003622] text-white text-xs font-bold hover:bg-[#134e35] transition-all shadow-sm"
+                >
+                  <span>Lihat Sekarang</span>
+                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                </Link>
+              </div>
+            </article>
+          </section>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {organisasi.map((org) => {
+          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {organisasi
+              .filter((o) => !selectedFaculty || (o.faculty || "").toLowerCase().includes(selectedFaculty.toLowerCase()))
+              .map((org) => {
               const catObj = UKM_CATEGORIES.find((c) => c.id === org.ukm_category);
+              const catLabel = catObj ? catObj.label.replace(/^[^\w]+/, "").trim() : "Organisasi";
               const igClean = org.ukm_instagram?.replace(/^@/, "");
 
               return (
-                <div
+                <article
                   key={org.id}
-                  className="card p-5 flex flex-col justify-between border border-black/[0.04] dark:border-white/[0.06] hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 group"
+                  className="bg-white dark:bg-[#112218] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
                 >
-                  <div className="space-y-3">
-                    {/* Top Row: Logo, Badges */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-gray-50 dark:bg-slate-800 shadow-sm">
-                        {org.photo_url ? (
-                          <Image
-                            src={org.photo_url}
-                            alt={org.ukm_name}
-                            fill
-                            className="object-cover group-hover:scale-105 transition-transform"
-                            sizes="56px"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center text-2xl">
-                            <Icon.Landmark className="h-7 w-7" />
-                          </div>
-                        )}
-                      </div>
+                  <div>
+                    {/* Top Cover Banner with Bottom-Right Lime Category Pill */}
+                    <div className="h-44 w-full bg-gradient-to-br from-[#003622] via-[#134e35] to-[#1b6345] relative overflow-hidden flex items-center justify-center">
+                      {org.photo_url ? (
+                        <Image
+                          src={org.photo_url}
+                          alt={org.ukm_name}
+                          fill
+                          className="object-cover group-hover:scale-105 transition-transform duration-300"
+                          sizes="(max-width: 768px) 100vw, 33vw"
+                        />
+                      ) : (
+                        <span className="material-symbols-outlined text-[60px] text-white/25 group-hover:scale-110 transition-transform">
+                          groups
+                        </span>
+                      )}
 
-                      <div className="flex flex-col items-end gap-1">
-                        {/* Lencana ini dulu menempel di SEMUA kartu tanpa membaca
-                            ukm_verified — termasuk enam contoh etalase yang tak
-                            pernah mendaftar. Sekarang ia menyatakan sesuatu. */}
+                      <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                        <span className="px-2.5 py-0.5 rounded-full bg-black/45 backdrop-blur-xs text-white text-[10px] font-bold">
+                          {org.campus}
+                        </span>
                         {org.is_demo ? (
                           <span
                             title="Belum mendaftar — ditampilkan sebagai contoh direktori"
-                            className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-500 dark:bg-slate-800 dark:text-slate-400 border border-gray-200 dark:border-slate-700"
+                            className="px-2.5 py-0.5 rounded-full bg-white/90 text-[#101f15] text-[10px] font-bold"
                           >
                             Contoh
                           </span>
                         ) : org.ukm_verified ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold">
                             Resmi
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-700 dark:bg-sky-950/50 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
+                          <span className="px-2.5 py-0.5 rounded-full bg-white/90 text-[#003622] text-[10px] font-bold">
                             Terdaftar
                           </span>
                         )}
-                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary dark:text-emerald-400">
-                          {org.campus}
-                        </span>
                       </div>
+
+                      <span className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-[#ceeb7a] text-[#161f00] text-[10px] font-extrabold shadow-sm">
+                        {catLabel}
+                      </span>
                     </div>
 
-                    {/* Org Name & Faculty */}
-                    <div>
-                      <h2 className="text-base font-bold text-gray-900 dark:text-white group-hover:text-primary transition-colors leading-tight">
+                    <div className="p-5">
+                      <h2 className="text-[16px] font-bold text-[#003622] dark:text-white mb-1 group-hover:text-[#506600] transition-colors">
                         {org.ukm_name}
                       </h2>
-                      <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
-                        {(() => { const CategoryIcon = Icon[catObj?.icon] || Icon.Box; return <CategoryIcon className="h-4 w-4" />; })()}
-                        <span>{org.faculty || "Tingkat Universitas"}</span>
+                      <p className="text-[11px] font-semibold text-[#707972] dark:text-[#99d3b2] mb-2">
+                        {org.faculty || "Tingkat Universitas"}
+                      </p>
+                      <p className="text-[13px] text-[#404943] dark:text-[#e6f8e8] line-clamp-2 leading-relaxed">
+                        {org.bio || "Organisasi mahasiswa di lingkungan kampus."}
                       </p>
                     </div>
-
-                    {/* Bio / Description */}
-                    <p className="text-xs text-gray-600 dark:text-slate-300 line-clamp-3 leading-relaxed">
-                      {org.bio || "Organisasi mahasiswa di lingkungan kampus."}
-                    </p>
                   </div>
 
-                  {/* Actions Bottom Bar */}
-                  <div className="mt-4 pt-3.5 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                  <div className="px-5 pb-5 pt-1 flex items-center justify-between gap-2">
                     {igClean ? (
                       <a
                         href={`https://instagram.com/${igClean}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs font-semibold text-gray-700 dark:text-slate-200 hover:text-primary flex items-center gap-1.5 py-1 px-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
+                        className="text-xs font-semibold text-[#404943] dark:text-[#99d3b2] hover:text-[#003622] flex items-center gap-1"
                       >
-                        <Icon.Instagram className="h-4 w-4" />
+                        <Icon.Instagram className="h-3.5 w-3.5" />
                         <span>@{igClean}</span>
                       </a>
                     ) : (
-                      <span className="text-[11px] text-gray-400">Official Partner</span>
+                      <span className="text-[11px] text-[#707972]">Komunitas Kampus</span>
                     )}
 
                     <Link
-                      href={`/mading?tab=organisasi`}
-                      className="btn-outline text-[11px] py-1 px-3 rounded-xl flex items-center gap-1 font-semibold"
+                      href="/mading?tab=organisasi"
+                      className="inline-flex items-center gap-1.5 text-[13px] text-[#003622] dark:text-[#ceeb7a] font-bold group-hover:gap-2 transition-all"
                     >
-                      <span>Lihat Postingan</span>
-                      <span>→</span>
+                      <span>Lihat Profil</span>
+                      <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
                     </Link>
                   </div>
-                </div>
+                </article>
               );
             })}
-          </div>
+
+            {/* Highlight / Promo Card: Open Recruitment (Exact Stitch komunitas_ukm) */}
+            <article className="bg-[#ceeb7a]/65 dark:bg-[#134e35] rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden group">
+              <div className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-[#ceeb7a]/60 pointer-events-none" />
+              <div className="relative z-10">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-[#003622] text-[#003622] dark:text-[#ceeb7a] text-[10px] font-bold mb-4">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#506600] animate-ping" />
+                  <span>Informasi Terkini</span>
+                </div>
+                <h3 className="text-xl font-extrabold text-[#003622] dark:text-white mb-2">
+                  Open Recruitment UKM &amp; Komunitas
+                </h3>
+                <p className="text-[13px] text-[#404943] dark:text-[#e6f8e8] leading-relaxed">
+                  Lihat daftar UKM dan organisasi mahasiswa yang sedang membuka pendaftaran anggota baru untuk semester ini.
+                </p>
+              </div>
+              <div className="relative z-10 pt-4">
+                <Link
+                  href="/oprec"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#003622] text-white text-xs font-bold hover:bg-[#134e35] transition-all shadow-sm"
+                >
+                  <span>Lihat Sekarang</span>
+                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                </Link>
+              </div>
+            </article>
+          </section>
         )}
       </div>
     </div>

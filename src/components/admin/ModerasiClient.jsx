@@ -37,12 +37,12 @@ export default function ModerasiClient({
 
   if (total === 0) {
     return (
-      <div className="rounded-3xl border border-slate-200/80 bg-white p-12 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">
-        <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center text-3xl mb-3">
+      <div className="rounded-3xl border border-[#e2f0e6] bg-white p-12 text-center shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] dark:border-white/10 dark:bg-[#112218]">
+        <div className="w-16 h-16 rounded-full bg-[#e6f8e8] dark:bg-[#134e35]/40 text-[#003622] dark:text-[#ceeb7a] mx-auto flex items-center justify-center text-3xl mb-3">
           <Icon.Check className="h-8 w-8" />
         </div>
-        <h3 className="text-lg font-black text-slate-900 dark:text-white">Semua Bersih &amp; Terkendali!</h3>
-        <p className="mt-1 text-xs text-slate-400 dark:text-slate-500 max-w-sm mx-auto">
+        <h3 className="text-lg font-extrabold text-[#101f15] dark:text-[#ecfeee]">Semua Bersih &amp; Terkendali!</h3>
+        <p className="mt-1 text-xs text-[#707972] dark:text-[#9db8a2] max-w-sm mx-auto">
           Tidak ada iklan, laporan, atau permintaan profil yang perlu dimoderasi saat ini.
         </p>
       </div>
@@ -51,33 +51,33 @@ export default function ModerasiClient({
 
   const tabs = [
     { id: "all", label: "Semua", count: total },
-    { id: "listings", label: "Iklan Pending", count: pendingListings.length, icon: "BOX" },
-    { id: "reports", label: "Laporan", count: openReports.length, icon: "AlertCircle", badgeColor: "bg-rose-500 text-white" },
-    { id: "profiles", label: "Ubah Profil", count: pendingProfiles.length, icon: "USR" },
-    { id: "fee_offers", label: "Tawaran Biaya", count: pendingFeeOffers.length, icon: "CreditCard" },
-    { id: "fees", label: "Komisi Terjual", count: pendingFees.length, icon: "PAY" },
+    { id: "listings", label: "Iklan Pending", count: pendingListings.length, icon: "inventory_2" },
+    { id: "reports", label: "Laporan", count: openReports.length, icon: "error", badgeColor: "bg-rose-500 text-white" },
+    { id: "profiles", label: "Ubah Profil", count: pendingProfiles.length, icon: "person" },
+    { id: "fee_offers", label: "Tawaran Biaya", count: pendingFeeOffers.length, icon: "credit_card" },
+    { id: "fees", label: "Komisi Terjual", count: pendingFees.length, icon: "payments" },
   ].filter((t) => t.id === "all" || t.count > 0);
 
   return (
     <div className="space-y-6 font-sans">
       {/* FILTER PILLS */}
-      <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900/90 p-1.5 rounded-2xl overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border border-slate-200/80 dark:border-slate-800 w-full max-w-full min-w-0">
+      <div className="flex items-center gap-1.5 bg-[#e6f8e8] dark:bg-[#112218] p-1.5 rounded-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border border-[#e2f0e6] dark:border-white/10 w-full max-w-full min-w-0">
         {tabs.map((t) => {
           const isActive = activeTab === t.id;
           return (
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 whitespace-nowrap active:scale-95 ${
+              className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 whitespace-nowrap active:scale-95 ${
                 isActive
-                  ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs font-extrabold"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  ? "bg-[#003622] text-white shadow-xs font-extrabold"
+                  : "text-[#404943] dark:text-[#9db8a2] hover:text-[#101f15] dark:hover:text-white"
               }`}
             >
-              {t.icon && <span>{t.icon}</span>}
+              {t.icon && <span className="material-symbols-outlined text-[15px]">{t.icon}</span>}
               <span>{t.label}</span>
               <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                t.badgeColor || (isActive ? "bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200" : "bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400")
+                t.badgeColor || (isActive ? "bg-[#ceeb7a] text-[#003622]" : "bg-white/80 dark:bg-white/10 text-[#404943] dark:text-[#9db8a2]")
               }`}>
                 {t.count}
               </span>

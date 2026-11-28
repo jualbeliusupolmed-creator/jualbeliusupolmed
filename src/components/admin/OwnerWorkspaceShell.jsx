@@ -161,69 +161,246 @@ export default function OwnerWorkspaceShell({ actor, scopeFilter, children }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#f4faf5] text-[#101f15]">
-      <aside className={`fixed inset-y-0 left-0 z-40 hidden flex-col bg-[#0a2e1f] text-white lg:flex ${collapsed ? "w-[84px]" : "w-[268px]"}`}>
-        <div className={`flex h-[76px] items-center border-b border-white/10 ${collapsed ? "justify-center px-3" : "gap-3 px-5"}`}>
-          <Link href="/admin/overview" aria-label="Kampus Kita workspace" className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#134e35] text-[#ceeb7a] shadow-lg">
-            <span className="text-sm font-black tracking-tight">KK</span>
+    <div className="min-h-screen bg-[#f4f7f5] text-slate-800 flex flex-col">
+      {/* BEGIN: MainHeader (Exact Stitch dashboard_admin_desktop h-16 topbar) */}
+      <header className="h-16 bg-white border-b border-slate-200/80 sticky top-0 z-40 px-4 sm:px-5 flex items-center justify-between shadow-xs gap-3">
+        {/* Left: Brand logo & platform title (or mobile hamburger + current title) */}
+        <div className="flex items-center gap-3 lg:w-64 shrink-0">
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            className="grid h-9 w-9 place-items-center rounded-xl text-slate-700 hover:bg-slate-100 lg:hidden"
+            aria-label="Buka navigasi admin"
+            aria-haspopup="dialog"
+            aria-expanded={mobileOpen}
+            aria-controls="admin-mobile-navigation"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+
+          <Link href="/admin/overview" className="hidden lg:flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-emerald-700 flex items-center justify-center text-white shadow-sm shadow-emerald-900/20">
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+              </svg>
+            </div>
+            <span className="text-xl font-extrabold tracking-tight text-emerald-950">Kampus Kita</span>
           </Link>
-          {!collapsed ? <div className="min-w-0 flex-1"><p className="truncate text-sm font-black tracking-tight text-white">Kampus Kita</p><p className="mt-0.5 text-xs font-semibold text-emerald-200/60">Admin Workspace</p></div> : null}
-          {!collapsed ? <button type="button" onClick={() => setCollapsed(true)} aria-label="Ciutkan menu" title="Ciutkan menu" className="rounded-lg p-2 text-emerald-200/60 hover:bg-white/10 hover:text-white"><PanelLeftClose className="h-4 w-4" /></button> : null}
-        </div>
-        {collapsed ? <button type="button" onClick={() => setCollapsed(false)} aria-label="Perluas menu" title="Perluas menu" className="mx-auto mt-3 rounded-lg p-2 text-emerald-200/60 hover:bg-white/10"><Menu className="h-4 w-4" /></button> : null}
-        <div id="admin-desktop-navigation" className={`mt-4 min-h-0 flex-1 overflow-y-auto ${collapsed ? "px-2" : "px-3"}`}>
-          {collapsed ? <div className="space-y-2">{allItems.map((item) => { const Icon = iconByKey[item.key] || LayoutDashboard; return <Link key={item.key} title={item.label} aria-label={item.label} aria-current={current?.key === item.key ? "page" : undefined} href={item.href} className={`mx-auto grid h-11 w-11 place-items-center rounded-xl ${current?.key === item.key ? "bg-[#134e35] text-[#ceeb7a]" : "text-emerald-100/70 hover:bg-white/10"}`}><Icon className="h-[18px] w-[18px]" /></Link>; })}</div> : navContent()}
-        </div>
-        <div className={`border-t border-white/10 py-3 ${collapsed ? "px-2" : "px-3"}`}>
-          {!collapsed ? <div className="mb-2 rounded-xl bg-white/10 px-3 py-2.5"><p className="truncate text-xs font-extrabold text-white">{actor.role === "superadmin" ? "Superadmin" : actor.label}</p><p className="mt-0.5 truncate text-[10px] font-medium text-emerald-200/70">{scopeText}</p></div> : null}
-          <button type="button" onClick={logout} aria-label="Keluar" title="Keluar" className={`flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-xs font-bold text-emerald-100/70 transition hover:bg-rose-500/20 hover:text-rose-200 ${collapsed ? "justify-center px-0" : ""}`}><LogOut className="h-4 w-4" />{collapsed ? null : "Keluar"}</button>
-        </div>
-      </aside>
 
-      <div hidden={!mobileOpen} className="fixed inset-0 z-50 bg-slate-950/45 lg:hidden" onClick={closeMobileNavigation}>
-        <aside ref={mobileNavigationRef} id="admin-mobile-navigation" role="dialog" aria-modal={mobileOpen ? "true" : undefined} aria-label="Navigasi admin" className="flex h-full w-[min(86vw,310px)] flex-col bg-[#0a2e1f] text-white px-3" onClick={(event) => event.stopPropagation()}>
-          <div className="flex h-[72px] items-center justify-between border-b border-white/10 px-2"><div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-2xl bg-[#134e35] text-sm font-black text-[#ceeb7a]">KK</span><span className="text-sm font-black">Kampus Kita</span></div><button type="button" onClick={closeMobileNavigation} className="rounded-lg p-2 text-emerald-200/70" aria-label="Tutup menu"><X className="h-5 w-5" /></button></div>
-          <div className="mt-4 flex-1 overflow-y-auto">{navContent(closeMobileNavigation)}</div>
-          <div className="border-t border-white/10 py-4"><p className="truncate px-3 text-xs font-bold text-white">{actor.role === "superadmin" ? "Superadmin" : actor.label}</p><button type="button" onClick={logout} className="mt-2 flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-xs font-bold text-emerald-100/75 hover:bg-rose-500/20 hover:text-rose-200"><LogOut className="h-4 w-4" />Keluar</button></div>
-        </aside>
-      </div>
+          <h1 className="truncate text-base font-bold tracking-tight text-slate-900 lg:hidden">
+            {currentTitle}
+          </h1>
+        </div>
 
-      <main className={`min-h-screen ${collapsed ? "lg:pl-[84px]" : "lg:pl-[268px]"}`}>
-        <header className="sticky top-0 z-30 flex h-[72px] items-center gap-3 border-b border-[#e2f0e6] bg-white/95 px-4 backdrop-blur-xl sm:px-7">
-          <button type="button" onClick={() => setMobileOpen(true)} className="grid h-10 w-10 place-items-center rounded-xl text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Buka navigasi admin" aria-haspopup="dialog" aria-expanded={mobileOpen} aria-controls="admin-mobile-navigation"><Menu className="h-5 w-5" /></button>
-          
-          <div className="min-w-0 flex-1 flex items-center gap-3">
-            <h1 className="truncate text-base font-black tracking-tight sm:text-lg">{currentTitle}</h1>
-            
-            {/* Command Palette Trigger Button */}
-            <button
-              type="button"
-              onClick={() => setCommandOpen(true)}
-              className="hidden sm:inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50/80 px-3 py-1.5 text-xs text-slate-500 hover:border-emerald-400 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-emerald-600 active:opacity-85"
-            >
-              <Search className="h-3.5 w-3.5 text-slate-400" />
-              <span>Cari fitur...</span>
-              <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-mono font-bold text-slate-400">⌘K</kbd>
-            </button>
-          </div>
+        {/* Center Search Bar (Command Palette Trigger) */}
+        <div className="flex-1 max-w-xl px-2 hidden sm:block">
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            className="w-full relative flex items-center pl-10 pr-4 py-2 bg-slate-100/80 hover:bg-slate-100 text-xs md:text-sm rounded-full border border-slate-200 hover:border-emerald-600/50 text-slate-400 transition-all text-left"
+          >
+            <Search className="w-4 h-4 absolute left-3.5 text-slate-400" />
+            <span className="flex-1 truncate">Cari fitur, pengguna, atau data...</span>
+            <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-mono font-bold text-slate-400">
+              ⌘K
+            </kbd>
+          </button>
+        </div>
 
-          {/* Quick Cockpit Shortcuts */}
+        {/* Right Quick Actions & Profile */}
+        <div className="flex items-center gap-2.5 sm:gap-3.5">
           {actor.role === "superadmin" ? (
             <Link
               href="/admin/emergency"
               title="Pusat Kendali Darurat"
-              className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-bold text-rose-800 transition hover:bg-rose-100"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-bold text-rose-800 transition hover:bg-rose-100"
             >
               <ShieldAlert className="h-3.5 w-3.5 text-rose-600" />
-              <span className="hidden md:inline">Pusat Darurat</span>
+              <span>Pusat Darurat</span>
             </Link>
           ) : null}
 
           <ScopeSwitcher actor={actor} />
-          <Link href="/" target="_blank" className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-slate-200 px-3 text-xs font-bold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-800 sm:px-4">Lihat web <ArrowUpRight className="h-3.5 w-3.5" /></Link>
-        </header>
 
-        <div className="mx-auto max-w-[1480px] px-4 py-5 sm:px-7 sm:py-7">
+          <Link
+            href="/"
+            target="_blank"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors"
+          >
+            <ArrowUpRight className="w-3.5 h-3.5 text-emerald-700" />
+            <span>Lihat Web</span>
+          </Link>
+
+          <Link
+            href="/admin/reports"
+            aria-label="Notifikasi & Laporan"
+            className="relative p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+              <path
+                d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-500 rounded-full ring-2 ring-white" />
+          </Link>
+
+          <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
+            <div
+              title={actor.role === "superadmin" ? "Superadmin" : actor.label}
+              className="w-8 h-8 rounded-full bg-emerald-100 border border-emerald-300 flex items-center justify-center font-bold text-emerald-800 text-xs shadow-inner"
+            >
+              AD
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="flex-1 flex">
+        {/* BEGIN: DarkForestGreenSidebar (Exact Stitch #0d3826 sidebar) */}
+        <aside
+          className={`hidden lg:flex flex-col shrink-0 select-none shadow-xl border-r border-[#08281b] bg-[#0d3826] text-white sticky top-16 h-[calc(100vh-4rem)] ${
+            collapsed ? "w-[84px]" : "w-64"
+          }`}
+        >
+          <div
+            className={`px-5 py-3.5 flex items-center justify-between border-b border-emerald-950/60 bg-[#092b1d] ${
+              collapsed ? "justify-center px-2" : ""
+            }`}
+          >
+            {!collapsed ? (
+              <div className="flex items-center gap-2.5">
+                <div className="w-5 h-5 text-emerald-400">
+                  <svg fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                  </svg>
+                </div>
+                <span className="text-sm font-bold tracking-tight text-white">Kampus Kita</span>
+              </div>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => setCollapsed((c) => !c)}
+              aria-label={collapsed ? "Perluas menu" : "Ciutkan menu"}
+              title={collapsed ? "Perluas menu" : "Ciutkan menu"}
+              className="rounded-lg p-1.5 text-emerald-200/70 hover:bg-white/10 hover:text-white"
+            >
+              {collapsed ? <Menu className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+            </button>
+          </div>
+
+          <div
+            id="admin-desktop-navigation"
+            className={`flex-1 overflow-y-auto py-3 ${collapsed ? "px-2" : "px-3"}`}
+          >
+            {collapsed ? (
+              <div className="space-y-2">
+                {allItems.map((item) => {
+                  const Icon = iconByKey[item.key] || LayoutDashboard;
+                  return (
+                    <Link
+                      key={item.key}
+                      title={item.label}
+                      aria-label={item.label}
+                      aria-current={current?.key === item.key ? "page" : undefined}
+                      href={item.href}
+                      className={`mx-auto grid h-10 w-10 place-items-center rounded-xl ${
+                        current?.key === item.key
+                          ? "bg-[#134e35] text-[#ceeb7a]"
+                          : "text-emerald-100/70 hover:bg-white/10"
+                      }`}
+                    >
+                      <Icon className="h-[18px] w-[18px]" />
+                    </Link>
+                  );
+                })}
+              </div>
+            ) : (
+              navContent()
+            )}
+          </div>
+
+          <div className={`border-t border-white/10 py-3 ${collapsed ? "px-2" : "px-3"}`}>
+            {!collapsed ? (
+              <div className="mb-2 rounded-xl bg-white/10 px-3 py-2">
+                <p className="truncate text-xs font-extrabold text-white">
+                  {actor.role === "superadmin" ? "Superadmin" : actor.label}
+                </p>
+                <p className="mt-0.5 truncate text-[10px] font-medium text-emerald-200/70">
+                  {scopeText}
+                </p>
+              </div>
+            ) : null}
+            <button
+              type="button"
+              onClick={logout}
+              aria-label="Keluar"
+              title="Keluar"
+              className={`flex min-h-9 w-full items-center gap-2.5 rounded-xl px-3 text-xs font-bold text-emerald-100/75 transition hover:bg-rose-500/20 hover:text-rose-200 ${
+                collapsed ? "justify-center px-0" : ""
+              }`}
+            >
+              <LogOut className="h-4 w-4" />
+              {collapsed ? null : "Keluar"}
+            </button>
+          </div>
+        </aside>
+
+        {/* Mobile Drawer */}
+        <div
+          hidden={!mobileOpen}
+          className="fixed inset-0 z-50 bg-slate-950/50 lg:hidden"
+          onClick={closeMobileNavigation}
+        >
+          <aside
+            ref={mobileNavigationRef}
+            id="admin-mobile-navigation"
+            role="dialog"
+            aria-modal={mobileOpen ? "true" : undefined}
+            aria-label="Navigasi admin"
+            className="flex h-full w-72 max-w-[86vw] flex-col bg-[#134e35] text-white p-4 shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-4 border-b border-emerald-800/80">
+              <div className="flex items-center gap-2.5">
+                <svg className="w-6 h-6 text-emerald-400 fill-current" viewBox="0 0 24 24">
+                  <path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18L12 21L19 17.18V13.18L12 17L5 13.18Z" />
+                </svg>
+                <span className="font-bold text-base tracking-tight">Kampus Kita</span>
+              </div>
+              <button
+                type="button"
+                onClick={closeMobileNavigation}
+                className="rounded-lg p-1.5 text-emerald-300 hover:text-white"
+                aria-label="Tutup menu"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="mt-4 flex-1 overflow-y-auto">{navContent(closeMobileNavigation)}</div>
+            <div className="border-t border-emerald-800/80 pt-3">
+              <div className="flex items-center justify-between px-2 text-xs text-emerald-200 mb-2">
+                <span className="font-medium truncate">
+                  {actor.role === "superadmin" ? "Admin / Superadmin" : actor.label}
+                </span>
+                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              </div>
+              <button
+                type="button"
+                onClick={logout}
+                className="flex min-h-9 w-full items-center gap-2.5 rounded-xl px-3 text-xs font-bold text-emerald-100 hover:bg-rose-500/20 hover:text-rose-200"
+              >
+                <LogOut className="h-4 w-4" />
+                Keluar
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        {/* Main Content Canvas */}
+        <main className="flex-1 min-w-0 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+          <div className="mx-auto max-w-[1440px]">
           {scopeFilter && !scopeFilter.isAll ? (
             <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-emerald-200/90 bg-gradient-to-r from-emerald-50/90 via-teal-50/60 to-white p-3.5 text-xs shadow-xs animate-in fade-in slide-in-from-top-1">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -269,8 +446,9 @@ export default function OwnerWorkspaceShell({ actor, scopeFilter, children }) {
             </div>
           ) : null}
           {children}
-        </div>
-      </main>
+          </div>
+        </main>
+      </div>
 
       {/* Global Command Palette Modal (Cmd + K) */}
       {commandOpen ? (

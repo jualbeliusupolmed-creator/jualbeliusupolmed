@@ -958,7 +958,7 @@ function DashboardInner() {
               >
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
-                    <span className="material-symbols-fill text-[20px]">star</span>
+                    <span className="material-symbols-outlined material-symbols-fill text-[20px]">star</span>
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">

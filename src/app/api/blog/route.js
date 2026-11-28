@@ -13,17 +13,25 @@ export async function GET(request) {
       ? Math.min(50, Math.max(1, requestedLimit))
       : 20;
     const supa = getAdminClient();
-    let query = supa
-      .from("blogs")
-      .select("id, title, slug, image_url, author, created_at, excerpt, keywords, content_markdown, views", isPaginated ? { count: "exact" } : undefined)
-      .eq("status", "published")
-      .order("created_at", { ascending: false });
-    if (isPaginated) {
-      const offset = (page - 1) * limit;
-      query = query.range(offset, offset + limit - 1);
-    }
+    const baseColumns = "id, title, slug, image_url, author, created_at, excerpt, keywords, content_markdown";
+    const buildQuery = (columns) => {
+      let q = supa
+        .from("blogs")
+        .select(columns, isPaginated ? { count: "exact" } : undefined)
+        .eq("status", "published")
+        .order("created_at", { ascending: false });
+      if (isPaginated) {
+        const offset = (page - 1) * limit;
+        q = q.range(offset, offset + limit - 1);
+      }
+      return q;
+    };
 
-    const { data: blogs, count, error } = await query;
+    let { data: blogs, count, error } = await buildQuery(`${baseColumns}, views`);
+
+    if (error && /views/i.test(error.message || "")) {
+      ({ data: blogs, count, error } = await buildQuery(baseColumns));
+    }
 
     if (error) {
       console.error("API Blog Error:", error);

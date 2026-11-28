@@ -1,9 +1,0 @@
-# *
-User-agent: *
-Allow: /
-
-# Host
-Host: https://www.kampuskita.my.id
-
-# Sitemaps
-Sitemap: https://www.kampuskita.my.id/sitemap.xml
