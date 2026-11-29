@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 
 const FAQS = [
   {
@@ -9,7 +10,7 @@ const FAQS = [
   },
   {
     q: "Bagaimana cara menjual barang?",
-    a: "Klik tombol 'Jual Barang' di halaman utama Jual Beli atau menu navigasi, isi detail produk, harga, kondisi (Baru/Preloved), serta lokasi COD di kampus, lalu publikasikan.",
+    a: "Klik tombol 'Jual' di halaman utama Jual Beli atau menu navigasi, isi detail produk, harga, kondisi (Baru/Preloved), serta lokasi COD di kampus, lalu publikasikan.",
   },
   {
     q: "Bagaimana cara mengikuti Open PO?",
@@ -17,101 +18,196 @@ const FAQS = [
   },
   {
     q: "Apa itu LINUSKU?",
-    a: "LINUSKU adalah layanan pelacakan armada bus listrik kampus USU secara live, lengkap dengan daftar rute (Rute A & Rute B), estimasi kedatangan (ETA), dan lokasi halte terdekat.",
+    a: "LINUSKU adalah layanan pelacakan armada bus kampus USU secara live (gabungan GPS driver dan crowdsourcing penumpang), lengkap dengan Global Campus Feed dan estimasi jarak halte.",
   },
   {
-    q: "Bagaimana melaporkan barang hilang?",
-    a: "Pelaporan Lost & Found melalui website belum tersedia karena layanan penyimpanannya belum terhubung. Jangan menganggap laporan lokal di browser sebagai laporan yang terkirim.",
+    q: "Bagaimana melaporkan barang hilang atau mengirim tiket bantuan?",
+    a: "Buka menu Lost & Found untuk membuat laporan barang hilang/temuan, atau gunakan tombol 'Kirim Tiket Aduan' di halaman Pusat Bantuan ini untuk mendapatkan kode tiket bantuan.",
   },
 ];
 
 const GUIDES = [
-  { title: "Panduan Transaksi Aman (COD Kampus)", desc: "Selalu lakukan pertemuan di area ramai seperti Pendopo, Kantin Pusat, atau Perpustakaan pada jam operasional." },
-  { title: "Panduan Penjual Terverifikasi", desc: "Lengkapi profil toko di Dashboard dan verifikasi akun kampusmu untuk meningkatkan kepercayaan pembeli." },
-  { title: "Etika Menulis di Mading & Berita", desc: "Pastikan informasi akurat, tidak mengandung SARA/fitnah, dan sertakan sumber jika mengutip pengumuman resmi." },
+  {
+    title: "Panduan Transaksi Aman (COD Kampus)",
+    desc: "Selalu lakukan pertemuan di area ramai seperti Pendopo, Kantin Pusat, atau Perpustakaan pada jam operasional.",
+  },
+  {
+    title: "Panduan Penjual Terverifikasi",
+    desc: "Lengkapi profil toko di Dashboard dan verifikasi akun kampusmu untuk meningkatkan kepercayaan pembeli.",
+  },
+  {
+    title: "Etika Menulis di Mading & Berita",
+    desc: "Pastikan informasi akurat, tidak mengandung SARA/fitnah, dan sertakan sumber jika mengutip pengumuman resmi.",
+  },
 ];
 
 export default function PusatBantuanPage() {
   const [tab, setTab] = useState("FAQ");
   const [openIdx, setOpenIdx] = useState(0);
+  const [tickets, setTickets] = useState([]);
+  const [loadingTickets, setLoadingTickets] = useState(false);
+
+  // Ticket Form State
+  const [showTicketModal, setShowTicketModal] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [ticketNotice, setTicketNotice] = useState("");
+  const [ticketError, setTicketError] = useState("");
+  const [form, setForm] = useState({
+    category: "Transaksi & COD",
+    subject: "",
+    message: "",
+    reporter_name: "",
+    reporter_contact: "",
+  });
+
+  const loadTickets = useCallback(async () => {
+    setLoadingTickets(true);
+    try {
+      const res = await fetch("/api/jelajahi/bantuan", { cache: "no-store" });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && Array.isArray(data.tickets)) {
+        setTickets(data.tickets);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setLoadingTickets(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadTickets();
+  }, [loadTickets]);
+
+  const handleSubmitTicket = async (e) => {
+    e.preventDefault();
+    setTicketError("");
+    setTicketNotice("");
+    if (!form.subject.trim() || !form.message.trim() || !form.reporter_contact.trim()) {
+      setTicketError("Subjek, pesan aduan, dan kontak WA/Email wajib diisi.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/jelajahi/bantuan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ticket) {
+        setTicketError(data.error || "Gagal membuat tiket bantuan.");
+        return;
+      }
+      setTickets((prev) => [data.ticket, ...prev]);
+      setTicketNotice(`Tiket berhasil dibuat dengan kode: ${data.ticket.ticket_code}`);
+      setShowTicketModal(false);
+      setTab("Aduan Saya");
+      setForm({
+        category: "Transaksi & COD",
+        subject: "",
+        message: "",
+        reporter_name: "",
+        reporter_contact: "",
+      });
+    } catch {
+      setTicketError("Terjadi gangguan jaringan.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] pb-28 lg:pb-16 font-sans text-[var(--text-ink)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] pb-28 lg:pb-16 font-sans">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 space-y-5">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 text-[#134e35] dark:text-[#34d399] flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[26px]">help</span>
-            </div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-hairline)]">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/jelajahi"
+              className="w-9 h-9 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] flex items-center justify-center shrink-0 hover:bg-[var(--bg-surface-2)]"
+            >
+              <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+            </Link>
             <div>
-              <h1 className="text-2xl font-extrabold text-[var(--text-ink)] tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text-ink)] tracking-[-0.02em]">
                 Pusat Bantuan (Helpdesk)
               </h1>
-              <p className="text-xs sm:text-sm text-[var(--text-muted)] dark:text-slate-400">
-                Temukan jawaban, panduan, atau kirim aduan terkait Kampus Kita dan layanan kampus.
+              <p className="text-xs text-[var(--text-subtle)]">
+                Temukan jawaban FAQ, panduan keamanan, atau kirim tiket bantuan terkait layanan Kampus Kita.
               </p>
             </div>
           </div>
 
-          <span className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-slate-200 text-slate-600 text-xs font-extrabold">
-            <span className="material-symbols-outlined text-[18px]">info</span>
-            Tiket belum tersedia
-          </span>
+          <button
+            type="button"
+            onClick={() => setShowTicketModal(true)}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold transition-colors shrink-0"
+          >
+            <span className="material-symbols-outlined text-[16px]">confirmation_number</span>
+            <span>Kirim Tiket Aduan</span>
+          </button>
         </div>
 
+        {ticketNotice && (
+          <div className="rounded-xl bg-[#134e35]/10 border border-[#134e35]/30 px-4 py-3 text-xs font-medium text-[#134e35] dark:text-[#34d399]">
+            {ticketNotice}
+          </div>
+        )}
+
         {/* Tabs */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           {["FAQ", "Panduan", "Aduan Saya"].map((t) => (
             <button
               key={t}
               type="button"
               onClick={() => setTab(t)}
-              className={`px-5 py-2 rounded-full text-xs font-bold transition ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition ${
                 tab === t
                   ? "bg-[#134e35] text-white"
-                  : "bg-white dark:bg-white/10 text-[var(--text-muted)] dark:text-slate-300 hover:bg-[var(--bg-surface-2)]"
+                  : "bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-[var(--text-ink)]"
               }`}
             >
               {t}
+              {t === "Aduan Saya" && tickets.length > 0 ? ` (${tickets.length})` : ""}
             </button>
           ))}
         </div>
 
         {/* Main 12-Col Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left 8 Cols */}
-          <div className="lg:col-span-8 space-y-4">
+          <div className="lg:col-span-8 space-y-3.5">
             {tab === "FAQ" && (
               <>
                 <div className="flex items-center justify-between">
-                  <h2 className="text-base font-extrabold text-[var(--text-ink)]">
+                  <h2 className="text-sm font-semibold text-[var(--text-ink)]">
                     Pertanyaan yang Sering Diajukan
                   </h2>
-                  <span className="px-3 py-1 rounded-full bg-white dark:bg-white/10 text-[11px] font-bold text-[var(--text-muted)] dark:text-slate-300">
-                    {FAQS.length} Pertanyaan Utama
-                  </span>
+                  <span className="text-xs text-[var(--text-subtle)]">{FAQS.length} Topik</span>
                 </div>
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {FAQS.map((item, idx) => {
                     const isOpen = openIdx === idx;
                     return (
                       <div
                         key={item.q}
-                        className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]"
+                        className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-4"
                       >
                         <button
                           type="button"
                           onClick={() => setOpenIdx(isOpen ? -1 : idx)}
                           className="w-full flex items-center justify-between text-left gap-3"
                         >
-                          <span className="text-sm font-bold text-[var(--text-ink)]">{item.q}</span>
-                          <span className="material-symbols-outlined text-[#134e35] dark:text-[#34d399] text-[20px] shrink-0">
+                          <span className="text-xs sm:text-sm font-semibold text-[var(--text-ink)]">
+                            {item.q}
+                          </span>
+                          <span className="material-symbols-outlined text-[#134e35] dark:text-[#34d399] text-[18px] shrink-0">
                             {isOpen ? "expand_less" : "expand_more"}
                           </span>
                         </button>
                         {isOpen && (
-                          <div className="mt-3 rounded-2xl bg-[var(--bg-canvas)] dark:bg-white/5 p-4 text-xs sm:text-sm leading-relaxed text-[var(--text-muted)] dark:text-slate-300">
+                          <div className="mt-2.5 pt-2.5 border-t border-[var(--border-hairline)] text-xs leading-relaxed text-[var(--text-subtle)]">
                             {item.a}
                           </div>
                         )}
@@ -123,15 +219,15 @@ export default function PusatBantuanPage() {
             )}
 
             {tab === "Panduan" && (
-              <div className="space-y-3">
-                <h2 className="text-base font-extrabold text-[var(--text-ink)]">Panduan Penggunaan</h2>
+              <div className="space-y-2.5">
+                <h2 className="text-sm font-semibold text-[var(--text-ink)]">Panduan Penggunaan</h2>
                 {GUIDES.map((g) => (
                   <div
                     key={g.title}
-                    className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] space-y-1.5"
+                    className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-4 space-y-1"
                   >
-                    <h3 className="text-sm font-extrabold text-[var(--text-ink)]">{g.title}</h3>
-                    <p className="text-xs sm:text-sm text-[var(--text-muted)] dark:text-slate-300 leading-relaxed">{g.desc}</p>
+                    <h3 className="text-sm font-semibold text-[var(--text-ink)]">{g.title}</h3>
+                    <p className="text-xs text-[var(--text-subtle)] leading-relaxed">{g.desc}</p>
                   </div>
                 ))}
               </div>
@@ -139,47 +235,192 @@ export default function PusatBantuanPage() {
 
             {tab === "Aduan Saya" && (
               <div className="space-y-3">
-                <h2 className="text-base font-extrabold text-[var(--text-ink)]">Riwayat Tiket Aduan</h2>
-                <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl p-8 sm:p-10 text-center space-y-2 shadow-xs">
-                  <span className="material-symbols-outlined text-[36px] text-[var(--text-subtle)]">confirmation_number</span>
-                  <p className="text-sm font-bold text-[var(--text-ink)]">Layanan tiket belum tersedia</p>
-                  <p className="text-xs text-[var(--text-subtle)]">Belum ada backend untuk mengirim atau membaca tiket. Tidak ada laporan yang tersimpan.</p>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-[var(--text-ink)]">Riwayat Tiket Aduan</h2>
+                  <button
+                    type="button"
+                    onClick={() => setShowTicketModal(true)}
+                    className="text-xs font-semibold text-[#134e35] dark:text-[#34d399] hover:underline"
+                  >
+                    + Buat Tiket Baru
+                  </button>
                 </div>
+                {loadingTickets ? (
+                  <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-8 text-center text-xs text-[var(--text-subtle)]">
+                    Memuat tiket bantuan...
+                  </div>
+                ) : tickets.length === 0 ? (
+                  <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-8 text-center space-y-2">
+                    <span className="material-symbols-outlined text-[32px] text-[var(--text-subtle)]">
+                      confirmation_number
+                    </span>
+                    <p className="text-sm font-semibold text-[var(--text-ink)]">Belum ada tiket aduan</p>
+                    <p className="text-xs text-[var(--text-subtle)]">
+                      Klik &ldquo;Kirim Tiket Aduan&rdquo; untuk mengirim pertanyaan atau laporan kendala ke tim Helpdesk.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {tickets.map((t) => (
+                      <div
+                        key={t.id}
+                        className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-4 space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="px-2 py-0.5 rounded bg-[#134e35] text-white text-[10px] font-mono font-bold">
+                              {t.ticket_code}
+                            </span>
+                            <span className="text-[11px] font-medium text-[var(--text-subtle)]">
+                              {t.category}
+                            </span>
+                          </div>
+                          <span className="px-2 py-0.5 rounded bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-[10px] font-semibold uppercase text-[#27a644]">
+                            {t.status}
+                          </span>
+                        </div>
+                        <h3 className="text-sm font-semibold text-[var(--text-ink)]">{t.subject}</h3>
+                        <p className="text-xs text-[var(--text-subtle)] leading-relaxed">{t.message}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
 
           {/* Right 4 Cols */}
-          <aside className="lg:col-span-4 space-y-5">
-            <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl p-6 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] space-y-4">
-              <h2 className="text-sm font-extrabold text-[var(--text-ink)] flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px] text-[#134e35] dark:text-[#34d399]">emergency</span>
-                Kontak Darurat Kampus
+          <aside className="lg:col-span-4 space-y-4">
+            <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-4 space-y-3">
+              <h2 className="text-xs font-semibold text-[var(--text-ink)] flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]">
+                  shield
+                </span>
+                Keamanan &amp; Mediasi
               </h2>
-
-              <div className="rounded-2xl bg-[var(--bg-surface-2)]/70 dark:bg-[#134e35]/30 p-4 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[var(--text-muted)] dark:text-slate-300">Kontak resmi</span>
-                  <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">
-                    Belum diverifikasi
-                  </span>
-                </div>
-                <p className="text-[11px] text-[var(--text-subtle)]">Nomor darurat tidak ditampilkan sampai sumber resminya dapat dipastikan.</p>
-              </div>
-            </div>
-
-            <div className="bg-[var(--bg-surface-2)] dark:bg-[#134e35]/30 rounded-3xl p-6 space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-[#134e35] text-white flex items-center justify-center">
-                <span className="material-symbols-outlined text-[20px]">chat</span>
-              </div>
-              <h3 className="text-base font-extrabold text-[var(--text-ink)]">Butuh bantuan lainnya?</h3>
-              <p className="text-xs text-[var(--text-muted)] dark:text-slate-300 leading-relaxed">
-                Pengiriman tiket dari website belum tersedia. Fitur akan aktif setelah layanan backend siap.
+              <p className="text-xs text-[var(--text-subtle)] leading-relaxed">
+                Jika menemukan indikasi penipuan atau kendala transaksi COD, buat tiket aduan dengan menyertakan tautan produk atau nomor penjual.
               </p>
+              <Link
+                href="/panduan-aman"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#134e35] dark:text-[#34d399] hover:underline"
+              >
+                <span>Baca Panduan Transaksi Aman</span>
+                <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+              </Link>
             </div>
           </aside>
         </div>
       </div>
+
+      {/* Create Ticket Modal */}
+      {showTicketModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setShowTicketModal(false)}
+        >
+          <form
+            onSubmit={handleSubmitTicket}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl max-w-md w-full p-5 space-y-3.5 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-semibold text-[var(--text-ink)]">Kirim Tiket Bantuan</h3>
+              <button
+                type="button"
+                onClick={() => setShowTicketModal(false)}
+                className="p-1 rounded-lg hover:bg-[var(--bg-surface-2)]"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-1">
+                <label className="text-[11px] font-medium text-[var(--text-subtle)]">Kategori</label>
+                <select
+                  value={form.category}
+                  onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
+                  className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-2.5 py-2 text-xs text-[var(--text-ink)] outline-none"
+                >
+                  <option value="Transaksi & COD">Transaksi &amp; COD</option>
+                  <option value="Open PO">Open PO</option>
+                  <option value="LINUSKU">LINUSKU</option>
+                  <option value="Akun & Verifikasi">Akun &amp; Verifikasi</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] font-medium text-[var(--text-subtle)]">Nama</label>
+                <input
+                  type="text"
+                  value={form.reporter_name}
+                  onChange={(e) => setForm((f) => ({ ...f, reporter_name: e.target.value }))}
+                  placeholder="Nama lengkap"
+                  className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[11px] font-medium text-[var(--text-subtle)]">Subjek Kendala</label>
+              <input
+                type="text"
+                required
+                value={form.subject}
+                onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}
+                placeholder="Contoh: Kendala verifikasi akun toko"
+                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] outline-none focus:border-[#134e35]"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[11px] font-medium text-[var(--text-subtle)]">Detail Pesan</label>
+              <textarea
+                rows={3}
+                required
+                value={form.message}
+                onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
+                placeholder="Jelaskan kendala atau pertanyaan secara rinci..."
+                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] outline-none focus:border-[#134e35]"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+                Kontak Balasan (WhatsApp / Email)
+              </label>
+              <input
+                type="text"
+                required
+                value={form.reporter_contact}
+                onChange={(e) => setForm((f) => ({ ...f, reporter_contact: e.target.value }))}
+                placeholder="0812xxxx atau email@students.usu.ac.id"
+                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] outline-none focus:border-[#134e35]"
+              />
+            </div>
+
+            {ticketError && <p className="text-xs text-rose-600">{ticketError}</p>}
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowTicketModal(false)}
+                className="px-3.5 py-2 rounded-lg bg-[var(--bg-surface-2)] text-xs font-medium text-[var(--text-subtle)]"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="px-4 py-2 rounded-lg bg-[#134e35] text-white text-xs font-semibold disabled:opacity-50"
+              >
+                {submitting ? "Mengirim..." : "Buat Tiket"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

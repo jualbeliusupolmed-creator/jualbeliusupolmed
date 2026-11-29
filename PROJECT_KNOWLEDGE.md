@@ -1929,3 +1929,13 @@ deployment atau verifikasi layanan produksi.
   - `src/app/linusku/api/feed/route.ts`: Global Campus Feed dengan Quick-Report 1-klik, like, dan cursor-based pagination (didukung Supabase Realtime + fallback in-memory).
   - `src/app/linusku/CartoLinusMap.tsx` & `src/app/linusku/page.tsx`: peta terkunci ke area USU (`minZoom: 15`, `maxBounds`), tap halte menampilkan estimasi jarak & halte bus terdekat, badge kapasitas berwarna (*Lega / Sedang / Penuh*), serta tombol *"Saya di Dalam Linus"*.
   - `supabase/migrations/20261129203000_linus_crowd_and_feed.sql`: migrasi tabel `linus_feed_posts` dan `linus_crowd_pings` beserta RLS *(siap direview & diterapkan ke Supabase)*.
+
+### 30 November 2026 — Kontrak Backend Jelajahi & Pembersihan Bundle Ikon
+
+- **Deduplikasi `src/components/Icons.jsx`:**
+  - Menghapus 6 definisi key objek ganda (`Check`, `Download` x2, `Coffee`, `Briefcase`, `Sparkles`) dengan mempertahankan definisi terakhir yang aktif saat runtime sehingga warning `duplicate-object-key` pada build Cloudflare Workers hilang.
+- **Kontrak Backend & UI `/jelajahi/lost-found`, `/jelajahi/bantuan`, dan `/jelajahi/agenda`:**
+  - `supabase/migrations/20261130043500_jelajahi_lost_found_helpdesk_agenda.sql`: tabel `campus_lost_found_reports`, `campus_helpdesk_tickets`, dan `campus_agenda_registrations` beserta index dan RLS.
+  - `src/app/api/jelajahi/lost-found/route.js` & `src/app/jelajahi/lost-found/page.jsx`: mendukung `GET` daftar laporan, `POST` buat laporan barang hilang/ditemukan, dan `PATCH` tandai selesai (dengan fallback in-memory bila migrasi belum dijalankan).
+  - `src/app/api/jelajahi/bantuan/route.js` & `src/app/jelajahi/bantuan/page.jsx`: mendukung pengiriman tiket aduan baru dengan kode tiket unik (`KK-XXXXX`) dan tampilan riwayat tiket.
+  - `src/app/api/jelajahi/agenda/route.js` & `src/app/jelajahi/agenda/page.jsx`: mendukung pendaftaran kehadiran peserta (`POST`) pada kegiatan agenda Mading.
