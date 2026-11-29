@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import {
   Dispatch,
   FormEvent,
@@ -1766,9 +1767,9 @@ export default function AdminPage() {
     return (
       <main className="admin-login-shell">
         <section className="admin-login">
-          <a className="admin-brand" href="/linusku">
+          <Link className="admin-brand" href="/linusku">
             <span>LINUSKU <small>Pengelolaan operasional</small></span>
-          </a>
+          </Link>
           <h1>
             {isAuthenticated
               ? dataLoading
@@ -1888,9 +1889,9 @@ export default function AdminPage() {
     <main className="admin-shell">
       <header className="admin-topbar">
         <div className="admin-topbar-inner">
-          <a className="admin-brand" href="/linusku">
+          <Link className="admin-brand" href="/linusku">
             <span>LINUSKU <small>Panel operasional</small></span>
-          </a>
+          </Link>
           <div className="admin-account">
             <span>{session.user.email}</span>
             <button

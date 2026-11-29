@@ -1939,3 +1939,8 @@ deployment atau verifikasi layanan produksi.
   - `src/app/api/jelajahi/lost-found/route.js` & `src/app/jelajahi/lost-found/page.jsx`: mendukung `GET` daftar laporan, `POST` buat laporan barang hilang/ditemukan, dan `PATCH` tandai selesai (dengan fallback in-memory bila migrasi belum dijalankan).
   - `src/app/api/jelajahi/bantuan/route.js` & `src/app/jelajahi/bantuan/page.jsx`: mendukung pengiriman tiket aduan baru dengan kode tiket unik (`KK-XXXXX`) dan tampilan riwayat tiket.
   - `src/app/api/jelajahi/agenda/route.js` & `src/app/jelajahi/agenda/page.jsx`: mendukung pendaftaran kehadiran peserta (`POST`) pada kegiatan agenda Mading.
+- **Web Portofolio Pribadi Mahasiswa (`kampuskita.my.id/[username]`):**
+  - `supabase/migrations/20261130054500_student_portfolios.sql`: tabel `student_portfolios` dengan RLS publik read (`is_published = true`).
+  - `src/lib/studentPortfolioStore.js` & `src/app/api/portofolio/route.js`: penyimpanan portofolio mahasiswa dengan guard `RESERVED_USERNAMES` agar tidak bentrok dengan route sistem, ditambah profil contoh `/budi`.
+  - `src/app/[username]/page.jsx` & `src/app/[username]/PortfolioWebsiteClient.jsx`: halaman portofolio mandiri (tanpa header/footer/bottom-nav Kampus Kita melalui deteksi di `src/components/LayoutWrapper.jsx`) dengan 8 seksi ala `ituaku.com` (`Home`, `About & 2x2 Mosaic Checkerboard`, `Expertise`, `Experience`, `Portofolio`, `Galery & Sertifikat`, `Services`, `Contact`).
+  - `src/app/dashboard/portofolio/page.jsx`: builder kustomisasi portofolio bagi mahasiswa dari menu akun.

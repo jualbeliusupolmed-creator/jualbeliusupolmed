@@ -18,9 +18,65 @@ import LeftSidebar from "./LeftSidebar";
 import RightSidebar from "./RightSidebar";
 import ThemeToggleFloating from "./ThemeToggleFloating";
 
+const SYSTEM_ROOT_SEGMENTS = new Set([
+  "admin",
+  "api",
+  "auth",
+  "blog",
+  "berita",
+  "c",
+  "cara-bergabung",
+  "cari-teman",
+  "chat",
+  "chat-wa",
+  "daftar-harga",
+  "dashboard",
+  "dicari",
+  "distributor",
+  "edit",
+  "faq",
+  "favorit",
+  "gabung-admin",
+  "jasa",
+  "jelajahi",
+  "jual",
+  "jual-beli",
+  "kebijakan-privasi",
+  "keranjang",
+  "linusku",
+  "login",
+  "mading",
+  "menfess",
+  "offline",
+  "open-po",
+  "oprec",
+  "organisasi",
+  "panduan-aman",
+  "penjual",
+  "portofolio",
+  "produk",
+  "profil",
+  "progres",
+  "refund-policy",
+  "return-policy",
+  "sosial",
+  "swap",
+  "syarat-ketentuan",
+  "teman",
+  "toko",
+]);
+
+function isStandalonePortfolioPath(pathname) {
+  if (!pathname || pathname === "/") return false;
+  const parts = pathname.split("/").filter(Boolean);
+  if (parts.length !== 1) return false;
+  return !SYSTEM_ROOT_SEGMENTS.has(parts[0].toLowerCase());
+}
+
 export default function LayoutWrapper({ children }) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin");
+  const isPortfolio = isStandalonePortfolioPath(pathname);
   const isChat = pathname?.startsWith("/chat");
   const isTeman = pathname?.startsWith("/teman");
   const hideFooter = isAdmin || isChat;
@@ -93,7 +149,7 @@ export default function LayoutWrapper({ children }) {
 
   return (
     <SesiProvider>
-      {isAdmin ? (
+      {isAdmin || isPortfolio ? (
         children
       ) : (
         <div className={cn(

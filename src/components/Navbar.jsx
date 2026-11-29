@@ -334,6 +334,14 @@ export default function Navbar() {
                     Profil &amp; Toko
                   </Link>
                   <Link
+                    href="/dashboard/portofolio"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)]"
+                  >
+                    <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]">badge</span>
+                    Web Portofolio Saya
+                  </Link>
+                  <Link
                     href="/jual"
                     onClick={() => setUserMenuOpen(false)}
                     className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)]"
