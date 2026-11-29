@@ -354,7 +354,7 @@ export default function JualPage() {
       }
 
       if (data.punyaToko) {
-        toast.success("Barang langsung ditayangkan — gratis karena kamu punya toko!");
+        toast.success("Barang langsung ditayangkan, gratis karena kamu punya toko!");
         router.push(goToProduct);
         return;
       }
@@ -387,23 +387,23 @@ export default function JualPage() {
   const descLen = (form.description || "").length;
 
   return (
-    <div className="min-h-screen bg-[#f4faf5] lg:bg-[#ecfeee] dark:bg-[#0a1710] text-[#101f15] dark:text-[#ecfeee]">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] text-[var(--text-ink)]">
       {/* Mobile Sticky Back Header */}
-      <header className="lg:hidden sticky top-0 z-40 bg-white/95 dark:bg-[#112218]/95 backdrop-blur-md border-b border-[#134e35]/10">
+      <header className="lg:hidden sticky top-0 z-40 bg-white/95 dark:bg-[var(--bg-surface-1)]/95 backdrop-blur-md border-b border-[var(--border-hairline)]">
         <div className="h-14 max-w-md mx-auto px-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => router.back()}
               aria-label="Kembali"
-              className="w-9 h-9 rounded-full flex items-center justify-center text-[#134e35] hover:bg-[#e6f8e8]"
+              className="w-9 h-9 rounded-full flex items-center justify-center text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)]"
             >
               <span className="material-symbols-outlined text-[22px]">arrow_back</span>
             </button>
-            <h1 className="text-[17px] font-bold text-[#101f15] dark:text-white">Jual Barang</h1>
+            <h1 className="text-[17px] font-bold text-[var(--text-ink)]">Jual Barang</h1>
           </div>
           {sesiWa && (
-            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#e6f8e8] text-[#134e35]">
+            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)]">
               {sesiNama || "Aktif"}
             </span>
           )}
@@ -427,41 +427,41 @@ export default function JualPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT SIDEBAR (Desktop Only) */}
           <aside className="hidden lg:flex lg:col-span-3 flex-col gap-5 sticky top-24">
-            <div className="bg-white dark:bg-[#112218] rounded-3xl p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] space-y-4">
+            <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] space-y-4">
               <button
                 type="button"
                 onClick={() => router.back()}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#404943] hover:text-[#003622]"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text-ink)]"
               >
                 <span className="material-symbols-outlined text-[16px]">arrow_back</span>
                 Kembali
               </button>
               <div>
-                <h1 className="text-[22px] font-extrabold text-[#003622] dark:text-white leading-tight">
+                <h1 className="text-[22px] font-extrabold text-[var(--text-ink)] leading-tight">
                   Jual Barang
                 </h1>
-                <p className="text-xs text-[#404943] dark:text-[#99d3b2] mt-1 leading-relaxed">
+                <p className="text-xs text-[var(--text-subtle)] mt-1 leading-relaxed">
                   Pasang barangmu dan jangkau pembeli di lingkungan kampus.
                 </p>
               </div>
               <div className="rounded-2xl bg-gradient-to-br from-[#e6f8e8] to-[#ceeb7a]/40 p-5 flex flex-col items-center justify-center text-center gap-2">
-                <div className="w-12 h-12 rounded-full bg-[#003622] text-[#ceeb7a] flex items-center justify-center shadow-sm">
+                <div className="w-12 h-12 rounded-full bg-[#134e35] text-[#34d399] flex items-center justify-center shadow-sm">
                   <span className="material-symbols-outlined text-[24px]">photo_camera</span>
                 </div>
-                <span className="text-[10px] font-extrabold tracking-wider text-[#003622] uppercase">
+                <span className="text-[10px] font-extrabold tracking-wider text-[var(--text-ink)] uppercase">
                   CEPAT & TERVERIFIKASI
                 </span>
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#112218] rounded-3xl p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] space-y-3">
+            <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] space-y-3">
               <div className="flex items-center gap-2">
-                <span className="w-7 h-7 rounded-full bg-[#ceeb7a] text-[#161f00] flex items-center justify-center">
+                <span className="w-7 h-7 rounded-full bg-[#134e35] text-white flex items-center justify-center">
                   <span className="material-symbols-outlined text-[16px]">lightbulb</span>
                 </span>
-                <h2 className="text-sm font-bold text-[#101f15] dark:text-white">Tips Jual Barang</h2>
+                <h2 className="text-sm font-bold text-[var(--text-ink)]">Tips Jual Barang</h2>
               </div>
-              <ul className="space-y-2.5 text-xs text-[#404943] dark:text-[#99d3b2]">
+              <ul className="space-y-2.5 text-xs text-[var(--text-subtle)]">
                 {[
                   "Gunakan foto yang jelas dan asli.",
                   "Tulis deskripsi lengkap dan jujur.",
@@ -469,7 +469,7 @@ export default function JualPage() {
                   "Pilih metode transaksi yang sesuai.",
                 ].map((tip) => (
                   <li key={tip} className="flex items-start gap-2">
-                    <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#bef264] shrink-0">
+                    <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399] shrink-0">
                       check_circle
                     </span>
                     <span>{tip}</span>
@@ -480,21 +480,21 @@ export default function JualPage() {
           </aside>
 
           {/* CENTER FORM */}
-          <div className="lg:col-span-6 bg-white dark:bg-[#112218] rounded-3xl p-4 sm:p-6 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] space-y-5">
+          <div className="lg:col-span-6 bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl p-4 sm:p-6 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] space-y-5">
             {/* Mobile Info Banner */}
-            <div className="lg:hidden rounded-2xl bg-[#e6f8e8] p-3.5 flex items-center gap-3 border border-[#134e35]/10">
-              <div className="w-9 h-9 rounded-xl bg-white text-[#134e35] flex items-center justify-center shrink-0 shadow-xs">
+            <div className="lg:hidden rounded-2xl bg-[var(--bg-surface-2)] p-3.5 flex items-center gap-3 border border-[var(--border-hairline)]">
+              <div className="w-9 h-9 rounded-xl bg-white text-[var(--text-ink)] flex items-center justify-center shrink-0 shadow-xs">
                 <span className="material-symbols-outlined text-[20px]">deployed_code</span>
               </div>
               <div>
-                <p className="text-xs font-bold text-[#134e35]">Pasang barangmu dengan mudah</p>
-                <p className="text-[11px] text-[#404943]">Lengkapi data berikut, lalu terbitkan langsung.</p>
+                <p className="text-xs font-bold text-[var(--text-ink)]">Pasang barangmu dengan mudah</p>
+                <p className="text-[11px] text-[var(--text-muted)]">Lengkapi data berikut, lalu terbitkan langsung.</p>
               </div>
             </div>
 
             <div className="hidden lg:block">
-              <h2 className="text-[20px] font-extrabold text-[#101f15] dark:text-white">Form Jual Barang</h2>
-              <p className="text-xs text-[#404943] dark:text-[#99d3b2] mt-0.5">
+              <h2 className="text-[20px] font-extrabold text-[var(--text-ink)]">Form Jual Barang</h2>
+              <p className="text-xs text-[var(--text-subtle)] mt-0.5">
                 Lengkapi informasi barangmu, lalu terbitkan langsung.
               </p>
             </div>
@@ -502,11 +502,11 @@ export default function JualPage() {
             {/* Foto Barang */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-[#101f15] dark:text-white">
+                <label className="text-xs font-bold text-[var(--text-ink)]">
                   Foto Barang <span className="text-[#ba1a1a]">*</span>{" "}
-                  <span className="font-normal text-[#707972]">(maks. 5 foto)</span>
+                  <span className="font-normal text-[var(--text-subtle)]">(maks. 5 foto)</span>
                 </label>
-                <span className="text-[11px] font-bold text-[#404943]">{media.length}/5 foto</span>
+                <span className="text-[11px] font-bold text-[var(--text-muted)]">{media.length}/5 foto</span>
               </div>
               <MediaUploader
                 media={media}
@@ -520,7 +520,7 @@ export default function JualPage() {
             {/* Nama Barang & Kategori */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="form-title" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                <label htmlFor="form-title" className="block text-xs font-bold text-[var(--text-ink)] mb-1.5">
                   Nama Barang <span className="text-[#ba1a1a]">*</span>
                 </label>
                 <input
@@ -529,19 +529,19 @@ export default function JualPage() {
                   onChange={set("title")}
                   required
                   placeholder="Contoh: Tas Kuliah Eiger 20L"
-                  className="w-full rounded-xl bg-[#e6f8e8] dark:bg-[#183022] px-3.5 py-2.5 text-sm text-[#101f15] dark:text-white outline-none focus:ring-2 focus:ring-[#134e35]"
+                  className="w-full rounded-xl bg-[var(--bg-surface-2)] px-3.5 py-2.5 text-sm text-[var(--text-ink)] outline-none focus:ring-2 focus:ring-[#134e35]"
                 />
               </div>
 
               <div>
-                <label htmlFor="form-category" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                <label htmlFor="form-category" className="block text-xs font-bold text-[var(--text-ink)] mb-1.5">
                   Kategori <span className="text-[#ba1a1a]">*</span>
                 </label>
                 <select
                   id="form-category"
                   value={form.category}
                   onChange={handleCategoryChange}
-                  className="w-full rounded-xl bg-[#e6f8e8] dark:bg-[#183022] px-3.5 py-2.5 text-sm text-[#101f15] dark:text-white outline-none focus:ring-2 focus:ring-[#134e35]"
+                  className="w-full rounded-xl bg-[var(--bg-surface-2)] px-3.5 py-2.5 text-sm text-[var(--text-ink)] outline-none focus:ring-2 focus:ring-[#134e35]"
                 >
                   {cats.map((c) => (
                     <option key={c.slug} value={c.name}>
@@ -555,11 +555,11 @@ export default function JualPage() {
             {/* Harga & Kondisi */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="form-price" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                <label htmlFor="form-price" className="block text-xs font-bold text-[var(--text-ink)] mb-1.5">
                   Harga <span className="text-[#ba1a1a]">*</span>
                 </label>
                 <div className="relative flex items-center">
-                  <span className="absolute left-3.5 text-sm font-bold text-[#134e35]">Rp</span>
+                  <span className="absolute left-3.5 text-sm font-bold text-[var(--text-ink)]">Rp</span>
                   <input
                     id="form-price"
                     type="text"
@@ -571,13 +571,13 @@ export default function JualPage() {
                       setForm((f) => ({ ...f, price: cleaned }));
                     }}
                     placeholder="75.000"
-                    className="w-full rounded-xl bg-[#e6f8e8] dark:bg-[#183022] pl-10 pr-3.5 py-2.5 text-sm font-bold text-[#101f15] dark:text-white outline-none focus:ring-2 focus:ring-[#134e35]"
+                    className="w-full rounded-xl bg-[var(--bg-surface-2)] pl-10 pr-3.5 py-2.5 text-sm font-bold text-[var(--text-ink)] outline-none focus:ring-2 focus:ring-[#134e35]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                <label className="block text-xs font-bold text-[var(--text-ink)] mb-1.5">
                   Kondisi <span className="text-[#ba1a1a]">*</span>
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -587,8 +587,8 @@ export default function JualPage() {
                     className={cn(
                       "py-2.5 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5",
                       form.condition === "new"
-                        ? "bg-[#ceeb7a] border-[#134e35] text-[#134e35]"
-                        : "bg-[#e6f8e8] border-transparent text-[#404943]"
+                        ? "bg-[#134e35] text-white dark:bg-[#10b981] border-[#134e35] text-[var(--text-ink)]"
+                        : "bg-[var(--bg-surface-2)] border-transparent text-[var(--text-muted)]"
                     )}
                   >
                     <span>Baru</span>
@@ -600,8 +600,8 @@ export default function JualPage() {
                     className={cn(
                       "py-2.5 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5",
                       form.condition === "used"
-                        ? "bg-[#ceeb7a] border-[#134e35] text-[#134e35]"
-                        : "bg-[#e6f8e8] border-transparent text-[#404943]"
+                        ? "bg-[#134e35] text-white dark:bg-[#10b981] border-[#134e35] text-[var(--text-ink)]"
+                        : "bg-[var(--bg-surface-2)] border-transparent text-[var(--text-muted)]"
                     )}
                   >
                     <span>Bekas</span>
@@ -614,13 +614,13 @@ export default function JualPage() {
             {/* Deskripsi Barang */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label htmlFor="form-description" className="block text-xs font-bold text-[#101f15] dark:text-white">
+                <label htmlFor="form-description" className="block text-xs font-bold text-[var(--text-ink)]">
                   Deskripsi Barang <span className="text-[#ba1a1a]">*</span>
                 </label>
                 <button
                   type="button"
                   onClick={applyCategoryTemplate}
-                  className="text-[11px] font-bold text-[#134e35] hover:underline"
+                  className="text-[11px] font-bold text-[var(--text-ink)] hover:underline"
                 >
                   Isi Template
                 </button>
@@ -632,30 +632,30 @@ export default function JualPage() {
                 value={form.description}
                 onChange={set("description")}
                 placeholder="Ceritakan kondisi barang, kelengkapan, ukuran, dan alasan dijual..."
-                className="w-full rounded-xl bg-[#e6f8e8] dark:bg-[#183022] p-3.5 text-sm text-[#101f15] dark:text-white outline-none focus:ring-2 focus:ring-[#134e35]"
+                className="w-full rounded-xl bg-[var(--bg-surface-2)] p-3.5 text-sm text-[var(--text-ink)] outline-none focus:ring-2 focus:ring-[#134e35]"
               />
-              <div className="text-right text-[11px] text-[#707972] mt-1">{descLen} / 500</div>
+              <div className="text-right text-[11px] text-[var(--text-subtle)] mt-1">{descLen} / 500</div>
             </div>
 
             {/* Stok & Tipe */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                <label className="block text-xs font-bold text-[var(--text-ink)] mb-1.5">
                   Stok <span className="text-[#ba1a1a]">*</span>
                 </label>
-                <div className="flex items-center justify-between bg-[#e6f8e8] dark:bg-[#183022] rounded-xl px-2 py-1.5">
+                <div className="flex items-center justify-between bg-[var(--bg-surface-2)] rounded-xl px-2 py-1.5">
                   <button
                     type="button"
                     onClick={() => setForm((f) => ({ ...f, stock: Math.max(1, Number(f.stock || 1) - 1) }))}
-                    className="w-8 h-8 rounded-full bg-white text-[#134e35] font-bold flex items-center justify-center shadow-xs"
+                    className="w-8 h-8 rounded-full bg-white text-[var(--text-ink)] font-bold flex items-center justify-center shadow-xs"
                   >
                     -
                   </button>
-                  <span className="text-sm font-bold text-[#101f15] dark:text-white">{form.stock || 1}</span>
+                  <span className="text-sm font-bold text-[var(--text-ink)]">{form.stock || 1}</span>
                   <button
                     type="button"
                     onClick={() => setForm((f) => ({ ...f, stock: Number(f.stock || 1) + 1 }))}
-                    className="w-8 h-8 rounded-full bg-white text-[#134e35] font-bold flex items-center justify-center shadow-xs"
+                    className="w-8 h-8 rounded-full bg-white text-[var(--text-ink)] font-bold flex items-center justify-center shadow-xs"
                   >
                     +
                   </button>
@@ -663,14 +663,14 @@ export default function JualPage() {
               </div>
 
               <div>
-                <label htmlFor="form-type" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                <label htmlFor="form-type" className="block text-xs font-bold text-[var(--text-ink)] mb-1.5">
                   Jenis Listing
                 </label>
                 <select
                   id="form-type"
                   value={form.type}
                   onChange={set("type")}
-                  className="w-full rounded-xl bg-[#e6f8e8] dark:bg-[#183022] px-3.5 py-2.5 text-sm text-[#101f15] dark:text-white outline-none focus:ring-2 focus:ring-[#134e35]"
+                  className="w-full rounded-xl bg-[var(--bg-surface-2)] px-3.5 py-2.5 text-sm text-[var(--text-ink)] outline-none focus:ring-2 focus:ring-[#134e35]"
                 >
                   <option value="barang">Jual Barang</option>
                   <option value="sewa">Sewa Barang</option>
@@ -682,11 +682,11 @@ export default function JualPage() {
             {/* Lokasi COD & Kontak */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
-                <label htmlFor="form-area" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                <label htmlFor="form-area" className="block text-xs font-bold text-[var(--text-ink)] mb-1.5">
                   Lokasi COD <span className="text-[#ba1a1a]">*</span>
                 </label>
                 <div className="relative flex items-center">
-                  <span className="material-symbols-outlined absolute left-3 text-[#134e35] text-[18px]">
+                  <span className="material-symbols-outlined absolute left-3 text-[var(--text-ink)] text-[18px]">
                     location_on
                   </span>
                   <input
@@ -694,13 +694,13 @@ export default function JualPage() {
                     value={form.area}
                     onChange={set("area")}
                     placeholder="Contoh: FISIP USU, Perpustakaan, Gerbang Utama"
-                    className="w-full rounded-xl bg-[#e6f8e8] dark:bg-[#183022] pl-9 pr-3.5 py-2.5 text-sm text-[#101f15] dark:text-white outline-none focus:ring-2 focus:ring-[#134e35]"
+                    className="w-full rounded-xl bg-[var(--bg-surface-2)] pl-9 pr-3.5 py-2.5 text-sm text-[var(--text-ink)] outline-none focus:ring-2 focus:ring-[#134e35]"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="form-seller-name" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                <label htmlFor="form-seller-name" className="block text-xs font-bold text-[var(--text-ink)] mb-1.5">
                   Nama Penjual <span className="text-[#ba1a1a]">*</span>
                 </label>
                 <input
@@ -709,12 +709,12 @@ export default function JualPage() {
                   value={form.seller_name}
                   onChange={set("seller_name")}
                   placeholder="Nama kamu"
-                  className="w-full rounded-xl bg-[#e6f8e8] dark:bg-[#183022] px-3.5 py-2.5 text-sm text-[#101f15] dark:text-white outline-none focus:ring-2 focus:ring-[#134e35]"
+                  className="w-full rounded-xl bg-[var(--bg-surface-2)] px-3.5 py-2.5 text-sm text-[var(--text-ink)] outline-none focus:ring-2 focus:ring-[#134e35]"
                 />
               </div>
 
               <div>
-                <label htmlFor="form-seller-wa" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                <label htmlFor="form-seller-wa" className="block text-xs font-bold text-[var(--text-ink)] mb-1.5">
                   WhatsApp <span className="text-[#ba1a1a]">*</span>
                 </label>
                 <input
@@ -726,18 +726,18 @@ export default function JualPage() {
                   value={form.seller_wa}
                   onChange={handleWaChange}
                   placeholder="0812xxxxxxxx"
-                  className="w-full rounded-xl bg-[#e6f8e8] dark:bg-[#183022] px-3.5 py-2.5 text-sm text-[#101f15] dark:text-white outline-none focus:ring-2 focus:ring-[#134e35]"
+                  className="w-full rounded-xl bg-[var(--bg-surface-2)] px-3.5 py-2.5 text-sm text-[var(--text-ink)] outline-none focus:ring-2 focus:ring-[#134e35]"
                 />
               </div>
             </div>
 
             {specConfig?.fields?.length > 0 && (
-              <div className="pt-2 border-t border-[#134e35]/10 space-y-3">
-                <h3 className="text-xs font-bold text-[#134e35]">Spesifikasi Tambahan ({form.category})</h3>
+              <div className="pt-2 border-t border-[var(--border-hairline)] space-y-3">
+                <h3 className="text-xs font-bold text-[var(--text-ink)]">Spesifikasi Tambahan ({form.category})</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {specConfig.fields.map((field) => (
                     <div key={field.key}>
-                      <label htmlFor={`spec-${field.key}`} className="block text-[11px] font-semibold text-[#404943] mb-1">
+                      <label htmlFor={`spec-${field.key}`} className="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">
                         {field.label}
                       </label>
                       <input
@@ -745,7 +745,7 @@ export default function JualPage() {
                         value={form.specs?.[field.key] || ""}
                         onChange={handleSpecChange(field.key)}
                         placeholder={field.placeholder}
-                        className="w-full rounded-xl bg-[#e6f8e8] px-3 py-2 text-xs text-[#101f15] outline-none"
+                        className="w-full rounded-xl bg-[var(--bg-surface-2)] px-3 py-2 text-xs text-[#101f15] outline-none"
                       />
                     </div>
                   ))}
@@ -760,14 +760,14 @@ export default function JualPage() {
               <button
                 type="button"
                 onClick={() => toast.success("Draft tersimpan di browser")}
-                className="px-5 py-2.5 rounded-full bg-[#e6f8e8] text-[#003622] text-xs font-bold hover:bg-[#dbeddd] transition-colors"
+                className="px-5 py-2.5 rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-xs font-bold hover:bg-[var(--bg-surface-3)] transition-colors"
               >
                 Simpan Draft
               </button>
               <button
                 type="submit"
                 disabled={busy || !!fileError || showCampusWarning}
-                className="px-6 py-2.5 rounded-full bg-[#003622] hover:bg-[#134e35] text-white text-xs font-bold shadow-md flex items-center gap-2 disabled:opacity-50"
+                className="px-6 py-2.5 rounded-full bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-xs font-bold shadow-md flex items-center gap-2 disabled:opacity-50"
               >
                 <span className="material-symbols-outlined text-[16px]">send</span>
                 <span>{busy ? "Memproses..." : gratis ? "Terbitkan Barang" : `Bayar & Terbitkan (${rupiah(totalBiaya)})`}</span>
@@ -777,49 +777,49 @@ export default function JualPage() {
 
           {/* RIGHT SIDEBAR: PRATINJAU LISTING (Desktop Only) */}
           <aside className="hidden lg:flex lg:col-span-3 flex-col gap-4 sticky top-24">
-            <div className="bg-white dark:bg-[#112218] rounded-3xl p-4 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#101f15] dark:text-white">
-                <span className="material-symbols-outlined text-[18px] text-[#003622]">visibility</span>
+            <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl p-4 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-ink)]">
+                <span className="material-symbols-outlined text-[18px] text-[var(--text-ink)]">visibility</span>
                 <span>Pratinjau Listing</span>
               </div>
 
-              <div className="rounded-2xl overflow-hidden border border-[#134e35]/10 bg-[#f4faf5] dark:bg-[#183022]">
-                <div className="relative aspect-square w-full bg-[#e6f8e8]">
+              <div className="rounded-2xl overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-canvas)] dark:bg-[var(--bg-surface-2)]">
+                <div className="relative aspect-square w-full bg-[var(--bg-surface-2)]">
                   {media[0]?.preview ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={media[0].preview} alt="Preview" className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center text-[#707972] gap-1">
+                    <div className="w-full h-full flex flex-col items-center justify-center text-[var(--text-subtle)] gap-1">
                       <span className="material-symbols-outlined text-[32px]">image</span>
                       <span className="text-[11px]">Belum ada foto</span>
                     </div>
                   )}
-                  <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-[#ceeb7a] text-[#161f00] text-[10px] font-bold">
+                  <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-[#134e35] text-white text-[10px] font-bold">
                     {form.condition === "new" ? "Baru" : "Preloved"}
                   </span>
                 </div>
                 <div className="p-3.5 space-y-1.5">
-                  <h3 className="text-sm font-bold text-[#101f15] dark:text-white line-clamp-1">
+                  <h3 className="text-sm font-bold text-[var(--text-ink)] line-clamp-1">
                     {form.title.trim() || "Nama Barang Kamu"}
                   </h3>
-                  <p className="text-lg font-extrabold text-[#003622] dark:text-[#bef264]">
+                  <p className="text-lg font-extrabold text-[#134e35] dark:text-[#34d399]">
                     {form.price ? rupiah(Number(form.price)) : "Rp0"}
                   </p>
-                  <p className="text-[11px] text-[#404943] dark:text-[#99d3b2] flex items-center gap-1">
+                  <p className="text-[11px] text-[var(--text-subtle)] flex items-center gap-1">
                     <span className="material-symbols-outlined text-[13px]">location_on</span>
                     COD: {form.area.trim() || "Sekitar Kampus"}
                   </p>
-                  <p className="text-[11px] text-[#404943] line-clamp-2 pt-1">
+                  <p className="text-[11px] text-[var(--text-muted)] line-clamp-2 pt-1">
                     {form.description.trim() || "Deskripsi barang akan tampil di sini."}
                   </p>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#e6f8e8] text-[#003622] text-[10px] font-bold mt-1">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-[10px] font-bold mt-1">
                     {form.category}
                   </span>
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-[#e6f8e8] p-3 text-[11px] text-[#404943] flex items-start gap-2">
-                <span className="material-symbols-outlined text-[16px] text-[#003622] shrink-0">info</span>
+              <div className="rounded-2xl bg-[var(--bg-surface-2)] p-3 text-[11px] text-[var(--text-muted)] flex items-start gap-2">
+                <span className="material-symbols-outlined text-[16px] text-[var(--text-ink)] shrink-0">info</span>
                 <span>Tampilan ini serupa dengan yang dilihat pembeli di beranda Kampus Kita.</span>
               </div>
             </div>
@@ -827,12 +827,12 @@ export default function JualPage() {
         </div>
 
         {/* Mobile Sticky Bottom Action Bar */}
-        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#112218]/95 backdrop-blur-md border-t border-[#134e35]/10 px-4 py-3 pb-safe">
+        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[var(--bg-surface-1)]/95 backdrop-blur-md border-t border-[var(--border-hairline)] px-4 py-3 pb-safe">
           <div className="max-w-md mx-auto grid grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => toast.success("Draft tersimpan di browser")}
-              className="py-3 rounded-full border border-[#134e35]/20 bg-white text-[#134e35] text-xs font-bold"
+              className="py-3 rounded-full border border-[#134e35]/20 bg-white text-[var(--text-ink)] text-xs font-bold"
             >
               Simpan Draft
             </button>

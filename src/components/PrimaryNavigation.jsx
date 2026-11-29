@@ -49,8 +49,8 @@ export default function PrimaryNavigation({ variant = "desktop" }) {
                 : "px-3 py-2 text-xs font-semibold",
               active
                 ? isMobile
-                  ? "bg-[#bef264]"
-                  : "bg-[#bef264] text-[#0a2e1f]"
+                  ? "bg-[#134e35] text-white dark:bg-[#10b981]"
+                  : "bg-[#134e35] text-white dark:bg-[#10b981] text-[#0a2e1f]"
                 : isMobile
                   ? "text-white/85 hover:bg-white/10 hover:text-white"
                   : "text-[#0a2e1f] hover:bg-[#f1f8f2] dark:text-slate-200 dark:hover:bg-slate-800"

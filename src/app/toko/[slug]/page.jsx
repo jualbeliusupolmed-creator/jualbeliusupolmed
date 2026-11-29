@@ -137,7 +137,7 @@ function Judul({ children, jumlah, warna, redup }) {
       />
       <h2 className="text-[17px] font-extrabold tracking-tight sm:text-lg">{children}</h2>
       {jumlah != null && (
-        <span className="rounded-full bg-[#e6f8e8] px-2.5 py-0.5 text-[11px] font-bold text-[#134e35] dark:bg-[#134e35]/40 dark:text-[#ceeb7a]">
+        <span className="rounded-full bg-[var(--bg-surface-2)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--text-ink)] dark:bg-[#134e35]/40 dark:text-[#34d399]">
           {jumlah}
         </span>
       )}
@@ -178,7 +178,7 @@ export default async function HalamanToko({ params }) {
     : null;
 
   return (
-    <div className="min-h-screen bg-[#f4faf5] dark:bg-[#0f1e15]">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)]">
       <div className="mx-auto max-w-5xl px-3 pb-28 sm:px-4 lg:pb-14">
         <div className="pt-3 sm:pt-5">
           <TokoHero
@@ -253,8 +253,8 @@ export default async function HalamanToko({ params }) {
           butuh sesuatu yang benar-benar berguna di bawahnya, bukan ruang kosong:
           keterangan tokonya, dan cara membeli di sini. */}
         <section className="mt-8 grid gap-3 lg:grid-cols-2">
-          <div className="rounded-3xl border border-[#e2f0e6] bg-white p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] dark:border-white/10 dark:bg-[#112218]">
-            <h2 className="text-sm font-extrabold text-[#101f15] dark:text-[#ecfeee]">
+          <div className="rounded-3xl border border-[var(--border-hairline)] bg-white p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] dark:border-white/10 dark:bg-[var(--bg-surface-1)]">
+            <h2 className="text-sm font-extrabold text-[var(--text-ink)]">
               Tentang toko
             </h2>
             <div className="mt-2 divide-y divide-[#e2f0e6] dark:divide-white/10">
@@ -272,8 +272,8 @@ export default async function HalamanToko({ params }) {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#e2f0e6] bg-white p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] dark:border-white/10 dark:bg-[#112218]">
-            <h2 className="text-sm font-extrabold text-[#101f15] dark:text-[#ecfeee]">
+          <div className="rounded-3xl border border-[var(--border-hairline)] bg-white p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] dark:border-white/10 dark:bg-[var(--bg-surface-1)]">
+            <h2 className="text-sm font-extrabold text-[var(--text-ink)]">
               Cara belanja di sini
             </h2>
             <ol className="mt-3 space-y-3">
@@ -290,8 +290,8 @@ export default async function HalamanToko({ params }) {
                     {i + 1}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-[#101f15] dark:text-[#ecfeee]">{judul}</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-[#707972] dark:text-[#9db8a2]">{isi}</p>
+                    <p className="text-sm font-bold text-[var(--text-ink)]">{judul}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-subtle)]">{isi}</p>
                   </div>
                 </li>
               ))}
@@ -304,7 +304,7 @@ export default async function HalamanToko({ params }) {
             <Judul jumlah={`${rataUlasan.toFixed(1)}`} warna={warna}>Kata pembeli</Judul>
             <div className="grid gap-3 sm:grid-cols-3">
               {ulasan.map((u, i) => (
-                <div key={i} className="rounded-3xl border border-[#e2f0e6] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] dark:border-white/10 dark:bg-[#112218]">
+                <div key={i} className="rounded-3xl border border-[var(--border-hairline)] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] dark:border-white/10 dark:bg-[var(--bg-surface-1)]">
                   <p className="text-sm" style={{ color: warna.utama }}>
                     {"*".repeat(Math.max(1, Math.round(u.rating || 0)))}
                     <span className="text-[#c8ecd0] dark:text-white/15">
@@ -312,9 +312,9 @@ export default async function HalamanToko({ params }) {
                     </span>
                   </p>
                   {u.comment && (
-                    <p className="mt-1.5 line-clamp-4 text-sm text-[#404943] dark:text-[#9db8a2]">“{u.comment}”</p>
+                    <p className="mt-1.5 line-clamp-4 text-sm text-[var(--text-subtle)]">“{u.comment}”</p>
                   )}
-                  <p className="mt-2 text-xs text-[#707972] dark:text-[#9db8a2]/80">
+                  <p className="mt-2 text-xs text-[var(--text-subtle)]/80">
                     {u.buyer_name || "Pembeli"}
                     {u.created_at ? ` · ${new Date(u.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}` : ""}
                   </p>
@@ -376,7 +376,7 @@ export default async function HalamanToko({ params }) {
           layar begitu orang menggulir katalognya. Dibuat melayang ala iOS. */}
         {waLink && (
           <div className="fixed bottom-[80px] left-4 right-4 z-40 md:hidden flex justify-center pointer-events-none motion-safe:animate-fade-in-up motion-reduce:opacity-100">
-            <div className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-full bg-white/95 p-2 pl-3 shadow-lg border border-[#e2f0e6] dark:bg-[#112218]/95 dark:border-white/10">
+            <div className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-full bg-white/95 p-2 pl-3 shadow-lg border border-[var(--border-hairline)] dark:bg-[var(--bg-surface-1)]/95 dark:border-white/10">
               <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full ring-1 ring-black/5 dark:ring-white/10">
                 {profil.logo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -391,8 +391,8 @@ export default async function HalamanToko({ params }) {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-bold leading-tight text-[#101f15] dark:text-[#ecfeee]">{nama}</p>
-                <p className="truncate text-[10px] text-[#707972] dark:text-[#9db8a2] font-medium">
+                <p className="truncate text-xs font-bold leading-tight text-[var(--text-ink)]">{nama}</p>
+                <p className="truncate text-[10px] text-[var(--text-subtle)] font-medium">
                   {buka ? "Buka sekarang" : "Sedang tutup"}
                 </p>
               </div>

@@ -34,11 +34,11 @@ export default function CategoryFilter({ active, onChange, categories }) {
           onClick={() => onChange(c.slug)}
           className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-colors active:translate-y-px focus-visible:outline-2 focus-visible:outline-[#003622] disabled:opacity-50 ${
             active === c.slug
-              ? "bg-[#003622] text-white shadow-xs dark:bg-[#ceeb7a] dark:text-[#003622]"
-              : "bg-white text-[#404943] hover:bg-[#e6f8e8] hover:text-[#003622] border border-[#e2f0e6] dark:bg-[#112218] dark:text-[#9db8a2] dark:border-white/10 dark:hover:bg-white/5"
+              ? "bg-[#134e35] text-white shadow-xs dark:bg-[#134e35] text-white dark:bg-[#10b981] dark:text-[#003622]"
+              : "bg-white text-[#404943] hover:bg-[var(--bg-surface-2)] hover:text-[#003622] border border-[#e2f0e6] dark:bg-[var(--bg-surface-1)] dark:text-[#9db8a2] dark:border-white/10 dark:hover:bg-white/5"
           }`}
         >
-          <span className={active === c.slug ? "text-[#ceeb7a] dark:text-[#003622]" : "text-[#707972] dark:text-[#9db8a2]"}>
+          <span className={active === c.slug ? "text-[#ceeb7a] dark:text-[#003622]" : "text-[#59645c] dark:text-[#9db8a2]"}>
             {getCategoryIcon(c.slug)}
           </span>
           {c.name}

@@ -34,21 +34,21 @@ export function TabLidMap() {
       </div>
 
       <Alert ok={msg?.ok} msg={msg?.text} />
-      {loading && <p className="text-sm text-gray-400">Memuat LID Map...</p>}
+      {loading && <p className="text-sm text-gray-600 dark:text-slate-300">Memuat LID Map...</p>}
       {error && <Alert ok={false} msg={error} />}
 
       {data && (
         <>
           <div className="flex items-center gap-3">
             <input className="input max-w-sm" placeholder="Cari LID atau nomor HP..." value={search} onChange={e => setSearch(e.target.value)} />
-            <p className="text-xs text-gray-400 whitespace-nowrap">{data.count} entri total</p>
+            <p className="text-xs text-gray-600 dark:text-slate-300 whitespace-nowrap">{data.count} entri total</p>
           </div>
 
-          {entries.length === 0 && !loading && <p className="text-sm text-gray-400">Tidak ada entri yang cocok.</p>}
+          {entries.length === 0 && !loading && <p className="text-sm text-gray-600 dark:text-slate-300">Tidak ada entri yang cocok.</p>}
 
           <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-slate-800">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-left text-xs uppercase text-gray-400 dark:bg-slate-900">
+              <thead className="bg-gray-50 text-left text-xs uppercase text-gray-600 dark:text-slate-300 dark:bg-slate-900">
                 <tr>
                   <th className="p-3">LID (@lid)</th>
                   <th className="p-3">Nomor HP Resolved</th>

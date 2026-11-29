@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import FrontendThemeShell from '../frontend-theme';
+import '../globals.css';
 
 export const metadata: Metadata = {
   title: 'Panel Operasional LINUSKU',
@@ -11,5 +13,5 @@ export default function AdminLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return children;
+  return <FrontendThemeShell>{children}</FrontendThemeShell>;
 }

@@ -546,7 +546,7 @@ export default function OmnichannelPublishModal({
                   </span>
                   <span>Watermark &amp; Tipografi Plus Jakarta Sans</span>
                   <span className="text-emerald-400 font-bold">
-                    🛡️ Bebas Kontak Pribadi (Zero PII Leak)
+                    Bebas Kontak Pribadi (Zero PII Leak)
                   </span>
                 </div>
               </div>

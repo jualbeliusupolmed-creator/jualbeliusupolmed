@@ -341,17 +341,17 @@ export default function LinusMap({
   }, [currentLocation]);
 
   return (
-    <div className={`relative w-full overflow-hidden rounded-2xl border border-[#134e35]/15 bg-[#eef6f0] ${heightClass}`}>
+    <div className={`relative w-full overflow-hidden rounded-2xl border border-[#134e35]/15 bg-[var(--bg-surface-2)] ${heightClass}`}>
       <div ref={containerRef} className="h-full w-full z-0" />
 
       {/* Top-Left Map Mode Switcher (CARTO Voyager / Satelit) */}
-      <div className="absolute top-3 left-3 z-[400] flex items-center gap-1 rounded-full bg-white/95 dark:bg-[#112218]/95 p-1 shadow-md border border-[#e2f0e6] dark:border-white/10 backdrop-blur-md">
+      <div className="absolute top-3 left-3 z-[400] flex items-center gap-1 rounded-full bg-white/95 dark:bg-[var(--bg-surface-1)]/95 p-1 shadow-md border border-[#e2f0e6] dark:border-white/10 backdrop-blur-md">
         <button
           type="button"
           onClick={() => setMapMode("city")}
           className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors ${
             mapMode === "city"
-              ? "bg-[#003622] text-[#ceeb7a]"
+              ? "bg-[#134e35] text-[#ceeb7a]"
               : "text-[#404943] dark:text-[#9db8a2] hover:text-[#003622]"
           }`}
         >
@@ -363,7 +363,7 @@ export default function LinusMap({
           onClick={() => setMapMode("satellite")}
           className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors ${
             mapMode === "satellite"
-              ? "bg-[#003622] text-[#ceeb7a]"
+              ? "bg-[#134e35] text-[#ceeb7a]"
               : "text-[#404943] dark:text-[#9db8a2] hover:text-[#003622]"
           }`}
         >
@@ -378,7 +378,7 @@ export default function LinusMap({
           type="button"
           onClick={onLocateMe}
           disabled={isLocating}
-          className="absolute bottom-3 left-3 z-[400] flex items-center gap-1.5 rounded-full bg-[#003622] hover:bg-[#134e35] text-white px-3.5 py-2 text-[11px] font-bold shadow-md transition-colors disabled:opacity-60"
+          className="absolute bottom-3 left-3 z-[400] flex items-center gap-1.5 rounded-full bg-[#134e35] hover:bg-[#134e35] text-white px-3.5 py-2 text-[11px] font-bold shadow-md transition-colors disabled:opacity-60"
         >
           <span className="material-symbols-outlined text-[15px] text-[#ceeb7a]">
             {isLocating ? "progress_activity" : "my_location"}

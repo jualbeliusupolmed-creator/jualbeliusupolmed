@@ -13,7 +13,7 @@ import { applyMarketplaceProvinceScope, loadSessionMarketplaceScope } from "@/li
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Jasa Mahasiswa — Freelance, Desain & IT",
+  title: "Jasa Mahasiswa | Freelance, Desain & IT",
   description: "Temukan jasa dari mahasiswa lintas kampus: pekerjaan lepas, desain grafis, servis perangkat, hingga jasa angkut.",
   keywords: ["jasa mahasiswa", "pekerjaan lepas", "servis perangkat", "desain grafis", "freelance"],
   alternates: { canonical: "/jasa" },

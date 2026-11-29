@@ -106,11 +106,11 @@ export function TabGrup() {
         </form>
       )}
 
-      {loading && <p className="text-sm text-gray-400">Memuat grup...</p>}
+      {loading && <p className="text-sm text-gray-600 dark:text-slate-300">Memuat grup...</p>}
       {error && <Alert ok={false} msg={error} />}
 
       <input className="input max-w-sm" placeholder="Cari nama grup / JID..." value={search} onChange={e => setSearch(e.target.value)} />
-      <p className="text-xs text-gray-400">{groups.length} grup</p>
+      <p className="text-xs text-gray-600 dark:text-slate-300">{groups.length} grup</p>
 
       <div className="space-y-2">
         {groups.map(g => (
@@ -121,8 +121,8 @@ export function TabGrup() {
                   <p className="font-semibold dark:text-white">{g.name}</p>
                   {g.isAdmin && <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold text-green-700">ADMIN</span>}
                 </div>
-                <p className="font-mono text-xs text-gray-400">{g.jid}</p>
-                <p className="text-xs text-gray-400">{g.participants} anggota</p>
+                <p className="font-mono text-xs text-gray-600 dark:text-slate-300">{g.jid}</p>
+                <p className="text-xs text-gray-600 dark:text-slate-300">{g.participants} anggota</p>
               </div>
               <div className="flex gap-1 shrink-0">
                 <CopyBtn text={g.jid} />

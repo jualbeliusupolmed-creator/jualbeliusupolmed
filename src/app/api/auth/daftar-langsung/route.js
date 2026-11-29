@@ -125,7 +125,7 @@ export async function POST(req) {
       success: true,
       wa: normalizedWa,
       belumTerverifikasi: true,
-      message: "Akun dibuat. Simpan PIN / sandimu baik-baik — kalau lupa, kode pemulihannya dikirim ke nomor ini.",
+      message: "Akun dibuat. Simpan PIN / sandimu baik-baik, kalau lupa, kode pemulihannya dikirim ke nomor ini.",
     });
   } catch (e) {
     return jawabGalat(e);

@@ -28,12 +28,12 @@ export function TabProfil() {
   return (
     <div className="max-w-lg space-y-5">
       <h2 className="text-lg font-bold dark:text-white">Profil Bot WhatsApp</h2>
-      {loading && <p className="text-sm text-gray-400">Memuat profil...</p>}
+      {loading && <p className="text-sm text-gray-600 dark:text-slate-300">Memuat profil...</p>}
       <Alert ok={msg?.ok} msg={msg?.text} />
 
       {data && (
         <div className="card p-4 space-y-1">
-          <p className="text-xs text-gray-400">Akun Terhubung</p>
+          <p className="text-xs text-gray-600 dark:text-slate-300">Akun Terhubung</p>
           <p className="font-mono font-bold dark:text-white">+{data.phone || "–"}</p>
         </div>
       )}
@@ -47,7 +47,7 @@ export function TabProfil() {
               {saving === "name" ? "..." : "Simpan"}
             </button>
           </div>
-          <p className="mt-1 text-xs text-gray-400">Nama yang terlihat penerima saat bot kirim pesan.</p>
+          <p className="mt-1 text-xs text-gray-600 dark:text-slate-300">Nama yang terlihat penerima saat bot kirim pesan.</p>
         </div>
 
         <div>
@@ -58,7 +58,7 @@ export function TabProfil() {
               {saving === "status" ? "..." : "Simpan"}
             </button>
           </div>
-          <p className="mt-1 text-xs text-gray-400">Kalimat singkat yang muncul di profil WA bot.</p>
+          <p className="mt-1 text-xs text-gray-600 dark:text-slate-300">Kalimat singkat yang muncul di profil WA bot.</p>
         </div>
       </div>
     </div>

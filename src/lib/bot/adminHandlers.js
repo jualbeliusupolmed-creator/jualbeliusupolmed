@@ -163,7 +163,7 @@ export async function handleAdminCmd(ctx) {
       return NextResponse.json({ ok: true, state: "broadcast_no_group" });
     }
     const msgs = {
-      sewalapak: ` *Pembaruan Tarif!*\n\nSistem Sewa Lapak kini aktif.\nBiaya pasang mulai Rp 2.000 — *tanpa komisi* saat laku! `,
+      sewalapak: ` *Pembaruan Tarif!*\n\nSistem Sewa Lapak kini aktif.\nBiaya pasang mulai Rp 2.000, *tanpa komisi* saat laku! `,
       jualdulu: ` *Kabar Gembira!*\n\nPasang iklan *GRATIS*! Bayar komisi ringan *hanya jika* barang laku. Gak laku = gak bayar! `,
       freemium: ` *Platform Gratis!*\n\nPasang & jual *GRATIS*. Fitur premium (sundul/sorotan) tetap tersedia untuk yang ingin cepat laku. `,
       gratis: ` *PROMO PELUNCURAN!*\n\n Gratis pasang iklan\n Gratis fitur premium\n Bebas komisi\n\nBuruan post sekarang! ‍`,

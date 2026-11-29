@@ -124,9 +124,9 @@ const MOBILE_MARKDOWN_COMPONENTS = {
     <h3 className="text-[15px] font-bold text-slate-900 pt-1 tracking-tight">{children}</h3>
   ),
   blockquote: ({ children }) => (
-    <div className="my-4 p-4 rounded-xl bg-[#f4faf5] border-l-4 border-[#134e35]">
+    <div className="my-4 p-4 rounded-xl bg-[var(--bg-canvas)] border-l-4 border-[#134e35]">
       <div className="flex items-start gap-2.5">
-        <span className="text-[#134e35] text-3xl font-serif leading-none select-none">“</span>
+        <span className="text-[var(--text-ink)] text-3xl font-serif leading-none select-none">“</span>
         <div className="italic text-slate-800 font-medium text-[14px] leading-relaxed">
           {children}
         </div>
@@ -226,7 +226,7 @@ export default function BlogArticleContent({
                 type="button"
                 aria-label="Kembali"
                 onClick={() => (window.history.length > 1 ? router.back() : router.push("/mading?tab=blog"))}
-                className="p-1 -ml-1 text-slate-800 hover:text-[#134e35] transition"
+                className="p-1 -ml-1 text-slate-800 hover:text-[var(--text-ink)] transition"
               >
                 <svg className="w-6 h-6 stroke-current stroke-2 fill-none" viewBox="0 0 24 24">
                   <path
@@ -238,7 +238,7 @@ export default function BlogArticleContent({
               </button>
               <Link href="/blog" className="flex items-center gap-2">
                 <KampusKitaMark size={28} variant="dark-badge" className="shrink-0" />
-                <span className="font-extrabold text-lg tracking-tight text-[#134e35]">
+                <span className="font-extrabold text-lg tracking-tight text-[var(--text-ink)]">
                   Kampus Kita
                 </span>
               </Link>
@@ -250,7 +250,7 @@ export default function BlogArticleContent({
                 aria-label="Simpan Artikel"
                 aria-pressed={saved}
                 onClick={handleToggleBookmark}
-                className={`p-2 transition rounded-full hover:bg-slate-50 ${saved ? "text-[#134e35]" : "hover:text-[#134e35]"}`}
+                className={`p-2 transition rounded-full hover:bg-slate-50 ${saved ? "text-[var(--text-ink)]" : "hover:text-[var(--text-ink)]"}`}
               >
                 <svg
                   className={`w-5 h-5 stroke-current stroke-2 ${saved ? "fill-current" : "fill-none"}`}
@@ -267,7 +267,7 @@ export default function BlogArticleContent({
                 type="button"
                 aria-label="Bagikan Berita"
                 onClick={handleNativeShare}
-                className="p-2 hover:text-[#134e35] transition rounded-full hover:bg-slate-50"
+                className="p-2 hover:text-[var(--text-ink)] transition rounded-full hover:bg-slate-50"
               >
                 <svg className="w-5 h-5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24">
                   <path
@@ -281,7 +281,7 @@ export default function BlogArticleContent({
                 type="button"
                 aria-label="Cetak Artikel"
                 onClick={() => window.print()}
-                className="p-2 hover:text-[#134e35] transition rounded-full hover:bg-slate-50"
+                className="p-2 hover:text-[var(--text-ink)] transition rounded-full hover:bg-slate-50"
               >
                 <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
                   <circle cx="12" cy="5" r="1.75" />
@@ -297,15 +297,15 @@ export default function BlogArticleContent({
         <main className="px-5 pt-4 max-w-md mx-auto">
           {/* Breadcrumb */}
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] text-slate-500 mb-3">
-            <Link href="/" className="hover:text-[#134e35] transition">
+            <Link href="/" className="hover:text-[var(--text-ink)] transition">
               Home
             </Link>
             <span className="text-slate-300">/</span>
-            <Link href="/blog" className="hover:text-[#134e35] transition">
+            <Link href="/blog" className="hover:text-[var(--text-ink)] transition">
               Berita
             </Link>
             <span className="text-slate-300">/</span>
-            <span className="text-[#134e35] font-semibold truncate">{primaryCategory}</span>
+            <span className="text-[var(--text-ink)] font-semibold truncate">{primaryCategory}</span>
           </nav>
 
           {/* Category Pill */}
@@ -322,7 +322,7 @@ export default function BlogArticleContent({
 
           {/* Release Information & Date Bar */}
           <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-slate-500 pb-3 mb-4 border-b border-slate-200">
-            <svg className="w-3.5 h-3.5 fill-current text-slate-400 shrink-0" viewBox="0 0 20 20">
+            <svg className="w-3.5 h-3.5 fill-current text-slate-600 dark:text-slate-300 shrink-0" viewBox="0 0 20 20">
               <path
                 clipRule="evenodd"
                 d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-13a.75.75 0 00-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 000-1.5h-3.25V5z"
@@ -331,7 +331,7 @@ export default function BlogArticleContent({
             </svg>
             {publishedFull && <time dateTime={blog.created_at}>{publishedFull}</time>}
             <span className="text-slate-300">•</span>
-            <span className="text-slate-400">{readingMinutes} mnt baca</span>
+            <span className="text-slate-600 dark:text-slate-300">{readingMinutes} mnt baca</span>
           </div>
 
           {/* Hero Image & Caption */}
@@ -347,7 +347,7 @@ export default function BlogArticleContent({
                 priority
               />
               <figcaption className="p-3 text-[11px] text-slate-600 bg-slate-50 leading-relaxed border-t border-slate-100 italic">
-                <strong className="font-semibold text-slate-800 not-italic">Arsip Foto</strong> —{" "}
+                <strong className="font-semibold text-slate-800 not-italic">Arsip Foto</strong>:{" "}
                 {blog.excerpt || blog.title}
               </figcaption>
             </figure>
@@ -439,7 +439,7 @@ export default function BlogArticleContent({
                   <Link
                     key={tag}
                     href={`/mading?tab=blog&q=${encodeURIComponent(tag)}`}
-                    className="px-2.5 py-1 bg-[#f4faf5] text-[#134e35] hover:bg-emerald-100 rounded-full text-xs font-semibold transition uppercase"
+                    className="px-2.5 py-1 bg-[var(--bg-canvas)] text-[var(--text-ink)] hover:bg-emerald-100 rounded-full text-xs font-semibold transition uppercase"
                   >
                     #{tag}
                   </Link>
@@ -455,7 +455,7 @@ export default function BlogArticleContent({
                 <span className="w-2 h-2 rounded-full bg-[#134e35]" />
                 <h2 className="text-base font-bold text-slate-900 tracking-tight">Terkini</h2>
               </div>
-              <span className="text-xs font-semibold text-[#134e35]">Update 24 Jam</span>
+              <span className="text-xs font-semibold text-[var(--text-ink)]">Update 24 Jam</span>
             </div>
             <div className="space-y-2.5">
               {terkiriList.map((item, idx) => (
@@ -464,14 +464,14 @@ export default function BlogArticleContent({
                   href={`/blog/${item.slug}`}
                   className="flex items-start gap-3 p-2 rounded-xl bg-slate-50 hover:bg-emerald-50 transition"
                 >
-                  <div className="w-6 h-6 rounded-md bg-[#e6f7e9] text-[#134e35] font-extrabold text-xs flex items-center justify-center flex-shrink-0">
+                  <div className="w-6 h-6 rounded-md bg-[#e6f7e9] text-[var(--text-ink)] font-extrabold text-xs flex items-center justify-center flex-shrink-0">
                     {idx + 1}
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="text-xs font-bold text-slate-900 leading-snug line-clamp-2">
                       {item.title}
                     </h3>
-                    <span className="text-[10px] text-slate-400 mt-1 inline-block">
+                    <span className="text-[10px] text-slate-600 dark:text-slate-300 mt-1 inline-block">
                       {formatRelativeTime(item.created_at)}
                     </span>
                   </div>
@@ -512,7 +512,7 @@ export default function BlogArticleContent({
                           className="w-20 h-20 rounded-lg object-cover flex-shrink-0"
                         />
                       ) : (
-                        <div className="w-20 h-20 rounded-lg bg-[#e6f7e9] text-[#134e35] font-extrabold text-xs flex items-center justify-center flex-shrink-0">
+                        <div className="w-20 h-20 rounded-lg bg-[#e6f7e9] text-[var(--text-ink)] font-extrabold text-xs flex items-center justify-center flex-shrink-0">
                           KK
                         </div>
                       )}
@@ -523,7 +523,7 @@ export default function BlogArticleContent({
                         <h3 className="text-xs font-bold text-slate-900 line-clamp-2 leading-snug">
                           {article.title}
                         </h3>
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[10px] text-slate-600 dark:text-slate-300">
                           {formatCompactDate(article.created_at) || "Terbit"} •{" "}
                           {getReadingMinutes(article.excerpt || "")} mnt baca
                         </span>
@@ -548,18 +548,18 @@ export default function BlogArticleContent({
             >
               <Link
                 href="/"
-                className="flex items-center gap-1 hover:text-[#134e35] font-medium shrink-0"
+                className="flex items-center gap-1 hover:text-[var(--text-ink)] font-medium shrink-0"
               >
                 <span className="material-symbols-outlined text-[15px]">home</span>
                 <span>Home</span>
               </Link>
-              <span className="text-slate-400" aria-hidden="true">
+              <span className="text-slate-600 dark:text-slate-300" aria-hidden="true">
                 &gt;
               </span>
-              <Link href="/blog" className="hover:text-[#134e35] font-medium shrink-0">
+              <Link href="/blog" className="hover:text-[var(--text-ink)] font-medium shrink-0">
                 Berita
               </Link>
-              <span className="text-slate-400" aria-hidden="true">
+              <span className="text-slate-600 dark:text-slate-300" aria-hidden="true">
                 &gt;
               </span>
               <span className="text-slate-800 font-semibold truncate">{blog.title}</span>
@@ -571,7 +571,7 @@ export default function BlogArticleContent({
                 {blog.title}
               </h1>
               <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 pb-3 border-b border-slate-200">
-                <span className="material-symbols-outlined text-[15px] text-slate-400">
+                <span className="material-symbols-outlined text-[15px] text-slate-600 dark:text-slate-300">
                   schedule
                 </span>
                 {publishedFull && <time dateTime={blog.created_at}>{publishedFull}</time>}
@@ -597,7 +597,7 @@ export default function BlogArticleContent({
                       />
                     </div>
                     <figcaption className="text-xs text-slate-500 italic mt-1.5 leading-relaxed">
-                      {blog.excerpt || `Dokumentasi liputan — ${blog.title}`}
+                      {blog.excerpt || `Dokumentasi liputan: ${blog.title}`}
                     </figcaption>
                   </figure>
                 )}
@@ -708,7 +708,7 @@ export default function BlogArticleContent({
                 {tags.length > 0 && (
                   <div className="mt-6 flex flex-col gap-2">
                     <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
-                      <span className="material-symbols-outlined text-[16px] text-[#134e35]">
+                      <span className="material-symbols-outlined text-[16px] text-[var(--text-ink)]">
                         sell
                       </span>
                       <span>Topik Terkait:</span>
@@ -718,7 +718,7 @@ export default function BlogArticleContent({
                         <Link
                           key={tag}
                           href={`/mading?tab=blog&q=${encodeURIComponent(tag)}`}
-                          className="px-2.5 py-1 bg-white border border-slate-300 rounded text-xs text-slate-700 hover:border-[#134e35] hover:text-[#134e35] transition-colors font-medium uppercase"
+                          className="px-2.5 py-1 bg-white border border-slate-300 rounded text-xs text-slate-700 hover:border-[#134e35] hover:text-[var(--text-ink)] transition-colors font-medium uppercase"
                         >
                           {tag}
                         </Link>
@@ -741,7 +741,7 @@ export default function BlogArticleContent({
                     </h2>
                     <Link
                       href="/blog"
-                      className="text-xs font-semibold text-[#134e35] hover:underline"
+                      className="text-xs font-semibold text-[var(--text-ink)] hover:underline"
                     >
                       Lihat Semua &gt;
                     </Link>
@@ -754,14 +754,14 @@ export default function BlogArticleContent({
                           href={`/blog/${item.slug}`}
                           className="py-2.5 flex items-start gap-2.5 group"
                         >
-                          <span className="w-5 h-5 rounded-full bg-[#ecfeee] text-[#134e35] font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5 group-hover:bg-[#134e35] group-hover:text-white transition-colors">
+                          <span className="w-5 h-5 rounded-full bg-[var(--bg-canvas)] text-[var(--text-ink)] font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5 group-hover:bg-[#134e35] group-hover:text-white transition-colors">
                             {idx + 1}
                           </span>
                           <div className="flex-1 min-w-0">
-                            <h3 className="text-xs font-semibold text-slate-800 group-hover:text-[#134e35] transition-colors line-clamp-2 leading-snug">
+                            <h3 className="text-xs font-semibold text-slate-800 group-hover:text-[var(--text-ink)] transition-colors line-clamp-2 leading-snug">
                               {item.title}
                             </h3>
-                            <span className="text-[11px] text-slate-400 mt-1 block">
+                            <span className="text-[11px] text-slate-600 dark:text-slate-300 mt-1 block">
                               {formatRelativeTime(item.created_at)}
                             </span>
                           </div>
@@ -793,15 +793,15 @@ export default function BlogArticleContent({
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                         ) : (
-                          <div className="w-full h-full bg-[#ecfeee] flex items-center justify-center text-[#134e35] font-extrabold text-lg">
+                          <div className="w-full h-full bg-[var(--bg-canvas)] flex items-center justify-center text-[var(--text-ink)] font-extrabold text-lg">
                             KAMPUS KITA
                           </div>
                         )}
                       </div>
-                      <h3 className="text-xs font-bold text-slate-900 group-hover:text-[#134e35] transition-colors leading-snug line-clamp-2">
+                      <h3 className="text-xs font-bold text-slate-900 group-hover:text-[var(--text-ink)] transition-colors leading-snug line-clamp-2">
                         {topNewsArticle.title}
                       </h3>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-[11px] text-slate-600 dark:text-slate-300">
                         {formatRelativeTime(topNewsArticle.created_at)}
                       </span>
                     </Link>
@@ -833,7 +833,7 @@ export default function BlogArticleContent({
                         <div className="w-full h-full bg-[#134e35]" />
                       )}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-3 text-white">
-                        <span className="text-[10px] uppercase font-bold text-[#bef264] tracking-wider mb-0.5">
+                        <span className="text-[10px] uppercase font-bold text-[#34d399] tracking-wider mb-0.5">
                           Galeri Kampus
                         </span>
                         <h3 className="text-xs font-bold leading-snug line-clamp-2 group-hover:underline">
@@ -863,7 +863,7 @@ export default function BlogArticleContent({
                 </h2>
                 <Link
                   href="/blog"
-                  className="text-xs font-bold text-[#134e35] hover:underline"
+                  className="text-xs font-bold text-[var(--text-ink)] hover:underline"
                 >
                   Lihat Semua &gt;
                 </Link>
@@ -892,15 +892,15 @@ export default function BlogArticleContent({
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                         ) : (
-                          <div className="w-full h-full bg-[#ecfeee] flex items-center justify-center text-[#134e35] font-extrabold text-sm">
+                          <div className="w-full h-full bg-[var(--bg-canvas)] flex items-center justify-center text-[var(--text-ink)] font-extrabold text-sm">
                             KAMPUS KITA
                           </div>
                         )}
                       </div>
-                      <h3 className="text-xs font-bold text-slate-900 group-hover:text-[#134e35] transition-colors line-clamp-2 leading-snug">
+                      <h3 className="text-xs font-bold text-slate-900 group-hover:text-[var(--text-ink)] transition-colors line-clamp-2 leading-snug">
                         {article.title}
                       </h3>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-[11px] text-slate-600 dark:text-slate-300">
                         {formatShortDateTime(article.created_at) || "Artikel terbit"}
                       </span>
                     </Link>

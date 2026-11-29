@@ -7,7 +7,7 @@ export const metadata = {
   description: "Tawarkan jasa pekerjaan lepas, desain, servis perangkat, dan berbagai keahlian kepada mahasiswa lintas kampus.",
   alternates: { canonical: "/jasa/tawarkan" },
   openGraph: {
-    title: "Tawarkan Jasa Mahasiswa — Kampus Kita",
+    title: "Tawarkan Jasa Mahasiswa | Kampus Kita",
     description: "Tawarkan keahlianmu kepada mahasiswa lintas kampus.",
     url: "/jasa/tawarkan",
   },

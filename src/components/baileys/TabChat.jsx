@@ -79,7 +79,7 @@ function ChatRoom({ chat, onClose }) {
           </div>
           <div>
             <h3 className="font-semibold text-gray-900 dark:text-white leading-tight">{chat.name || `+${num}`}</h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400">+{num}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-600 dark:text-slate-300">+{num}</p>
           </div>
         </div>
         <div className="flex gap-2">
@@ -99,15 +99,15 @@ function ChatRoom({ chat, onClose }) {
 
       {/* Message List */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {loading && <div className="text-center text-sm text-gray-400 my-4">Memuat pesan...</div>}
+        {loading && <div className="text-center text-sm text-gray-600 dark:text-slate-300 my-4">Memuat pesan...</div>}
         {error && (
-          <div className="text-center text-xs text-gray-400 dark:text-slate-500 py-2">
+          <div className="text-center text-xs text-gray-600 dark:text-slate-300 dark:text-slate-500 py-2">
              Riwayat pesan tidak tersedia — menampilkan contoh antarmuka
           </div>
         )}
         
         {!loading && messages.length === 0 && !error && (
-          <div className="text-center text-sm text-gray-400 my-10 bg-white/50 dark:bg-slate-800/50 p-4 rounded-lg">
+          <div className="text-center text-sm text-gray-600 dark:text-slate-300 my-10 bg-white/50 dark:bg-slate-800/50 p-4 rounded-lg">
             Belum ada riwayat pesan yang bisa dimuat, atau endpoint <code>/messages?jid=...</code> belum didukung secara penuh oleh backend Baileys API Anda.
           </div>
         )}
@@ -123,7 +123,7 @@ function ChatRoom({ chat, onClose }) {
               }`}>
                 <p className="text-sm whitespace-pre-wrap break-words">{msg.text || (msg.image ? 'Foto' : msg.video ? 'Video' : 'Pesan media/lainnya')}</p>
               </div>
-              <span className="text-[10px] text-gray-400 mt-1 px-1">
+              <span className="text-[10px] text-gray-600 dark:text-slate-300 mt-1 px-1">
                 {msg.timestamp ? new Date(msg.timestamp * 1000).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : ''}
               </span>
             </div>
@@ -175,7 +175,7 @@ function ChatRoom({ chat, onClose }) {
             {replying ? "..." : isHashMode ? "Bot" : "Kirim"}
           </button>
         </div>
-        <p className="text-[10px] text-gray-400 mt-1 text-center">
+        <p className="text-[10px] text-gray-600 dark:text-slate-300 mt-1 text-center">
           {isHashMode
             ? 'Bot akan membalas ke pelanggan ini sesuai perintah setelah #'
             : 'Enter kirim · Shift+Enter baris baru · Awali # untuk trigger bot'}
@@ -217,7 +217,7 @@ export function TabChat() {
             <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">{chats.length} Percakapan</p>
           </div>
 
-          {loading && <p className="text-sm text-gray-400 text-center py-4">Memuat daftar chat...</p>}
+          {loading && <p className="text-sm text-gray-600 dark:text-slate-300 text-center py-4">Memuat daftar chat...</p>}
           {error && <Alert ok={false} msg={`Endpoint /chats belum didukung server Baileys. Menampilkan data demo.`} />}
 
           <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1 custom-scrollbar">
@@ -251,12 +251,12 @@ export function TabChat() {
           {activeChat ? (
             <ChatRoom chat={activeChat} onClose={() => setActiveChat(null)} />
           ) : (
-            <div className="h-[600px] flex flex-col items-center justify-center bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-800 border-dashed rounded-2xl text-gray-400">
+            <div className="h-[600px] flex flex-col items-center justify-center bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-800 border-dashed rounded-2xl text-gray-600 dark:text-slate-300">
               <div className="w-16 h-16 mb-4 bg-gray-100 dark:bg-slate-800 rounded-full flex items-center justify-center text-3xl shadow-sm">
                 Chat
               </div>
-              <p className="font-medium text-gray-500 dark:text-gray-400">Pilih kontak untuk mulai berkirim pesan</p>
-              <p className="text-sm mt-2 text-gray-400 dark:text-gray-500 max-w-sm text-center">Riwayat pesan akan ditampilkan di sini bergantung pada kapabilitas API Baileys Anda.</p>
+              <p className="font-medium text-gray-500 dark:text-gray-600 dark:text-slate-300">Pilih kontak untuk mulai berkirim pesan</p>
+              <p className="text-sm mt-2 text-gray-600 dark:text-slate-300 dark:text-gray-500 max-w-sm text-center">Riwayat pesan akan ditampilkan di sini bergantung pada kapabilitas API Baileys Anda.</p>
             </div>
           )}
         </div>

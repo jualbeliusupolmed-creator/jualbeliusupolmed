@@ -15,7 +15,7 @@ const LABEL = {
 
 function Tabel({ data, keys }) {
   const rows = keys.filter(k => data[k] !== undefined);
-  if (!rows.length) return <p className="text-xs text-gray-400">Belum ada data.</p>;
+  if (!rows.length) return <p className="text-xs text-gray-600 dark:text-slate-300">Belum ada data.</p>;
   return (
     <div>
       {rows.map(k => (
@@ -50,7 +50,7 @@ export function TabStatistik() {
         <button onClick={refetch} className="btn-outline text-xs">Refresh</button>
       </div>
 
-      {loading && !data && <p className="text-sm text-gray-400">Memuat...</p>}
+      {loading && !data && <p className="text-sm text-gray-600 dark:text-slate-300">Memuat...</p>}
       {error && <Alert ok={false} msg={error} />}
 
       {data && (
@@ -59,14 +59,14 @@ export function TabStatistik() {
             <div className="flex h-40 items-end gap-1 overflow-x-auto">
               {hari.map((h, i) => (
                 <div key={h} title={`${h}: ${nilai[i]} pesan masuk`} className="flex min-w-[24px] flex-1 flex-col items-center justify-end gap-1">
-                  <span className="text-[10px] text-gray-400">{nilai[i] || ""}</span>
+                  <span className="text-[10px] text-gray-600 dark:text-slate-300">{nilai[i] || ""}</span>
                   <div className="w-full rounded-t bg-emerald-400 dark:bg-emerald-500"
                        style={{ height: `${Math.round((nilai[i] / maks) * 100)}%`, minHeight: nilai[i] ? "3px" : "1px" }} />
-                  <span className="text-[10px] text-gray-400">{h.slice(8)}</span>
+                  <span className="text-[10px] text-gray-600 dark:text-slate-300">{h.slice(8)}</span>
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-xs text-gray-400">
+            <p className="mt-3 text-xs text-gray-600 dark:text-slate-300">
               Arsip: {data.archive?.messages || 0} pesan (batas {data.archive?.cap || 0}). Data sejak {data.since || "–"}.
             </p>
           </Kartu>
@@ -77,7 +77,7 @@ export function TabStatistik() {
             </Kartu>
 
             <Kartu judul="Perintah tanpa titik">
-              <p className="mb-3 text-xs text-gray-400">
+              <p className="mb-3 text-xs text-gray-600 dark:text-slate-300">
                 Pesan polos yang isinya kata perintah — ini yang saat ini tidak membuka alur bot.
               </p>
               {polosKeys.length ? (
@@ -94,7 +94,7 @@ export function TabStatistik() {
                   </div>
                 </div>
               ) : (
-                <p className="text-xs text-gray-400">Belum ada. Angka mulai terkumpul sejak fitur ini dipasang.</p>
+                <p className="text-xs text-gray-600 dark:text-slate-300">Belum ada. Angka mulai terkumpul sejak fitur ini dipasang.</p>
               )}
             </Kartu>
 

@@ -90,20 +90,20 @@ export default function AgendaKampusPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#ecfeee] dark:bg-[#0a1710] text-[#101f15] dark:text-[#ecfeee]">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] text-[var(--text-ink)]">
       <div className="max-w-7xl mx-auto px-4 lg:px-6 py-5 pb-28 lg:pb-16 space-y-5">
         {/* Header */}
-        <div className="bg-white dark:bg-[#112218] rounded-3xl p-5 lg:p-6 shadow-stitch-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl p-5 lg:p-6 shadow-stitch-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Link
               href="/jelajahi"
-              className="w-10 h-10 rounded-full bg-[#e6f8e8] text-[#003622] flex items-center justify-center shrink-0"
+              className="w-10 h-10 rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)] flex items-center justify-center shrink-0"
             >
               <span className="material-symbols-outlined text-[20px]">arrow_back</span>
             </Link>
             <div>
-              <h1 className="text-xl lg:text-2xl font-extrabold text-[#003622] dark:text-white">Agenda Kampus</h1>
-              <p className="text-xs text-[#404943] dark:text-[#99d3b2]">
+              <h1 className="text-xl lg:text-2xl font-extrabold text-[var(--text-ink)]">Agenda Kampus</h1>
+              <p className="text-xs text-[var(--text-subtle)]">
                 Pengumuman kegiatan terbaru dari Mading Kampus Kita. Periksa isi pengumuman untuk tanggal dan informasi pendaftaran.
               </p>
             </div>
@@ -125,8 +125,8 @@ export default function AgendaKampusPage() {
               className={cn(
                 "px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-colors",
                 selectedCat === c
-                  ? "bg-[#003622] text-white"
-                  : "bg-white dark:bg-[#112218] text-[#404943] dark:text-[#99d3b2]"
+                  ? "bg-[#134e35] text-white"
+                  : "bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-subtle)]"
               )}
             >
               {c}
@@ -138,16 +138,16 @@ export default function AgendaKampusPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column: Mini Calendar + Filter Agenda (Stitch agenda_kampus) */}
           <aside className="lg:col-span-4 space-y-4">
-            <div className="bg-white dark:bg-[#112218] rounded-3xl p-5 shadow-stitch-card space-y-4">
+            <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl p-5 shadow-stitch-card space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-extrabold text-[#003622] dark:text-white">
+                <h2 className="text-sm font-extrabold text-[var(--text-ink)]">
                   {new Date().toLocaleDateString("id-ID", { month: "long", year: "numeric" })}
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#e6f8e8] text-[#003622] text-[10px] font-bold">
+                <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-[10px] font-bold">
                   Bulan Ini
                 </span>
               </div>
-              <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-[#707972]">
+              <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-[var(--text-subtle)]">
                 <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span className="text-rose-500">Min</span>
               </div>
               <div className="grid grid-cols-7 gap-1 text-center text-xs">
@@ -159,7 +159,7 @@ export default function AgendaKampusPage() {
                   const first = (new Date(y, m, 1).getDay() + 6) % 7;
                   const days = new Date(y, m + 1, 0).getDate();
                   const cells = [];
-                  for (let i = 0; i < first; i++) cells.push(<span key={`e-${i}`} className="py-1.5 text-[#707972]/40">-</span>);
+                  for (let i = 0; i < first; i++) cells.push(<span key={`e-${i}`} className="py-1.5 text-[var(--text-subtle)]/40">-</span>);
                   for (let d = 1; d <= days; d++) {
                     const isToday = d === today;
                     const isSun = (first + d - 1) % 7 === 6;
@@ -169,10 +169,10 @@ export default function AgendaKampusPage() {
                         className={cn(
                           "py-1.5 rounded-full font-semibold",
                           isToday
-                            ? "bg-[#003622] text-white font-extrabold"
+                            ? "bg-[#134e35] text-white font-extrabold"
                             : isSun
                             ? "text-rose-500"
-                            : "text-[#101f15] dark:text-[#ecfeee]"
+                            : "text-[var(--text-ink)]"
                         )}
                       >
                         {d}
@@ -184,30 +184,30 @@ export default function AgendaKampusPage() {
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#112218] rounded-3xl p-5 shadow-stitch-card space-y-4">
+            <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl p-5 shadow-stitch-card space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-extrabold text-[#003622] dark:text-white">Filter Agenda</h2>
+                <h2 className="text-sm font-extrabold text-[var(--text-ink)]">Filter Agenda</h2>
                 <button
                   type="button"
                   onClick={() => setSelectedCat("Semua")}
-                  className="text-xs font-bold text-[#134e35] dark:text-[#ceeb7a] hover:underline"
+                  className="text-xs font-bold text-[var(--text-ink)] dark:text-[#34d399] hover:underline"
                 >
                   Reset Filter
                 </button>
               </div>
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-[#707972]">Kategori</label>
+                <label className="text-[11px] font-bold text-[var(--text-subtle)]">Kategori</label>
                 <select
                   value={selectedCat}
                   onChange={(e) => setSelectedCat(e.target.value)}
-                  className="w-full rounded-xl bg-[#e6f8e8] dark:bg-[#183022] px-3 py-2.5 text-xs font-semibold text-[#101f15] dark:text-white outline-none"
+                  className="w-full rounded-xl bg-[var(--bg-surface-2)] px-3 py-2.5 text-xs font-semibold text-[var(--text-ink)] outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>{c === "Semua" ? "Semua Kategori" : c}</option>
                   ))}
                 </select>
               </div>
-              <p className="text-[11px] leading-relaxed text-[#404943] dark:text-[#99d3b2]">
+              <p className="text-[11px] leading-relaxed text-[var(--text-subtle)]">
                 Data agenda dibaca langsung dari pengumuman kegiatan Mading Kampus Kita. Periksa isi pengumuman untuk detail tanggal dan pendaftaran.
               </p>
             </div>
@@ -216,45 +216,45 @@ export default function AgendaKampusPage() {
           {/* Event Cards */}
           <div className="lg:col-span-8 space-y-3.5">
             {loading ? (
-              <div role="status" className="bg-white dark:bg-[#112218] rounded-2xl p-8 text-center text-sm text-[#404943] dark:text-[#99d3b2]">
+              <div role="status" className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-8 text-center text-sm text-[var(--text-subtle)]">
                 Memuat pengumuman kegiatan…
               </div>
             ) : error ? (
-              <div role="alert" className="bg-white dark:bg-[#112218] rounded-2xl p-8 text-center text-sm text-rose-700">
+              <div role="alert" className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-8 text-center text-sm text-rose-700">
                 {error}
               </div>
             ) : filtered.length === 0 ? (
-              <div className="bg-white dark:bg-[#112218] rounded-2xl p-8 text-center shadow-stitch-card">
-                <span className="material-symbols-outlined text-3xl text-[#707972]">event_busy</span>
-                <p className="mt-2 text-sm font-bold text-[#101f15] dark:text-white">
+              <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-8 text-center shadow-stitch-card">
+                <span className="material-symbols-outlined text-3xl text-[var(--text-subtle)]">event_busy</span>
+                <p className="mt-2 text-sm font-bold text-[var(--text-ink)]">
                   {events.length ? "Tidak ada pengumuman pada kategori ini" : "Belum ada pengumuman kegiatan"}
                 </p>
-                <p className="mt-1 text-xs text-[#707972]">Data agenda dibaca dari pengumuman Mading, bukan contoh statis.</p>
+                <p className="mt-1 text-xs text-[var(--text-subtle)]">Data agenda dibaca dari pengumuman Mading, bukan contoh statis.</p>
               </div>
             ) : (
               filtered.map((event) => (
                 <article
                   key={event.id}
-                  className="bg-white dark:bg-[#112218] rounded-2xl p-4 shadow-stitch-card flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-4 shadow-stitch-card flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-1.5 min-w-0">
-                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#ceeb7a] text-[#161f00] text-[10px] font-bold">
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#134e35] text-white text-[10px] font-bold">
                       Pengumuman kegiatan
                     </span>
-                    <h3 className="text-sm lg:text-base font-bold text-[#101f15] dark:text-white">
+                    <h3 className="text-sm lg:text-base font-bold text-[var(--text-ink)]">
                       {event.title || event.content?.slice(0, 100) || "Pengumuman tanpa judul"}
                     </h3>
-                    <p className="text-xs text-[#404943] dark:text-[#99d3b2] line-clamp-3">
+                    <p className="text-xs text-[var(--text-subtle)] line-clamp-3">
                       {event.content || "Buka detail pengumuman untuk informasi selengkapnya."}
                     </p>
-                    <span className="flex items-center gap-1 text-xs text-[#707972]">
+                    <span className="flex items-center gap-1 text-xs text-[var(--text-subtle)]">
                       <span className="material-symbols-outlined text-[14px]">schedule</span>
                       {formatPublishedDate(event.created_at)}
                     </span>
                   </div>
                   <Link
                     href={`/mading/${encodeURIComponent(String(event.id))}`}
-                    className="px-5 py-2.5 rounded-full bg-[#003622] text-white text-xs font-bold shrink-0 hover:bg-[#134e35] text-center"
+                    className="px-5 py-2.5 rounded-full bg-[#134e35] text-white text-xs font-bold shrink-0 hover:bg-[#134e35] text-center"
                   >
                     Lihat detail pengumuman
                   </Link>
@@ -268,7 +268,7 @@ export default function AgendaKampusPage() {
                   type="button"
                   onClick={loadMoreEvents}
                   disabled={loadingMore}
-                  className="w-full px-5 py-3 rounded-full bg-white dark:bg-[#112218] border border-[#134e35]/15 text-[#003622] dark:text-white text-xs font-bold disabled:opacity-60"
+                  className="w-full px-5 py-3 rounded-full bg-[var(--bg-surface-1)] border-[var(--border-hairline)] border border-[var(--border-hairline)] text-[var(--text-ink)] text-xs font-bold disabled:opacity-60"
                 >
                   {loadingMore ? "Memuat..." : "Muat pengumuman lainnya"}
                 </button>

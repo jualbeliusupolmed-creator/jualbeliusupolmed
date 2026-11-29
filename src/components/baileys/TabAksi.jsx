@@ -21,7 +21,7 @@ const SUB_TABS = [
 function Section({ title, children }) {
   return (
     <div className="card p-5 space-y-4">
-      <p className="text-xs font-bold uppercase tracking-wider text-gray-400">{title}</p>
+      <p className="text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-slate-300">{title}</p>
       {children}
     </div>
   );
@@ -32,7 +32,7 @@ function Field({ label, hint, children }) {
     <div>
       <label className="label">{label}</label>
       {children}
-      {hint && <p className="mt-1 text-xs text-gray-400">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-gray-600 dark:text-slate-300">{hint}</p>}
     </div>
   );
 }
@@ -75,22 +75,22 @@ function PanelKoneksi() {
   return (
     <div className="space-y-4">
       <Section title="Status Koneksi">
-        {loading ? <p className="text-sm text-gray-400">Memuat...</p> : data && (
+        {loading ? <p className="text-sm text-gray-600 dark:text-slate-300">Memuat...</p> : data && (
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl bg-gray-50 dark:bg-slate-800 p-3">
-              <p className="text-xs text-gray-400">Status</p>
+              <p className="text-xs text-gray-600 dark:text-slate-300">Status</p>
               <p className="font-bold text-sm dark:text-white">{data.connected ? "Terhubung" : "Terputus"}</p>
             </div>
             <div className="rounded-xl bg-gray-50 dark:bg-slate-800 p-3">
-              <p className="text-xs text-gray-400">Nomor</p>
+              <p className="text-xs text-gray-600 dark:text-slate-300">Nomor</p>
               <p className="font-mono font-bold text-sm dark:text-white">{data.phone ? `+${data.phone}` : "–"}</p>
             </div>
             <div className="rounded-xl bg-gray-50 dark:bg-slate-800 p-3">
-              <p className="text-xs text-gray-400">Uptime</p>
+              <p className="text-xs text-gray-600 dark:text-slate-300">Uptime</p>
               <p className="font-bold text-sm dark:text-white">{data.uptime ? `${Math.floor(data.uptime/3600)}j ${Math.floor((data.uptime%3600)/60)}m` : "–"}</p>
             </div>
             <div className="rounded-xl bg-gray-50 dark:bg-slate-800 p-3">
-              <p className="text-xs text-gray-400">Perangkat</p>
+              <p className="text-xs text-gray-600 dark:text-slate-300">Perangkat</p>
               <p className="font-bold text-sm dark:text-white">{data.deviceName || "–"}</p>
             </div>
           </div>
@@ -99,7 +99,7 @@ function PanelKoneksi() {
       </Section>
 
       <Section title="Login via QR Code">
-        {data?.hasQR ? <QRDisplay /> : <p className="text-sm text-gray-400">Bot sudah terhubung atau QR tidak tersedia.</p>}
+        {data?.hasQR ? <QRDisplay /> : <p className="text-sm text-gray-600 dark:text-slate-300">Bot sudah terhubung atau QR tidak tersedia.</p>}
       </Section>
 
       <Section title="Login via Pairing Code (tanpa kamera)">
@@ -389,7 +389,7 @@ function PanelInteraktif() {
       {mode === "buttons" && (
         <Section title="Pesan dengan Tombol Aksi">
           <Field label="Teks Pesan"><textarea className="input min-h-[60px]" value={btnText} onChange={e => setBtnText(e.target.value)} /></Field>
-          <p className="text-xs text-gray-400 font-medium">Tombol (maks 3):</p>
+          <p className="text-xs text-gray-600 dark:text-slate-300 font-medium">Tombol (maks 3):</p>
           {buttons.map((b, i) => (
             <div key={i} className="flex gap-2">
               <input className="input flex-1" placeholder={`Teks tombol ${i + 1}`} value={b.text} onChange={e => setButtons(bs => bs.map((x, j) => j === i ? { ...x, text: e.target.value } : x))} />
@@ -475,7 +475,7 @@ function PanelKomunitas() {
         {Array.isArray(commList) && commList.map((c, i) => (
           <div key={i} className="rounded-xl bg-gray-50 dark:bg-slate-800 p-3">
             <p className="font-semibold text-sm dark:text-white">{c.name || c.subject}</p>
-            <p className="font-mono text-xs text-gray-400">{c.jid || c.id}</p>
+            <p className="font-mono text-xs text-gray-600 dark:text-slate-300">{c.jid || c.id}</p>
           </div>
         ))}
       </Section>
@@ -636,7 +636,7 @@ function ModulBelumSiap({ pesan }) {
 function PanelPanggilan() {
   const { cfg, setCfg, simpan, saving, status, gagalMuat } = useModul("panggilan");
   if (gagalMuat) return <ModulBelumSiap pesan={gagalMuat} />;
-  if (!cfg) return <p className="text-sm text-gray-400">Memuat setelan dari bot…</p>;
+  if (!cfg) return <p className="text-sm text-gray-600 dark:text-slate-300">Memuat setelan dari bot…</p>;
 
   return (
     <div className="space-y-4">
@@ -648,7 +648,7 @@ function PanelPanggilan() {
               onChange={(e) => setCfg((c) => ({ ...c, tolak: e.target.checked }))} />
             <div>
               <p className="text-sm font-medium dark:text-white">Tolak Panggilan Otomatis</p>
-              <p className="text-xs text-gray-400">Panggilan masuk langsung ditolak. Kalau dimatikan, panggilan dibiarkan berdering sampai habis.</p>
+              <p className="text-xs text-gray-600 dark:text-slate-300">Panggilan masuk langsung ditolak. Kalau dimatikan, panggilan dibiarkan berdering sampai habis.</p>
             </div>
           </label>
           <label className="flex items-center gap-3">
@@ -656,7 +656,7 @@ function PanelPanggilan() {
               onChange={(e) => setCfg((c) => ({ ...c, balas: e.target.checked }))} />
             <div>
               <p className="text-sm font-medium dark:text-white">Balas Teks Setelah Menolak</p>
-              <p className="text-xs text-gray-400">Sekali per panggilan, supaya penelepon tahu harus mengetik.</p>
+              <p className="text-xs text-gray-600 dark:text-slate-300">Sekali per panggilan, supaya penelepon tahu harus mengetik.</p>
             </div>
           </label>
           {cfg.balas && (
@@ -678,13 +678,13 @@ function PanelForensik() {
   const { data: groupData } = useApi("groups");
   const groups = groupData?.groups || [];
   if (gagalMuat) return <ModulBelumSiap pesan={gagalMuat} />;
-  if (!cfg) return <p className="text-sm text-gray-400">Memuat setelan dari bot…</p>;
+  if (!cfg) return <p className="text-sm text-gray-600 dark:text-slate-300">Memuat setelan dari bot…</p>;
 
   return (
     <div className="space-y-4">
       <Alert ok={status?.ok} msg={status?.text} />
       <Section title="Pesan yang Ditarik & Diedit">
-        <p className="text-xs text-gray-400">
+        <p className="text-xs text-gray-600 dark:text-slate-300">
           Yang bisa direkam hanya pesan yang sempat lewat selagi bot menyala. Pesan yang ditarik
           saat bot mati tidak bisa dipulihkan dari mana pun.
         </p>
@@ -694,7 +694,7 @@ function PanelForensik() {
               onChange={(e) => setCfg((c) => ({ ...c, antiHapus: e.target.checked }))} />
             <div>
               <p className="text-sm font-medium dark:text-white">Rekam Pesan yang Ditarik</p>
-              <p className="text-xs text-gray-400">Isinya disimpan ke arsip pesan dan terlihat di dashboard bot.</p>
+              <p className="text-xs text-gray-600 dark:text-slate-300">Isinya disimpan ke arsip pesan dan terlihat di dashboard bot.</p>
             </div>
           </label>
           <label className="flex items-center gap-3">
@@ -702,7 +702,7 @@ function PanelForensik() {
               onChange={(e) => setCfg((c) => ({ ...c, antiEdit: e.target.checked }))} />
             <div>
               <p className="text-sm font-medium dark:text-white">Rekam Pesan yang Diedit</p>
-              <p className="text-xs text-gray-400">Isi sebelum dan sesudah diedit dicatat berdampingan.</p>
+              <p className="text-xs text-gray-600 dark:text-slate-300">Isi sebelum dan sesudah diedit dicatat berdampingan.</p>
             </div>
           </label>
           {(cfg.antiHapus || cfg.antiEdit) && (
@@ -749,7 +749,7 @@ function PanelProtokol() {
         Hanya untuk developer: payload dikirim apa adanya ke bot.
       </div>
       <Section title="Kirim Raw Payload ke Bot">
-        <p className="text-xs text-gray-400">Untuk menguji endpoint bot saat mengembangkan fitur baru.</p>
+        <p className="text-xs text-gray-600 dark:text-slate-300">Untuk menguji endpoint bot saat mengembangkan fitur baru.</p>
         <form onSubmit={sendRaw} className="space-y-2">
           <textarea className="input min-h-[120px] font-mono text-xs" value={rawPayload}
             onChange={(e) => setRawPayload(e.target.value)} />
@@ -765,7 +765,7 @@ function PanelProtokol() {
 function PanelAntiBan() {
   const { cfg, setCfg, simpan, saving, status, gagalMuat } = useModul("antiban");
   if (gagalMuat) return <ModulBelumSiap pesan={gagalMuat} />;
-  if (!cfg) return <p className="text-sm text-gray-400">Memuat setelan dari bot…</p>;
+  if (!cfg) return <p className="text-sm text-gray-600 dark:text-slate-300">Memuat setelan dari bot…</p>;
 
   return (
     <div className="space-y-4">
@@ -777,7 +777,7 @@ function PanelAntiBan() {
               onChange={(e) => setCfg((c) => ({ ...c, sinyalMengetik: e.target.checked }))} />
             <div>
               <p className="text-sm font-medium dark:text-white">Sinyal “sedang mengetik”</p>
-              <p className="text-xs text-gray-400">Dikirim sebelum balasan, supaya jedanya terlihat wajar.</p>
+              <p className="text-xs text-gray-600 dark:text-slate-300">Dikirim sebelum balasan, supaya jedanya terlihat wajar.</p>
             </div>
           </label>
           <label className="flex items-start gap-3">
@@ -785,7 +785,7 @@ function PanelAntiBan() {
               onChange={(e) => setCfg((c) => ({ ...c, jedaAcak: e.target.checked }))} />
             <div>
               <p className="text-sm font-medium dark:text-white">Jeda Acak Antar Pesan</p>
-              <p className="text-xs text-gray-400">Kalau dimatikan, bot memakai jeda bawaannya sendiri.</p>
+              <p className="text-xs text-gray-600 dark:text-slate-300">Kalau dimatikan, bot memakai jeda bawaannya sendiri.</p>
             </div>
           </label>
           {cfg.jedaAcak && (
@@ -803,7 +803,7 @@ function PanelAntiBan() {
           <Field label="Batas pesan per jam (0 = tanpa batas)">
             <input type="number" min="0" className="input" value={cfg.batasJam}
               onChange={(e) => setCfg((c) => ({ ...c, batasJam: Number(e.target.value) }))} />
-            <p className="mt-1 text-xs text-gray-400">
+            <p className="mt-1 text-xs text-gray-600 dark:text-slate-300">
               Kalau batasnya tercapai, pesan berikutnya <b>ditahan</b> sampai jendela satu jam bergeser — tidak dibuang.
             </p>
           </Field>
@@ -846,14 +846,14 @@ function PanelSaluran() {
     <div className="space-y-4">
       <Alert ok={result?.ok} msg={result?.text} />
       <Section title="Post ke Saluran (Channel)">
-        {loading && <p className="text-sm text-gray-400">Memuat saluran...</p>}
+        {loading && <p className="text-sm text-gray-600 dark:text-slate-300">Memuat saluran...</p>}
         <Field label="Pilih Saluran">
           <select className="input" value={selectedJid} onChange={e => setSelectedJid(e.target.value)} required>
             <option value="">— Pilih saluran —</option>
             {newsletters.map(n => <option key={n.jid} value={n.jid}>{n.name}</option>)}
           </select>
         </Field>
-        {newsletters.length === 0 && !loading && <p className="text-xs text-gray-400">Belum ada saluran. Tambahkan dulu di tab Saluran.</p>}
+        {newsletters.length === 0 && !loading && <p className="text-xs text-gray-600 dark:text-slate-300">Belum ada saluran. Tambahkan dulu di tab Saluran.</p>}
         <form onSubmit={post} className="space-y-3">
           <Field label="Isi Post"><textarea className="input min-h-[80px]" value={postMsg} onChange={e => setPostMsg(e.target.value)} /></Field>
           <Field label="Gambar / Video (opsional)">
@@ -892,7 +892,7 @@ export function TabAksi() {
     <div className="space-y-4">
       <div>
         <h2 className="text-lg font-bold dark:text-white">Panel Aksi</h2>
-        <p className="text-sm text-gray-400 mt-0.5">Gunakan semua kapabilitas WA Bot dari satu tempat.</p>
+        <p className="text-sm text-gray-600 dark:text-slate-300 mt-0.5">Gunakan semua kapabilitas WA Bot dari satu tempat.</p>
       </div>
 
       <div className="overflow-x-auto -mx-1 px-1">
@@ -910,8 +910,8 @@ export function TabAksi() {
         <div className="card p-6 text-center space-y-3">
           <p className="text-4xl">Grup</p>
           <p className="font-semibold dark:text-white">Manajemen Grup</p>
-          <p className="text-sm text-gray-400">Fitur grup sudah tersedia di tab Grup dengan tampilan lebih lengkap.</p>
-          <p className="text-xs text-gray-400">Gunakan tombol tab di atas (bukan panel ini) - pilih "Grup"</p>
+          <p className="text-sm text-gray-600 dark:text-slate-300">Fitur grup sudah tersedia di tab Grup dengan tampilan lebih lengkap.</p>
+          <p className="text-xs text-gray-600 dark:text-slate-300">Gunakan tombol tab di atas (bukan panel ini) - pilih "Grup"</p>
         </div>
       ) : Panel ? (
         <Panel />

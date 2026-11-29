@@ -452,9 +452,7 @@ export async function POST(req) {
       }
     }
 
-    // ==========================================
     // STATE 2: Menunggu Bukti Transfer (Struk)
-    // ==========================================
     if (pendingPayment && !isAdminCommand && !isTawarBiaya) {
       if (!file) {
         if (message && message.toLowerCase().trim() === "batal") {
@@ -695,9 +693,7 @@ export async function POST(req) {
       }
     }
 
-    // ==========================================
     // STATE 2b: Pembayaran Wanted Listing Pending
-    // ==========================================
     if (pendingWantedPayment && !isAdminCommand) {
       const qrisUrl = getQrisUrl();
       if (!file) {
@@ -790,9 +786,7 @@ export async function POST(req) {
       }
     }
 
-    // ==========================================
     // STATE 3: TERIMA / TOLAK Nego In-App
-    // ==========================================
     if (message && !file && !isForcedAd) {
       const textMsg = message.toUpperCase().trim();
       if (textMsg.startsWith("TERIMA ") || textMsg.startsWith("TOLAK ")) {
@@ -845,10 +839,8 @@ export async function POST(req) {
         }
         return NextResponse.json({ ok: true, state: "unsubscribed" });
 
-      // ==========================================
-      // PERPANJANG — Perpanjang masa iklan via WA
-      // ==========================================
-      } else if (textMsg === "PERPANJANG") {
+        // PERPANJANG — Perpanjang masa iklan via WA
+        } else if (textMsg === "PERPANJANG") {
         const { data: myListings } = await supa
           .from("listings")
           .select("id, title, status, expires_at")
@@ -916,10 +908,8 @@ export async function POST(req) {
         await sendWa(senderJid, renewMsg, qrisUrl);
         return NextResponse.json({ ok: true, state: "perpanjang_payment_created" });
 
-      // ==========================================
-      // UPGRADE — Upgrade iklan (featured/autobump)
-      // ==========================================
-      } else if (textMsg === "UPGRADE") {
+        // UPGRADE — Upgrade iklan (featured/autobump)
+        } else if (textMsg === "UPGRADE") {
         const upgradeMenu =
           `⭐ *Menu Upgrade Iklan*\n\n` +
           `Pilih layanan upgrade:\n\n` +
@@ -956,10 +946,8 @@ export async function POST(req) {
         await sendWa(senderJid, listMsg);
         return NextResponse.json({ ok: true, state: "upgrade_list_sent" });
 
-      // ==========================================
-      // IKLANKU — Lihat daftar iklan saya
-      // ==========================================
-      } else if (textMsg === "IKLANKU") {
+        // IKLANKU — Lihat daftar iklan saya
+        } else if (textMsg === "IKLANKU") {
         const { data: myListings } = await supa
           .from("listings")
           .select("id, listing_code, title, status, expires_at, price, featured, featured_until, auto_bump_until")
@@ -992,10 +980,8 @@ export async function POST(req) {
         await sendWa(senderJid, listMsg);
         return NextResponse.json({ ok: true, state: "iklanku_sent", bot_reply: listMsg });
 
-      // ==========================================
-      // HAPUS — Hapus iklan via WA
-      // ==========================================
-      } else if (textMsg === "HAPUS") {
+        // HAPUS — Hapus iklan via WA
+        } else if (textMsg === "HAPUS") {
         const { data: hapusList } = await supa
           .from("listings")
           .select("id, title, status, expires_at")
@@ -1114,10 +1100,8 @@ export async function POST(req) {
           return NextResponse.json({ ok: true, state: "hapus_reason_asked" });
         }
 
-      // ==========================================
-      // APPROVE / REJECT — Admin konfirmasi hapus
-      // ==========================================
-      } else if (textMsg.startsWith("POST IG ") && textMsg.split(" ").length === 3) {
+        // APPROVE / REJECT — Admin konfirmasi hapus
+        } else if (textMsg.startsWith("POST IG ") && textMsg.split(" ").length === 3) {
         if (!isAdminWa(normalizedWa)) {
           return NextResponse.json({ ok: true, ignored: true });
         }
@@ -1231,10 +1215,8 @@ export async function POST(req) {
         await sendWa(senderJid, upgradeMsg, qrisUrl);
         return NextResponse.json({ ok: true, state: "upgrade_payment_created" });
 
-      // ==========================================
-      // BUMP — Sundul iklan ke atas
-      // ==========================================
-      } else if (textMsg === "BUMP") {
+        // BUMP — Sundul iklan ke atas
+        } else if (textMsg === "BUMP") {
         const { data: bumpList } = await supa
           .from("listings")
           .select("id, title, bumped_at")
@@ -1314,10 +1296,8 @@ export async function POST(req) {
         await sendWa(senderJid, bumpMsg, bumpQris);
         return NextResponse.json({ ok: true, state: "bump_payment_created" });
 
-      // ==========================================
-      // EDIT — Edit harga / deskripsi iklan
-      // ==========================================
-      } else if (textMsg === "EDIT") {
+        // EDIT — Edit harga / deskripsi iklan
+        } else if (textMsg === "EDIT") {
         await sendWa(senderJid,
           `✏️ *Edit Iklan*\n\n` +
           `Format perintah:\n\n` +
@@ -1402,10 +1382,8 @@ export async function POST(req) {
           return NextResponse.json({ ok: true, state: "edit_choose" });
         }
 
-      // ==========================================
-      // SHARE — Dapatkan link iklan siap share
-      // ==========================================
-      } else if (textMsg.startsWith("SHARE ") && textMsg.split(" ").length === 2) {
+        // SHARE — Dapatkan link iklan siap share
+        } else if (textMsg.startsWith("SHARE ") && textMsg.split(" ").length === 2) {
         const shareShortId = textMsg.split(" ")[1];
         const { data: shareListings } = await supa
           .from("listings")
@@ -1432,10 +1410,8 @@ export async function POST(req) {
         await sendWa(senderJid, shareMsg);
         return NextResponse.json({ ok: true, state: "share_sent", bot_reply: shareMsg });
 
-      // ==========================================
-      // TAGIH — Kirim ulang QRIS pending
-      // ==========================================
-      } else if (textMsg === "TAGIH") {
+        // TAGIH — Kirim ulang QRIS pending
+        } else if (textMsg === "TAGIH") {
         const { data: tagihPayments } = await supa
           .from("payments")
           .select("*, listings!inner(id, title, seller_wa)")
@@ -1466,10 +1442,8 @@ export async function POST(req) {
         await sendWa(senderJid, tagihMsg, tagihQris);
         return NextResponse.json({ ok: true, state: "tagih_sent" });
 
-      // ==========================================
-      // BATAL — Batalkan tagihan QRIS yang pending
-      // ==========================================
-      } else if (textMsg === "BATAL") {
+        // BATAL — Batalkan tagihan QRIS yang pending
+        } else if (textMsg === "BATAL") {
         const { data: batalPayments } = await supa
           .from("payments")
           .select("id, type, amount, listing_id, listings!inner(id, title, status, seller_wa)")
@@ -1502,10 +1476,8 @@ export async function POST(req) {
         );
         return NextResponse.json({ ok: true, state: "batal_ok" });
 
-      // ==========================================
-      // NAMA — Ajukan permintaan ganti nama (butuh persetujuan admin)
-      // ==========================================
-      } else if (textMsg.startsWith("NAMA ")) {
+        // NAMA — Ajukan permintaan ganti nama (butuh persetujuan admin)
+        } else if (textMsg.startsWith("NAMA ")) {
         const newName = message.replace(/^NAMA\s+/i, "").trim().slice(0, 50);
         if (!newName || newName.length < 2) {
           await sendWa(senderJid, "❌ Nama terlalu pendek.\n\nContoh: *NAMA Budi Santoso*");
@@ -1564,10 +1536,8 @@ export async function POST(req) {
         await sendWa(senderJid, namaMsg);
         return NextResponse.json({ ok: true, state: "nama_request_submitted", bot_reply: namaMsg });
 
-      // ==========================================
-      // LANGGANAN — Subscribe notif kategori baru
-      // ==========================================
-      } else if (textMsg === "LANGGANAN") {
+        // LANGGANAN — Subscribe notif kategori baru
+        } else if (textMsg === "LANGGANAN") {
         const { data: activeCats } = await supa
           .from("listings")
           .select("category")
@@ -1633,10 +1603,8 @@ export async function POST(req) {
         await sendWa(senderJid, subMsg);
         return NextResponse.json({ ok: true, state: "langganan_success", bot_reply: subMsg });
 
-      // ==========================================
-      // TANYA [kode] [pesan] — relay pesan buyer ke seller tanpa buka nomor
-      // ==========================================
-      } else if (textMsg.startsWith("TANYA ")) {
+        // TANYA [kode] [pesan] — relay pesan buyer ke seller tanpa buka nomor
+        } else if (textMsg.startsWith("TANYA ")) {
         const tanyaParts = message.trim().split(/\s+/);
         const tanyaKode = tanyaParts[1];
         const tanyaPesan = tanyaParts.slice(2).join(" ").trim();
@@ -1682,10 +1650,8 @@ export async function POST(req) {
           }
         }
 
-      // ==========================================
-      // TAWAR — Tawar harga listing
-      // ==========================================
-      } else if (textMsg.startsWith("TAWAR ") && !textMsg.startsWith("TAWAR BIAYA ")) {
+        // TAWAR — Tawar harga listing
+        } else if (textMsg.startsWith("TAWAR ") && !textMsg.startsWith("TAWAR BIAYA ")) {
         const tawarParts = message.trim().split(/\s+/);
         const tawarShortId = tawarParts[1];
         const tawarHarga = parseInt(tawarParts[2]);
@@ -1757,10 +1723,8 @@ export async function POST(req) {
         await sendWa(senderJid, tawarMsg);
         return NextResponse.json({ ok: true, state: "tawar_sent", bot_reply: tawarMsg });
 
-      // ==========================================
-      // IKLAN [kode] — Lihat detail iklan tertentu
-      // ==========================================
-      } else if (textMsg.startsWith("IKLAN ") && textMsg.split(" ").length === 2) {
+        // IKLAN [kode] — Lihat detail iklan tertentu
+        } else if (textMsg.startsWith("IKLAN ") && textMsg.split(" ").length === 2) {
         const iklanShortId = textMsg.split(" ")[1];
         const { data: iklanResults } = await supa
           .from("listings")
@@ -1791,12 +1755,9 @@ export async function POST(req) {
         await sendWa(senderJid, iklanMsg, iklanDetail.image_url || undefined);
         return NextResponse.json({ ok: true, state: "iklan_detail_sent", bot_reply: iklanMsg });
 
-      // ==========================================
-      // ADMIN COMMANDS — didelegasikan ke adminHandlers
-      // ==========================================
-      // TAWAR BIAYA [kode] [nominal] — Seller nego biaya iklan ke admin
-      // ==========================================
-      } else if (textMsg.startsWith("TAWAR BIAYA ")) {
+        // ADMIN COMMANDS — didelegasikan ke adminHandlers
+        // TAWAR BIAYA [kode] [nominal] — Seller nego biaya iklan ke admin
+        } else if (textMsg.startsWith("TAWAR BIAYA ")) {
         const tbParts = textMsg.split(/\s+/);
         const tbKode = tbParts[2];
         const tbNominal = parseInt(tbParts[3]);
@@ -1854,8 +1815,7 @@ export async function POST(req) {
         );
         return NextResponse.json({ ok: true, state: "tawar_biaya_sent" });
 
-      // ==========================================
-      } else if (isAdminWa(normalizedWa) && (
+        } else if (isAdminWa(normalizedWa) && (
         textMsg === "STATS" ||
         textMsg.startsWith("SETUJUI NAMA ") ||
         textMsg.startsWith("TOLAK NAMA ") ||
@@ -1871,10 +1831,8 @@ export async function POST(req) {
         const adminRes = await handleAdminCmd({ textMsg, message, senderJid, normalizedWa, supa, sendWa, getSettings, isAdminWa });
         if (adminRes) return adminRes;
 
-      // ==========================================
-      // VERIF [kode] — Verifikasi Penautan Akun Instagram DM
-      // ==========================================
-      } else if (textMsg.startsWith("VERIF ") || textMsg.startsWith("VERIFIKASI ") || textMsg === "VERIF" || textMsg === "VERIFIKASI") {
+        // VERIF [kode] — Verifikasi Penautan Akun Instagram DM
+        } else if (textMsg.startsWith("VERIF ") || textMsg.startsWith("VERIFIKASI ") || textMsg === "VERIF" || textMsg === "VERIFIKASI") {
         const parts = textMsg.split(/\s+/);
         const otpCode = parts[1]?.trim();
         if (!otpCode || otpCode.length !== 6) {
@@ -1911,10 +1869,8 @@ export async function POST(req) {
           return NextResponse.json({ ok: true, state: "ig_link_failed" });
         }
 
-      // ==========================================
-      // CEK — Ringkasan semua iklanku (views + sisa hari)
-      // ==========================================
-      } else if (textMsg === "CEK") {
+        // CEK — Ringkasan semua iklanku (views + sisa hari)
+        } else if (textMsg === "CEK") {
         const { data: myAllListings } = await supa
           .from("listings")
           .select("id, listing_code, title, status, views, expires_at, featured_until, auto_bump_until")
@@ -1947,10 +1903,8 @@ export async function POST(req) {
         );
         return NextResponse.json({ ok: true, state: "cek_all" });
 
-      // ==========================================
-      // CEK [kode] — Cek status & views iklan
-      // ==========================================
-      } else if (textMsg.startsWith("CEK ") && textMsg.split(" ").length === 2) {
+        // CEK [kode] — Cek status & views iklan
+        } else if (textMsg.startsWith("CEK ") && textMsg.split(" ").length === 2) {
         const cekId = textMsg.split(" ")[1].toLowerCase();
         const { data: cekListings } = await supa
           .from("listings")
@@ -2001,10 +1955,8 @@ export async function POST(req) {
         );
         return NextResponse.json({ ok: true, state: "cek_done" });
 
-      // ==========================================
-      // TAWARAN — Lihat semua tawaran masuk
-      // ==========================================
-      } else if (textMsg === "TAWARAN") {
+        // TAWARAN — Lihat semua tawaran masuk
+        } else if (textMsg === "TAWARAN") {
         const { data: tawaranList } = await supa
           .from("price_offers")
           .select("id, offer_price, message, buyer_name, buyer_wa, created_at, listings!inner(id, title, seller_wa)")
@@ -2030,10 +1982,8 @@ export async function POST(req) {
         await sendWa(senderJid, tawaranMsg);
         return NextResponse.json({ ok: true, state: "tawaran_listed", count: tawaranList.length });
 
-      // ==========================================
-      // SAYA / INFO — Lihat profil & statistik diri sendiri
-      // ==========================================
-      } else if (textMsg === "SAYA" || textMsg === "INFO") {
+        // SAYA / INFO — Lihat profil & statistik diri sendiri
+        } else if (textMsg === "SAYA" || textMsg === "INFO") {
         // Ambil listing IDs dulu, baru query price_offers (subquery tidak support di Supabase JS)
         const { data: myListings } = await supa
           .from("listings")
@@ -2100,10 +2050,8 @@ export async function POST(req) {
         await sendWa(senderJid, sayaMsg);
         return NextResponse.json({ ok: true, state: "saya_done", bot_reply: sayaMsg });
 
-      // ==========================================
-      // REFERRAL — Kode referral & saldo bump gratis
-      // ==========================================
-      } else if (textMsg === "REFERRAL") {
+        // REFERRAL — Kode referral & saldo bump gratis
+        } else if (textMsg === "REFERRAL") {
         const { data: refProfile } = await supa
           .from("seller_profiles")
           .select("name, referral_code, free_bumps")
@@ -2132,10 +2080,8 @@ export async function POST(req) {
         await sendWa(senderJid, refMsg);
         return NextResponse.json({ ok: true, state: "referral_shown", bot_reply: refMsg });
 
-      // ==========================================
-      // RIWAYAT — Riwayat 10 transaksi terakhir
-      // ==========================================
-      } else if (textMsg === "RIWAYAT") {
+        // RIWAYAT — Riwayat 10 transaksi terakhir
+        } else if (textMsg === "RIWAYAT") {
         const { data: myListIds } = await supa
           .from("listings").select("id").eq("seller_wa", normalizedWa)
           .in("status", ["active", "expired", "sold", "pending"]);
@@ -2180,10 +2126,8 @@ export async function POST(req) {
         await sendWa(senderJid, riwayatMsg.trim());
         return NextResponse.json({ ok: true, state: "riwayat_shown" });
 
-      // ==========================================
-      // PENAWARAN SAYA — Tawaran yang pernah dikirim sebagai pembeli
-      // ==========================================
-      } else if (textMsg === "PENAWARAN SAYA") {
+        // PENAWARAN SAYA — Tawaran yang pernah dikirim sebagai pembeli
+        } else if (textMsg === "PENAWARAN SAYA") {
         const { data: myOffers } = await supa
           .from("price_offers")
           .select("id, offer_price, message, status, created_at, listings(listing_code, title, seller_wa, seller_name)")
@@ -2210,10 +2154,8 @@ export async function POST(req) {
         await sendWa(senderJid, offersMsg.trim());
         return NextResponse.json({ ok: true, state: "my_offers_shown" });
 
-      // ==========================================
-      // MENU / HELP / BANTUAN — Daftar perintah
-      // ==========================================
-      } else if (textMsg === "MENU IKLAN") {
+        // MENU / HELP / BANTUAN — Daftar perintah
+        } else if (textMsg === "MENU IKLAN") {
         const menuStr = `🛒 *Kelola Iklan*\n\n` +
           `• *JUAL* → Pasang iklan baru\n` +
           `• *IKLANKU* / *CEK* → Lihat semua iklanmu\n` +
@@ -2297,10 +2239,8 @@ export async function POST(req) {
         await sendWa(senderJid, menuStr);
         return NextResponse.json({ ok: true, state: "menu_shown" });
 
-      // ==========================================
-      // LAPOR [kode] [alasan] — Laporkan iklan
-      // ==========================================
-      } else if (textMsg.startsWith("LAPOR ")) {
+        // LAPOR [kode] [alasan] — Laporkan iklan
+        } else if (textMsg.startsWith("LAPOR ")) {
         const laporParts = message.trim().split(/\s+/);
         if (laporParts.length < 3) {
           await sendWa(senderJid,
@@ -2346,10 +2286,8 @@ export async function POST(req) {
         );
         return NextResponse.json({ ok: true, state: "lapor_done" });
 
-      // ==========================================
-      // AKTIFKAN [kode] — Reaktifkan iklan expired/suspended
-      // ==========================================
-      } else if (textMsg.startsWith("AKTIFKAN ") && textMsg.split(" ").length === 2) {
+        // AKTIFKAN [kode] — Reaktifkan iklan expired/suspended
+        } else if (textMsg.startsWith("AKTIFKAN ") && textMsg.split(" ").length === 2) {
         const aktifId = textMsg.split(" ")[1].toLowerCase();
         const { data: aktifListings } = await supa
           .from("listings")
@@ -2397,9 +2335,7 @@ export async function POST(req) {
       }
     }
 
-    // ==========================================
     // PEMANDU PASANG IKLAN (draft) — kumpulkan info sepotong-sepotong
-    // ==========================================
     // Sampai di sini semua perintah lain (cari, perpanjang, dll) sudah ditangani &
     // return. Draft mengingat teks yang penjual ketik (nama/harga/keterangan) sampai
     // foto datang; saat foto tiba, teks digabung & iklan dibuat lewat alur normal di
@@ -2514,7 +2450,7 @@ export async function POST(req) {
           // "JUAL/WTS/dst" saat draft aktif = cukup ingatkan kirim foto (teks lama aman).
           if (["jual", "wts", "dijual", "ready"].includes(draftMsgL)) {
             const hasP = /\d{4,}|\d+\s*(rb|ribu|k|jt|juta)/i.test(waDraft.text_parts || "");
-            await sendWa(senderJid, `📸 Tinggal *foto barang*nya nih kak — kirim fotonya ya${hasP ? "" : " (sebutkan juga *harganya* kalau belum)"}. Teks yang tadi sudah kucatat kok.\n\n_(Ketik *BATAL* kalau ga jadi)_`);
+            await sendWa(senderJid, `📸 Tinggal *foto barang*nya nih kak, kirim fotonya ya${hasP ? "" : " (sebutkan juga *harganya* kalau belum)"}. Teks yang tadi sudah kucatat kok.\n\n_(Ketik *BATAL* kalau ga jadi)_`);
             return NextResponse.json({ ok: true, state: "draft_awaiting_photo" });
           }
           // Perintah lain (MENU/SAYA/IKLANKU/DICARI/LAPOR/TAWAR/PERPANJANG/dst) → biarkan
@@ -2536,9 +2472,7 @@ export async function POST(req) {
       }
     }
 
-    // ==========================================
     // STATE 1: Iklan Baru
-    // ==========================================
     if (!message && !file) return NextResponse.json({ ok: true, ignored: true });
 
     {
@@ -2683,7 +2617,7 @@ export async function POST(req) {
       if (msgLower === "jual" || msgLower === "wts" || msgLower === "dijual" || msgLower === "ready") {
          // Mulai draft "pemandu" — user boleh kirim info bertahap, bot nuntun sampai lengkap.
          await supa.from("wa_listing_drafts").upsert({ wa: normalizedWa, text_parts: "", updated_at: new Date().toISOString() });
-         await sendWa(senderJid, "📸 Siap bantu pasang iklan!\n\nKirim *foto barang* + tulis *nama, harga, & keterangan* — boleh sekaligus dalam 1 pesan, atau satu-satu (aku tuntun kok).\n\nContoh: _Tumbler Enak, 50rb, warna hitam masih mulus_\n\n_(Ketik *BATAL* kalau ga jadi)_");
+         await sendWa(senderJid, "📸 Siap bantu pasang iklan!\n\nKirim *foto barang* + tulis *nama, harga, & keterangan* (boleh sekaligus dalam 1 pesan, atau satu-satu (aku tuntun kok).\n\nContoh: _Tumbler Enak, 50rb, warna hitam masih mulus_\n\n_(Ketik *BATAL* kalau ga jadi)_");
          return NextResponse.json({ ok: true, state: "draft_started" });
       }
 
@@ -3135,9 +3069,7 @@ export async function POST(req) {
 
 
 
-    // ==========================================
     // FOTO [kode] + foto → tambah foto ke iklan
-    // ==========================================
     const fotoMatch = (message || "").match(/^FOTO\s+([A-Za-z0-9]+)/i);
     if (fotoMatch && file) {
       const fotoShortId = fotoMatch[1];

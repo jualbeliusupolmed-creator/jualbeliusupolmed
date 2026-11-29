@@ -152,7 +152,7 @@ export default function JasaClient() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f4faf5] dark:bg-[#0f1e15] pb-28 lg:pb-14">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] pb-28 lg:pb-14">
       <div className="mx-auto max-w-4xl px-4 py-6">
 
         {activeQrisUrl && (
@@ -174,12 +174,12 @@ export default function JasaClient() {
         )}
 
         <div className="mb-6">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#e6f8e8] dark:bg-[#134e35]/40 px-3 py-1 text-xs font-bold text-[#134e35] dark:text-[#ceeb7a] mb-2">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 px-3 py-1 text-xs font-bold text-[var(--text-ink)] dark:text-[#34d399] mb-2">
             <span className="material-symbols-outlined text-[15px]">work</span>
             <span>Jasa Mahasiswa</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#101f15] dark:text-[#ecfeee]">Tawarkan Jasa</h1>
-          <p className="mt-1 text-sm text-[#404943] dark:text-[#9db8a2]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-ink)]">Tawarkan Jasa</h1>
+          <p className="mt-1 text-sm text-[var(--text-subtle)]">
             Isi detail jasa yang kamu tawarkan kepada mahasiswa lintas kampus.
           </p>
         </div>
@@ -187,10 +187,10 @@ export default function JasaClient() {
         <form onSubmit={handlePreviewClick} className="mt-6 grid gap-6 lg:grid-cols-12 items-start">
           {/* Column 1: Upload Foto (3 cols) */}
           <div className="space-y-4 lg:col-span-4">
-            <div className="rounded-3xl bg-white dark:bg-[#112218] p-5 border border-[#e2f0e6] dark:border-white/10 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]">
+            <div className="rounded-3xl bg-[var(--bg-surface-1)] border-[var(--border-hairline)] p-5 border border-[var(--border-hairline)] shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]">
               <div className="flex items-center gap-2 mb-3">
-                <span className="material-symbols-outlined text-[#003622] dark:text-[#ceeb7a] text-[20px]">add_a_photo</span>
-                <label className="text-sm font-extrabold text-[#101f15] dark:text-white">Foto / Portofolio Jasa</label>
+                <span className="material-symbols-outlined text-[var(--text-ink)] dark:text-[#34d399] text-[20px]">add_a_photo</span>
+                <label className="text-sm font-extrabold text-[var(--text-ink)]">Foto / Portofolio Jasa</label>
               </div>
               <MediaUploader
                 media={media}
@@ -199,7 +199,7 @@ export default function JasaClient() {
                 error={fileError}
                 setError={setFileError}
               />
-              <p className="mt-2.5 text-[11px] text-[#707972] dark:text-[#99d3b2]">
+              <p className="mt-2.5 text-[11px] text-[var(--text-subtle)]">
                 Unggah contoh hasil kerja, poster jasa, atau portofolio terbaikmu (maks. 5 foto).
               </p>
             </div>
@@ -207,14 +207,14 @@ export default function JasaClient() {
 
           {/* Column 2: Form Detail Jasa (5 cols) */}
           <div className="space-y-4 lg:col-span-5">
-            <div className="rounded-3xl bg-white dark:bg-[#112218] p-5 sm:p-6 border border-[#e2f0e6] dark:border-white/10 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] grid gap-4 sm:grid-cols-2">
+            <div className="rounded-3xl bg-[var(--bg-surface-1)] border-[var(--border-hairline)] p-5 sm:p-6 border border-[var(--border-hairline)] shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="jasa-category" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                <label htmlFor="jasa-category" className="block text-xs font-bold text-[var(--text-ink)] mb-1.5">
                   Kategori Jasa
                 </label>
                 <select
                   id="jasa-category"
-                  className="w-full rounded-xl bg-[#f4faf5] dark:bg-[#183022] border border-[#e2f0e6] dark:border-white/10 px-3.5 py-2.5 text-xs font-semibold text-[#101f15] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#003622]"
+                  className="w-full rounded-xl bg-[var(--bg-canvas)] dark:bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3.5 py-2.5 text-xs font-semibold text-[var(--text-ink)] focus:outline-none focus:ring-2 focus:ring-[#003622]"
                   value={form.category}
                   onChange={set("category")}
                 >
@@ -226,12 +226,12 @@ export default function JasaClient() {
                 </select>
               </div>
               <div>
-                <label htmlFor="jasa-work-system" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                <label htmlFor="jasa-work-system" className="block text-xs font-bold text-[var(--text-ink)] mb-1.5">
                   Sistem Kerja
                 </label>
                 <select
                   id="jasa-work-system"
-                  className="w-full rounded-xl bg-[#f4faf5] dark:bg-[#183022] border border-[#e2f0e6] dark:border-white/10 px-3.5 py-2.5 text-xs font-semibold text-[#101f15] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#003622]"
+                  className="w-full rounded-xl bg-[var(--bg-canvas)] dark:bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3.5 py-2.5 text-xs font-semibold text-[var(--text-ink)] focus:outline-none focus:ring-2 focus:ring-[#003622]"
                   value={areaOption}
                   onChange={handleAreaOptionChange}
                 >
@@ -244,12 +244,12 @@ export default function JasaClient() {
               </div>
               {areaOption === "Lainnya" && (
                 <div className="sm:col-span-2">
-                  <label htmlFor="form-area" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                  <label htmlFor="form-area" className="block text-xs font-bold text-[var(--text-ink)] mb-1.5">
                     Ketik Manual Sistem Kerja
                   </label>
                   <input
                     id="form-area"
-                    className="w-full rounded-xl bg-[#f4faf5] dark:bg-[#183022] border border-[#e2f0e6] dark:border-white/10 px-3.5 py-2.5 text-xs text-[#101f15] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#003622]"
+                    className="w-full rounded-xl bg-[var(--bg-canvas)] dark:bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3.5 py-2.5 text-xs text-[var(--text-ink)] focus:outline-none focus:ring-2 focus:ring-[#003622]"
                     value={form.area}
                     onChange={set("area")}
                     placeholder="Contoh: COD Fakultas Teknik / Online"
@@ -259,12 +259,12 @@ export default function JasaClient() {
               )}
 
               <div className="sm:col-span-2">
-                <label htmlFor="form-title" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                <label htmlFor="form-title" className="block text-xs font-bold text-[var(--text-ink)] mb-1.5">
                   Nama / Judul Jasa
                 </label>
                 <input
                   id="form-title"
-                  className="w-full rounded-xl bg-[#f4faf5] dark:bg-[#183022] border border-[#e2f0e6] dark:border-white/10 px-3.5 py-2.5 text-xs text-[#101f15] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#003622]"
+                  className="w-full rounded-xl bg-[var(--bg-canvas)] dark:bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3.5 py-2.5 text-xs text-[var(--text-ink)] focus:outline-none focus:ring-2 focus:ring-[#003622]"
                   value={form.title}
                   onChange={set("title")}
                   placeholder="Contoh: Jasa Desain Poster & Feed IG Organisasi"
@@ -273,12 +273,12 @@ export default function JasaClient() {
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="form-description" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                <label htmlFor="form-description" className="block text-xs font-bold text-[var(--text-ink)] mb-1.5">
                   Deskripsi Lengkap (cakupan layanan, revisi, estimasi selesai)
                 </label>
                 <textarea
                   id="form-description"
-                  className="w-full rounded-xl bg-[#f4faf5] dark:bg-[#183022] border border-[#e2f0e6] dark:border-white/10 px-3.5 py-2.5 text-xs text-[#101f15] dark:text-white min-h-28 focus:outline-none focus:ring-2 focus:ring-[#003622]"
+                  className="w-full rounded-xl bg-[var(--bg-canvas)] dark:bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3.5 py-2.5 text-xs text-[var(--text-ink)] min-h-28 focus:outline-none focus:ring-2 focus:ring-[#003622]"
                   value={form.description}
                   onChange={set("description")}
                   placeholder="Jelaskan detail layanan yang kamu berikan..."
@@ -286,13 +286,13 @@ export default function JasaClient() {
               </div>
 
               <div>
-                <label htmlFor="form-price" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                <label htmlFor="form-price" className="block text-xs font-bold text-[var(--text-ink)] mb-1.5">
                   Mulai dari Harga (Rp)
                 </label>
                 <input
                   id="form-price"
                   type="text"
-                  className="w-full rounded-xl bg-[#f4faf5] dark:bg-[#183022] border border-[#e2f0e6] dark:border-white/10 px-3.5 py-2.5 text-xs font-bold text-[#003622] dark:text-[#ceeb7a] focus:outline-none focus:ring-2 focus:ring-[#003622]"
+                  className="w-full rounded-xl bg-[var(--bg-canvas)] dark:bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3.5 py-2.5 text-xs font-bold text-[var(--text-ink)] dark:text-[#34d399] focus:outline-none focus:ring-2 focus:ring-[#003622]"
                   value={form.price ? Number(form.price).toLocaleString("id-ID") : ""}
                   onChange={(e) => {
                     const cleaned = e.target.value.replace(/\D/g, "");
@@ -304,12 +304,12 @@ export default function JasaClient() {
               </div>
 
               <div>
-                <label htmlFor="form-seller-name" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                <label htmlFor="form-seller-name" className="block text-xs font-bold text-[var(--text-ink)] mb-1.5">
                   Nama Penyedia Jasa
                 </label>
                 <input
                   id="form-seller-name"
-                  className="w-full rounded-xl bg-[#f4faf5] dark:bg-[#183022] border border-[#e2f0e6] dark:border-white/10 px-3.5 py-2.5 text-xs text-[#101f15] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#003622]"
+                  className="w-full rounded-xl bg-[var(--bg-canvas)] dark:bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3.5 py-2.5 text-xs text-[var(--text-ink)] focus:outline-none focus:ring-2 focus:ring-[#003622]"
                   value={form.seller_name}
                   onChange={set("seller_name")}
                   placeholder="Nama lengkap / panggilan"
@@ -318,12 +318,12 @@ export default function JasaClient() {
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="form-seller-wa" className="block text-xs font-bold text-[#101f15] dark:text-white mb-1.5">
+                <label htmlFor="form-seller-wa" className="block text-xs font-bold text-[var(--text-ink)] mb-1.5">
                   Nomor WhatsApp Aktif
                 </label>
                 <input
                   id="form-seller-wa"
-                  className="w-full rounded-xl bg-[#f4faf5] dark:bg-[#183022] border border-[#e2f0e6] dark:border-white/10 px-3.5 py-2.5 text-xs text-[#101f15] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#003622]"
+                  className="w-full rounded-xl bg-[var(--bg-canvas)] dark:bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3.5 py-2.5 text-xs text-[var(--text-ink)] focus:outline-none focus:ring-2 focus:ring-[#003622]"
                   value={form.seller_wa}
                   onChange={set("seller_wa")}
                   placeholder="08xxxxxxxxxx"
@@ -335,43 +335,43 @@ export default function JasaClient() {
 
           {/* Column 3: Ringkasan & Tips (3 cols) */}
           <div className="space-y-4 lg:col-span-3">
-            <div className="rounded-3xl bg-white dark:bg-[#112218] p-5 border border-[#e2f0e6] dark:border-white/10 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]">
-              <h3 className="text-sm font-extrabold text-[#003622] dark:text-white">Ringkasan Tayang</h3>
+            <div className="rounded-3xl bg-[var(--bg-surface-1)] border-[var(--border-hairline)] p-5 border border-[var(--border-hairline)] shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]">
+              <h3 className="text-sm font-extrabold text-[var(--text-ink)]">Ringkasan Tayang</h3>
               <dl className="mt-3 space-y-2 text-xs">
                 <div className="flex justify-between">
-                  <dt className="text-[#707972] dark:text-[#99d3b2]">Tipe Listing</dt>
-                  <dd className="font-bold capitalize text-[#101f15] dark:text-white">{form.type}</dd>
+                  <dt className="text-[var(--text-subtle)]">Tipe Listing</dt>
+                  <dd className="font-bold capitalize text-[var(--text-ink)]">{form.type}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#707972] dark:text-[#99d3b2]">Metode</dt>
-                  <dd className="font-bold capitalize text-[#101f15] dark:text-white">{paymentMethod}</dd>
+                  <dt className="text-[var(--text-subtle)]">Metode</dt>
+                  <dd className="font-bold capitalize text-[var(--text-ink)]">{paymentMethod}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#707972] dark:text-[#99d3b2]">Biaya tayang</dt>
-                  <dd className="font-bold text-[#101f15] dark:text-white">{rupiah(fee)}</dd>
+                  <dt className="text-[var(--text-subtle)]">Biaya tayang</dt>
+                  <dd className="font-bold text-[var(--text-ink)]">{rupiah(fee)}</dd>
                 </div>
-                <div className="my-2 border-t border-[#e2f0e6] dark:border-white/10" />
+                <div className="my-2 border-t border-[var(--border-hairline)]" />
                 <div className="flex justify-between text-sm">
-                  <dt className="font-bold text-[#101f15] dark:text-white">Total bayar</dt>
-                  <dd className="font-extrabold text-[#003622] dark:text-[#ceeb7a]">{rupiah(fee)}</dd>
+                  <dt className="font-bold text-[var(--text-ink)]">Total bayar</dt>
+                  <dd className="font-extrabold text-[var(--text-ink)] dark:text-[#34d399]">{rupiah(fee)}</dd>
                 </div>
               </dl>
               <button
                 type="submit"
                 disabled={busy || !!fileError}
-                className="rounded-full bg-[#003622] hover:bg-[#134e35] text-white font-extrabold text-xs py-3 px-5 mt-4 w-full transition-colors disabled:opacity-50 shadow-sm"
+                className="rounded-full bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white font-extrabold text-xs py-3 px-5 mt-4 w-full transition-colors disabled:opacity-50 shadow-sm"
               >
                 Preview Jasa
               </button>
               {msg && <p className="mt-3 text-xs text-rose-600">{msg}</p>}
             </div>
 
-            <div className="rounded-3xl p-5 text-xs text-[#134e35] bg-[#e6f8e8] dark:bg-[#134e35]/30 dark:text-[#ceeb7a] border border-[#c8ecd0] dark:border-[#134e35]/50">
+            <div className="rounded-3xl p-5 text-xs text-[var(--text-ink)] bg-[var(--bg-surface-2)] dark:bg-[#134e35]/30 dark:text-[#34d399] border border-[#c8ecd0] dark:border-[var(--border-hairline)]0">
               <p className="font-extrabold flex items-center gap-1.5">
                 <span className="material-symbols-outlined text-[16px]">verified</span>
                 <span>GRATIS 7 Hari (Postingan Pertama)</span>
               </p>
-              <p className="mt-1.5 leading-relaxed text-[#404943] dark:text-[#9db8a2]">
+              <p className="mt-1.5 leading-relaxed text-[var(--text-subtle)]">
                 Jika ini adalah tawaran jasa pertamamu, penayangan 100% GRATIS untuk 7 hari pertama.
               </p>
             </div>

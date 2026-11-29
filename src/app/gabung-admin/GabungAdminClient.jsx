@@ -264,7 +264,7 @@ export default function GabungAdminClient() {
                 >
                   {availableCampuses.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.shortName} — {c.name}
+                      {c.shortName} - {c.name}
                     </option>
                   ))}
                 </select>

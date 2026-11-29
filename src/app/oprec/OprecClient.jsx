@@ -73,19 +73,19 @@ export default function OprecClient({ initialOprecs = [] }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#f4faf5] dark:bg-[#0f1e15] pb-28 lg:pb-14 font-sans selection:bg-[#ceeb7a]/40">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] pb-28 lg:pb-14 font-sans selection:bg-[#134e35]/10 dark:bg-[#10b981]/15">
       {/* HEADER SECTION */}
-      <div className="bg-white/90 dark:bg-[#112218]/90 backdrop-blur-xl border-b border-[#e2f0e6] dark:border-white/10 py-8 sm:py-10">
+      <div className="bg-white/90 dark:bg-[var(--bg-surface-1)]/90 backdrop-blur-xl border-b border-[var(--border-hairline)] py-8 sm:py-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#e6f8e8] dark:bg-[#134e35]/40 px-3 py-1 text-xs font-bold text-[#134e35] dark:text-[#ceeb7a] border border-[#c8ecd0] dark:border-white/10">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 px-3 py-1 text-xs font-bold text-[var(--text-ink)] dark:text-[#34d399] border border-[#c8ecd0] dark:border-white/10">
                 <Icon.ClipboardList className="h-4 w-4" /><span>Portal Oprec & Kepanitiaan Kampus</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#101f15] dark:text-[#ecfeee]">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-ink)]">
                 Pusat Open Recruitment Mahasiswa
               </h1>
-              <p className="text-xs sm:text-sm text-[#404943] dark:text-[#9db8a2] max-w-2xl">
+              <p className="text-xs sm:text-sm text-[var(--text-subtle)] max-w-2xl">
                 Temukan peluang kepanitiaan acara kampus, staf BEM & Himpunan, serta pendaftaran anggota baru UKM di komunitas kampusmu.
               </p>
             </div>
@@ -93,13 +93,13 @@ export default function OprecClient({ initialOprecs = [] }) {
             <div className="flex items-center gap-2 flex-wrap">
               <button
                 onClick={() => setShowBuatModal(true)}
-                className="rounded-full bg-[#003622] hover:bg-[#134e35] text-white py-2.5 px-5 text-xs font-extrabold shadow-sm flex items-center justify-center gap-2 transition-colors"
+                className="rounded-full bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white py-2.5 px-5 text-xs font-extrabold shadow-sm flex items-center justify-center gap-2 transition-colors"
               >
                 <span>+ Buka Oprec Baru</span>
               </button>
               <Link
                 href="/organisasi"
-                className="rounded-full border border-[#e2f0e6] dark:border-white/15 bg-white dark:bg-[#112218] text-[#003622] dark:text-[#ecfeee] hover:bg-[#e6f8e8] py-2.5 px-4 text-xs font-bold transition-colors"
+                className="rounded-full border border-[var(--border-hairline)] dark:border-white/15 bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-ink)] dark:text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)] py-2.5 px-4 text-xs font-bold transition-colors"
               >
                 <span>Direktori UKM</span>
               </Link>
@@ -114,8 +114,8 @@ export default function OprecClient({ initialOprecs = [] }) {
                 onClick={() => setSelectedCampus(c)}
                 className={`px-4 py-2 rounded-full text-xs font-bold transition-all border shrink-0 ${
                   selectedCampus === c
-                    ? "bg-[#003622] text-white border-[#003622] shadow-sm"
-                    : "bg-white dark:bg-[#112218] border-[#e2f0e6] dark:border-white/10 text-[#404943] dark:text-[#9db8a2] hover:bg-[#e6f8e8]"
+                    ? "bg-[#134e35] text-white border-[#003622] shadow-sm"
+                    : "bg-[var(--bg-surface-1)] border-[var(--border-hairline)] border-[var(--border-hairline)] text-[var(--text-subtle)] hover:bg-[var(--bg-surface-2)]"
                 }`}
               >
                 {c === "Semua" ? "Semua Kampus" : `Kampus ${c}`}
@@ -162,7 +162,7 @@ export default function OprecClient({ initialOprecs = [] }) {
               return (
                 <div
                   key={op.id}
-                  className="rounded-3xl bg-white dark:bg-[#112218] p-5 sm:p-6 flex flex-col justify-between border border-[#e2f0e6] dark:border-white/10 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] hover:shadow-xl transition-all space-y-4"
+                  className="rounded-3xl bg-[var(--bg-surface-1)] border-[var(--border-hairline)] p-5 sm:p-6 flex flex-col justify-between border border-[var(--border-hairline)] shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] hover:shadow-xl transition-all space-y-4"
                 >
                   <div className="space-y-3">
                     {/* Header: Org info & Countdown badge */}
@@ -242,7 +242,7 @@ export default function OprecClient({ initialOprecs = [] }) {
                       type="button"
                       disabled={isClosed}
                       onClick={() => setActiveDaftarModal(op)}
-                      className={`rounded-full bg-[#003622] hover:bg-[#134e35] text-white text-xs py-2.5 px-5 font-bold shadow-xs flex items-center gap-1.5 transition-colors ${
+                      className={`rounded-full bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-xs py-2.5 px-5 font-bold shadow-xs flex items-center gap-1.5 transition-colors ${
                         isClosed ? "opacity-50 cursor-not-allowed" : ""
                       }`}
                     >

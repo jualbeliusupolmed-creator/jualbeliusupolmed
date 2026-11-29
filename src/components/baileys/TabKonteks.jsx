@@ -45,17 +45,17 @@ export function TabKonteks() {
       </div>
 
       <Alert ok={msg?.ok} msg={msg?.text} />
-      {loading && <p className="text-sm text-gray-400">Memuat sesi...</p>}
+      {loading && <p className="text-sm text-gray-600 dark:text-slate-300">Memuat sesi...</p>}
       {error && <Alert ok={false} msg={error} />}
 
       {data && (
         <>
           <div className="flex items-center gap-3">
             <input className="input max-w-sm" placeholder="Cari JID / nomor..." value={search} onChange={e => setSearch(e.target.value)} />
-            <p className="text-xs text-gray-400 whitespace-nowrap">{data.count} sesi aktif</p>
+            <p className="text-xs text-gray-600 dark:text-slate-300 whitespace-nowrap">{data.count} sesi aktif</p>
           </div>
 
-          {entries.length === 0 && !loading && <p className="text-sm text-gray-400">Tidak ada sesi aktif.</p>}
+          {entries.length === 0 && !loading && <p className="text-sm text-gray-600 dark:text-slate-300">Tidak ada sesi aktif.</p>}
 
           <div className="space-y-2">
             {entries.map(e => {
@@ -65,7 +65,7 @@ export function TabKonteks() {
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <p className="font-mono font-semibold dark:text-white text-sm">+{e.jid.split("@")[0]}</p>
-                      <p className="text-xs text-gray-400">
+                      <p className="text-xs text-gray-600 dark:text-slate-300">
                         {e.messages} pesan • {minsAgo < 1 ? "baru saja" : `${minsAgo} menit lalu`} • terakhir: <span className="italic">{e.lastRole}</span>
                       </p>
                       {e.lastText && <p className="text-xs text-gray-500 truncate max-w-[300px]">"{e.lastText}"</p>}

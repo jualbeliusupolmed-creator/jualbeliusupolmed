@@ -105,9 +105,9 @@ export default function PenjualClient({ initialSellers = [], initialBlacklist = 
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span>{s.seller_name}</span>
                       {s.trusted_seller && <span className="text-[10px] font-bold text-blue-500 bg-blue-50 dark:bg-blue-900/30 rounded px-1"> Terpercaya</span>}
-                      {s.subscription_tier === "pro" && <span className="text-[10px] font-bold text-amber-600 bg-amber-50 dark:bg-amber-900/30 rounded px-1">⭐ PRO</span>}
+                      {s.subscription_tier === "pro" && <span className="text-[10px] font-bold text-amber-600 bg-amber-50 dark:bg-amber-900/30 rounded px-1">PRO</span>}
                       {s.student_verified && <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 rounded px-1">✓ Mhs {s.student_campus || "Kampus"}</span>}
-                      {s.student_verification_status === "pending" && <span className="text-[10px] font-bold text-amber-700 bg-amber-100 dark:bg-amber-950/40 rounded px-1 animate-pulse">⏳ Review KTM</span>}
+                      {s.student_verification_status === "pending" && <span className="text-[10px] font-bold text-amber-700 bg-amber-100 dark:bg-amber-950/40 rounded px-1">Review KTM</span>}
                     </div>
                     <div className="mt-0.5 flex gap-2 text-xs">
                       <a href={`/penjual/${s.seller_wa.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="text-gray-400 hover:underline">Profil ↗</a>

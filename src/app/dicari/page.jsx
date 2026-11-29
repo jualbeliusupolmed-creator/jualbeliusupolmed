@@ -6,12 +6,12 @@ export const dynamic = "force-dynamic";
 export const revalidate = 60;
 
 export const metadata = {
-  title: "WTB Hub Mahasiswa — Kebutuhan Kuliah & Barang Dicari | Kampus Kita",
+  title: "WTB Hub Mahasiswa | Kebutuhan Kuliah & Barang Dicari | Kampus Kita",
   description:
     "Pusat permintaan barang dan jasa (Want to Buy / WTB) mahasiswa lintas kampus. Posting kebutuhan kuliahmu dan dapatkan penawaran cepat dengan COD aman.",
   alternates: { canonical: "/dicari" },
   openGraph: {
-    title: "WTB Hub Mahasiswa — Kebutuhan Kuliah & Barang Dicari | Kampus Kita",
+    title: "WTB Hub Mahasiswa | Kebutuhan Kuliah & Barang Dicari | Kampus Kita",
     description:
       "Posting kebutuhan kuliahmu secara gratis. Penjual mahasiswa langsung memberikan penawaran cepat dan COD aman.",
     url: "/dicari",
@@ -21,7 +21,7 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "WTB Hub Mahasiswa — Kebutuhan Kuliah | Kampus Kita",
+    title: "WTB Hub Mahasiswa | Kebutuhan Kuliah | Kampus Kita",
     description:
       "Posting kebutuhan kuliahmu secara gratis. Penjual mahasiswa langsung memberikan penawaran cepat dan COD aman.",
   },

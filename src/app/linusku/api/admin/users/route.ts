@@ -10,6 +10,29 @@ function isEmail(value: unknown): value is string {
   );
 }
 
+function resolveDriverIdentifier(raw: unknown): { email: string; phone: string | null } | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  if (trimmed.includes('@')) {
+    if (!isEmail(trimmed)) return null;
+    return { email: trimmed.toLowerCase(), phone: null };
+  }
+
+  const digitsOnly = trimmed.replace(/\D/g, '');
+  if (!digitsOnly) return null;
+  let normalized = digitsOnly;
+  if (normalized.startsWith('0')) normalized = `62${normalized.slice(1)}`;
+  else if (normalized.startsWith('8')) normalized = `62${normalized}`;
+
+  if (normalized.length < 9 || normalized.length > 15) return null;
+  return {
+    email: `driver-${normalized}@driver.linusku.kampuskita.my.id`,
+    phone: normalized,
+  };
+}
+
 async function logAdminAction(
   client: Extract<Awaited<ReturnType<typeof requireAdmin>>, { ok: true }>['client'],
   adminId: string,
@@ -39,17 +62,18 @@ export async function POST(request: NextRequest) {
   }
 
   const input = body as Record<string, unknown>;
-  const email = isEmail(input.email) ? input.email.trim().toLowerCase() : '';
+  const resolved = resolveDriverIdentifier(input.identifier ?? input.email ?? input.phone);
   const fullName =
     typeof input.fullName === 'string' ? input.fullName.trim() : '';
   const password = typeof input.password === 'string' ? input.password : '';
 
-  if (!email || fullName.length < 2 || fullName.length > 100 || password.length < 8) {
+  if (!resolved || fullName.length < 2 || fullName.length > 100 || password.length < 8) {
     return NextResponse.json(
-      { error: 'Isi nama, email valid, dan password minimal 8 karakter.' },
+      { error: 'Isi nama, No. HP atau Gmail valid, dan password minimal 8 karakter.' },
       { status: 400 }
     );
   }
+  const { email, phone } = resolved;
   if (isAdminEmailAllowed(email)) {
     return NextResponse.json(
       { error: 'Email admin dikelola melalui allowlist server, bukan sebagai akun driver.' },
@@ -57,13 +81,25 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { data, error } = await authorization.client.auth.admin.createUser({
+  let { data, error } = await authorization.client.auth.admin.createUser({
     email,
     password,
     email_confirm: true,
-    user_metadata: { full_name: fullName },
+    ...(phone ? { phone, phone_confirm: true } : {}),
+    user_metadata: { full_name: fullName, ...(phone ? { phone } : {}) },
     app_metadata: { linusku_account_type: 'driver' },
   });
+  if ((error || !data.user) && phone) {
+    const retry = await authorization.client.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: { full_name: fullName, phone },
+      app_metadata: { linusku_account_type: 'driver' },
+    });
+    data = retry.data;
+    error = retry.error;
+  }
   if (error || !data.user) {
     return NextResponse.json(
       { error: `Akun driver belum dapat dibuat: ${error?.message ?? 'kesalahan server'}` },
@@ -71,12 +107,21 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  await logAdminAction(authorization.client, authorization.user.id, 'create_driver', data.user.id, null, { email, fullName }, request);
+  await logAdminAction(
+    authorization.client,
+    authorization.user.id,
+    'create_driver',
+    data.user.id,
+    null,
+    { email, phone, fullName },
+    request
+  );
   return NextResponse.json(
     {
       user: {
         id: data.user.id,
         email: data.user.email,
+        phone,
         fullName,
         isDriver: true,
       },

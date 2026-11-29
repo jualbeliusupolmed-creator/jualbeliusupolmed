@@ -30,7 +30,7 @@ export default function NotifikasiClient() {
   return (
     <div>
       {toast && <div className={`g-toast${toast.type === "err" ? " is-bad" : ""}`}>{toast.msg}</div>}
-      <p className="mb-4 text-sm text-gray-500">Kelola subscriber notifikasi — berlangganan kategori WA dan push notification browser.</p>
+      <p className="mb-4 text-sm text-gray-500">Kelola subscriber notifikasi: berlangganan kategori WA dan push notification browser.</p>
       <NotifikasiPanel action={action} />
     </div>
   );

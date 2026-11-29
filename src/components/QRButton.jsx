@@ -83,7 +83,7 @@ export default function QRButton({ listing }) {
           aria-modal="true"
         >
           <div
-            className="max-h-[90vh] overflow-auto rounded-3xl border border-[#e2f0e6] dark:border-white/10 bg-white dark:bg-[#112218] p-5 shadow-2xl"
+            className="max-h-[90vh] overflow-auto rounded-3xl border border-[#e2f0e6] dark:border-white/10 bg-white dark:bg-[var(--bg-surface-1)] p-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Poster yang akan diunduh */}
@@ -96,7 +96,7 @@ export default function QRButton({ listing }) {
                 Kampus Kita
               </p>
               {listing.listing_code && (
-                <p className="mt-0.5 text-xs font-medium text-[#707972]">
+                <p className="mt-0.5 text-xs font-medium text-[#59645c]">
                   Kode: {listing.listing_code}
                 </p>
               )}

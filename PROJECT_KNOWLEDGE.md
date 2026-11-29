@@ -1916,3 +1916,16 @@ deployment atau verifikasi layanan produksi.
   `feat/kampuskita-redesign-restoration-20261128`, termasuk commit fitur
   `98d9b4de` dan commit integrasi `206b45cb`; branch sudah dipush ke GitHub.
   `main` tidak diubah dan PR belum dibuat.
+
+### 29 November 2026 — UI Skala Kompak & LINUSKU Hybrid Crowdsourcing
+
+- **UI Skala E-Commerce Kompak (Desktop & Mobile):**
+  - `src/components/Navbar.jsx`: tinggi header desktop dirampingkan dari `h-20` ke `h-14` (`max-w-[1440px]`), header mobile dirampingkan ke `h-12` dengan tombol `/chat` + indikator pesan baru.
+  - `src/app/SuperAppHome.jsx`: duplikasi search bar desktop dihapus (pencarian terpusat di Navbar), sidebar kiri dirampingkan (`190–205px`), sidebar kanan dihilangkan untuk memperluas grid produk hingga 5–6 kolom (`xl:grid-cols-5 2xl:grid-cols-6`), banner promo menjadi carousel 3 slide otomatis/manual, dan kartu produk desktop/mobile menyamakan tombol cepat Favorit + Keranjang.
+  - Skala kompak (`max-w-[1440px]`, `rounded-xl`, padding ringkas) juga diterapkan ke `src/app/open-po/OpenPoClient.jsx`, `src/app/dicari/DicariClient.jsx`, `src/app/produk/[slug]/page.jsx`, dan `src/app/mading/MadingClient.jsx`.
+- **LINUSKU Hybrid Crowdsourcing & Live Campus Feed:**
+  - `src/lib/linusCrowdCluster.ts` & `src/lib/linusCrowdCluster.test.ts`: logika clustering GPS penumpang radius 30 meter (centroid), filter bounding box USU Padang Bulan (`3.5530–3.5710` LU, `98.6480–98.6650` BT), filter kecepatan awal `>= 5 km/jam`, dan TTL 5 menit.
+  - `src/app/linusku/api/crowd-ping/route.ts` & `src/app/linusku/api/positions/route.ts`: endpoint ping penumpang anonim yang digabung (*hybrid*) dengan posisi driver resmi tanpa ikon ganda.
+  - `src/app/linusku/api/feed/route.ts`: Global Campus Feed dengan Quick-Report 1-klik, like, dan cursor-based pagination (didukung Supabase Realtime + fallback in-memory).
+  - `src/app/linusku/CartoLinusMap.tsx` & `src/app/linusku/page.tsx`: peta terkunci ke area USU (`minZoom: 15`, `maxBounds`), tap halte menampilkan estimasi jarak & halte bus terdekat, badge kapasitas berwarna (*Lega / Sedang / Penuh*), serta tombol *"Saya di Dalam Linus"*.
+  - `supabase/migrations/20261129203000_linus_crowd_and_feed.sql`: migrasi tabel `linus_feed_posts` dan `linus_crowd_pings` beserta RLS *(siap direview & diterapkan ke Supabase)*.

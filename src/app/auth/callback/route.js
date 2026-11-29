@@ -307,7 +307,7 @@ export async function GET(request) {
         <title>Sedang Masuk...</title>
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <style>
-          body { font-family: sans-serif; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; margin: 0; background-color: #f9fafb; color: #111827; }
+          body { font-family: sans-serif; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100dvh; margin: 0; background-color: #f9fafb; color: #111827; }
           .spinner { width: 40px; height: 40px; border: 4px solid rgba(0,0,0,0.1); border-left-color: #16a34a; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
           @keyframes spin { to { transform: rotate(360deg); } }
         </style>

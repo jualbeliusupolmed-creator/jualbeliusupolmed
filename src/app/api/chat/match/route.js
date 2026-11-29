@@ -196,7 +196,7 @@ export async function POST(request) {
             if (waNunggu) {
               await pushToWa(supa, waNunggu, {
                 title: " Ada yang mau ngobrol!",
-                body: `${alias} baru bergabung — obrolan kalian sudah bisa dibuka.`,
+                body: `${alias} baru bergabung, obrolan kalian sudah bisa dibuka.`,
                 url: "/chat?anon=1",
                 tag: `chat-match-${updatedRoom.id}`,
               });

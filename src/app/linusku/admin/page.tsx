@@ -630,11 +630,13 @@ export default function AdminPage() {
     const queryTab = new URLSearchParams(window.location.search).get('tab');
     if (TABS.some((tab) => tab.id === queryTab)) {
       setActiveTab(queryTab as AdminTab);
+      if (queryTab === 'drivers') setAccountList('drivers');
     }
     const handlePopState = () => {
       const nextTab = new URLSearchParams(window.location.search).get('tab');
       if (TABS.some((tab) => tab.id === nextTab)) {
         setActiveTab(nextTab as AdminTab);
+        if (nextTab === 'drivers') setAccountList('drivers');
       }
     };
     window.addEventListener('popstate', handlePopState);
@@ -1514,11 +1516,12 @@ export default function AdminPage() {
           />
         </label>
         <label className="admin-field">
-          Email driver
+          No. HP atau Gmail driver
           <input
             name="driver-email"
-            type="email"
-            autoComplete="email"
+            type="text"
+            placeholder="0812... atau nama@gmail.com"
+            autoComplete="username"
             value={newDriver.email}
             onChange={(event) =>
               setNewDriver({ ...newDriver, email: event.target.value })
@@ -2621,7 +2624,7 @@ export default function AdminPage() {
                           .filter((bus) => bus.is_active && (!bus.driver_id || bus.driver_id === item.user_id))
                           .map((bus) => (
                             <option key={bus.id} value={bus.id}>
-                              {bus.id} — {bus.name}
+                              {bus.id} - {bus.name}
                             </option>
                           ))}
                       </select>
@@ -3108,7 +3111,7 @@ export default function AdminPage() {
                   >
                     <option value="">Semua armada</option>
                     {data.buses.map((bus) => (
-                      <option key={bus.id} value={bus.id}>{bus.id} — {bus.name}</option>
+                      <option key={bus.id} value={bus.id}>{bus.id} - {bus.name}</option>
                     ))}
                   </select>
                 </label>

@@ -316,24 +316,24 @@ export default async function SellerProfilePage({ params }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4faf5] dark:bg-[#0f1e15] pb-28 lg:pb-14">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] pb-28 lg:pb-14">
       <div className="mx-auto max-w-5xl px-4 py-6">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: skripJsonLd(jsonLd) }} />
         {/* Breadcrumb */}
-        <nav className="flex items-center gap-1.5 min-w-0 text-xs font-medium text-[#707972] dark:text-[#9db8a2]">
-          <Link href="/" className="hover:text-[#003622] dark:hover:text-[#ceeb7a] shrink-0 transition-colors">Beranda</Link>
+        <nav className="flex items-center gap-1.5 min-w-0 text-xs font-medium text-[var(--text-subtle)]">
+          <Link href="/" className="hover:text-[var(--text-ink)] dark:hover:text-[#34d399] shrink-0 transition-colors">Beranda</Link>
           <span className="shrink-0">/</span>
           <span className="shrink-0">Profil Penjual</span>
           <span className="shrink-0">/</span>
-          <span className="truncate font-semibold text-[#101f15] dark:text-[#ecfeee]">{seller.seller_name}</span>
+          <span className="truncate font-semibold text-[var(--text-ink)]">{seller.seller_name}</span>
           {seller.slug && (
-            <span className="text-[#707972] font-mono text-[11px]">(@{seller.slug})</span>
+            <span className="text-[var(--text-subtle)] font-mono text-[11px]">(@{seller.slug})</span>
           )}
         </nav>
 
         {/* Header Penjual */}
-        <div className={`mt-4 rounded-3xl border border-[#e2f0e6] dark:border-white/10 bg-white dark:bg-[#112218] shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] p-6 flex flex-col sm:flex-row sm:items-start gap-5 ${isDistributor ? "border-amber-200 dark:border-amber-800/50 bg-gradient-to-br from-amber-50/40 to-white dark:from-amber-950/20 dark:to-[#112218]" : ""}`}>
-          <div className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl text-2xl font-extrabold text-white shadow-sm ${isDistributor ? "bg-gradient-to-br from-orange-500 to-amber-400" : "bg-[#003622] text-[#ceeb7a]"}`}>
+        <div className={`mt-4 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] border-[var(--border-hairline)] shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] p-6 flex flex-col sm:flex-row sm:items-start gap-5 ${isDistributor ? "border-amber-200 dark:border-amber-800/50 bg-gradient-to-br from-amber-50/40 to-white dark:from-amber-950/20 dark:to-[#112218]" : ""}`}>
+          <div className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl text-2xl font-extrabold text-white shadow-sm ${isDistributor ? "bg-gradient-to-br from-orange-500 to-amber-400" : "bg-[#134e35] text-[#34d399]"}`}>
             {seller.seller_name?.[0]?.toUpperCase() || "?"}
           </div>
           <div className="flex-1">
@@ -341,7 +341,7 @@ export default async function SellerProfilePage({ params }) {
               <h1 className="text-2xl font-extrabold flex items-center gap-2 flex-wrap">
                 <span>{seller.seller_name}</span>
                 {seller.slug && (
-                  <span className="text-sm font-semibold text-gray-400 dark:text-slate-500 font-mono bg-black/[0.04] dark:bg-white/[0.08] px-2 py-0.5 rounded-md">
+                  <span className="text-sm font-semibold text-gray-600 dark:text-slate-300 dark:text-slate-500 font-mono bg-black/[0.04] dark:bg-white/[0.08] px-2 py-0.5 rounded-md">
                     @{seller.slug}
                   </span>
                 )}
@@ -369,10 +369,10 @@ export default async function SellerProfilePage({ params }) {
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600 dark:text-slate-300">
               <span>Mahasiswa {seller.campus || "Kampus"}</span>
               {seller.faculty && (
-                <span className="text-slate-400 dark:text-slate-500">Fakultas {seller.faculty}</span>
+                <span className="text-slate-600 dark:text-slate-300 dark:text-slate-500">Fakultas {seller.faculty}</span>
               )}
               {memberSince && (
-                <span className="text-slate-400 dark:text-slate-500">
+                <span className="text-slate-600 dark:text-slate-300 dark:text-slate-500">
                   Bergabung {new Date(memberSince).toLocaleDateString("id-ID", { month: "long", year: "numeric" })}
                 </span>
               )}
@@ -416,7 +416,7 @@ export default async function SellerProfilePage({ params }) {
                 <span className="text-sm font-semibold text-amber-500">
                   {avgRating.toFixed(1)} / 5
                 </span>
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-gray-600 dark:text-slate-300">
                   ({ratings.length} ulasan terverifikasi)
                 </span>
               </div>
@@ -477,43 +477,43 @@ export default async function SellerProfilePage({ params }) {
 
         {/* Stats Cards */}
         <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="rounded-3xl border border-[#e2f0e6] dark:border-white/10 bg-white dark:bg-[#112218] p-4 text-center shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]">
-            <p className="text-2xl font-extrabold text-[#003622] dark:text-[#ceeb7a]">{listings.length}</p>
-            <p className="text-xs font-medium text-[#707972] dark:text-[#9db8a2] mt-0.5">Barang Aktif</p>
+          <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] border-[var(--border-hairline)] p-4 text-center shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]">
+            <p className="text-2xl font-extrabold text-[var(--text-ink)] dark:text-[#34d399]">{listings.length}</p>
+            <p className="text-xs font-medium text-[var(--text-subtle)] mt-0.5">Barang Aktif</p>
           </div>
-          <div className="rounded-3xl border border-[#e2f0e6] dark:border-white/10 bg-white dark:bg-[#112218] p-4 text-center shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]">
-            <p className="text-2xl font-extrabold text-[#134e35] dark:text-[#ceeb7a]">{soldCount}</p>
-            <p className="text-xs font-medium text-[#707972] dark:text-[#9db8a2] mt-0.5">Terjual</p>
+          <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] border-[var(--border-hairline)] p-4 text-center shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]">
+            <p className="text-2xl font-extrabold text-[var(--text-ink)] dark:text-[#34d399]">{soldCount}</p>
+            <p className="text-xs font-medium text-[var(--text-subtle)] mt-0.5">Terjual</p>
           </div>
-          <div className="rounded-3xl border border-[#e2f0e6] dark:border-white/10 bg-white dark:bg-[#112218] p-4 text-center shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]">
-            <p className="text-2xl font-extrabold text-[#101f15] dark:text-[#ecfeee]">{totalViews.toLocaleString("id-ID")}</p>
-            <p className="text-xs font-medium text-[#707972] dark:text-[#9db8a2] mt-0.5">Total Dilihat</p>
+          <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] border-[var(--border-hairline)] p-4 text-center shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]">
+            <p className="text-2xl font-extrabold text-[var(--text-ink)]">{totalViews.toLocaleString("id-ID")}</p>
+            <p className="text-xs font-medium text-[var(--text-subtle)] mt-0.5">Total Dilihat</p>
           </div>
-          <div className="rounded-3xl border border-[#e2f0e6] dark:border-white/10 bg-white dark:bg-[#112218] p-4 text-center shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]">
+          <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] border-[var(--border-hairline)] p-4 text-center shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]">
             {avgRating !== null ? (
               <>
                 <p className="text-2xl font-extrabold text-amber-500">{avgRating.toFixed(1)}</p>
-                <p className="text-xs font-medium text-[#707972] dark:text-[#9db8a2] mt-0.5">Rating ({ratings.length})</p>
+                <p className="text-xs font-medium text-[var(--text-subtle)] mt-0.5">Rating ({ratings.length})</p>
               </>
             ) : (
               <>
                 <p className="text-2xl font-extrabold text-[#c8ecd0] dark:text-white/20">-</p>
-                <p className="text-xs font-medium text-[#707972] dark:text-[#9db8a2] mt-0.5">Belum ada rating</p>
+                <p className="text-xs font-medium text-[var(--text-subtle)] mt-0.5">Belum ada rating</p>
               </>
             )}
           </div>
         </div>
 
         {/* Grid barang jualan */}
-        <h2 className="mt-8 text-lg font-extrabold text-[#101f15] dark:text-[#ecfeee]">
-          Barang Aktif <span className="text-[#707972] font-normal text-base">({listings.length})</span>
+        <h2 className="mt-8 text-lg font-extrabold text-[var(--text-ink)]">
+          Barang Aktif <span className="text-[var(--text-subtle)] font-normal text-base">({listings.length})</span>
         </h2>
 
         {listings.length === 0 ? (
-          <div className="mt-4 rounded-3xl border border-dashed border-[#c8ecd0] dark:border-white/10 bg-white dark:bg-[#112218] grid place-items-center py-16 text-center text-[#707972]">
+          <div className="mt-4 rounded-3xl border border-dashed border-[#c8ecd0] dark:border-white/10 bg-[var(--bg-surface-1)] border-[var(--border-hairline)] grid place-items-center py-16 text-center text-[var(--text-subtle)]">
             <span className="material-symbols-outlined text-[40px] text-[#9db8a2]">inventory_2</span>
             <p className="mt-2 font-medium">Penjual ini belum punya barang aktif.</p>
-            <Link href="/" className="mt-4 rounded-full bg-[#003622] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#134e35] transition-colors">
+            <Link href="/" className="mt-4 rounded-full bg-[#134e35] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#134e35] transition-colors">
               Jelajahi Marketplace
             </Link>
           </div>
@@ -533,15 +533,15 @@ export default async function SellerProfilePage({ params }) {
             </p>
             <ul className="space-y-1.5">
               {soldListings.slice(0, 6).map((l) => (
-                <li key={l.id} className="flex items-center justify-between gap-2 text-sm text-gray-500 dark:text-slate-400">
+                <li key={l.id} className="flex items-center justify-between gap-2 text-sm text-gray-500 dark:text-slate-600 dark:text-slate-300">
                   <span className="truncate"> {l.title}</span>
-                  <span className="shrink-0 text-xs text-gray-400 dark:text-slate-500">
+                  <span className="shrink-0 text-xs text-gray-600 dark:text-slate-300 dark:text-slate-500">
                     Rp {Number(l.price).toLocaleString("id-ID")}
                   </span>
                 </li>
               ))}
               {soldCount > 6 && (
-                <li className="text-xs text-gray-400 dark:text-slate-500 pt-1">
+                <li className="text-xs text-gray-600 dark:text-slate-300 dark:text-slate-500 pt-1">
                   +{soldCount - 6} barang lainnya sudah terjual
                 </li>
               )}
@@ -554,7 +554,7 @@ export default async function SellerProfilePage({ params }) {
           <section className="mt-10">
             <h2 className="text-lg font-bold">
               Ulasan Pembeli{" "}
-              <span className="text-gray-400 font-normal text-base">({ratings.length})</span>
+              <span className="text-gray-600 dark:text-slate-300 font-normal text-base">({ratings.length})</span>
             </h2>
             <div className="mt-4 space-y-3">
               {ratings.map((r) => (
@@ -567,7 +567,7 @@ export default async function SellerProfilePage({ params }) {
                       </span>
                     </div>
                     {r.buyer_name && (
-                      <span className="text-xs text-slate-400">oleh {r.buyer_name}</span>
+                      <span className="text-xs text-slate-600 dark:text-slate-300">oleh {r.buyer_name}</span>
                     )}
                   </div>
                   {r.comment && (
@@ -622,8 +622,8 @@ export default async function SellerProfilePage({ params }) {
                     <p className="text-primary font-black text-xs sm:text-sm mt-0.5 sm:mt-1">
                       Rp {b.price.toLocaleString("id-ID")}
                     </p>
-                    <p className="text-[9px] sm:text-xs text-gray-400 mt-1 sm:mt-2 flex items-center gap-1">
-                      <Icon.MapPin className="h-3 w-3 shrink-0 text-gray-400" />
+                    <p className="text-[9px] sm:text-xs text-gray-600 dark:text-slate-300 mt-1 sm:mt-2 flex items-center gap-1">
+                      <Icon.MapPin className="h-3 w-3 shrink-0 text-gray-600 dark:text-slate-300" />
                       <span className="truncate">{b.pickup_point}</span>
                     </p>
                   </div>
@@ -638,26 +638,26 @@ export default async function SellerProfilePage({ params }) {
         )}
 
         {/* Banner Panduan COD Aman & Mediasi Kampus */}
-        <div className="mt-10 rounded-3xl bg-[#e6f8e8] dark:bg-[#134e35]/30 border border-[#c8ecd0] dark:border-[#134e35]/50 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="mt-10 rounded-3xl bg-[var(--bg-surface-2)] dark:bg-[#134e35]/30 border border-[#c8ecd0] dark:border-[var(--border-hairline)]0 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-sm font-extrabold text-[#003622] dark:text-[#ceeb7a] flex items-center gap-1.5">
-              <Icon.Shield className="h-4 w-4 text-[#134e35] dark:text-[#ceeb7a]" />
+            <p className="text-sm font-extrabold text-[var(--text-ink)] dark:text-[#34d399] flex items-center gap-1.5">
+              <Icon.Shield className="h-4 w-4 text-[var(--text-ink)] dark:text-[#34d399]" />
               <span>Panduan COD Aman &amp; Mediasi Kampus</span>
             </p>
-            <p className="text-xs text-[#404943] dark:text-[#9db8a2] leading-relaxed max-w-xl">
+            <p className="text-xs text-[var(--text-subtle)] leading-relaxed max-w-xl">
               Pilih tempat umum yang ramai di sekitar kampus dan sepakati titik pertemuan terlebih dahulu. Periksa barang sebelum membayar; jika mengalami kendala, hubungi tim dukungan melalui panduan keamanan.
             </p>
           </div>
           <div className="flex gap-2 shrink-0">
             <Link
               href="/panduan-aman"
-              className="rounded-full bg-[#003622] hover:bg-[#134e35] text-white font-bold text-xs px-4 py-2 transition-colors shadow-sm"
+              className="rounded-full bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white font-bold text-xs px-4 py-2 transition-colors shadow-sm"
             >
               Titik Pertemuan
             </Link>
             <Link
               href="/panduan-aman#mediasi"
-              className="rounded-full border border-[#c8ecd0] dark:border-white/15 bg-white dark:bg-[#112218] hover:bg-[#f4faf5] text-[#003622] dark:text-[#ecfeee] font-bold text-xs px-4 py-2 transition-colors"
+              className="rounded-full border border-[#c8ecd0] dark:border-white/15 bg-[var(--bg-surface-1)] border-[var(--border-hairline)] hover:bg-[var(--bg-canvas)] text-[var(--text-ink)] dark:text-[var(--text-ink)] font-bold text-xs px-4 py-2 transition-colors"
             >
               Jalur Mediasi
             </Link>

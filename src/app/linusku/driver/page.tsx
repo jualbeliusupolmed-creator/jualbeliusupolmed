@@ -429,8 +429,18 @@ export default function DriverPage() {
       return;
     }
     setAuthLoading(true);
+    const trimmed = email.trim();
+    let loginEmail = trimmed;
+    if (!trimmed.includes('@')) {
+      let digits = trimmed.replace(/\D/g, '');
+      if (digits.startsWith('0')) digits = `62${digits.slice(1)}`;
+      else if (digits.startsWith('8')) digits = `62${digits}`;
+      if (digits.length >= 9) {
+        loginEmail = `driver-${digits}@driver.linusku.kampuskita.my.id`;
+      }
+    }
     const { error } = await supabase.auth.signInWithPassword({
-      email,
+      email: loginEmail,
       password,
     });
     setAuthLoading(false);
@@ -966,7 +976,7 @@ export default function DriverPage() {
                 <p className="text-xs text-slate-500">
                   {isSupabaseConfigured
                     ? 'Hanya petugas yang ditugaskan dapat berbagi GPS'
-                    : 'Mode uji lokal — posisi tidak dikirim ke server'}
+                    : 'Mode uji lokal: posisi tidak dikirim ke server'}
                 </p>
               </div>
             </div>
@@ -990,7 +1000,7 @@ export default function DriverPage() {
               <span className="driver-live-dot" />
               <div className="flex-1 min-w-0">
                 <div className="text-xs font-bold uppercase tracking-wide">
-                  GPS Aktif — Menyiarkan Posisi
+                  GPS Aktif - Menyiarkan Posisi
                 </div>
                 <div className="text-[11px] font-normal opacity-90 truncate">
                   {assignedBus ? `${assignedBus.name} (${assignedBus.id})` : 'LINUS-01'} · Terlihat langsung di peta penumpang
@@ -1104,13 +1114,14 @@ export default function DriverPage() {
                   </label>
                 )}
                 <label className="block text-sm font-semibold text-slate-700">
-                  Email
+                  {authMode === 'signup' ? 'Email' : 'No. HP atau Email'}
                   <input
                     name="driver-email"
-                    type="email"
+                    type={authMode === 'signup' ? 'email' : 'text'}
+                    placeholder={authMode === 'signup' ? 'nama@gmail.com' : '0812... atau nama@gmail.com'}
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
-                    autoComplete="email"
+                    autoComplete={authMode === 'signup' ? 'email' : 'username'}
                     required
                     className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
                   />
@@ -1437,8 +1448,8 @@ export default function DriverPage() {
                     onChange={(event) => setTrackingIntervalMs(Number(event.target.value))}
                     className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700"
                   >
-                    <option value={3000}>Aktif — setiap 3 detik</option>
-                    <option value={10000}>Hematan baterai — setiap 10 detik</option>
+                    <option value={3000}>Aktif (setiap 3 detik)</option>
+                    <option value={10000}>Hemat baterai (setiap 10 detik)</option>
                   </select>
                 </label>
                 {!assignedBus && (

@@ -225,12 +225,12 @@ export default function ProductDetailV2({ listing }) {
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="flex flex-col gap-0.5">
-                <span className="text-slate-500 dark:text-slate-400">Respon</span>
-                <span className="font-bold text-slate-900 dark:text-white">Cepat</span>
+                <span className="text-slate-600 dark:text-slate-300">Kampus</span>
+                <span className="font-bold text-slate-900 dark:text-white">{listing.campus || "USU / POLMED"}</span>
               </div>
               <div className="flex flex-col gap-0.5 text-right">
-                <span className="text-slate-500 dark:text-slate-400">Rating</span>
-                <span className="font-bold text-slate-900 dark:text-white">★ 5.0</span>
+                <span className="text-slate-600 dark:text-slate-300">Kontak</span>
+                <span className="font-bold text-slate-900 dark:text-white">WhatsApp Penjual</span>
               </div>
             </div>
           </div>

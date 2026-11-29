@@ -818,7 +818,7 @@ export default function SocialWorkspace() {
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-slate-500">Gateway Bot Baileys</span>
-                <span className={`inline-flex h-2.5 w-2.5 rounded-full ${waStats.gatewayOnline ? "bg-emerald-500 animate-pulse" : "bg-rose-500"}`} />
+                <span className={`inline-flex h-2.5 w-2.5 rounded-full ${waStats.gatewayOnline ? "bg-emerald-500" : "bg-rose-500"}`} />
               </div>
               <p className="mt-1 text-base font-black text-slate-800">
                 {waStats.gatewayOnline ? "Online (Siap Kirim)" : "Offline / Standby"}
@@ -1328,7 +1328,8 @@ export default function SocialWorkspace() {
               </h3>
               <button
                 onClick={() => setBroadcastModalTarget(null)}
-                className="rounded-xl p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                aria-label="Tutup modal"
+                className="rounded-xl min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-800"
               >
                 ✕
               </button>
@@ -1382,7 +1383,8 @@ export default function SocialWorkspace() {
               <h3 className="text-base font-black text-slate-900">Detail Interaksi DM Instagram</h3>
               <button
                 onClick={() => setSelectedLog(null)}
-                className="rounded-xl p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                aria-label="Tutup modal"
+                className="rounded-xl min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-800"
               >
                 ✕
               </button>
@@ -1451,7 +1453,8 @@ export default function SocialWorkspace() {
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="rounded-xl p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                aria-label="Tutup modal"
+                className="rounded-xl min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-800"
               >
                 ✕
               </button>

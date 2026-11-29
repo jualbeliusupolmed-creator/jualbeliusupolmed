@@ -110,7 +110,7 @@ export default function OwnerFastActions({ listing }) {
             href={`/mading?tulis=1&tag=${listing.id}`}
             className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold shadow-sm active:scale-95 transition-all"
           >
-            <span>📣 Menfess</span>
+            <span>Promosikan di Menfess</span>
           </Link>
 
           {/* Mark Sold Button */}

@@ -690,7 +690,7 @@ export async function POST(req) {
           .maybeSingle();
         if (!profil) return NextResponse.json({ error: "Penjual tidak ditemukan" }, { status: 404 });
         if (setuju && !profil.slug) {
-          return NextResponse.json({ error: "Toko ini belum punya alamat (slug) — belum bisa diaktifkan." }, { status: 400 });
+          return NextResponse.json({ error: "Toko ini belum punya alamat (slug), belum bisa diaktifkan." }, { status: 400 });
         }
 
         const { error } = await supa
@@ -715,7 +715,7 @@ export async function POST(req) {
           setuju
             ? ` *Toko kamu sudah aktif!*\n\n` +
               `*${nama}* sekarang bisa dibuka siapa saja di:\n${alamat}\n\n` +
-              `Mulai sekarang semua iklan yang kamu pasang *tayang gratis* — tanpa biaya tayang. ` +
+              `Mulai sekarang semua iklan yang kamu pasang *tayang gratis*, tanpa biaya tayang. ` +
               `Bagikan alamat tokomu ke pembeli ya! `
             : ` *Pengajuan toko belum bisa disetujui*\n\n` +
               `Toko *${nama}* belum kami aktifkan.\n` +
@@ -782,7 +782,7 @@ export async function POST(req) {
                 `*${artikel.title}*\n` +
                 (catatan ? `\nCatatan admin: _${catatan}_\n` : "") +
                 `\nPerbaiki lewat ${dasar}/dashboard (tab Blog), lalu kirim lagi. ` +
-                `Tulisannya tidak hilang — masih tersimpan sebagai draf.`,
+                `Tulisannya tidak hilang, masih tersimpan sebagai draf.`,
             null,
             null,
             { jenis: setuju ? "blog_terbit" : "blog_ditolak" }
@@ -839,7 +839,7 @@ export async function POST(req) {
             normalizedWa,
             beri
               ? ` *Kamu dapat badge Penulis!*\n\n` +
-                `Mulai sekarang artikel yang kamu kirim *langsung terbit* di ${dasar}/blog — tanpa antre persetujuan.\n\n` +
+                `Mulai sekarang artikel yang kamu kirim *langsung terbit* di ${dasar}/blog, tanpa antre persetujuan.\n\n` +
                 `Tulis lewat ${dasar}/dashboard, tab *Blog*. Dipercaya bukan berarti bebas: tulisan yang menyesatkan atau menyalin punya orang tetap bisa diturunkan.`
               : ` *Badge Penulis dinonaktifkan*\n\n` +
                 `Artikel yang kamu kirim setelah ini akan ditinjau admin dulu sebelum terbit, seperti sedia kala. ` +

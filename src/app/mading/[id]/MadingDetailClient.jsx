@@ -5,35 +5,6 @@ import Link from "next/link";
 import { toast } from "sonner";
 import UnduhMenfessModal from "@/components/mading/UnduhMenfessModal";
 
-const POPULAR_NEWS = [
-  {
-    rank: 1,
-    title: "Panduan Rute & Jadwal Terbaru Shuttle Listrik LINUSKU Kampus USU",
-    views: "3,8 rb dibaca",
-    tag: "Transportasi",
-    href: "/linusku",
-  },
-  {
-    rank: 2,
-    title: "Mahasiswa Fasilkom-TI USU Sabet Medali Emas di Ajang Hackathon Nasional",
-    views: "2,9 rb dibaca",
-    tag: "Prestasi",
-    href: "/mading",
-  },
-  {
-    rank: 3,
-    title: "Jadwal Pengajuan Keringanan UKT Semester Genap 2024/2025 Resmi Dibuka",
-    views: "2,1 rb dibaca",
-    tag: "Akademik",
-    href: "/mading",
-  },
-];
-
-const UPCOMING_AGENDA = [
-  { day: "24", month: "JAN", title: "Expo UKM & Organisasi Mahasiswa USU", loc: "Pendopo Pancasila USU" },
-  { day: "27", month: "JAN", title: "Kuliah Perdana Bersama Tokoh Inspiratif", loc: "Auditorium Utama USU" },
-];
-
 export default function MadingDetailClient({ post: initialPost }) {
   const [post, setPost] = useState(initialPost);
   const [comments, setComments] = useState(initialPost?.initialComments || []);
@@ -45,7 +16,6 @@ export default function MadingDetailClient({ post: initialPost }) {
   const [userId, setUserId] = useState("");
   const [fontScale, setFontScale] = useState(1);
   const [bookmarked, setBookmarked] = useState(false);
-  const [newsletterEmail, setNewsletterEmail] = useState("");
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -239,35 +209,35 @@ export default function MadingDetailClient({ post: initialPost }) {
   const topComments = comments.filter((c) => !c.parent_id);
 
   return (
-    <div className="min-h-screen bg-[#f4faf5] dark:bg-[#0a1710] pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-16 font-sans text-[#101f15] dark:text-[#ecfeee]">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-16 font-sans text-[var(--text-ink)]">
       {/* ================= MOBILE VIEW ================= */}
       <div className="lg:hidden bg-white dark:bg-[#0f1e15] min-h-screen">
         {/* Sticky App Top Bar */}
-        <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#0f1e15]/95 backdrop-blur-md border-b border-[#e2f0e6] dark:border-white/10">
+        <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#0f1e15]/95 backdrop-blur-md border-b border-[var(--border-hairline)]">
           <div className="flex items-center justify-between px-4 h-14">
             <div className="flex items-center gap-3">
               <Link
                 href="/mading"
                 aria-label="Kembali"
-                className="p-1.5 -ml-1.5 rounded-full text-[#101f15] dark:text-white hover:bg-[#e6f8e8] dark:hover:bg-white/10 transition"
+                className="p-1.5 -ml-1.5 rounded-full text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)] dark:hover:bg-white/10 transition"
               >
                 <span className="material-symbols-outlined text-[22px]">arrow_back</span>
               </Link>
               <div className="flex items-center gap-1.5">
-                <span className="material-symbols-outlined material-symbols-fill text-[#134e35] dark:text-[#bef264] text-[20px]">newspaper</span>
-                <span className="font-extrabold text-[17px] tracking-tight text-[#134e35] dark:text-white">
+                <span className="material-symbols-outlined material-symbols-fill text-[#134e35] dark:text-[#34d399] text-[20px]">newspaper</span>
+                <span className="font-extrabold text-[17px] tracking-tight text-[var(--text-ink)]">
                   Kampus Kita
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-1 text-[#404943] dark:text-slate-300">
+            <div className="flex items-center gap-1 text-[var(--text-muted)] dark:text-slate-300">
               <button
                 type="button"
                 onClick={toggleBookmark}
                 aria-label="Simpan Artikel"
                 className={`p-2 rounded-full transition ${
-                  bookmarked ? "text-[#134e35] dark:text-[#bef264] bg-[#e6f8e8] dark:bg-white/10" : "hover:bg-[#f4faf5] dark:hover:bg-white/10"
+                  bookmarked ? "text-[#134e35] dark:text-[#34d399] bg-[var(--bg-surface-2)] dark:bg-white/10" : "hover:bg-[var(--bg-canvas)] dark:hover:bg-white/10"
                 }`}
               >
                 <span className={bookmarked ? "material-symbols-fill text-[20px]" : "material-symbols-outlined text-[20px]"}>
@@ -278,7 +248,7 @@ export default function MadingDetailClient({ post: initialPost }) {
                 type="button"
                 onClick={handleShare}
                 aria-label="Bagikan Berita"
-                className="p-2 rounded-full hover:bg-[#f4faf5] dark:hover:bg-white/10 transition"
+                className="p-2 rounded-full hover:bg-[var(--bg-canvas)] dark:hover:bg-white/10 transition"
               >
                 <span className="material-symbols-outlined text-[20px]">share</span>
               </button>
@@ -286,7 +256,7 @@ export default function MadingDetailClient({ post: initialPost }) {
                 type="button"
                 onClick={() => setUnduhPost(post)}
                 aria-label="Unduh Kartu"
-                className="p-2 rounded-full hover:bg-[#f4faf5] dark:hover:bg-white/10 transition"
+                className="p-2 rounded-full hover:bg-[var(--bg-canvas)] dark:hover:bg-white/10 transition"
               >
                 <span className="material-symbols-outlined text-[20px]">download</span>
               </button>
@@ -298,11 +268,11 @@ export default function MadingDetailClient({ post: initialPost }) {
         <main className="px-4 pt-4 pb-8 space-y-5">
           {/* Category + Faculty Badges */}
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#e6f8e8] dark:bg-[#134e35]/40 text-[#134e35] dark:text-[#bef264] text-xs font-bold">
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 text-[#134e35] dark:text-[#34d399] text-xs font-bold">
               {categoryLabel}
             </span>
             {post.faculty && (
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#f4faf5] dark:bg-white/5 text-[#404943] dark:text-slate-300 text-xs font-semibold">
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[var(--bg-canvas)] dark:bg-white/5 text-[var(--text-muted)] dark:text-slate-300 text-xs font-semibold">
                 {post.faculty}
               </span>
             )}
@@ -310,11 +280,11 @@ export default function MadingDetailClient({ post: initialPost }) {
 
           {/* Title & Lead */}
           <div>
-            <h1 className="text-[22px] font-extrabold text-[#101f15] dark:text-white leading-snug tracking-tight">
+            <h1 className="text-[22px] font-extrabold text-[var(--text-ink)] leading-snug tracking-tight">
               {displayTitle}
             </h1>
             {post.title && leadSnippet && (
-              <p className="mt-2 text-sm text-[#404943] dark:text-slate-400 leading-relaxed">
+              <p className="mt-2 text-sm text-[var(--text-muted)] dark:text-slate-400 leading-relaxed">
                 {leadSnippet}{post.content?.length > 140 ? "..." : ""}
               </p>
             )}
@@ -327,12 +297,12 @@ export default function MadingDetailClient({ post: initialPost }) {
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <span className="text-sm font-bold text-[#101f15] dark:text-white truncate">
+                <span className="text-sm font-bold text-[var(--text-ink)] truncate">
                   {post.sender_name || "Tim Redaksi Kampus Kita"}
                 </span>
-                <span className="material-symbols-outlined material-symbols-fill text-[#134e35] dark:text-[#bef264] text-[15px]">verified</span>
+                <span className="material-symbols-outlined material-symbols-fill text-[#134e35] dark:text-[#34d399] text-[15px]">verified</span>
               </div>
-              <p className="text-xs text-[#707972] dark:text-slate-400 flex items-center gap-1.5" suppressHydrationWarning>
+              <p className="text-xs text-[var(--text-subtle)] dark:text-slate-400 flex items-center gap-1.5" suppressHydrationWarning>
                 <span>{formattedDate}</span>
                 <span>•</span>
                 <span className="inline-flex items-center gap-0.5">
@@ -345,7 +315,7 @@ export default function MadingDetailClient({ post: initialPost }) {
 
           {/* Hero Image */}
           {post.image_url && (
-            <div className="rounded-2xl overflow-hidden border border-[#e2f0e6] dark:border-white/10 bg-[#f4faf5] dark:bg-white/5">
+            <div className="rounded-2xl overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-canvas)] dark:bg-white/5">
               <button
                 type="button"
                 onClick={() => setZoomImage(post.image_url)}
@@ -358,7 +328,7 @@ export default function MadingDetailClient({ post: initialPost }) {
                   className="w-full max-h-[320px] object-cover"
                 />
               </button>
-              <p className="px-3 py-2 text-[11px] text-[#707972] dark:text-slate-400 italic border-t border-[#e2f0e6]/70 dark:border-white/5">
+              <p className="px-3 py-2 text-[11px] text-[var(--text-subtle)] dark:text-slate-400 italic border-t border-[var(--border-hairline)]/70 dark:border-white/5">
                 Dokumentasi {categoryLabel} • {post.sender_name || "Kampus Kita"}
               </p>
             </div>
@@ -370,15 +340,15 @@ export default function MadingDetailClient({ post: initialPost }) {
           </div>
 
           {/* Reaction Bar */}
-          <div className="pt-3 border-t border-[#e2f0e6] dark:border-white/10 flex items-center justify-between gap-2">
+          <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleLike}
                 className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition active:scale-95 ${
                   isLiked
-                    ? "bg-[#ceeb7a] text-[#003622]"
-                    : "bg-[#e6f8e8] dark:bg-white/10 text-[#134e35] dark:text-white"
+                    ? "bg-[#134e35] text-white dark:bg-[#10b981] text-[var(--text-ink)]"
+                    : "bg-[var(--bg-surface-2)] dark:bg-white/10 text-[var(--text-ink)]"
                 }`}
               >
                 <span className={isLiked ? "material-symbols-fill text-[16px] text-rose-600" : "material-symbols-outlined text-[16px]"}>
@@ -389,7 +359,7 @@ export default function MadingDetailClient({ post: initialPost }) {
 
               <a
                 href="#komentar-mobile"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#f4faf5] dark:bg-white/5 text-[#404943] dark:text-slate-300 text-xs font-bold"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[var(--bg-canvas)] dark:bg-white/5 text-[var(--text-muted)] dark:text-slate-300 text-xs font-bold"
               >
                 <span className="material-symbols-outlined text-[16px]">chat_bubble_outline</span>
                 <span>{comments.length}</span>
@@ -400,7 +370,7 @@ export default function MadingDetailClient({ post: initialPost }) {
               <button
                 type="button"
                 onClick={handleShare}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold text-[#404943] dark:text-slate-300 hover:bg-[#f4faf5] dark:hover:bg-white/10"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold text-[var(--text-muted)] dark:text-slate-300 hover:bg-[var(--bg-canvas)] dark:hover:bg-white/10"
               >
                 <span className="material-symbols-outlined text-[16px]">share</span>
                 <span>Bagi</span>
@@ -409,7 +379,7 @@ export default function MadingDetailClient({ post: initialPost }) {
                 type="button"
                 onClick={handleReport}
                 title="Laporkan"
-                className="p-2 rounded-full text-[#707972] hover:text-amber-600"
+                className="p-2 rounded-full text-[var(--text-subtle)] hover:text-amber-600"
               >
                 <span className="material-symbols-outlined text-[18px]">flag</span>
               </button>
@@ -417,16 +387,16 @@ export default function MadingDetailClient({ post: initialPost }) {
           </div>
 
           {/* Mobile Comments */}
-          <section id="komentar-mobile" className="pt-4 border-t border-[#e2f0e6] dark:border-white/10 space-y-4">
+          <section id="komentar-mobile" className="pt-4 border-t border-[var(--border-hairline)] space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-extrabold text-[#101f15] dark:text-white">
+              <h2 className="text-base font-extrabold text-[var(--text-ink)]">
                 Komentar Mahasiswa ({comments.length})
               </h2>
-              <span className="text-xs font-bold text-[#134e35] dark:text-[#bef264]">Terbuka</span>
+              <span className="text-xs font-bold text-[#134e35] dark:text-[#34d399]">Terbuka</span>
             </div>
 
             {replyingTo && (
-              <div className="flex items-center justify-between rounded-xl bg-[#e6f8e8] dark:bg-[#134e35]/30 px-3 py-2 text-xs font-bold text-[#134e35] dark:text-[#bef264]">
+              <div className="flex items-center justify-between rounded-xl bg-[var(--bg-surface-2)] dark:bg-[#134e35]/30 px-3 py-2 text-xs font-bold text-[#134e35] dark:text-[#34d399]">
                 <span>Membalas @{replyingTo.sender}</span>
                 <button type="button" onClick={() => setReplyingTo(null)} className="text-xs underline">
                   Batal
@@ -435,10 +405,10 @@ export default function MadingDetailClient({ post: initialPost }) {
             )}
 
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-[#e6f8e8] dark:bg-[#134e35]/40 text-[#134e35] dark:text-[#bef264] flex items-center justify-center text-[11px] font-extrabold shrink-0">
+              <div className="w-8 h-8 rounded-full bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 text-[#134e35] dark:text-[#34d399] flex items-center justify-center text-[11px] font-extrabold shrink-0">
                 US
               </div>
-              <div className="flex-1 flex items-center gap-2 bg-[#f4faf5] dark:bg-white/5 border border-[#e2f0e6] dark:border-white/10 rounded-full px-3.5 py-2">
+              <div className="flex-1 flex items-center gap-2 bg-[var(--bg-canvas)] dark:bg-white/5 border border-[var(--border-hairline)] rounded-full px-3.5 py-2">
                 <input
                   type="text"
                   value={newCommentText}
@@ -450,13 +420,13 @@ export default function MadingDetailClient({ post: initialPost }) {
                     }
                   }}
                   placeholder={replyingTo ? `Balas @${replyingTo.sender}...` : "Tulis tanggapan atau komentar..."}
-                  className="flex-1 bg-transparent text-xs text-[#101f15] dark:text-white placeholder:text-[#707972] focus:outline-none"
+                  className="flex-1 bg-transparent text-xs text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={handleSendComment}
                   disabled={submittingComment || !newCommentText.trim()}
-                  className="text-[#134e35] dark:text-[#bef264] font-extrabold text-xs disabled:opacity-40"
+                  className="text-[#134e35] dark:text-[#34d399] font-extrabold text-xs disabled:opacity-40"
                 >
                   {submittingComment ? "..." : <span className="material-symbols-outlined material-symbols-fill text-[18px]">send</span>}
                 </button>
@@ -465,29 +435,29 @@ export default function MadingDetailClient({ post: initialPost }) {
 
             <div className="space-y-3">
               {topComments.length === 0 ? (
-                <p className="text-center py-6 text-xs text-[#707972] dark:text-slate-400">
+                <p className="text-center py-6 text-xs text-[var(--text-subtle)] dark:text-slate-400">
                   Belum ada tanggapan. Jadilah yang pertama berkomentar!
                 </p>
               ) : (
                 topComments.map((c) => (
                   <div key={c.id} className="space-y-2">
-                    <div className="rounded-2xl bg-[#f4faf5] dark:bg-white/5 border border-[#e2f0e6] dark:border-white/10 p-3.5">
+                    <div className="rounded-2xl bg-[var(--bg-canvas)] dark:bg-white/5 border border-[var(--border-hairline)] p-3.5">
                       <div className="flex items-center justify-between gap-2 mb-1">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold text-[#101f15] dark:text-white">{c.sender_name}</span>
+                          <span className="text-xs font-bold text-[var(--text-ink)]">{c.sender_name}</span>
                           {c.is_op && (
-                            <span className="px-1.5 py-0.5 rounded-full bg-[#ceeb7a] text-[#003622] text-[9px] font-extrabold">
+                            <span className="px-1.5 py-0.5 rounded-full bg-[#134e35] text-white dark:bg-[#10b981] text-[var(--text-ink)] text-[9px] font-extrabold">
                               OP
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] text-[#707972]">{timeAgo(c.created_at)}</span>
+                        <span className="text-[11px] text-[var(--text-subtle)]">{timeAgo(c.created_at)}</span>
                       </div>
-                      <p className="text-xs leading-relaxed text-[#404943] dark:text-slate-300">{c.content}</p>
+                      <p className="text-xs leading-relaxed text-[var(--text-muted)] dark:text-slate-300">{c.content}</p>
                       <button
                         type="button"
                         onClick={() => setReplyingTo({ commentId: c.id, sender: c.sender_name })}
-                        className="mt-1.5 text-[11px] font-bold text-[#134e35] dark:text-[#bef264]"
+                        className="mt-1.5 text-[11px] font-bold text-[#134e35] dark:text-[#34d399]"
                       >
                         Balas
                       </button>
@@ -495,12 +465,12 @@ export default function MadingDetailClient({ post: initialPost }) {
 
                     {comments.filter((r) => r.parent_id === c.id).map((reply) => (
                       <div key={reply.id} className="ml-4 pl-3 border-l-2 border-[#ceeb7a]">
-                        <div className="rounded-2xl bg-[#e6f8e8]/60 dark:bg-[#134e35]/20 p-3 text-xs">
+                        <div className="rounded-2xl bg-[var(--bg-surface-2)]/60 dark:bg-[#134e35]/20 p-3 text-xs">
                           <div className="flex items-center justify-between mb-1">
-                            <span className="font-bold text-[#101f15] dark:text-white">{reply.sender_name}</span>
-                            <span className="text-[10px] text-[#707972]">{timeAgo(reply.created_at)}</span>
+                            <span className="font-bold text-[var(--text-ink)]">{reply.sender_name}</span>
+                            <span className="text-[10px] text-[var(--text-subtle)]">{timeAgo(reply.created_at)}</span>
                           </div>
-                          <p className="text-[#404943] dark:text-slate-300">{reply.content}</p>
+                          <p className="text-[var(--text-muted)] dark:text-slate-300">{reply.content}</p>
                         </div>
                       </div>
                     ))}
@@ -511,10 +481,10 @@ export default function MadingDetailClient({ post: initialPost }) {
           </section>
 
           {/* Berita Terkait */}
-          <section className="pt-4 border-t border-[#e2f0e6] dark:border-white/10 space-y-3">
+          <section className="pt-4 border-t border-[var(--border-hairline)] space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[#101f15] dark:text-white">Berita Terkait</h3>
-              <Link href="/mading" className="text-xs font-bold text-[#134e35] dark:text-[#bef264]">
+              <h3 className="text-base font-extrabold text-[var(--text-ink)]">Berita Terkait</h3>
+              <Link href="/mading" className="text-xs font-bold text-[#134e35] dark:text-[#34d399]">
                 Semua
               </Link>
             </div>
@@ -523,18 +493,18 @@ export default function MadingDetailClient({ post: initialPost }) {
                 <Link
                   key={item.rank}
                   href={item.href}
-                  className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-[#e2f0e6] dark:border-white/10 bg-white dark:bg-white/5 hover:bg-[#f4faf5] transition"
+                  className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-[var(--border-hairline)] bg-white dark:bg-white/5 hover:bg-[var(--bg-canvas)] transition"
                 >
                   <div className="space-y-1 min-w-0">
-                    <span className="inline-block text-[10px] font-bold text-[#134e35] dark:text-[#bef264] bg-[#e6f8e8] dark:bg-[#134e35]/40 px-2 py-0.5 rounded-full">
+                    <span className="inline-block text-[10px] font-bold text-[#134e35] dark:text-[#34d399] bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 px-2 py-0.5 rounded-full">
                       {item.tag}
                     </span>
-                    <h4 className="text-xs font-bold text-[#101f15] dark:text-white line-clamp-2 leading-snug">
+                    <h4 className="text-xs font-bold text-[var(--text-ink)] line-clamp-2 leading-snug">
                       {item.title}
                     </h4>
-                    <span className="text-[10px] text-[#707972] block">{item.views}</span>
+                    <span className="text-[10px] text-[var(--text-subtle)] block">{item.views}</span>
                   </div>
-                  <span className="material-symbols-outlined text-[#707972] text-[18px] shrink-0">chevron_right</span>
+                  <span className="material-symbols-outlined text-[var(--text-subtle)] text-[18px] shrink-0">chevron_right</span>
                 </Link>
               ))}
             </div>
@@ -546,24 +516,24 @@ export default function MadingDetailClient({ post: initialPost }) {
       <div className="hidden lg:block max-w-7xl mx-auto px-6 py-8">
         {/* Breadcrumb + Back */}
         <div className="flex items-center justify-between gap-4 mb-6">
-          <nav className="flex items-center gap-2 text-xs font-medium text-[#404943] dark:text-slate-400">
-            <Link href="/" className="hover:text-[#003622] dark:hover:text-white flex items-center gap-1">
+          <nav className="flex items-center gap-2 text-xs font-medium text-[var(--text-muted)] dark:text-slate-400">
+            <Link href="/" className="hover:text-[var(--text-ink)] dark:hover:text-white flex items-center gap-1">
               <span className="material-symbols-outlined text-[15px]">home</span>
               Beranda
             </Link>
             <span>/</span>
-            <Link href="/mading" className="hover:text-[#003622] dark:hover:text-white">
+            <Link href="/mading" className="hover:text-[var(--text-ink)] dark:hover:text-white">
               Berita
             </Link>
             <span>/</span>
-            <span className="text-[#134e35] dark:text-[#bef264] font-bold">{categoryLabel}</span>
+            <span className="text-[#134e35] dark:text-[#34d399] font-bold">{categoryLabel}</span>
             <span>/</span>
-            <span className="truncate max-w-xs text-[#101f15] dark:text-white">{displayTitle}</span>
+            <span className="truncate max-w-xs text-[var(--text-ink)]">{displayTitle}</span>
           </nav>
 
           <Link
             href="/mading"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white dark:bg-white/10 hover:bg-[#e6f8e8] text-[#003622] dark:text-white text-xs font-bold shadow-sm transition"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white dark:bg-white/10 hover:bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-xs font-bold shadow-sm transition"
           >
             <span className="material-symbols-outlined text-[16px]">arrow_back</span>
             Kembali ke Berita
@@ -573,33 +543,33 @@ export default function MadingDetailClient({ post: initialPost }) {
         {/* Article Header */}
         <div className="mb-8">
           <div className="flex items-center gap-2 mb-3">
-            <span className="px-3 py-1 rounded-full bg-[#e6f8e8] dark:bg-[#134e35]/40 text-[#134e35] dark:text-[#bef264] text-xs font-bold">
+            <span className="px-3 py-1 rounded-full bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 text-[#134e35] dark:text-[#34d399] text-xs font-bold">
               {categoryLabel}
             </span>
             {post.faculty && (
-              <span className="px-3 py-1 rounded-full bg-white dark:bg-white/10 text-[#404943] dark:text-slate-300 text-xs font-semibold">
+              <span className="px-3 py-1 rounded-full bg-white dark:bg-white/10 text-[var(--text-muted)] dark:text-slate-300 text-xs font-semibold">
                 {post.faculty}
               </span>
             )}
           </div>
 
-          <h1 className="text-3xl xl:text-4xl font-extrabold text-[#003622] dark:text-white tracking-tight leading-tight max-w-4xl mb-4">
+          <h1 className="text-3xl xl:text-4xl font-extrabold text-[var(--text-ink)] tracking-tight leading-tight max-w-4xl mb-4">
             {displayTitle}
           </h1>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 py-3 border-y border-[#e2f0e6] dark:border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-4 py-3 border-y border-[var(--border-hairline)]">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-full bg-[#134e35] text-white flex items-center justify-center font-extrabold text-sm">
                 {(post.sender_name || "KK").slice(0, 2).toUpperCase()}
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-bold text-[#101f15] dark:text-white">
+                  <span className="text-sm font-bold text-[var(--text-ink)]">
                     {post.sender_name || "Tim Redaksi Kampus Kita"}
                   </span>
-                  <span className="material-symbols-outlined material-symbols-fill text-[#134e35] dark:text-[#bef264] text-[16px]">verified</span>
+                  <span className="material-symbols-outlined material-symbols-fill text-[#134e35] dark:text-[#34d399] text-[16px]">verified</span>
                 </div>
-                <p className="text-xs text-[#404943] dark:text-slate-400" suppressHydrationWarning>
+                <p className="text-xs text-[var(--text-muted)] dark:text-slate-400" suppressHydrationWarning>
                   {formattedDate} • {post.views_count || 0} dibaca • {comments.length} komentar
                 </p>
               </div>
@@ -610,7 +580,7 @@ export default function MadingDetailClient({ post: initialPost }) {
                 <button
                   type="button"
                   onClick={() => setFontScale((s) => Math.max(0.85, Number((s - 0.1).toFixed(2))))}
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-[#404943] dark:text-slate-300 hover:bg-[#e6f8e8] dark:hover:bg-white/10"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-[var(--text-muted)] dark:text-slate-300 hover:bg-[var(--bg-surface-2)] dark:hover:bg-white/10"
                   title="Perkecil Ukuran Teks"
                 >
                   A-
@@ -618,7 +588,7 @@ export default function MadingDetailClient({ post: initialPost }) {
                 <button
                   type="button"
                   onClick={() => setFontScale((s) => Math.min(1.3, Number((s + 0.1).toFixed(2))))}
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-[#404943] dark:text-slate-300 hover:bg-[#e6f8e8] dark:hover:bg-white/10"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-[var(--text-muted)] dark:text-slate-300 hover:bg-[var(--bg-surface-2)] dark:hover:bg-white/10"
                   title="Perbesar Ukuran Teks"
                 >
                   A+
@@ -630,8 +600,8 @@ export default function MadingDetailClient({ post: initialPost }) {
                 onClick={toggleBookmark}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold shadow-sm transition ${
                   bookmarked
-                    ? "bg-[#ceeb7a] text-[#003622]"
-                    : "bg-white dark:bg-white/10 text-[#404943] dark:text-slate-200 hover:bg-[#e6f8e8]"
+                    ? "bg-[#134e35] text-white dark:bg-[#10b981] text-[var(--text-ink)]"
+                    : "bg-white dark:bg-white/10 text-[var(--text-muted)] dark:text-slate-200 hover:bg-[var(--bg-surface-2)]"
                 }`}
               >
                 <span className={bookmarked ? "material-symbols-fill text-[16px]" : "material-symbols-outlined text-[16px]"}>
@@ -643,7 +613,7 @@ export default function MadingDetailClient({ post: initialPost }) {
               <button
                 type="button"
                 onClick={() => setUnduhPost(post)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white dark:bg-white/10 text-[#404943] dark:text-slate-200 hover:bg-[#e6f8e8] text-xs font-bold shadow-sm transition"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white dark:bg-white/10 text-[var(--text-muted)] dark:text-slate-200 hover:bg-[var(--bg-surface-2)] text-xs font-bold shadow-sm transition"
               >
                 <span className="material-symbols-outlined text-[16px]">download</span>
                 Unduh
@@ -652,7 +622,7 @@ export default function MadingDetailClient({ post: initialPost }) {
               <button
                 type="button"
                 onClick={handleShare}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#003622] hover:bg-[#134e35] text-white text-xs font-bold shadow-sm transition"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-xs font-bold shadow-sm transition"
               >
                 <span className="material-symbols-outlined text-[16px]">share</span>
                 Bagikan
@@ -665,9 +635,9 @@ export default function MadingDetailClient({ post: initialPost }) {
         <div className="grid grid-cols-12 gap-8 items-start">
           {/* Main 8 Cols */}
           <div className="col-span-8 space-y-8">
-            <article className="bg-white dark:bg-[#112218] rounded-3xl p-8 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] space-y-6">
+            <article className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl p-8 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] space-y-6">
               {post.image_url && (
-                <figure className="rounded-2xl overflow-hidden border border-[#e2f0e6] dark:border-white/10">
+                <figure className="rounded-2xl overflow-hidden border border-[var(--border-hairline)]">
                   <button
                     type="button"
                     onClick={() => setZoomImage(post.image_url)}
@@ -680,7 +650,7 @@ export default function MadingDetailClient({ post: initialPost }) {
                       className="w-full max-h-[460px] object-cover"
                     />
                   </button>
-                  <figcaption className="px-4 py-2.5 text-xs text-[#707972] dark:text-slate-400 italic bg-[#f4faf5] dark:bg-white/5 flex justify-between">
+                  <figcaption className="px-4 py-2.5 text-xs text-[var(--text-subtle)] dark:text-slate-400 italic bg-[var(--bg-canvas)] dark:bg-white/5 flex justify-between">
                     <span>Dokumentasi {categoryLabel}</span>
                     <span>Oleh: {post.sender_name || "Kampus Kita"}</span>
                   </figcaption>
@@ -695,13 +665,13 @@ export default function MadingDetailClient({ post: initialPost }) {
               </div>
 
               {/* Tags */}
-              <div className="pt-4 border-t border-[#e2f0e6] dark:border-white/10 flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-[#404943] dark:text-slate-400 mr-1">Topik:</span>
+              <div className="pt-4 border-t border-[var(--border-hairline)] flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold text-[var(--text-muted)] dark:text-slate-400 mr-1">Topik:</span>
                 {["#KampusKita", "#USU", "#Polmed", `#${categoryLabel.replace(/\s+/g, "")}`].map((tag) => (
                   <Link
                     key={tag}
                     href="/mading"
-                    className="px-3 py-1 rounded-full bg-[#e6f8e8] dark:bg-white/10 hover:bg-[#134e35] hover:text-white text-[#134e35] dark:text-[#bef264] text-xs font-bold transition"
+                    className="px-3 py-1 rounded-full bg-[var(--bg-surface-2)] dark:bg-white/10 hover:bg-[#134e35] hover:text-white text-[#134e35] dark:text-[#34d399] text-xs font-bold transition"
                   >
                     {tag}
                   </Link>
@@ -709,15 +679,15 @@ export default function MadingDetailClient({ post: initialPost }) {
               </div>
 
               {/* Reaction Bar */}
-              <div className="pt-4 border-t border-[#e2f0e6] dark:border-white/10 flex items-center justify-between">
+              <div className="pt-4 border-t border-[var(--border-hairline)] flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={handleLike}
                     className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition ${
                       isLiked
-                        ? "bg-[#ceeb7a] text-[#003622]"
-                        : "bg-[#f4faf5] dark:bg-white/10 hover:bg-[#ceeb7a] text-[#003622] dark:text-white"
+                        ? "bg-[#134e35] text-white dark:bg-[#10b981] text-[var(--text-ink)]"
+                        : "bg-[var(--bg-canvas)] dark:bg-white/10 hover:bg-[#134e35] hover:text-white text-[var(--text-ink)]"
                     }`}
                   >
                     <span className={isLiked ? "material-symbols-fill text-[18px] text-rose-600" : "material-symbols-outlined text-[18px]"}>
@@ -727,7 +697,7 @@ export default function MadingDetailClient({ post: initialPost }) {
                   </button>
                   <a
                     href="#komentar-desktop"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#f4faf5] dark:bg-white/10 text-[#101f15] dark:text-white text-xs font-bold"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--bg-canvas)] dark:bg-white/10 text-[var(--text-ink)] text-xs font-bold"
                   >
                     <span className="material-symbols-outlined text-[18px]">chat_bubble_outline</span>
                     <span>{comments.length} Komentar</span>
@@ -738,7 +708,7 @@ export default function MadingDetailClient({ post: initialPost }) {
                   <button
                     type="button"
                     onClick={handleShare}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#e6f8e8] dark:bg-white/10 hover:bg-[#134e35] hover:text-white text-[#134e35] dark:text-white text-xs font-bold transition"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--bg-surface-2)] dark:bg-white/10 hover:bg-[#134e35] hover:text-white text-[var(--text-ink)] text-xs font-bold transition"
                   >
                     <span className="material-symbols-outlined text-[16px]">share</span>
                     Bagikan
@@ -746,7 +716,7 @@ export default function MadingDetailClient({ post: initialPost }) {
                   <button
                     type="button"
                     onClick={handleReport}
-                    className="inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-semibold text-[#707972] hover:text-amber-600"
+                    className="inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-semibold text-[var(--text-subtle)] hover:text-amber-600"
                   >
                     <span className="material-symbols-outlined text-[16px]">flag</span>
                     Laporkan
@@ -758,17 +728,17 @@ export default function MadingDetailClient({ post: initialPost }) {
             {/* Desktop Comments */}
             <section
               id="komentar-desktop"
-              className="bg-white dark:bg-[#112218] rounded-3xl p-8 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] space-y-5"
+              className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl p-8 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] space-y-5"
             >
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-extrabold text-[#003622] dark:text-white">
+                <h2 className="text-lg font-extrabold text-[var(--text-ink)]">
                   Komentar Mahasiswa ({comments.length})
                 </h2>
-                <span className="text-xs font-semibold text-[#707972]">Anonim & Terbuka</span>
+                <span className="text-xs font-semibold text-[var(--text-subtle)]">Anonim & Terbuka</span>
               </div>
 
               {replyingTo && (
-                <div className="flex items-center justify-between rounded-xl bg-[#e6f8e8] dark:bg-[#134e35]/30 px-4 py-2 text-xs font-bold text-[#134e35] dark:text-[#bef264]">
+                <div className="flex items-center justify-between rounded-xl bg-[var(--bg-surface-2)] dark:bg-[#134e35]/30 px-4 py-2 text-xs font-bold text-[#134e35] dark:text-[#34d399]">
                   <span>Membalas @{replyingTo.sender}</span>
                   <button type="button" onClick={() => setReplyingTo(null)} className="underline">
                     Batal
@@ -782,15 +752,15 @@ export default function MadingDetailClient({ post: initialPost }) {
                   value={newCommentText}
                   onChange={(e) => setNewCommentText(e.target.value)}
                   placeholder={replyingTo ? `Balas @${replyingTo.sender}...` : "Tulis tanggapan atau komentar Anda terkait berita ini..."}
-                  className="w-full rounded-2xl bg-[#f4faf5] dark:bg-white/5 border border-[#e2f0e6] dark:border-white/10 p-4 text-sm text-[#101f15] dark:text-white placeholder:text-[#707972] focus:outline-none focus:ring-2 focus:ring-[#134e35]"
+                  className="w-full rounded-2xl bg-[var(--bg-canvas)] dark:bg-white/5 border border-[var(--border-hairline)] p-4 text-sm text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:ring-2 focus:ring-[#134e35]"
                 />
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-[#707972]">Gunakan etika bahasa yang santun khas sivitas akademika.</span>
+                  <span className="text-xs text-[var(--text-subtle)]">Gunakan etika bahasa yang santun khas sivitas akademika.</span>
                   <button
                     type="button"
                     onClick={handleSendComment}
                     disabled={submittingComment || !newCommentText.trim()}
-                    className="px-5 py-2.5 rounded-full bg-[#003622] hover:bg-[#134e35] text-white text-xs font-bold transition disabled:opacity-50"
+                    className="px-5 py-2.5 rounded-full bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-xs font-bold transition disabled:opacity-50"
                   >
                     {submittingComment ? "Mengirim..." : "Kirim Komentar"}
                   </button>
@@ -799,29 +769,29 @@ export default function MadingDetailClient({ post: initialPost }) {
 
               <div className="space-y-4 pt-2">
                 {topComments.length === 0 ? (
-                  <p className="text-center py-8 text-sm text-[#707972]">
+                  <p className="text-center py-8 text-sm text-[var(--text-subtle)]">
                     Belum ada tanggapan. Jadilah yang pertama berkomentar!
                   </p>
                 ) : (
                   topComments.map((c) => (
                     <div key={c.id} className="space-y-2">
-                      <div className="rounded-2xl bg-[#f4faf5] dark:bg-white/5 p-4 border border-[#e2f0e6] dark:border-white/10">
+                      <div className="rounded-2xl bg-[var(--bg-canvas)] dark:bg-white/5 p-4 border border-[var(--border-hairline)]">
                         <div className="flex items-center justify-between mb-1.5">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-[#101f15] dark:text-white">{c.sender_name}</span>
+                            <span className="text-sm font-bold text-[var(--text-ink)]">{c.sender_name}</span>
                             {c.is_op && (
-                              <span className="px-2 py-0.5 rounded-full bg-[#ceeb7a] text-[#003622] text-[10px] font-extrabold">
+                              <span className="px-2 py-0.5 rounded-full bg-[#134e35] text-white dark:bg-[#10b981] text-[var(--text-ink)] text-[10px] font-extrabold">
                                 OP
                               </span>
                             )}
                           </div>
-                          <span className="text-xs text-[#707972]">{timeAgo(c.created_at)}</span>
+                          <span className="text-xs text-[var(--text-subtle)]">{timeAgo(c.created_at)}</span>
                         </div>
-                        <p className="text-sm text-[#404943] dark:text-slate-300 leading-relaxed">{c.content}</p>
+                        <p className="text-sm text-[var(--text-muted)] dark:text-slate-300 leading-relaxed">{c.content}</p>
                         <button
                           type="button"
                           onClick={() => setReplyingTo({ commentId: c.id, sender: c.sender_name })}
-                          className="mt-2 text-xs font-bold text-[#134e35] dark:text-[#bef264] hover:underline"
+                          className="mt-2 text-xs font-bold text-[#134e35] dark:text-[#34d399] hover:underline"
                         >
                           Balas
                         </button>
@@ -829,12 +799,12 @@ export default function MadingDetailClient({ post: initialPost }) {
 
                       {comments.filter((r) => r.parent_id === c.id).map((reply) => (
                         <div key={reply.id} className="ml-6 pl-4 border-l-2 border-[#ceeb7a]">
-                          <div className="rounded-2xl bg-[#e6f8e8]/60 dark:bg-[#134e35]/20 p-3.5">
+                          <div className="rounded-2xl bg-[var(--bg-surface-2)]/60 dark:bg-[#134e35]/20 p-3.5">
                             <div className="flex items-center justify-between mb-1">
-                              <span className="text-xs font-bold text-[#101f15] dark:text-white">{reply.sender_name}</span>
-                              <span className="text-[11px] text-[#707972]">{timeAgo(reply.created_at)}</span>
+                              <span className="text-xs font-bold text-[var(--text-ink)]">{reply.sender_name}</span>
+                              <span className="text-[11px] text-[var(--text-subtle)]">{timeAgo(reply.created_at)}</span>
                             </div>
-                            <p className="text-xs text-[#404943] dark:text-slate-300">{reply.content}</p>
+                            <p className="text-xs text-[var(--text-muted)] dark:text-slate-300">{reply.content}</p>
                           </div>
                         </div>
                       ))}
@@ -848,117 +818,51 @@ export default function MadingDetailClient({ post: initialPost }) {
           {/* Sidebar 4 Cols */}
           <aside className="col-span-4 space-y-6 sticky top-24">
             {/* Penulis Card */}
-            <div className="bg-white dark:bg-[#112218] rounded-3xl p-6 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] space-y-4">
+            <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl p-6 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-[#003622] text-white flex items-center justify-center font-extrabold text-base">
+                <div className="w-12 h-12 rounded-2xl bg-[#134e35] text-white flex items-center justify-center font-extrabold text-base">
                   {(post.sender_name || "KK").slice(0, 2).toUpperCase()}
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-sm text-[#003622] dark:text-white">
+                  <h3 className="font-extrabold text-sm text-[var(--text-ink)]">
                     {post.sender_name || "Tim Redaksi Kampus Kita"}
                   </h3>
-                  <p className="text-xs text-[#707972] dark:text-slate-400">Kanal Resmi Kampus USU & Polmed</p>
+                  <p className="text-xs text-[var(--text-subtle)] dark:text-slate-400">Kanal Resmi Kampus USU & Polmed</p>
                 </div>
               </div>
-              <p className="text-xs leading-relaxed text-[#404943] dark:text-slate-300">
+              <p className="text-xs leading-relaxed text-[var(--text-muted)] dark:text-slate-300">
                 Menyajikan informasi kampus independen, akurat, dan inspiratif seputar dinamika akademik, prestasi mahasiswa, dan kehidupan kampus.
               </p>
               <Link
                 href="/mading"
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-full bg-[#e6f8e8] dark:bg-white/10 hover:bg-[#ceeb7a] text-[#003622] dark:text-white text-xs font-bold transition"
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-full bg-[var(--bg-surface-2)] dark:bg-white/10 hover:bg-[#134e35] hover:text-white text-[var(--text-ink)] text-xs font-bold transition"
               >
                 <span className="material-symbols-outlined text-[16px]">newspaper</span>
                 Lihat Semua Berita
               </Link>
             </div>
 
-            {/* Berita Populer */}
-            <div className="bg-white dark:bg-[#112218] rounded-3xl p-6 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-extrabold text-sm text-[#003622] dark:text-white flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[18px] text-[#134e35] dark:text-[#bef264]">trending_up</span>
-                  Berita Populer
-                </h3>
-                <span className="text-[11px] font-bold text-[#707972]">Pekan Ini</span>
-              </div>
-              <div className="space-y-3">
-                {POPULAR_NEWS.map((item) => (
-                  <Link key={item.rank} href={item.href} className="flex items-start gap-3 group">
-                    <span className="text-lg font-extrabold text-[#134e35]/40 dark:text-[#bef264]/40 group-hover:text-[#003622] w-5 shrink-0">
-                      {item.rank}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-[#101f15] dark:text-white group-hover:text-[#134e35] dark:group-hover:text-[#bef264] line-clamp-2 leading-snug">
-                        {item.title}
-                      </p>
-                      <span className="text-[11px] text-[#707972]">{item.views} • {item.tag}</span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            {/* Agenda Terkait */}
-            <div className="bg-white dark:bg-[#112218] rounded-3xl p-6 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-extrabold text-sm text-[#003622] dark:text-white flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[18px] text-[#134e35] dark:text-[#bef264]">calendar_month</span>
-                  Agenda Terkait
-                </h3>
-                <Link href="/jelajahi/agenda" className="text-xs font-bold text-[#134e35] dark:text-[#bef264]">
-                  Semua
+            {/* Jelajahi Layanan Kampus */}
+            <div className="bg-[var(--bg-surface-2)] dark:bg-[#134e35]/30 rounded-3xl p-6 space-y-3 border border-[#ceeb7a]/60 dark:border-white/10">
+              <span className="material-symbols-outlined text-[24px] text-[#134e35] dark:text-[#34d399]">explore</span>
+              <h3 className="font-extrabold text-sm text-[var(--text-ink)]">Layanan Kampus Lainnya</h3>
+              <p className="text-xs text-[var(--text-muted)] dark:text-slate-300 leading-relaxed">
+                Pantau jadwal agenda kampus, rute shuttle LINUSKU, atau kirim tulisan ke Mading Kampus Kita.
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <Link
+                  href="/jelajahi/agenda"
+                  className="inline-flex items-center px-4 py-2.5 rounded-xl bg-[#134e35] text-white text-xs font-bold hover:bg-[#134e35] transition-colors"
+                >
+                  Agenda Kampus
+                </Link>
+                <Link
+                  href="/linusku"
+                  className="inline-flex items-center px-4 py-2.5 rounded-xl bg-white dark:bg-[var(--bg-canvas)] text-[var(--text-ink)] text-xs font-bold border border-[#134e35]/20"
+                >
+                  Peta LINUSKU
                 </Link>
               </div>
-              <div className="space-y-3">
-                {UPCOMING_AGENDA.map((ag) => (
-                  <Link
-                    key={ag.title}
-                    href="/jelajahi/agenda"
-                    className="flex items-center gap-3 p-2.5 rounded-2xl bg-[#f4faf5] dark:bg-white/5 hover:bg-[#e6f8e8] transition"
-                  >
-                    <div className="w-11 h-11 rounded-xl bg-white dark:bg-[#0a1710] flex flex-col items-center justify-center shrink-0 shadow-xs">
-                      <span className="text-[9px] font-extrabold text-[#134e35] dark:text-[#bef264]">{ag.month}</span>
-                      <span className="text-sm font-extrabold text-[#003622] dark:text-white leading-none">{ag.day}</span>
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-[#101f15] dark:text-white truncate">{ag.title}</p>
-                      <p className="text-[11px] text-[#707972] truncate">{ag.loc}</p>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            {/* Warta Kampus Mingguan */}
-            <div className="bg-[#e6f8e8] dark:bg-[#134e35]/30 rounded-3xl p-6 space-y-3 border border-[#ceeb7a]/60 dark:border-white/10">
-              <span className="material-symbols-outlined text-[24px] text-[#003622] dark:text-[#bef264]">mail</span>
-              <h3 className="font-extrabold text-sm text-[#003622] dark:text-white">Warta Kampus Mingguan</h3>
-              <p className="text-xs text-[#404943] dark:text-slate-300 leading-relaxed">
-                Dapatkan rangkuman informasi akademik, beasiswa terverifikasi, dan agenda penting kampus setiap Senin.
-              </p>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!newsletterEmail.trim()) return;
-                  toast.success("Terdaftar untuk Warta Kampus Mingguan!");
-                  setNewsletterEmail("");
-                }}
-                className="flex gap-2"
-              >
-                <input
-                  type="email"
-                  value={newsletterEmail}
-                  onChange={(e) => setNewsletterEmail(e.target.value)}
-                  placeholder="Surel mahasiswa (@usu.ac.id)"
-                  className="flex-1 min-w-0 rounded-full bg-white dark:bg-[#0a1710] px-3.5 py-2 text-xs text-[#101f15] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#134e35]"
-                />
-                <button
-                  type="submit"
-                  className="w-9 h-9 rounded-full bg-[#003622] text-white flex items-center justify-center shrink-0 hover:bg-[#134e35]"
-                >
-                  <span className="material-symbols-outlined text-[16px]">send</span>
-                </button>
-              </form>
             </div>
           </aside>
         </div>

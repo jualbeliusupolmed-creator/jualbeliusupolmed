@@ -109,7 +109,7 @@ export async function generateMetadata({ params }) {
   const resolvedParams = await params;
   const result = await getData(resolvedParams?.slug);
   const title = result?.listing?.title || "Listing";
-  return { title: `${title} — Admin Kampus Kita` };
+  return { title: `${title} | Admin Kampus Kita` };
 }
 
 export default async function AdminListingPage({ params }) {

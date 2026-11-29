@@ -35,7 +35,7 @@ export function TabSaluran() {
       </form>
       <Alert ok={addStatus?.ok} msg={addStatus?.text} />
 
-      {loading && <p className="text-sm text-gray-400">Memuat saluran...</p>}
+      {loading && <p className="text-sm text-gray-600 dark:text-slate-300">Memuat saluran...</p>}
       {error && <Alert ok={false} msg={error} />}
       {data?.note && <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">ℹ {data.note}</div>}
 
@@ -44,9 +44,9 @@ export function TabSaluran() {
           <div key={n.jid} className="card flex items-start justify-between gap-3 p-4">
             <div>
               <p className="font-semibold dark:text-white">{n.name}</p>
-              <p className="font-mono text-xs text-gray-400">{n.jid}</p>
+              <p className="font-mono text-xs text-gray-600 dark:text-slate-300">{n.jid}</p>
               {n.description && <p className="text-xs text-gray-500 mt-1">{n.description}</p>}
-              <p className="text-xs text-gray-400 mt-1">{n.subscribers?.toLocaleString("id-ID")} subscriber</p>
+              <p className="text-xs text-gray-600 dark:text-slate-300 mt-1">{n.subscribers?.toLocaleString("id-ID")} subscriber</p>
             </div>
             <CopyBtn text={n.jid} />
           </div>

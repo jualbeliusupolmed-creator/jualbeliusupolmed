@@ -53,7 +53,7 @@ export function QRDisplay({ perangkat = 1 }) {
   // Bot yang tadinya diam menyiapkan socket baru begitu /qr diminta; QR-nya menyusul
   // beberapa detik lagi lewat polling di atas, jadi ini bukan kegagalan.
   if (!qrData?.qr) return (
-    <p className="text-sm text-gray-400">
+    <p className="text-sm text-gray-600 dark:text-slate-300">
       {qrData?.menyiapkan ? "Menyiapkan QR... (±15 detik)" : "QR tidak tersedia."}
     </p>
   );
@@ -63,7 +63,7 @@ export function QRDisplay({ perangkat = 1 }) {
       <img src={qrData.qr} alt={`QR perangkat ${perangkat}`} className="w-56 h-56 rounded-xl border-4 border-green-400 shadow-lg" />
       <p className="text-xs text-gray-500 dark:text-slate-400 text-center">WhatsApp → Perangkat Tertaut → Tautkan Perangkat</p>
       <div className="flex items-center gap-2">
-        <span className="text-xs text-gray-400">Refresh dalam</span>
+        <span className="text-xs text-gray-600 dark:text-slate-300">Refresh dalam</span>
         <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-700 dark:bg-amber-900/40 dark:text-amber-400">{countdown}d</span>
         <button onClick={fetchQr} className="text-xs text-blue-500 hover:underline">Refresh sekarang</button>
       </div>

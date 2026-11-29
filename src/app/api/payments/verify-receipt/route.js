@@ -69,7 +69,7 @@ export async function POST(req) {
     const extractedData = await verifyReceiptImage(buffer, receiptFile.type);
 
     if (!extractedData.is_struk_valid) {
-      return NextResponse.json({ success: false, error: "Gambar ditolak — ini bukan struk transfer yang sah." }, { status: 400 });
+      return NextResponse.json({ success: false, error: "Gambar ditolak: ini bukan struk transfer yang sah." }, { status: 400 });
     }
 
     // Cegah "bayar ke rekening sendiri": nama penerima wajib cocok rekening resmi

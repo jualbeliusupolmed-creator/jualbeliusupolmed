@@ -237,7 +237,7 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
   const labelClass = "block text-sm font-bold text-slate-900 dark:text-slate-100";
 
   return (
-    <section className={embedded ? "space-y-5 py-2 text-slate-950 dark:text-slate-100" : "min-h-screen space-y-5 bg-[#f4faf5] px-4 py-5 pb-24 text-slate-950 dark:bg-slate-950 dark:text-slate-100 sm:px-7 sm:py-8"}>
+    <section className={embedded ? "space-y-5 py-2 text-slate-950 dark:text-slate-100" : "min-h-screen space-y-5 bg-[var(--bg-canvas)] px-4 py-5 pb-24 text-slate-950 dark:bg-slate-950 dark:text-slate-100 sm:px-7 sm:py-8"}>
       {!embedded ? (
         <Link
           href="/open-po"
@@ -275,7 +275,7 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
               }}
               aria-expanded={showCreate}
               aria-controls={showCreate ? "open-po-create-form" : undefined}
-              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 self-start rounded-lg bg-[#bef264] px-5 text-sm font-extrabold text-[#0a2e1f] transition-colors hover:bg-lime-300 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300 sm:self-auto"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 self-start rounded-lg bg-[#134e35] text-white dark:bg-[#10b981] px-5 text-sm font-extrabold text-[#0a2e1f] transition-colors hover:bg-lime-300 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300 sm:self-auto"
             >
               <CirclePlus className="h-4 w-4" aria-hidden="true" />
               {showCreate ? "Tutup formulir" : "Buat batch"}
@@ -730,7 +730,7 @@ function Empty({ title, detail, action }) {
           <button
             type="button"
             onClick={action}
-            className="mt-4 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-[#bef264] px-4 text-sm font-extrabold text-[#0a2e1f] transition-colors hover:bg-lime-300 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+            className="mt-4 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-[#134e35] text-white dark:bg-[#10b981] px-4 text-sm font-extrabold text-[#0a2e1f] transition-colors hover:bg-lime-300 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
           >
             Buat batch
           </button>

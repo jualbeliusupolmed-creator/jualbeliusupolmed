@@ -32,7 +32,7 @@ export default function NativeShareButton({ listing }) {
     <button
       type="button"
       onClick={handleShare}
-      className="flex w-full items-center justify-center gap-2 rounded-full border border-[#e2f0e6] bg-white px-4 py-2.5 text-xs font-bold text-[#003622] shadow-xs hover:bg-[#e6f8e8] active:translate-y-px focus-visible:outline-2 focus-visible:outline-[#003622] disabled:opacity-50 dark:border-white/15 dark:bg-[#112218] dark:text-[#ecfeee] dark:hover:bg-white/5 transition-colors"
+      className="flex w-full items-center justify-center gap-2 rounded-full border border-[#e2f0e6] bg-white px-4 py-2.5 text-xs font-bold text-[#003622] shadow-xs hover:bg-[var(--bg-surface-2)] active:translate-y-px focus-visible:outline-2 focus-visible:outline-[#003622] disabled:opacity-50 dark:border-white/15 dark:bg-[var(--bg-surface-1)] dark:text-[var(--text-ink)] dark:hover:bg-white/5 transition-colors"
       aria-label="Bagikan informasi barang ini"
     >
       <Icon.Share className="h-4 w-4" aria-hidden="true" />

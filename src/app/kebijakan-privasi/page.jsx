@@ -11,14 +11,14 @@ export default function KebijakanPrivasiPage() {
   const waDisplay = `+62 ${MARKETPLACE_WA.slice(2, 5)}-${MARKETPLACE_WA.slice(5, 9)}-${MARKETPLACE_WA.slice(9)}`;
 
   return (
-    <div className="min-h-screen bg-[#f4faf5] dark:bg-[#0f1e15] pb-28 lg:pb-14">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] pb-28 lg:pb-14">
       <div className="mx-auto max-w-4xl px-4 py-10">
         <div className="text-center">
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#101f15] dark:text-[#ecfeee] sm:text-4xl">Kebijakan Privasi</h1>
-          <p className="mt-2 text-sm text-[#707972] dark:text-[#9db8a2]">Terakhir Diperbarui: 25 Juni 2026</p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text-ink)] sm:text-4xl">Kebijakan Privasi</h1>
+          <p className="mt-2 text-sm text-[var(--text-subtle)]">Terakhir Diperbarui: 25 Juni 2026</p>
         </div>
 
-        <div className="rounded-3xl border border-[#e2f0e6] dark:border-white/10 bg-white dark:bg-[#112218] shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] mt-8 p-6 sm:p-8 space-y-6 text-sm text-[#404943] dark:text-[#9db8a2] leading-relaxed">
+        <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] border-[var(--border-hairline)] shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] mt-8 p-6 sm:p-8 space-y-6 text-sm text-[var(--text-subtle)] leading-relaxed">
           <p>
             Di <strong>Kampus Kita</strong>, kami sangat menghargai privasi Anda. Kebijakan Privasi ini menjelaskan bagaimana kami mengumpulkan, menggunakan, menyimpan, dan melindungi informasi pribadi Anda saat Anda menggunakan situs web dan platform kami.
           </p>

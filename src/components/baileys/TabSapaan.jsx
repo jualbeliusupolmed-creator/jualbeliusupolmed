@@ -57,19 +57,19 @@ export function TabSapaan() {
         <button onClick={refetch} className="btn-outline text-xs">Muat ulang</button>
       </div>
 
-      {loading && !data && <p className="text-sm text-gray-400">Memuat...</p>}
+      {loading && !data && <p className="text-sm text-gray-600 dark:text-slate-300">Memuat...</p>}
       {error && <Alert ok={false} msg={error} />}
       <Alert ok={msg?.ok} msg={msg?.text} />
 
       <Kartu judul="Teks sapaan otomatis">
-        <p className="mb-3 text-xs text-gray-400">
+        <p className="mb-3 text-xs text-gray-600 dark:text-slate-300">
           Dikirim ke pesan tanpa titik (sekali per kontak) dan setiap kali seseorang mengetik {kataMin}.
           Perubahan langsung berlaku, tanpa restart bot.
         </p>
         <textarea rows={16} value={teks} onChange={e => setTeks(e.target.value)}
           className="input w-full font-mono text-sm" placeholder="Memuat…" />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs text-gray-400">
+          <span className="text-xs text-gray-600 dark:text-slate-300">
             {teks.length} karakter{data?.max ? ` / ${data.max}` : ""} · {data?.isCustom ? "kustom" : "bawaan"}
           </span>
           <div className="flex gap-2">
@@ -82,7 +82,7 @@ export function TabSapaan() {
       </Kartu>
 
       <Kartu judul=" Nomor penting">
-        <p className="mb-4 text-xs text-gray-400">
+        <p className="mb-4 text-xs text-gray-600 dark:text-slate-300">
           Dua nomor untuk keadaan bot bermasalah. Berlaku langsung, tanpa restart bot.
           Format bebas — <b>0812…</b> atau <b>62812…</b> sama saja.
         </p>
@@ -90,7 +90,7 @@ export function TabSapaan() {
         <label className="label">Nomor alarm — dikabari lewat WA setiap kali bot sempat padam</label>
         <input type="text" value={owner} onChange={e => setOwner(e.target.value)}
           placeholder="Contoh: 62812…" className="input mb-1 w-full font-mono" />
-        <p className="mb-4 text-[11px] text-gray-400">
+        <p className="mb-4 text-[11px] text-gray-600 dark:text-slate-300">
           {data?.ownerFromEnv
             ? "Nilai ini datang dari pengaturan server (env), belum pernah disimpan di sini."
             : "Disimpan di bot."}
@@ -99,7 +99,7 @@ export function TabSapaan() {
         <label className="label">Nomor admin cadangan — dipajang situs selama bot padam</label>
         <input type="text" value={cadangan} onChange={e => setCadangan(e.target.value)}
           placeholder="Contoh: 62812…" className="input mb-1 w-full font-mono" />
-        <p className="mb-4 text-[11px] text-gray-400">
+        <p className="mb-4 text-[11px] text-gray-600 dark:text-slate-300">
           Dipegang manusia, bukan bot. Kosongkan kalau belum ada — situs akan tetap memakai nomor utama.
         </p>
 

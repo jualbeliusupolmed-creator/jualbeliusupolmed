@@ -1,13 +1,11 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import PwaRegistration from '@/components/PwaRegistration';
-import FrontendThemeShell from './frontend-theme';
-import './globals.css';
 
 export const metadata: Metadata = {
   title: { absolute: 'LINUSKU | Pelacak Bus Lintas USU' },
   description:
-    'Pantau posisi dan estimasi tiba Bus Lintas USU. Beroperasi Senin-Jumat 07.00-17.00 WIB.',
+    'Pantau posisi dan estimasi tiba Bus Lintas USU. Beroperasi Senin-Jumat 07.00-18.00 WIB.',
   applicationName: 'LINUSKU',
   manifest: '/linusku/manifest.webmanifest',
   icons: {
@@ -30,9 +28,9 @@ export default function LinuskuLayout({
   children: ReactNode;
 }>) {
   return (
-    <FrontendThemeShell>
+    <>
       <PwaRegistration />
       {children}
-    </FrontendThemeShell>
+    </>
   );
 }

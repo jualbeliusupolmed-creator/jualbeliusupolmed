@@ -152,11 +152,11 @@ export default function FormToko({ onTersimpan }) {
 
           <Isian label="Alamat toko" petunjuk="Ini yang kamu bagikan ke pembeli. Boleh diubah, tapi tautan lama akan mati dan toko perlu disetujui admin lagi.">
             <div className="flex items-center gap-1 rounded-xl border border-gray-200 px-3 dark:border-slate-700">
-              <span className="shrink-0 text-xs text-gray-400">/toko/</span>
+              <span className="shrink-0 text-xs text-gray-600 dark:text-slate-300">/toko/</span>
               <input
                 value={form.slug} onChange={ubahSlug}
                 placeholder="warung-ridho"
-                className="w-full bg-transparent py-2.5 text-sm outline-none" />
+                className="w-full bg-transparent py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 rounded" />
             </div>
             <p className={`mt-1 text-xs ${
               cekSlug.status === "baik" ? "text-emerald-600"
@@ -293,9 +293,9 @@ function Gambar({ label, nilai, sibuk, onPilih, onHapus, bulat }) {
       <div className={`flex h-24 items-center justify-center overflow-hidden border border-dashed border-gray-300 bg-gray-50 dark:border-slate-700 dark:bg-slate-800/40 transition-colors hover:border-gray-400 hover:bg-gray-100 dark:hover:border-slate-500 dark:hover:bg-slate-800 ${bulat ? "rounded-full aspect-square h-20 w-20 mx-auto" : "rounded-2xl"}`}>
         {nilai ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={nilai} alt={label} className="h-full w-full object-cover" />
+          <img src={nilai} alt={label} width={240} height={160} className="h-full w-full object-cover" />
         ) : (
-          <span className="text-xs text-gray-400 font-medium">Belum ada</span>
+          <span className="text-xs text-gray-600 dark:text-slate-300 font-medium">Belum ada</span>
         )}
       </div>
       <div className="mt-1 flex gap-2">

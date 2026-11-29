@@ -260,7 +260,7 @@ export default function OwnerWorkspaceShell({ actor, scopeFilter, children }) {
       <div className="flex-1 flex">
         {/* BEGIN: DarkForestGreenSidebar (Exact Stitch #0d3826 sidebar) */}
         <aside
-          className={`hidden lg:flex flex-col shrink-0 select-none shadow-xl border-r border-[#08281b] bg-[#0d3826] text-white sticky top-16 h-[calc(100vh-4rem)] ${
+          className={`hidden lg:flex flex-col shrink-0 select-none shadow-xl border-r border-[#08281b] bg-[#0d3826] text-white sticky top-16 h-[calc(100dvh-4rem)] ${
             collapsed ? "w-[84px]" : "w-64"
           }`}
         >

@@ -135,7 +135,7 @@ export default function OverviewView({ stats = {}, actor }) {
       >
         <div className="z-10 max-w-xl">
           <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight text-emerald-950 flex items-center gap-2">
-            Selamat datang, {adminName} <span className="inline-block">👋</span>
+            Selamat datang, {adminName}
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-emerald-800/80 font-medium">
             Workspace pengelolaan Kampus Kita • Cakupan: {stats.scopeLabel || "Semua Kampus"}

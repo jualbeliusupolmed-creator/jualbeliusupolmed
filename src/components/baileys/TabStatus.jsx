@@ -84,7 +84,7 @@ export function TabStatus() {
 
       {/* Hanya saat layar masih kosong. Halaman ini menyegarkan diri tiap 15 detik,
           dan "Memuat..." yang berkedip tiap 15 detik cuma bikin resah. */}
-      {loading && !data && <p className="text-sm text-gray-400">Memuat...</p>}
+      {loading && !data && <p className="text-sm text-gray-600 dark:text-slate-300">Memuat...</p>}
       {error && <Alert ok={false} msg={error} />}
       <Alert ok={msg?.ok} msg={msg?.text} />
 
@@ -127,7 +127,7 @@ export function TabStatus() {
 
           <Kartu judul=" Antrean & Kesehatan">
             <div className="mb-1 text-2xl font-black dark:text-white">{data.queueLength ?? 0}</div>
-            <p className="mb-3 text-xs text-gray-400">Pesan menunggu dikirim</p>
+            <p className="mb-3 text-xs text-gray-600 dark:text-slate-300">Pesan menunggu dikirim</p>
             <KV k="Putus koneksi (sejak start)" v={data.outageCount ?? 0} />
             <KV k="Putus terakhir" v={data.lastOutage
               ? `${Math.round(data.lastOutage.ms / 60000)} mnt (${new Date(data.lastOutage.endedAt).toLocaleString("id-ID")})`
@@ -167,7 +167,7 @@ export function TabStatus() {
           {resetting ? "Mereset..." : "Reset Sesi (Logout WA)"}
         </button>
       </div>
-      <p className="text-xs text-gray-400">
+      <p className="text-xs text-gray-600 dark:text-slate-300">
         Tombol Restart & Reset di atas hanya mengenai perangkat 1. Perangkat 2 diurus dari server.
       </p>
     </div>

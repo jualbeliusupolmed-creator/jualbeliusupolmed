@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { getCartItems } from "@/lib/cart";
 import { fetchCampusesCached } from "@/lib/cachedKampus";
 import { KampusKitaMark } from "@/components/KampusKitaLogo";
+import { terapkanTema } from "@/lib/tampilan";
 
 const OTPModal = dynamic(() => import("@/components/OTPModal"), { ssr: false });
 const NotificationCenter = dynamic(() => import("@/components/NotificationCenter"), { ssr: false });
@@ -88,7 +89,23 @@ export default function Navbar() {
   const [showOtp, setShowOtp] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [isDark, setIsDark] = useState(false);
   const userMenuRef = useRef(null);
+
+  useEffect(() => {
+    setIsDark(document.documentElement.classList.contains("dark"));
+    const onTheme = (e) => {
+      setIsDark(e.detail?.dark ?? document.documentElement.classList.contains("dark"));
+    };
+    window.addEventListener("theme:change", onTheme);
+    return () => window.removeEventListener("theme:change", onTheme);
+  }, []);
+
+  const toggleTheme = () => {
+    const nextDark = !isDark;
+    setIsDark(nextDark);
+    terapkanTema(nextDark ? "gelap" : "terang");
+  };
 
   const activeNav = getActiveNav(pathname);
   const mobileMeta = getMobileHeaderMeta(pathname);
@@ -166,21 +183,21 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Desktop Sticky Header (Stitch Design System: h-20, 5-menu pill nav) */}
-      <header className="hidden lg:block sticky top-0 left-0 right-0 w-full z-50 bg-white/90 dark:bg-[#112218]/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-b border-[#134e35]/5">
-        <div className="h-20 max-w-[1640px] mx-auto px-3 xl:px-5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6 flex-shrink-0">
-            <Link href="/" className="flex items-center gap-3 text-[#003622] dark:text-[#ecfeee] group">
+      {/* Desktop Sticky Header (Linear DESIGN.md Dual-Mode: h-14) */}
+      <header className="hidden lg:block sticky top-0 left-0 right-0 w-full z-50 bg-[var(--bg-canvas)]/90 backdrop-blur-xl border-b border-[var(--border-hairline)]">
+        <div className="h-14 max-w-[1440px] mx-auto px-3 xl:px-5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-4 flex-shrink-0">
+            <Link href="/" className="flex items-center gap-2 text-[var(--text-ink)] group">
               <KampusKitaMark
-                size={40}
+                size={30}
                 variant="dark-badge"
-                className="shadow-[0_4px_16px_-2px_rgba(19,78,53,0.18)] transition-transform group-hover:scale-105 shrink-0"
+                className="shadow-xs transition-transform group-hover:scale-105 shrink-0"
               />
               <div className="flex flex-col">
-                <span className="text-[20px] font-extrabold text-[#003622] dark:text-white leading-tight tracking-tight">
+                <span className="text-[15px] font-semibold text-[var(--text-ink)] leading-tight tracking-[-0.02em]">
                   Kampus Kita
                 </span>
-                <span className="text-[10px] font-semibold text-[#404943] dark:text-[#99d3b2] leading-none mt-0.5">
+                <span className="text-[9.5px] font-medium text-[var(--text-subtle)] leading-none">
                   {selectedCampus}
                 </span>
               </div>
@@ -188,7 +205,7 @@ export default function Navbar() {
 
             <nav
               aria-label="Navigasi Utama"
-              className="flex items-center gap-1 p-1 bg-[#e6f8e8] dark:bg-[#183022] rounded-full shadow-[0_1px_4px_rgba(0,0,0,0.02)]"
+              className="flex items-center gap-0.5"
             >
               {NAV_ITEMS.map((item) => {
                 const active = activeNav.key === item.key;
@@ -198,13 +215,13 @@ export default function Navbar() {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-2 px-4 py-2 rounded-full text-[13px] tracking-[0.01em] transition-all whitespace-nowrap",
+                      "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[12px] transition-colors whitespace-nowrap",
                       active
-                        ? "bg-[#ceeb7a] text-[#161f00] font-bold shadow-sm"
-                        : "text-[#404943] dark:text-[#99d3b2] font-semibold hover:text-[#101f15] hover:bg-[#e0f3e3] dark:hover:bg-[#134e35]/40"
+                        ? "bg-[#134e35] text-white font-medium shadow-xs"
+                        : "text-[var(--text-subtle)] font-medium hover:text-[var(--text-ink)] hover:bg-[var(--bg-surface-1)]"
                     )}
                   >
-                    <span className="material-symbols-outlined text-[18px]">{item.icon}</span>
+                    <span className="material-symbols-outlined text-[16px]">{item.icon}</span>
                     <span>{item.label}</span>
                   </Link>
                 );
@@ -212,9 +229,9 @@ export default function Navbar() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-3 justify-end flex-1 max-w-md">
-            <form onSubmit={handleDesktopSearch} className="relative w-full max-w-xs">
-              <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#707972] text-[18px] pointer-events-none">
+          <div className="flex items-center gap-1.5 justify-end flex-1 max-w-md">
+            <form onSubmit={handleDesktopSearch} className="relative w-full max-w-[230px]">
+              <span className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[16px] pointer-events-none">
                 search
               </span>
               <input
@@ -222,18 +239,30 @@ export default function Navbar() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari barang, PO, berita..."
-                className="w-full pl-9 pr-4 py-2 bg-[#e6f8e8] hover:bg-[#e0f3e3] focus:bg-white dark:bg-[#183022] dark:focus:bg-[#112218] text-[#101f15] dark:text-white text-[12px] rounded-full outline-none transition-all placeholder:text-[#707972] focus:ring-2 focus:ring-[#134e35]/30"
+                className="w-full pl-8 pr-3 py-1.5 bg-[var(--bg-surface-1)] hover:bg-[var(--bg-surface-2)] focus:bg-[var(--bg-canvas)] text-[var(--text-ink)] text-[12px] rounded-lg border border-[var(--border-hairline)] focus:border-[#134e35] outline-none transition-colors placeholder:text-[var(--text-subtle)] focus:ring-1 focus:ring-[#134e35]"
               />
             </form>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? "Beralih ke Mode Terang" : "Beralih ke Mode Gelap"}
+              title={isDark ? "Mode Terang" : "Mode Gelap"}
+              className="w-8 h-8 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:border-[var(--border-strong)] flex items-center justify-center transition-colors shrink-0"
+            >
+              <span className="material-symbols-outlined text-[17px]">
+                {isDark ? "light_mode" : "dark_mode"}
+              </span>
+            </button>
 
             {cartCount > 0 && (
               <Link
                 href="/keranjang"
                 aria-label="Keranjang"
-                className="relative w-10 h-10 rounded-full bg-[#e6f8e8] text-[#134e35] hover:bg-[#e0f3e3] flex items-center justify-center transition-colors shrink-0"
+                className="relative w-8 h-8 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] hover:border-[var(--border-strong)] flex items-center justify-center transition-colors shrink-0"
               >
-                <span className="material-symbols-outlined text-[20px]">shopping_cart</span>
-                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#134e35] text-[#bef264] text-[10px] font-bold flex items-center justify-center">
+                <span className="material-symbols-outlined text-[18px]">shopping_cart</span>
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#134e35] text-white text-[9px] font-bold flex items-center justify-center">
                   {cartCount}
                 </span>
               </Link>
@@ -242,25 +271,25 @@ export default function Navbar() {
             <Link
               href="/chat"
               aria-label="Pesan Masuk"
-              className="relative w-10 h-10 rounded-full bg-[#e6f8e8] dark:bg-[#183022] text-[#404943] dark:text-[#99d3b2] hover:bg-[#e0f3e3] hover:text-[#101f15] flex items-center justify-center transition-colors shrink-0"
+              className="relative w-8 h-8 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:border-[var(--border-strong)] flex items-center justify-center transition-colors shrink-0"
             >
-              <span className="material-symbols-outlined text-[20px]">chat</span>
+              <span className="material-symbols-outlined text-[18px]">chat</span>
               {unreadChat > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#ceeb7a] ring-2 ring-white" />
+                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#134e35] ring-2 ring-[var(--bg-canvas)]" />
               )}
             </Link>
 
             <button
               type="button"
-              onClick={() => setNotifTerbuka(true)}
+              onClick={() => setNotifTerbuka((v) => !v)}
               aria-label="Notifikasi Kampus"
-              className="relative w-10 h-10 rounded-full bg-[#e6f8e8] dark:bg-[#183022] text-[#404943] dark:text-[#99d3b2] hover:bg-[#e0f3e3] hover:text-[#101f15] flex items-center justify-center transition-colors shrink-0"
+              className="relative w-8 h-8 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:border-[var(--border-strong)] flex items-center justify-center transition-colors shrink-0"
             >
-              <span className="material-symbols-outlined text-[20px]">notifications</span>
-              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#ba1a1a] ring-2 ring-white" />
+              <span className="material-symbols-outlined text-[18px]">notifications</span>
+              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#ba1a1a] ring-2 ring-[var(--bg-canvas)]" />
             </button>
 
-            <div className="relative pl-1" ref={userMenuRef}>
+            <div className="relative pl-0.5" ref={userMenuRef}>
               <button
                 type="button"
                 onClick={() => {
@@ -268,48 +297,48 @@ export default function Navbar() {
                   else setUserMenuOpen((v) => !v);
                 }}
                 aria-label={sesiWa ? "Menu Akun" : "Masuk Akun"}
-                className="flex items-center gap-1.5 p-1 rounded-full hover:bg-[#e6f8e8] transition-all"
+                className="flex items-center gap-1 p-0.5 rounded-lg hover:bg-[var(--bg-surface-1)] transition-all"
               >
-                <div className="w-9 h-9 rounded-full bg-[#003622] text-white flex items-center justify-center font-bold text-xs shadow-sm">
+                <div className="w-7 h-7 rounded-full bg-[#134e35] text-white flex items-center justify-center font-semibold text-[11px] shadow-xs">
                   {sesiNama ? (
                     sesiNama.charAt(0).toUpperCase()
                   ) : (
-                    <span className="material-symbols-outlined text-[18px]">person</span>
+                    <span className="material-symbols-outlined text-[15px]">person</span>
                   )}
                 </div>
-                <span className="material-symbols-outlined text-[#404943] text-[18px]">expand_more</span>
+                <span className="material-symbols-outlined text-[var(--text-subtle)] text-[16px]">expand_more</span>
               </button>
 
               {userMenuOpen && sesiWa && (
-                <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-[#112218] shadow-[0_12px_32px_rgba(19,78,53,0.16)] border border-[#134e35]/10 p-2 z-50">
-                  <div className="px-3 py-2 border-b border-[#134e35]/10 mb-1">
-                    <p className="text-xs font-bold text-[#101f15] dark:text-white truncate">
+                <div className="absolute right-0 mt-2 w-56 rounded-xl bg-[var(--bg-surface-1)] shadow-xl border border-[var(--border-hairline)] p-1.5 z-50">
+                  <div className="px-3 py-2 border-b border-[var(--border-hairline)] mb-1">
+                    <p className="text-xs font-semibold text-[var(--text-ink)] truncate">
                       {sesiNama || "Mahasiswa"}
                     </p>
-                    <p className="text-[11px] text-[#404943] dark:text-[#99d3b2] truncate">{sesiWa}</p>
+                    <p className="text-[11px] text-[var(--text-subtle)] truncate">{sesiWa}</p>
                   </div>
                   <Link
                     href="/dashboard"
                     onClick={() => setUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#101f15] dark:text-white hover:bg-[#e6f8e8] dark:hover:bg-[#183022]"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)]"
                   >
-                    <span className="material-symbols-outlined text-[17px] text-[#134e35]">dashboard</span>
+                    <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]">dashboard</span>
                     Dashboard Saya
                   </Link>
                   <Link
                     href="/profil"
                     onClick={() => setUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#101f15] dark:text-white hover:bg-[#e6f8e8] dark:hover:bg-[#183022]"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)]"
                   >
-                    <span className="material-symbols-outlined text-[17px] text-[#134e35]">manage_accounts</span>
+                    <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]">manage_accounts</span>
                     Profil &amp; Toko
                   </Link>
                   <Link
                     href="/jual"
                     onClick={() => setUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#101f15] dark:text-white hover:bg-[#e6f8e8] dark:hover:bg-[#183022]"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)]"
                   >
-                    <span className="material-symbols-outlined text-[17px] text-[#134e35]">add_circle</span>
+                    <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]">add_circle</span>
                     Jual Barang
                   </Link>
                   <button
@@ -330,45 +359,65 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Mobile Top App Bar (Stitch Design System: h-14, crisp white/mint translucent) */}
+      {/* Mobile Top App Bar (Linear DESIGN.md Dual-Mode: h-12) */}
       {!isCustomMobileHeader && (
-        <header className="lg:hidden sticky top-0 inset-x-0 z-40 bg-[#f4faf5]/90 dark:bg-[#112218]/90 backdrop-blur-md border-b border-emerald-950/5">
-          <div className="h-14 px-3 flex items-center justify-between max-w-lg mx-auto">
-            <Link href={activeNav.href} className="flex items-center gap-2.5 min-w-0">
-              <KampusKitaMark size={32} variant="dark-badge" className="shadow-sm shrink-0" />
+        <header className="lg:hidden sticky top-0 inset-x-0 z-40 bg-[var(--bg-canvas)]/90 backdrop-blur-md border-b border-[var(--border-hairline)]">
+          <div className="h-12 px-2.5 flex items-center justify-between max-w-lg mx-auto">
+            <Link href={activeNav.href} className="flex items-center gap-2 min-w-0">
+              <KampusKitaMark size={26} variant="dark-badge" className="shadow-xs shrink-0" />
               <div className="min-w-0">
-                <span className="font-bold text-[17px] tracking-tight text-[#134e35] dark:text-[#ecfeee] block leading-tight truncate">
+                <span className="font-semibold text-[14px] tracking-[-0.02em] text-[var(--text-ink)] block leading-tight truncate">
                   {mobileMeta.title}
                 </span>
                 {mobileMeta.subtitle && (
-                  <span className="text-[10.5px] font-medium text-[#404943] dark:text-[#99d3b2] block leading-none truncate">
+                  <span className="text-[9.5px] font-medium text-[var(--text-subtle)] block leading-none truncate">
                     {mobileMeta.subtitle}
                   </span>
                 )}
               </div>
             </Link>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={isDark ? "Beralih ke Mode Terang" : "Beralih ke Mode Gelap"}
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-surface-1)] active:scale-95 transition-all"
+              >
+                <span className="material-symbols-outlined text-[18px]">
+                  {isDark ? "light_mode" : "dark_mode"}
+                </span>
+              </button>
               {cartCount > 0 && (
                 <Link
                   href="/keranjang"
                   aria-label="Keranjang"
-                  className="relative w-9 h-9 rounded-full flex items-center justify-center text-[#134e35] hover:bg-emerald-50 active:scale-95 transition-all"
+                  className="relative w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-ink)] hover:bg-[var(--bg-surface-1)] active:scale-95 transition-all"
                 >
-                  <span className="material-symbols-outlined text-[20px]">shopping_cart</span>
-                  <span className="absolute top-1 right-1 min-w-[14px] h-3.5 px-0.5 rounded-full bg-[#134e35] text-[#bef264] text-[9px] font-bold flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[18px]">shopping_cart</span>
+                  <span className="absolute top-0.5 right-0.5 min-w-[14px] h-3.5 px-0.5 rounded-full bg-[#134e35] text-white text-[9px] font-bold flex items-center justify-center">
                     {cartCount}
                   </span>
                 </Link>
               )}
+              <Link
+                href="/chat"
+                aria-label="Pesan Masuk"
+                className="relative w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-surface-1)] active:scale-95 transition-all"
+              >
+                <span className="material-symbols-outlined text-[18px]">chat</span>
+                {unreadChat > 0 && (
+                  <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#134e35] ring-2 ring-[var(--bg-canvas)]" />
+                )}
+              </Link>
               <button
                 type="button"
-                onClick={() => setNotifTerbuka(true)}
+                onClick={() => setNotifTerbuka((v) => !v)}
                 aria-label="Notifikasi"
-                className="relative w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-[#99d3b2] hover:text-[#134e35] hover:bg-emerald-50 active:scale-95 transition-all"
+                className="relative w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-surface-1)] active:scale-95 transition-all"
               >
-                <span className="material-symbols-outlined text-[21px]">notifications</span>
-                <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-rose-500 ring-2 ring-white" />
+                <span className="material-symbols-outlined text-[18px]">notifications</span>
+                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#ba1a1a] ring-2 ring-[var(--bg-canvas)]" />
               </button>
               <button
                 type="button"
@@ -377,12 +426,12 @@ export default function Navbar() {
                   else setShowOtp(true);
                 }}
                 aria-label="Profil"
-                className="w-8 h-8 rounded-full bg-[#134e35] text-white flex items-center justify-center active:scale-95 transition-all shadow-xs text-xs font-bold"
+                className="w-7 h-7 rounded-full bg-[#134e35] text-white flex items-center justify-center active:scale-95 transition-all shadow-xs text-[11px] font-semibold"
               >
                 {sesiNama ? (
                   sesiNama.charAt(0).toUpperCase()
                 ) : (
-                  <span className="material-symbols-outlined text-[18px]">person</span>
+                  <span className="material-symbols-outlined text-[16px]">person</span>
                 )}
               </button>
             </div>
@@ -390,7 +439,7 @@ export default function Navbar() {
         </header>
       )}
 
-      {notifTerbuka && <NotificationCenter onClose={() => setNotifTerbuka(false)} />}
+      {notifTerbuka && <NotificationCenter initialOpen={true} onClose={() => setNotifTerbuka(false)} />}
       {cariTerbuka && <QuickSearchSheet onClose={() => setCariTerbuka(false)} />}
       {showOtp && <OTPModal onClose={() => setShowOtp(false)} />}
     </>

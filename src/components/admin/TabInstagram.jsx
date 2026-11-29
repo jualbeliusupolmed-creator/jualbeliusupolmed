@@ -135,7 +135,7 @@ export function TabInstagram() {
           <div className="flex items-center gap-2.5 flex-wrap">
             <h2 className="text-xl font-black text-slate-900 dark:text-white">Antrean Instagram</h2>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
               {autoProcessing ? "Mengunggah Otomatis…" : "Otomatisasi Aktif"}
             </span>
           </div>

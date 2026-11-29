@@ -340,8 +340,8 @@ export default function UsersWorkspace({ canManage = false, initialView = "users
                     <p className="text-2xl font-black text-emerald-900">{viewingProfile.listings?.active || 0}</p>
                   </div>
                   <div className="bg-slate-50 p-3 rounded-xl">
-                    <p className="text-[10px] text-slate-500">Rating</p>
-                    <p className="text-2xl font-black">★ 5.0</p>
+                    <p className="text-[10px] text-slate-600">Status</p>
+                    <p className="text-base font-black">{viewingProfile.trusted_seller ? "Terpercaya" : "Reguler"}</p>
                   </div>
                 </div>
               </div>

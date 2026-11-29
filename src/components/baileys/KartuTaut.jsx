@@ -100,14 +100,14 @@ export function KartuTaut({ perangkat, status, onRefresh }) {
                 <button onClick={bangunkan} disabled={membangunkan} className="btn-outline text-xs disabled:opacity-50">
                   {membangunkan ? "Menyiapkan QR..." : "Tampilkan QR"}
                 </button>
-                <p className="text-[11px] text-gray-400">
+                <p className="text-[11px] text-gray-600 dark:text-slate-300">
                   Siapkan HP dulu (WhatsApp → Perangkat tertaut), baru tekan. Tanpa ditekan,
                   bot mencoba sendiri tiap {status?.pindaiRetryMenit || 30} menit.
                 </p>
               </div>
             )}
             {!tampilkanQr && !menunggu && (
-              <p className="text-sm text-gray-400">Sedang menghubungkan...</p>
+              <p className="text-sm text-gray-600 dark:text-slate-300">Sedang menghubungkan...</p>
             )}
           </div>
 

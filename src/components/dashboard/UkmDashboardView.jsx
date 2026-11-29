@@ -176,7 +176,7 @@ export default function UkmDashboardView({
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* ===== HERO UKM PORTAL HEADER ===== */}
+      {/* Hero UKM Portal Header */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-6 text-white shadow-xl border border-indigo-500/20">
         <div className="absolute top-0 right-0 -mt-10 -mr-10 h-48 w-48 rounded-full bg-emerald-500/10 blur-3xl" />
         <div className="absolute bottom-0 left-0 -mb-10 -ml-10 h-48 w-48 rounded-full bg-primary/20 blur-3xl" />
@@ -252,7 +252,7 @@ export default function UkmDashboardView({
         </div>
       </div>
 
-      {/* ===== UKM KPI STATS MATRIX ===== */}
+      {/* UKM KPI Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="rounded-2xl bg-white dark:bg-slate-900 p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center">
           <Icon.ClipboardList className="mx-auto mb-1 h-7 w-7 text-emerald-500" />
@@ -302,7 +302,7 @@ export default function UkmDashboardView({
         ))}
       </div>
 
-      {/* ===== 1. TAB OPREC ===== */}
+      {/* Tab Oprec */}
       {ukmSubTab === "oprec" && (
         <div className="space-y-4">
           <div className="rounded-3xl bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">

@@ -30,7 +30,7 @@ export default function GroupPostsClient() {
   return (
     <div>
       {toast && <div className={`g-toast${toast.type === "err" ? " is-bad" : ""}`}>{toast.msg}</div>}
-      <p className="mb-4 text-sm text-gray-500">Moderasi postingan yang dikirim ke grup WA — lihat isi dan hapus jika perlu.</p>
+      <p className="mb-4 text-sm text-gray-500">Moderasi postingan yang dikirim ke grup WA: lihat isi dan hapus jika perlu.</p>
       <GroupPostsPanel action={action} />
     </div>
   );

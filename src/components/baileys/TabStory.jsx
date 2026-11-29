@@ -57,7 +57,7 @@ export function TabStory() {
             onChange={e => setForm(f => ({ ...f, text: e.target.value }))}
             required
           />
-          <p className="mt-1 text-xs text-gray-400">{form.text.length}/700 karakter</p>
+          <p className="mt-1 text-xs text-gray-600 dark:text-slate-300">{form.text.length}/700 karakter</p>
         </div>
         <div>
           <label className="label">Gambar (opsional — jadi status foto, otomatis WebP)</label>
@@ -65,7 +65,7 @@ export function TabStory() {
             <span className="text-2xl"><svg aria-hidden="true" viewBox="0 0 24 24" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.125em] fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"/><path d="M5 17l.75 2.25L8 20l-2.25.75L5 23l-.75-2.25L2 20l2.25-.75L5 17z"/></svg></span>
             <div className="min-w-0">
               <p className="text-sm font-medium dark:text-gray-300">{imageFile ? imageFile.name : "Klik untuk pilih gambar"}</p>
-              <p className="text-xs text-gray-400">JPG, PNG, WebP · Otomatis dioptimalkan</p>
+              <p className="text-xs text-gray-600 dark:text-slate-300">JPG, PNG, WebP · Otomatis dioptimalkan</p>
             </div>
             <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
           </label>
@@ -92,7 +92,7 @@ export function TabStory() {
           <button type="button" onClick={refetch} className="btn-outline text-xs">Refresh</button>
         </div>
         
-        {loading && <p className="text-sm text-gray-400">Memuat status...</p>}
+        {loading && <p className="text-sm text-gray-600 dark:text-slate-300">Memuat status...</p>}
         
         {!loading && (!data?.statuses || data.statuses.length === 0) && (
           <p className="text-sm text-gray-500 italic">Belum ada status aktif saat ini.</p>
@@ -105,7 +105,7 @@ export function TabStory() {
                 <img src={s.url} alt="status" className="h-16 w-16 object-cover rounded bg-gray-100" />
               )}
               <div className="flex-1 min-w-0">
-                <p className="text-xs text-gray-400 mb-1">{new Date(s.timestamp).toLocaleString("id-ID")}</p>
+                <p className="text-xs text-gray-600 dark:text-slate-300 mb-1">{new Date(s.timestamp).toLocaleString("id-ID")}</p>
                 <p className="text-sm font-medium dark:text-white whitespace-pre-wrap">{s.text || "[Gambar tanpa caption]"}</p>
               </div>
             </div>

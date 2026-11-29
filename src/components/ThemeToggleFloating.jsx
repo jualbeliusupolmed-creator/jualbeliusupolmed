@@ -28,8 +28,8 @@ export default function ThemeToggleFloating() {
     terapkanTema(isDark ? "gelap" : "terang");
   };
 
-  // LINUSKU membawa pengalih tema sendiri (frontend-theme.tsx); dua tombol mengambang saling menimpa.
-  if (!mounted || pathname?.startsWith("/chat") || pathname?.startsWith("/linusku")) return null;
+  // Pengalih tema sekarang tersedia langsung di Navbar header (desktop & mobile) agar tidak menutupi tombol kartu produk.
+  return null;
 
   return (
     <aside
@@ -42,12 +42,10 @@ export default function ThemeToggleFloating() {
         aria-label={dark ? "Beralih ke Mode Terang" : "Beralih ke Mode Gelap"}
         title={dark ? "Beralih ke Mode Terang" : "Beralih ke Mode Gelap"}
         className={cn(
-          "flex items-center gap-2 px-3 py-2 rounded-full",
-          "border border-slate-200/90 dark:border-white/15",
-          "bg-white dark:bg-slate-900",
-          "text-slate-800 dark:text-white",
-          "shadow-md",
-          "hover:bg-slate-50 dark:hover:bg-slate-800 active:translate-y-px transition-colors duration-150 group no-tap-highlight cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-600"
+          "flex items-center gap-2 px-3 py-1.5 rounded-lg",
+          "border border-[var(--border-hairline)] hover:border-[var(--border-strong)]",
+          "bg-[var(--bg-surface-1)] text-[var(--text-ink)]",
+          "shadow-sm active:translate-y-px transition-colors duration-150 group no-tap-highlight cursor-pointer focus-visible:outline-2 focus-visible:outline-[#134e35]"
         )}
       >
         <div

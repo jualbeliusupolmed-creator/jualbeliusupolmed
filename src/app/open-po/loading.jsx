@@ -4,10 +4,10 @@ export default function OpenPoLoading() {
   return (
     <div
       aria-busy="true"
-      className="min-h-screen bg-[#f4faf5] pb-[calc(7rem+env(safe-area-inset-bottom))] text-slate-900 dark:bg-slate-950 dark:text-slate-100 xl:pb-8"
+      className="min-h-screen bg-[var(--bg-canvas)] pb-[calc(7rem+env(safe-area-inset-bottom))] text-slate-900 dark:bg-slate-950 dark:text-slate-100 xl:pb-8"
     >
       <div className="mx-auto max-w-[1440px] space-y-5 px-4 py-5 sm:px-6 sm:py-7">
-        <div className="flex items-center gap-3 rounded-2xl border border-emerald-950/10 bg-white p-5 dark:border-white/10 dark:bg-slate-900">
+        <div className="flex items-center gap-3 rounded-2xl border border-[var(--border-hairline)] bg-white p-5 dark:border-white/10 dark:bg-slate-900">
           <LoaderCircle
             className="h-5 w-5 shrink-0 text-emerald-800 motion-safe:animate-spin dark:text-emerald-300"
             aria-hidden="true"
@@ -23,7 +23,7 @@ export default function OpenPoLoading() {
           {Array.from({ length: 3 }, (_, index) => (
             <div
               key={index}
-              className="grid min-h-40 grid-cols-[6.5rem_minmax(0,1fr)] overflow-hidden rounded-2xl border border-emerald-950/10 bg-white dark:border-white/10 dark:bg-slate-900 sm:flex sm:min-h-80 sm:flex-col"
+              className="grid min-h-40 grid-cols-[6.5rem_minmax(0,1fr)] overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-white dark:border-white/10 dark:bg-slate-900 sm:flex sm:min-h-80 sm:flex-col"
             >
               <div className="aspect-square w-full bg-emerald-50 dark:bg-slate-800 sm:aspect-auto sm:min-h-40" />
               <div className="space-y-3 p-4">

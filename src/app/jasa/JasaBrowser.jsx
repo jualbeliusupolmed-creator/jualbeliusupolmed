@@ -298,19 +298,19 @@ export default function JasaBrowser({
       case "hero":
         return (
           <section key="hero" className="pb-5 pt-0">
-            <div className="rounded-3xl bg-white dark:bg-[#112218] p-5 sm:p-6 border border-[#e2f0e6] dark:border-white/10 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="rounded-3xl bg-[var(--bg-surface-1)] border-[var(--border-hairline)] p-5 sm:p-6 border border-[var(--border-hairline)] shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start sm:items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#134e35] text-[#ceeb7a] flex items-center justify-center shrink-0 shadow-sm">
+                <div className="w-12 h-12 rounded-2xl bg-[#134e35] text-[#34d399] flex items-center justify-center shrink-0 shadow-sm">
                   <span className="material-symbols-outlined text-[26px]">work</span>
                 </div>
                 <div>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f8e8] dark:bg-[#134e35]/40 px-2.5 py-0.5 text-[10px] font-bold text-[#134e35] dark:text-[#ceeb7a] mb-1">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 px-2.5 py-0.5 text-[10px] font-bold text-[var(--text-ink)] dark:text-[#34d399] mb-1">
                     Ekosistem Jasa Mahasiswa
                   </span>
-                  <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#003622] dark:text-white">
+                  <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--text-ink)]">
                     Marketplace Jasa Mahasiswa
                   </h1>
-                  <p className="mt-0.5 text-xs text-[#404943] dark:text-[#99d3b2]">
+                  <p className="mt-0.5 text-xs text-[var(--text-subtle)]">
                     Temukan berbagai Jasa Mahasiswa (Tugas, Desain, IT, Fotografi, Jastip, dll).
                   </p>
                 </div>
@@ -319,21 +319,21 @@ export default function JasaBrowser({
               <div className="flex items-center gap-2 flex-wrap">
                 <Link
                   href="/jasa/tawarkan"
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#003622] hover:bg-[#134e35] px-4 py-2.5 text-xs font-extrabold text-white transition active:scale-95 shadow-sm"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#134e35] hover:bg-[#134e35] px-4 py-2.5 text-xs font-extrabold text-white transition active:scale-95 shadow-sm"
                 >
                   <span className="material-symbols-outlined text-[16px]">add</span>
                   <span>Tawarkan Jasa</span>
                 </Link>
                 <Link
                   href="/dicari"
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#e2f0e6] bg-[#e6f8e8]/70 hover:bg-[#e6f8e8] px-4 py-2.5 text-xs font-bold text-[#003622] transition active:scale-95 dark:border-white/10 dark:bg-[#183022] dark:text-[#ceeb7a]"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-2)]/70 hover:bg-[var(--bg-surface-2)] px-4 py-2.5 text-xs font-bold text-[var(--text-ink)] transition active:scale-95 dark:border-white/10 dark:bg-[var(--bg-surface-2)] dark:text-[#34d399]"
                 >
                   <span>Cari Jasa (WTB)</span>
                 </Link>
                 {pwaReady && (
                   <button
                     onClick={handlePwaInstall}
-                    className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#e2f0e6] bg-white px-3.5 py-2 text-xs font-bold text-[#003622] transition hover:bg-[#e6f8e8] active:scale-95 dark:border-white/10 dark:bg-[#112218] dark:text-white"
+                    className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[var(--border-hairline)] bg-white px-3.5 py-2 text-xs font-bold text-[var(--text-ink)] transition hover:bg-[var(--bg-surface-2)] active:scale-95 dark:border-white/10 dark:bg-[var(--bg-surface-1)] dark:text-white"
                     title="Install Aplikasi"
                   >
                     <Icon.Download className="h-3.5 w-3.5" />
@@ -424,7 +424,7 @@ export default function JasaBrowser({
             {/* Search bar — pill shaped */}
             <div className="relative">
               <svg
-                className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#707972]"
+                className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -439,7 +439,7 @@ export default function JasaBrowser({
                 onChange={(e) => handleSearch(e.target.value)}
                 aria-label="Cari jasa mahasiswa"
                 placeholder="Cari jasa… desain poster, ketik skripsi, fotografi, service laptop"
-                className="w-full rounded-full border border-[#e2f0e6] bg-white py-3 pl-11 pr-4 text-sm text-[#101f15] outline-none transition placeholder:text-[#707972] shadow-xs focus:border-[#003622] focus:ring-2 focus:ring-[#003622]/15 dark:border-white/10 dark:bg-[#112218] dark:text-white"
+                className="w-full rounded-full border border-[var(--border-hairline)] bg-white py-3 pl-11 pr-4 text-sm text-[#101f15] outline-none transition placeholder:text-[var(--text-subtle)] shadow-xs focus:border-[#003622] focus:ring-2 focus:ring-[#003622]/15 dark:border-white/10 dark:bg-[var(--bg-surface-1)] dark:text-white"
               />
             </div>
 
@@ -450,7 +450,7 @@ export default function JasaBrowser({
                 value={sort}
                 onChange={(e) => handleSort(e.target.value)}
                 aria-label="Urutkan"
-                className="shrink-0 cursor-pointer appearance-none rounded-full border border-[#e2f0e6] bg-white px-3.5 py-1.5 text-xs font-bold text-[#101f15] outline-none transition dark:border-white/10 dark:bg-[#112218] dark:text-white"
+                className="shrink-0 cursor-pointer appearance-none rounded-full border border-[var(--border-hairline)] bg-white px-3.5 py-1.5 text-xs font-bold text-[#101f15] outline-none transition dark:border-white/10 dark:bg-[var(--bg-surface-1)] dark:text-white"
               >
                 {SORT_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>{o.label}</option>
@@ -462,8 +462,8 @@ export default function JasaBrowser({
                 type="button"
                 onClick={() => setShowPriceFilter((v) => !v)}
                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${showPriceFilter || minPrice || maxPrice
-                  ? "bg-[#003622] text-white dark:bg-[#ceeb7a] dark:text-[#003622]"
-                  : "border border-[#e2f0e6] bg-white text-[#404943] hover:border-[#134e35] dark:border-white/10 dark:bg-[#112218] dark:text-[#9db8a2]"
+                  ? "bg-[#134e35] text-white dark:bg-[#134e35] text-white dark:bg-[#10b981] dark:text-[var(--text-ink)]"
+                  : "border border-[var(--border-hairline)] bg-white text-[var(--text-muted)] hover:border-[#134e35] dark:border-white/10 dark:bg-[var(--bg-surface-1)] dark:text-[#9db8a2]"
                   }`}
               >
                 Harga{minPrice || maxPrice ? <Icon.Check className="h-3.5 w-3.5" /> : null}
@@ -476,8 +476,8 @@ export default function JasaBrowser({
                   type="button"
                   onClick={() => handleCampus(c)}
                   className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${campusFilter === c
-                    ? "bg-[#003622] text-white dark:bg-[#ceeb7a] dark:text-[#003622]"
-                    : "border border-[#e2f0e6] bg-white text-[#404943] hover:border-[#134e35] dark:border-white/10 dark:bg-[#112218] dark:text-[#9db8a2]"
+                    ? "bg-[#134e35] text-white dark:bg-[#134e35] text-white dark:bg-[#10b981] dark:text-[var(--text-ink)]"
+                    : "border border-[var(--border-hairline)] bg-white text-[var(--text-muted)] hover:border-[#134e35] dark:border-white/10 dark:bg-[var(--bg-surface-1)] dark:text-[#9db8a2]"
                     }`}
                 >
                   {c}
@@ -494,8 +494,8 @@ export default function JasaBrowser({
                   applyFilters({ newNego: next });
                 }}
                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${negoFilter
-                  ? "bg-[#003622] text-white dark:bg-[#ceeb7a] dark:text-[#003622]"
-                  : "border border-[#e2f0e6] bg-white text-[#404943] hover:border-[#134e35] dark:border-white/10 dark:bg-[#112218] dark:text-[#9db8a2]"
+                  ? "bg-[#134e35] text-white dark:bg-[#134e35] text-white dark:bg-[#10b981] dark:text-[var(--text-ink)]"
+                  : "border border-[var(--border-hairline)] bg-white text-[var(--text-muted)] hover:border-[#134e35] dark:border-white/10 dark:bg-[var(--bg-surface-1)] dark:text-[#9db8a2]"
                   }`}
               >
                 Nego{negoFilter ? <Icon.Check className="h-3.5 w-3.5" /> : null}
@@ -596,17 +596,17 @@ export default function JasaBrowser({
                 ))}
               </div>
             ) : listings.length === 0 ? (
-              <div className="mt-8 mb-12 flex flex-col items-center justify-center py-14 px-4 text-center bg-white dark:bg-[#112218] rounded-3xl border border-[#e2f0e6] dark:border-white/10 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]">
-                <div className="w-16 h-16 rounded-2xl bg-[#e6f8e8] text-[#003622] flex items-center justify-center mb-4">
+              <div className="mt-8 mb-12 flex flex-col items-center justify-center py-14 px-4 text-center bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl border border-[var(--border-hairline)] shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]">
+                <div className="w-16 h-16 rounded-2xl bg-[var(--bg-surface-2)] text-[var(--text-ink)] flex items-center justify-center mb-4">
                   <span className="material-symbols-outlined text-[32px]">work</span>
                 </div>
-                <h3 className="text-lg font-extrabold text-[#101f15] dark:text-white mb-1.5">Belum ada jasa di kategori ini</h3>
-                <p className="max-w-md text-xs text-[#404943] dark:text-[#99d3b2] mb-6 leading-relaxed">
+                <h3 className="text-lg font-extrabold text-[var(--text-ink)] mb-1.5">Belum ada jasa di kategori ini</h3>
+                <p className="max-w-md text-xs text-[var(--text-subtle)] mb-6 leading-relaxed">
                   Jadilah mahasiswa pertama yang menawarkan keahlian dan jasamu di kategori ini!
                 </p>
                 <Link
                   href="/jasa/tawarkan"
-                  className="inline-flex items-center justify-center gap-2 rounded-full py-3 px-6 text-xs font-extrabold text-white bg-[#003622] hover:bg-[#134e35] transition-all active:scale-95 shadow-sm"
+                  className="inline-flex items-center justify-center gap-2 rounded-full py-3 px-6 text-xs font-extrabold text-white bg-[#134e35] hover:bg-[#134e35] transition-all active:scale-95 shadow-sm"
                 >
                   <span className="material-symbols-outlined text-[18px]">add</span>
                   <span>Tawarkan Jasa Sekarang</span>
@@ -687,7 +687,7 @@ export default function JasaBrowser({
   };
 
   return (
-    <div className="min-h-screen bg-[#f4faf5] dark:bg-[#0f1e15] pb-28 lg:pb-14">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] pb-28 lg:pb-14">
       <main className="mx-auto max-w-[1600px] px-2.5 sm:px-4 xl:px-5 pt-3 pb-6">
         {order.map(renderSection)}
       </main>

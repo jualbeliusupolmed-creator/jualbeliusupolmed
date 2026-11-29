@@ -164,7 +164,7 @@ export default function GroupBroadcastPanel() {
   return (
     <div className="max-w-2xl">
       <div className="card p-6">
-        <h2 className="mb-2 text-lg font-bold dark:text-white">📢 Broadcast Japri Member Grup</h2>
+        <h2 className="mb-2 text-lg font-bold dark:text-white">Broadcast Japri Member Grup</h2>
         <p className="mb-4 text-sm text-gray-500">
           Tarik nomor anggota dari grup WhatsApp dan kirimkan broadcast promosi ke tiap-tiap orang secara otomatis.
           <br/><b>Batas aman anti-banned:</b> Pengiriman diatur otomatis 1 pesan setiap 6 detik (10 pesan per menit).
@@ -174,7 +174,7 @@ export default function GroupBroadcastPanel() {
           <div>
             <div className="mb-1 flex items-center justify-between">
               <label className="text-sm font-medium dark:text-gray-300">1. Pilih Grup WhatsApp</label>
-              <button onClick={fetchGroups} disabled={sending} className="text-xs text-blue-600 hover:underline">🔄 Segarkan Grup</button>
+              <button onClick={fetchGroups} disabled={sending} className="text-xs text-blue-600 hover:underline">Segarkan Grup</button>
             </div>
             <select className="input" value={selectedGroup} onChange={handleGroupChange} disabled={sending}>
               <option value="">-- Pilih Grup --</option>
@@ -246,7 +246,7 @@ export default function GroupBroadcastPanel() {
               disabled={sending || selectedMembers.size === 0 || (!message.trim() && !imageUrl.trim())}
               className="btn-primary flex-1"
             >
-              {sending ? `Mengirim... (Lihat Log di Bawah)` : `🚀 Kirim ke ${selectedMembers.size} Nomor`}
+              {sending ? `Mengirim... (Lihat Log di Bawah)` : `Kirim ke ${selectedMembers.size} Nomor`}
             </button>
             {sending && (
               <button

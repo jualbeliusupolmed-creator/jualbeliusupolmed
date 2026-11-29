@@ -48,7 +48,7 @@ export function periksaSlug(nilai) {
   const slug = normalisasiSlug(nilai);
   if (!slug) return { ok: false, alasan: "Username / alamat belum diisi." };
   if (slug.length < SLUG_MIN) {
-    return { ok: false, alasan: `Terlalu pendek — minimal ${SLUG_MIN} huruf.` };
+    return { ok: false, alasan: `Terlalu pendek, minimal ${SLUG_MIN} huruf.` };
   }
   if (TERLARANG.has(slug)) {
     return { ok: false, alasan: `"${slug}" sudah dipakai sistem. Pilih yang lain.` };
@@ -56,7 +56,7 @@ export function periksaSlug(nilai) {
   // Slug yang seluruhnya angka gampang tertukar dengan nomor HP, dan itu
   // justru hal yang ingin disembunyikan dari URL.
   if (/^\d+$/.test(slug)) {
-    return { ok: false, alasan: "Jangan hanya angka — pakai kombinasi huruf." };
+    return { ok: false, alasan: "Jangan hanya angka, pakai kombinasi huruf." };
   }
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) {
     return { ok: false, alasan: "Gunakan huruf kecil, angka, dan tanda hubung (-) sebagai pemisah." };

@@ -65,7 +65,7 @@ export default function BottomNavbar() {
       aria-label="Navigasi Bawah Mobile"
       className="lg:hidden fixed bottom-4 inset-x-0 z-50 pointer-events-none flex justify-center pb-safe"
     >
-      <nav className="pointer-events-auto w-[92%] max-w-[360px] bg-[#134e35] rounded-full p-1.5 shadow-[0_10px_30px_rgba(10,46,31,0.4)] border border-emerald-700/30 flex items-center justify-between">
+      <nav className="pointer-events-auto w-[92%] max-w-[360px] bg-[var(--bg-surface-1)]/95 backdrop-blur-xl rounded-2xl p-1.5 shadow-xl border border-[var(--border-hairline)] flex items-center justify-between">
         {BOTTOM_TABS.map((tab) => {
           const active = isTabActive(tab, pathname);
           if (active) {
@@ -76,9 +76,9 @@ export default function BottomNavbar() {
                 prefetch={true}
                 onClick={() => hapticLight()}
                 aria-current="page"
-                className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#bef264] text-[#134e35] font-bold text-xs shadow-sm transition-transform active:scale-95"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#134e35] text-white font-medium text-xs shadow-xs transition-transform active:scale-95"
               >
-                <span className="material-symbols-outlined text-[18px]">{tab.icon}</span>
+                <span className="material-symbols-outlined text-[17px]">{tab.icon}</span>
                 <span className="tracking-tight whitespace-nowrap">{tab.label}</span>
               </Link>
             );
@@ -92,7 +92,7 @@ export default function BottomNavbar() {
               onClick={() => hapticLight()}
               aria-label={tab.label}
               className={cn(
-                "w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 active:scale-90 transition-all"
+                "w-9 h-9 rounded-xl flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-surface-3)] active:scale-90 transition-all"
               )}
             >
               <span className="material-symbols-outlined text-[20px]">{tab.icon}</span>

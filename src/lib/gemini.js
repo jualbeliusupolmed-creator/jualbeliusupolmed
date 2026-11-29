@@ -1,11 +1,9 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import OpenAI from "openai";
 
-// Initialize the Gemini API
 const geminiApiKey = (process.env.GEMINI_API_KEY || "").replace(/^\uFEFF/, '').trim();
 const genAI = new GoogleGenerativeAI(geminiApiKey);
 
-// Initialize the OpenAI API
 const openaiApiKey = (process.env.OPENAI_API_KEY || "").replace(/^\uFEFF/, '').trim();
 const openai = openaiApiKey ? new OpenAI({ apiKey: openaiApiKey }) : null;
 

@@ -87,12 +87,12 @@ function GambarToko({ label, nilai, ubah, bulat = false }) {
   return (
     <div className="flex-1 space-y-1.5">
       <p className="text-[13px] text-slate-900 dark:text-white">{label}</p>
-      <div onClick={() => rujuk.current?.click()}
-        className={`relative cursor-pointer overflow-hidden bg-black/[0.05] transition-opacity hover:opacity-80 dark:bg-white/[0.1] ${bulat ? "h-16 w-16 rounded-full" : "h-16 w-full rounded-lg"}`}>
+      <button type="button" onClick={() => rujuk.current?.click()} aria-label={`Unggah ${label}`}
+        className={`relative block cursor-pointer overflow-hidden bg-black/[0.05] transition-opacity hover:opacity-80 dark:bg-white/[0.1] ${bulat ? "h-16 w-16 rounded-full" : "h-16 w-full rounded-lg"}`}>
         {nilai
           ? <Image src={nilai} alt={label} fill className="object-cover" />
-          : <div className="flex h-full w-full items-center justify-center text-[11px] text-gray-400">{sibuk ? "…" : "Pilih"}</div>}
-      </div>
+          : <div className="flex h-full w-full items-center justify-center text-[11px] text-gray-600 dark:text-gray-300">{sibuk ? "…" : "Pilih"}</div>}
+      </button>
       <input ref={rujuk} type="file" accept="image/*" className="hidden" onChange={pilih} />
     </div>
   );
@@ -508,12 +508,12 @@ export default function UnifiedProfilePanel({ onProfileUpdated }) {
 
       <form onSubmit={simpan} className="space-y-6">
         <div className="flex flex-col items-center justify-center space-y-3 pb-2">
-          <div onClick={() => inputFoto.current?.click()} className="relative h-24 w-24 cursor-pointer overflow-hidden rounded-full bg-black/[0.05] ring-4 ring-white shadow-lg transition-opacity hover:opacity-80 dark:bg-white/[0.1] dark:ring-slate-900">
+          <button type="button" onClick={() => inputFoto.current?.click()} aria-label="Unggah foto profil" className="relative h-24 w-24 cursor-pointer overflow-hidden rounded-full bg-black/[0.05] ring-4 ring-white shadow-lg transition-opacity hover:opacity-80 dark:bg-white/[0.1] dark:ring-slate-900">
             {f.avatar_url
               ? <Image src={f.avatar_url} alt="Foto profil" fill className="object-cover" />
-              : <div className="flex h-full w-full items-center justify-center text-slate-500 dark:text-slate-300">{peran.organisasi ? <Icon.Landmark className="h-10 w-10" /> : <Icon.User className="h-10 w-10" />}</div>}
+              : <div className="flex h-full w-full items-center justify-center text-slate-600 dark:text-slate-300">{peran.organisasi ? <Icon.Landmark className="h-10 w-10" /> : <Icon.User className="h-10 w-10" />}</div>}
             <div className="absolute inset-0 flex items-center justify-center bg-black/40 text-[11px] font-bold text-white opacity-0 transition-opacity hover:opacity-100">Edit</div>
-          </div>
+          </button>
           <button type="button" onClick={() => inputFoto.current?.click()} disabled={memampatkan} className="text-[15px] font-medium text-primary transition-colors hover:text-primary/80">
             {memampatkan ? "Menyiapkan…" : f.avatar_url ? "Ganti Foto" : "Tambah Foto"}
           </button>

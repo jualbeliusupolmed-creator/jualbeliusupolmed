@@ -82,7 +82,7 @@ export default function AdminObrolanList({
     <div className="relative">
       {toast && (
         <div
-          className={`fixed bottom-6 right-6 z-50 rounded-2xl px-4 py-3 text-xs font-bold shadow-lg transition-all animate-bounce ${
+          className={`fixed bottom-6 right-6 z-50 rounded-2xl px-4 py-3 text-xs font-bold shadow-lg transition-all ${
             toast.isError
               ? "bg-rose-600 text-white"
               : "bg-slate-900 dark:bg-white text-white dark:text-slate-900"

@@ -375,9 +375,9 @@ export default function LinusMap({
               center={[currentLocation.lat, currentLocation.lng]}
               radius={22}
               pathOptions={{
-                color: '#3b82f6',
+                color: '#10b981',
                 weight: 1.5,
-                fillColor: '#60a5fa',
+                fillColor: '#34d399',
                 fillOpacity: 0.25,
               }}
             />

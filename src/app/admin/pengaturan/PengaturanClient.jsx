@@ -1042,7 +1042,7 @@ export default function PengaturanClient({ initialSettings = {} }) {
                 />
                 {popupAd.imageUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={popupAd.imageUrl} alt="Preview" className="mt-2 w-full max-w-xs rounded-lg border border-gray-200 dark:border-slate-700 object-cover" />
+                  <img src={popupAd.imageUrl} alt="Preview" width={320} height={180} className="mt-2 w-full max-w-xs rounded-lg border border-gray-200 dark:border-slate-700 object-cover" />
                 )}
               </Field>
 

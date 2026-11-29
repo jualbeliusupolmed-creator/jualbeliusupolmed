@@ -243,20 +243,20 @@ export default function DicariPage({ initialItems = [] }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4faf5] dark:bg-[#0f1e15]">
-      <div className="mx-auto max-w-6xl px-4 py-6 pb-[calc(7rem+env(safe-area-inset-bottom))]">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)]">
+      <div className="mx-auto max-w-[1440px] px-3 xl:px-5 py-3.5 pb-[calc(6rem+env(safe-area-inset-bottom))]">
         {/* Compact Minimalist Header */}
-        <div className="mb-4 flex flex-col gap-3 pb-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#e2f0e6] dark:border-white/10">
+        <div className="mb-3 flex flex-col gap-2 pb-3 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--border-hairline)]">
           <div>
-            <nav aria-label="Breadcrumb" className="mb-1 flex items-center gap-1.5 text-xs text-[#707972] dark:text-[#9db8a2]">
-              <Link href="/" className="transition-colors hover:text-[#003622] dark:hover:text-[#ceeb7a] focus-visible:outline-2 focus-visible:outline-[#003622]">Beranda</Link>
+            <nav aria-label="Breadcrumb" className="mb-0.5 flex items-center gap-1.5 text-[11px] text-[var(--text-subtle)]">
+              <Link href="/" className="transition-colors hover:text-[var(--text-ink)] dark:hover:text-[#34d399] focus-visible:outline-2 focus-visible:outline-[#003622]">Beranda</Link>
               <span>/</span>
-              <span className="font-semibold text-[#101f15] dark:text-[#ecfeee]">Barang Dicari (WTB)</span>
+              <span className="font-semibold text-[var(--text-ink)]">Barang Dicari (WTB)</span>
             </nav>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#101f15] dark:text-[#ecfeee]">
+            <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-[var(--text-ink)]">
               Barang Dicari (WTB)
             </h1>
-            <p className="mt-0.5 text-xs text-[#404943] dark:text-[#9db8a2]">
+            <p className="mt-0.5 text-[11.5px] text-[var(--text-subtle)]">
               Daftar kebutuhan barang &amp; jasa mahasiswa. Tawarkan langsung jika kamu memiliki barangnya.
             </p>
           </div>
@@ -268,10 +268,10 @@ export default function DicariPage({ initialItems = [] }) {
               setForm((f) => ({ ...f, buyer_wa: savedWa }));
               setShowModal(true);
             }}
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#003622] px-5 text-xs font-extrabold text-white shadow-xs transition-colors hover:bg-[#134e35] active:translate-y-px focus-visible:outline-2 focus-visible:outline-[#003622] self-start sm:self-auto"
+            className="inline-flex h-8.5 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#134e35] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#134e35] active:translate-y-px focus-visible:outline-2 focus-visible:outline-[#003622] self-start sm:self-auto"
             aria-label="Pasang kebutuhan barang yang sedang dicari"
           >
-            <Icon.Plus className="h-3.5 w-3.5 stroke-[2.5] text-[#ceeb7a]" aria-hidden="true" />
+            <Icon.Plus className="h-3.5 w-3.5 stroke-[2.5] text-[#34d399]" aria-hidden="true" />
             <span>Pasang WTB</span>
           </button>
         </div>
@@ -297,7 +297,7 @@ export default function DicariPage({ initialItems = [] }) {
               onChange={(e) => setQ(e.target.value)}
               aria-label="Cari kebutuhan mahasiswa"
               placeholder="Cari kebutuhan..."
-              className="w-full rounded-full border border-[#e2f0e6] bg-white py-2 pl-9 pr-3 text-xs text-[#101f15] outline-none transition placeholder:text-[#707972] focus:border-[#134e35] dark:border-white/10 dark:bg-[#112218] dark:text-[#ecfeee] dark:placeholder:text-[#9db8a2]"
+              className="w-full rounded-full border border-[var(--border-hairline)] bg-white py-2 pl-9 pr-3 text-xs text-[#101f15] outline-none transition placeholder:text-[var(--text-subtle)] focus:border-[#134e35] dark:border-white/10 dark:bg-[var(--bg-surface-1)] dark:text-[var(--text-ink)] dark:placeholder:text-[#9db8a2]"
             />
           </div>
 
@@ -306,7 +306,7 @@ export default function DicariPage({ initialItems = [] }) {
             value={campus}
             onChange={(e) => setCampus(e.target.value)}
             aria-label="Filter berdasarkan kampus"
-            className="shrink-0 cursor-pointer rounded-full border border-[#e2f0e6] bg-white px-3.5 py-2 text-xs font-semibold text-[#404943] outline-none dark:border-white/10 dark:bg-[#112218] dark:text-[#9db8a2]"
+            className="shrink-0 cursor-pointer rounded-full border border-[var(--border-hairline)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--text-muted)] outline-none dark:border-white/10 dark:bg-[var(--bg-surface-1)] dark:text-[#9db8a2]"
           >
             <option value="Semua">Semua Kampus</option>
             {campuses.map((item) => (
@@ -319,7 +319,7 @@ export default function DicariPage({ initialItems = [] }) {
             value={cat}
             onChange={(e) => setCat(e.target.value)}
             aria-label="Filter berdasarkan kategori"
-            className="shrink-0 cursor-pointer rounded-full border border-[#e2f0e6] bg-white px-3.5 py-2 text-xs font-semibold text-[#404943] outline-none dark:border-white/10 dark:bg-[#112218] dark:text-[#9db8a2]"
+            className="shrink-0 cursor-pointer rounded-full border border-[var(--border-hairline)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--text-muted)] outline-none dark:border-white/10 dark:bg-[var(--bg-surface-1)] dark:text-[#9db8a2]"
           >
             <option value="all">Semua Kategori</option>
             {cats.map((c) => (
@@ -336,16 +336,16 @@ export default function DicariPage({ initialItems = [] }) {
           <div className="lg:col-span-8 flex flex-col gap-4">
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
-                <span className="font-extrabold text-sm sm:text-base text-[#101f15] dark:text-[#ecfeee]">
+                <span className="font-extrabold text-sm sm:text-base text-[var(--text-ink)]">
                   Daftar Kebutuhan Mahasiswa
                 </span>
                 {!loading && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#e6f8e8] text-[#134e35] dark:bg-[#134e35]/40 dark:text-[#ceeb7a] font-bold text-[11px]">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)] dark:bg-[#134e35]/40 dark:text-[#34d399] font-bold text-[11px]">
                     {items.length} Menunggu Penawaran
                   </span>
                 )}
               </div>
-              <span className="text-[11px] text-[#707972] hidden sm:inline">Diperbarui realtime</span>
+              <span className="text-[11px] text-[var(--text-subtle)] hidden sm:inline">Diperbarui realtime</span>
             </div>
 
             {loading ? (
@@ -362,12 +362,12 @@ export default function DicariPage({ initialItems = [] }) {
             ) : error ? (
               <div className="text-center text-rose-500 py-10">{error}</div>
             ) : items.length === 0 ? (
-              <div className="card grid place-items-center py-12 text-center text-gray-400 bg-white dark:bg-slate-900 rounded-2xl">
+              <div className="card grid place-items-center py-12 text-center text-gray-600 dark:text-slate-300 bg-white dark:bg-slate-900 rounded-2xl">
                 <Icon.Package className="h-12 w-12 text-gray-300 dark:text-slate-600 mb-2" />
                 <p className="mt-2 text-sm font-semibold text-gray-700 dark:text-slate-200">
                   Belum ada kebutuhan di filter ini.
                 </p>
-                <p className="mt-1 max-w-sm text-xs text-gray-400 dark:text-slate-500">
+                <p className="mt-1 max-w-sm text-xs text-gray-600 dark:text-slate-300 dark:text-slate-500">
                   Posting kebutuhanmu sekarang: gratis dan langsung dilihat oleh penjual mahasiswa lainnya.
                 </p>
                 <button
@@ -382,7 +382,7 @@ export default function DicariPage({ initialItems = [] }) {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-2 sm:gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-2.5">
                 {items.map((item) => {
                   const condMatch = item.description?.match(/^\[Kondisi:\s*(Baru|Bekas)\]\n?/i);
                   const itemCondition = condMatch ? condMatch[1] : null;
@@ -392,7 +392,7 @@ export default function DicariPage({ initialItems = [] }) {
                   return (
                     <article
                       key={item.id}
-                      className={`flex flex-col justify-between p-3.5 sm:p-4 bg-white dark:bg-[#112218] rounded-3xl border border-[#e2f0e6] dark:border-white/10 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] hover:border-[#134e35] dark:hover:border-[#ceeb7a] transition-colors active:translate-y-px relative overflow-hidden ${isUrgent ? "border-l-4 border-l-rose-500" : ""
+                      className={`flex flex-col justify-between p-3 bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-xl border border-[var(--border-hairline)] shadow-xs hover:border-[#134e35] dark:hover:border-[#ceeb7a] transition-colors active:translate-y-px relative overflow-hidden ${isUrgent ? "border-l-4 border-l-rose-500" : ""
                         } ${item.status === "resolved" ? "opacity-60 grayscale-[30%]" : ""}`}
                     >
                       <div>
@@ -443,7 +443,7 @@ export default function DicariPage({ initialItems = [] }) {
                             .then(({ ok, d }) => { if (!ok) setManualError(d.error || "Kontak postingan ini belum bisa dibuka."); })
                             .catch(() => { });
                         }}
-                        className="w-full mt-2.5 py-2 px-2 rounded-full bg-[#e6f8e8] hover:bg-[#003622] text-[#003622] hover:text-white dark:bg-[#134e35]/40 dark:text-[#ceeb7a] dark:hover:bg-[#134e35] text-[10px] sm:text-xs font-bold transition-colors active:translate-y-px flex items-center justify-center gap-1"
+                        className="w-full mt-2.5 py-2 px-2 rounded-full bg-[var(--bg-surface-2)] hover:bg-[#134e35] text-[var(--text-ink)] hover:text-white dark:bg-[#134e35]/40 dark:text-[#34d399] dark:hover:bg-[#134e35] text-[10px] sm:text-xs font-bold transition-colors active:translate-y-px flex items-center justify-center gap-1"
                       >
                         <Icon.MessageCircle className="h-3 w-3 shrink-0" />
                         <span className="truncate">Tawari Barang</span>
@@ -458,15 +458,15 @@ export default function DicariPage({ initialItems = [] }) {
           {/* Right Sticky Sidebar (4-Cols on Desktop) */}
           <aside className="hidden lg:flex lg:col-span-4 flex-col gap-4 sticky top-20">
             {/* CTA Box */}
-            <div className="bg-white dark:bg-[#112218] rounded-3xl p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] border border-[#e2f0e6] dark:border-white/10 flex flex-col gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#e6f8e8] dark:bg-[#134e35]/40 text-[#003622] dark:text-[#ceeb7a] flex items-center justify-center">
+            <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] border border-[var(--border-hairline)] flex flex-col gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 text-[var(--text-ink)] dark:text-[#34d399] flex items-center justify-center">
                 <Icon.ShoppingBag className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-extrabold text-sm text-[#101f15] dark:text-[#ecfeee]">
+                <h3 className="font-extrabold text-sm text-[var(--text-ink)]">
                   Cari Kebutuhan Kuliah?
                 </h3>
-                <p className="text-xs text-[#404943] dark:text-[#9db8a2] mt-1">
+                <p className="text-xs text-[var(--text-subtle)] mt-1">
                   Posting barang yang kamu cari. Mahasiswa yang punya barang akan langsung menghubungimu.
                 </p>
               </div>
@@ -476,19 +476,19 @@ export default function DicariPage({ initialItems = [] }) {
                   setForm((f) => ({ ...f, buyer_wa: savedWa }));
                   setShowModal(true);
                 }}
-                className="w-full whitespace-nowrap py-2.5 rounded-full bg-[#003622] hover:bg-[#134e35] text-white text-xs font-extrabold shadow-xs transition-colors active:translate-y-px text-center"
+                className="w-full whitespace-nowrap py-2.5 rounded-full bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-xs font-extrabold shadow-xs transition-colors active:translate-y-px text-center"
               >
                 + Posting Kebutuhan
               </button>
             </div>
 
             {/* Tips COD Aman */}
-            <div className="bg-white dark:bg-[#112218] rounded-3xl p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] border border-[#e2f0e6] dark:border-white/10 flex flex-col gap-2.5">
-              <div className="flex items-center gap-2 text-xs font-extrabold text-[#101f15] dark:text-[#ecfeee]">
-                <Icon.ShieldCheck className="w-4 h-4 text-[#134e35] dark:text-[#ceeb7a]" />
+            <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] border border-[var(--border-hairline)] flex flex-col gap-2.5">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-[var(--text-ink)]">
+                <Icon.ShieldCheck className="w-4 h-4 text-[var(--text-ink)] dark:text-[#34d399]" />
                 <span>Protokol Keamanan WTB</span>
               </div>
-              <ul className="text-xs text-[#404943] dark:text-[#9db8a2] space-y-1.5 list-disc list-inside">
+              <ul className="text-xs text-[var(--text-subtle)] space-y-1.5 list-disc list-inside">
                 <li>Pilih titik COD ramai di kampus (Pendopo / Kantin).</li>
                 <li>Periksa fisik &amp; fungsi barang sebelum membayar.</li>
                 <li>Jangan pernah transfer uang muka (DP) duluan.</li>
@@ -497,8 +497,8 @@ export default function DicariPage({ initialItems = [] }) {
             </div>
 
             {/* Permintaan Populer */}
-            <div className="bg-white dark:bg-[#112218] rounded-3xl p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] border border-[#e2f0e6] dark:border-white/10 flex flex-col gap-2.5">
-              <span className="text-xs font-extrabold text-[#101f15] dark:text-[#ecfeee]">
+            <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] border border-[var(--border-hairline)] flex flex-col gap-2.5">
+              <span className="text-xs font-extrabold text-[var(--text-ink)]">
                 Paling Sering Dicari:
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -507,7 +507,7 @@ export default function DicariPage({ initialItems = [] }) {
                     key={tag}
                     type="button"
                     onClick={() => setQ(tag)}
-                    className="px-3 py-1 rounded-full bg-[#f4faf5] hover:bg-[#e6f8e8] text-[#404943] hover:text-[#003622] dark:bg-white/5 dark:text-[#9db8a2] text-[11px] font-semibold transition border border-[#e2f0e6] dark:border-white/10"
+                    className="px-3 py-1 rounded-full bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-ink)] dark:bg-white/5 dark:text-[#9db8a2] text-[11px] font-semibold transition border border-[var(--border-hairline)]"
                   >
                     {tag}
                   </button>
@@ -524,7 +524,7 @@ export default function DicariPage({ initialItems = [] }) {
           <div ref={postingDialogRef} role="dialog" aria-modal="true" aria-labelledby="wanted-dialog-title" className="card w-full max-w-lg bg-white p-6 shadow-2xl dark:bg-slate-900 animate-fade-in max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-slate-800">
               <h2 id="wanted-dialog-title" className="text-lg font-bold text-gray-900 dark:text-white">Posting Barang</h2>
-              <button type="button" onClick={() => setShowModal(false)} className="text-gray-400 hover:text-gray-600" aria-label="Tutup"><Icon.X className="h-5 w-5" /></button>
+              <button type="button" onClick={() => setShowModal(false)} className="text-gray-600 dark:text-slate-300 hover:text-gray-600" aria-label="Tutup"><Icon.X className="h-5 w-5" /></button>
             </div>
             <form onSubmit={submitWanted} className="mt-4 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
@@ -591,7 +591,7 @@ export default function DicariPage({ initialItems = [] }) {
                     }}
                     placeholder=" "
                   />
-                  <label htmlFor="wanted-budget" className="floating-label">Budget Maks (Rp) — kosongkan jika nego</label>
+                  <label htmlFor="wanted-budget" className="floating-label">Budget Maks (Rp), kosongkan jika nego</label>
                 </div>
                 <div>
                   <label htmlFor="wanted-category" className="text-xs font-semibold text-gray-700 dark:text-slate-300 block mb-1">Kategori</label>
@@ -651,7 +651,6 @@ export default function DicariPage({ initialItems = [] }) {
                   />
                 </div>
               </div>
-              <Icon.X className="h-5 w-5" />
               <div className="pt-3 border-t border-gray-100 dark:border-slate-800 flex gap-2 justify-end">
                 <button type="button" onClick={() => setShowModal(false)} className="btn-outline px-4 py-2 text-xs">Batal</button>
                 <button type="submit" disabled={submitting} className="btn-primary px-5 py-2 text-xs">{submitting ? "Mengirim..." : "Post Kebutuhan"}</button>
@@ -673,7 +672,7 @@ export default function DicariPage({ initialItems = [] }) {
                 type="button"
                 onClick={() => setQrisModal(null)}
                 aria-label="Tutup pembayaran"
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-600 dark:text-slate-300 hover:text-gray-600"
               >
                 <svg aria-hidden="true" viewBox="0 0 24 24" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.125em] fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
               </button>
@@ -702,16 +701,16 @@ export default function DicariPage({ initialItems = [] }) {
 
                 <div className="mt-4 border border-gray-100 dark:border-slate-800/80 rounded-xl divide-y divide-gray-100 dark:divide-slate-800 text-left text-xs">
                   <div className="p-3 flex justify-between gap-4">
-                    <span className="text-gray-400 dark:text-slate-500">Nama Pembeli</span>
+                    <span className="text-gray-600 dark:text-slate-300 dark:text-slate-500">Nama Pembeli</span>
                     <span className="font-bold text-gray-700 dark:text-slate-300">{unlockResult.buyer_name}</span>
                   </div>
                   <div className="p-3 flex justify-between gap-4">
-                    <span className="text-gray-400 dark:text-slate-500">No. WhatsApp</span>
+                    <span className="text-gray-600 dark:text-slate-300 dark:text-slate-500">No. WhatsApp</span>
                     <span className="font-bold text-emerald-600 dark:text-emerald-400 select-all">{unlockResult.buyer_wa}</span>
                   </div>
                 </div>
 
-                <p className="mt-2 text-[10px] text-gray-400 dark:text-slate-500">
+                <p className="mt-2 text-[10px] text-gray-600 dark:text-slate-300 dark:text-slate-500">
                   Simpan nomor ini sebelum menutup jendela.
                 </p>
 

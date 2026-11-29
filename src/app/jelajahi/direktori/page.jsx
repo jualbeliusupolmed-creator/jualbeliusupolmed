@@ -71,36 +71,36 @@ export default function DirektoriKampusPage() {
   }, [cat, search]);
 
   return (
-    <div className="min-h-screen bg-[#ecfeee] dark:bg-[#0a1710] text-[#101f15] dark:text-[#ecfeee]">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] text-[var(--text-ink)]">
       <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6 pb-28 lg:pb-16 space-y-5">
         {/* Header (Stitch direktori_kampus) */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <Link
               href="/jelajahi"
-              className="w-11 h-11 rounded-2xl bg-white dark:bg-[#112218] text-[#003622] dark:text-[#ceeb7a] shadow-sm flex items-center justify-center shrink-0"
+              className="w-11 h-11 rounded-2xl bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-ink)] dark:text-[#34d399] shadow-sm flex items-center justify-center shrink-0"
             >
               <span className="material-symbols-outlined text-[22px]">domain</span>
             </Link>
             <div>
-              <h1 className="text-xl lg:text-2xl font-extrabold text-[#003622] dark:text-white">
+              <h1 className="text-xl lg:text-2xl font-extrabold text-[var(--text-ink)]">
                 Direktori Kampus
               </h1>
-              <p className="text-xs text-[#404943] dark:text-[#99d3b2]">
+              <p className="text-xs text-[var(--text-subtle)]">
                 Cari lokasi gedung, fakultas, fasilitas, dan layanan di lingkungan kampus.
               </p>
             </div>
           </div>
 
-          <div className="inline-flex p-1 rounded-full bg-white dark:bg-[#112218] shadow-sm self-start sm:self-auto">
+          <div className="inline-flex p-1 rounded-full bg-[var(--bg-surface-1)] border-[var(--border-hairline)] shadow-sm self-start sm:self-auto">
             <button
               type="button"
               onClick={() => setViewMode("list")}
               className={cn(
                 "inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-colors",
                 viewMode === "list"
-                  ? "bg-[#003622] text-white"
-                  : "text-[#404943] dark:text-[#99d3b2]"
+                  ? "bg-[#134e35] text-white"
+                  : "text-[var(--text-subtle)]"
               )}
             >
               <span className="material-symbols-outlined text-[16px]">format_list_bulleted</span>
@@ -112,8 +112,8 @@ export default function DirektoriKampusPage() {
               className={cn(
                 "inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-colors",
                 viewMode === "map"
-                  ? "bg-[#003622] text-white"
-                  : "text-[#404943] dark:text-[#99d3b2]"
+                  ? "bg-[#134e35] text-white"
+                  : "text-[var(--text-subtle)]"
               )}
             >
               <span className="material-symbols-outlined text-[16px]">map</span>
@@ -124,7 +124,7 @@ export default function DirektoriKampusPage() {
 
         {/* Full Width Search */}
         <div className="relative">
-          <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#707972] text-[20px]">
+          <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[20px]">
             search
           </span>
           <input
@@ -132,14 +132,14 @@ export default function DirektoriKampusPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder='Cari gedung, fakultas, fasilitas (mis. "FISIP", "perpustakaan")'
-            className="w-full pl-11 pr-4 py-3.5 rounded-full bg-white dark:bg-[#112218] text-xs sm:text-sm outline-none shadow-sm focus:ring-2 focus:ring-[#134e35]"
+            className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-xs sm:text-sm outline-none shadow-sm focus:ring-2 focus:ring-[#134e35]"
           />
         </div>
 
         {/* Main Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Categories Sidebar with Icons & Count */}
-          <aside className="lg:col-span-3 bg-white dark:bg-[#112218] rounded-3xl p-3.5 shadow-stitch-card flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar">
+          <aside className="lg:col-span-3 bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl p-3.5 shadow-stitch-card flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar">
             {LOCATION_CATS.map((c) => {
               const active = cat === c.id;
               return (
@@ -150,8 +150,8 @@ export default function DirektoriKampusPage() {
                   className={cn(
                     "px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-between gap-2 whitespace-nowrap transition-colors shrink-0",
                     active
-                      ? "bg-[#e6f8e8] text-[#003622] dark:bg-[#134e35] dark:text-white"
-                      : "text-[#404943] dark:text-[#99d3b2] hover:bg-[#e6f8e8]/50"
+                      ? "bg-[var(--bg-surface-2)] text-[var(--text-ink)] dark:bg-[#134e35] dark:text-white"
+                      : "text-[var(--text-subtle)] hover:bg-[var(--bg-surface-2)]/50"
                   )}
                 >
                   <span className="flex items-center gap-2.5">
@@ -161,7 +161,7 @@ export default function DirektoriKampusPage() {
                   <span
                     className={cn(
                       "px-2 py-0.5 rounded-full text-[10px] font-extrabold",
-                      active ? "bg-[#003622] text-white dark:bg-[#ceeb7a] dark:text-[#161f00]" : "text-[#707972]"
+                      active ? "bg-[#134e35] text-white dark:bg-[#10b981] dark:text-white" : "text-[var(--text-subtle)]"
                     )}
                   >
                     {c.count}
@@ -174,7 +174,7 @@ export default function DirektoriKampusPage() {
           {/* Right Area: Interactive Campus Map OR List */}
           <div className="lg:col-span-9 space-y-4">
             {viewMode === "map" ? (
-              <div className="relative rounded-3xl bg-[#e6f8e8] dark:bg-[#112218] border border-[#d5e7d8] dark:border-white/10 overflow-hidden shadow-stitch-card min-h-[420px] sm:min-h-[480px] flex flex-col justify-between p-4 sm:p-5">
+              <div className="relative rounded-3xl bg-[var(--bg-surface-2)] dark:bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] dark:border-white/10 overflow-hidden shadow-stitch-card min-h-[420px] sm:min-h-[480px] flex flex-col justify-between p-4 sm:p-5">
                 {/* Stylized Campus Map SVG Background */}
                 <svg
                   className="absolute inset-0 w-full h-full object-cover pointer-events-none"
@@ -202,10 +202,10 @@ export default function DirektoriKampusPage() {
                         type="button"
                         onClick={() => setSelectedLoc(loc)}
                         style={{ left: `${loc.pin.x}%`, top: `${loc.pin.y}%` }}
-                        className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 group focus:outline-none"
+                        className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] rounded-xl p-1"
                       >
                         {isSelected && (
-                          <span className="px-3 py-1 rounded-full bg-[#003622] text-white text-[11px] font-bold shadow-md whitespace-nowrap">
+                          <span className="px-3 py-1 rounded-full bg-[#134e35] text-white text-[11px] font-bold shadow-md whitespace-nowrap">
                             {loc.name}
                           </span>
                         )}
@@ -213,7 +213,7 @@ export default function DirektoriKampusPage() {
                           className={cn(
                             "w-9 h-9 rounded-full flex items-center justify-center shadow-md transition-transform",
                             isSelected
-                              ? "bg-[#003622] text-[#ceeb7a] scale-110 ring-4 ring-white"
+                              ? "bg-[#134e35] text-[#34d399] scale-110 ring-4 ring-white"
                               : "bg-[#134e35] text-white group-hover:scale-110 ring-2 ring-white"
                           )}
                         >
@@ -229,17 +229,17 @@ export default function DirektoriKampusPage() {
                   <div className="relative z-10 bg-white dark:bg-[#13261b] rounded-2xl p-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-base font-extrabold text-[#003622] dark:text-white">
+                        <h2 className="text-base font-extrabold text-[var(--text-ink)]">
                           {selectedLoc.name}
                         </h2>
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#e6f8e8] text-[#404943] text-[10px] font-bold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-surface-2)] text-[var(--text-muted)] text-[10px] font-bold">
                           {selectedLoc.type}
                         </span>
                       </div>
-                      <p className="text-xs text-[#404943] dark:text-[#99d3b2]">
+                      <p className="text-xs text-[var(--text-subtle)]">
                         {selectedLoc.address} &bull; {selectedLoc.phone}
                       </p>
-                      <p className="text-xs font-bold text-[#134e35] dark:text-[#ceeb7a] flex items-center gap-1.5">
+                      <p className="text-xs font-bold text-[var(--text-ink)] dark:text-[#34d399] flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-emerald-500" />
                         {selectedLoc.hours}
                       </p>
@@ -249,7 +249,7 @@ export default function DirektoriKampusPage() {
                       href={`https://maps.google.com/?q=${encodeURIComponent(selectedLoc.name)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-5 py-2.5 rounded-full bg-[#e6f8e8] hover:bg-[#ceeb7a] text-[#003622] text-xs font-extrabold text-center shrink-0 transition-colors"
+                      className="px-5 py-2.5 rounded-full bg-[var(--bg-surface-2)] hover:bg-[#134e35] hover:text-white text-[var(--text-ink)] text-xs font-extrabold text-center shrink-0 transition-colors"
                     >
                       Buka di Maps &rarr;
                     </a>
@@ -267,16 +267,16 @@ export default function DirektoriKampusPage() {
                       setViewMode("map");
                     }}
                     className={cn(
-                      "bg-white dark:bg-[#112218] rounded-2xl p-5 text-left shadow-stitch-card border transition-all space-y-1.5 hover:shadow-md",
+                      "bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-5 text-left shadow-stitch-card border transition-all space-y-1.5 hover:shadow-md",
                       selectedLoc?.id === loc.id ? "border-[#003622]" : "border-transparent"
                     )}
                   >
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#ceeb7a] text-[#161f00] text-[10px] font-extrabold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#134e35] text-white text-[10px] font-extrabold">
                       {loc.type}
                     </span>
-                    <h3 className="text-sm font-extrabold text-[#101f15] dark:text-white pt-1">{loc.name}</h3>
-                    <p className="text-xs text-[#404943] dark:text-[#99d3b2]">{loc.address}</p>
-                    <p className="text-[11px] font-semibold text-[#003622] dark:text-[#bef264]">{loc.hours}</p>
+                    <h3 className="text-sm font-extrabold text-[var(--text-ink)] pt-1">{loc.name}</h3>
+                    <p className="text-xs text-[var(--text-subtle)]">{loc.address}</p>
+                    <p className="text-[11px] font-semibold text-[#134e35] dark:text-[#34d399]">{loc.hours}</p>
                   </button>
                 ))}
               </div>

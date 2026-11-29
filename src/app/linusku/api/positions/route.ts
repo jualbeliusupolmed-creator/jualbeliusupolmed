@@ -8,6 +8,11 @@ import {
 } from '@/data/usuRoutes';
 import { getCampusRoadPolyline } from '@/lib/campusRoute';
 import { getCrowdPositions } from '@/lib/crowdReports';
+import {
+  CLUSTER_RADIUS_METERS,
+  distanceMeters,
+  getActiveCrowdClusters,
+} from '@/lib/linusCrowdCluster';
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/linuskuSupabase';
 import {
   getSupabaseAdminClient,
@@ -38,21 +43,21 @@ const SIMULATED_FLEET: Array<{
 }> = [
   {
     busId: 'LINUS-01',
-    name: 'Linus 01 — Rute Kampus',
+    name: 'Linus 01 - Rute Kampus',
     offset: 0.05,
     speedKmh: 20,
     occupancy: 'medium',
   },
   {
     busId: 'LINUS-02',
-    name: 'Linus 02 — Rute Kampus',
+    name: 'Linus 02 - Rute Kampus',
     offset: 0.42,
     speedKmh: 18,
     occupancy: 'low',
   },
   {
     busId: 'LINUS-03',
-    name: 'Linus 03 — Rute Kampus',
+    name: 'Linus 03 - Rute Kampus',
     offset: 0.74,
     speedKmh: 22,
     occupancy: 'full',
@@ -146,7 +151,7 @@ async function fetchFreshPositions(): Promise<CachedPayload> {
     )
     .map((row) => ({
       busId: row.bus_id,
-      name: `${row.bus_id} — Rute Kampus`,
+      name: `${row.bus_id} - Rute Kampus`,
       lat: row.lat,
       lng: row.lng,
       speedKmh: row.speed_kmh,
@@ -183,7 +188,7 @@ async function fetchFreshPositions(): Promise<CachedPayload> {
 
     latestCrowdByBus.set(row.bus_id, {
       busId: row.bus_id,
-      name: `${row.bus_id} — Rute Kampus`,
+      name: `${row.bus_id} - Rute Kampus`,
       lat: row.lat,
       lng: row.lng,
       speedKmh: 18,
@@ -195,14 +200,22 @@ async function fetchFreshPositions(): Promise<CachedPayload> {
   }
 
   const memoryCrowdPositions = isSupabaseConfigured ? [] : getCrowdPositions();
-  const crowdPositions = [...latestCrowdByBus.values(), ...memoryCrowdPositions]
+  const clusteredCrowdBuses = settings.features.crowdReportingEnabled
+    ? getActiveCrowdClusters(nowMs)
+    : [];
+  const crowdPositions = [...latestCrowdByBus.values(), ...memoryCrowdPositions, ...clusteredCrowdBuses]
     .sort(
       (a, b) =>
         new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
     );
   const mergedBuses = [...officialBuses];
   for (const crowd of crowdPositions) {
-    if (!mergedBuses.some((bus) => bus.busId === crowd.busId)) {
+    const nearExisting = mergedBuses.some(
+      (bus) =>
+        bus.busId === crowd.busId ||
+        distanceMeters(bus.lat, bus.lng, crowd.lat, crowd.lng) <= CLUSTER_RADIUS_METERS
+    );
+    if (!nearExisting) {
       mergedBuses.push(crowd);
     }
   }

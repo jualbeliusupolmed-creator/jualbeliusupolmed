@@ -13,8 +13,8 @@ function urlBase64ToUint8Array(base64String) {
   return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
 }
 
-export default function NotificationCenter({ onOpenChange }) {
-  const [isOpen, setIsOpen] = useState(false);
+export default function NotificationCenter({ onOpenChange, onClose, initialOpen = false }) {
+  const [isOpen, setIsOpen] = useState(Boolean(initialOpen));
   const [activeFilter, setActiveFilter] = useState("all");
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -116,18 +116,29 @@ export default function NotificationCenter({ onOpenChange }) {
     return () => clearInterval(interval);
   }, []);
 
-  // Close on outside click
+  // Close on outside click or Escape
   useEffect(() => {
     function handleClickOutside(e) {
       if (popoverRef.current && !popoverRef.current.contains(e.target)) {
         setIsOpen(false);
+        onClose?.();
+      }
+    }
+    function handleKeyDown(e) {
+      if (e.key === "Escape") {
+        setIsOpen(false);
+        onClose?.();
       }
     }
     if (isOpen) {
       document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener("keydown", handleKeyDown);
     }
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isOpen]);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, onClose]);
 
   const markAllAsRead = () => {
     hapticLight();
@@ -230,34 +241,44 @@ export default function NotificationCenter({ onOpenChange }) {
 
   return (
     <div className="relative" ref={popoverRef}>
-      {/* BELL BUTTON */}
-      <button
-        onClick={handleToggleOpen}
-        aria-label="Pusat Notifikasi"
-        className="relative p-2 text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-all active:scale-90"
-      >
-        <Icon.Bell className="w-5 h-5" />
-        {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[9px] font-black text-white shadow-sm ring-2 ring-white dark:ring-slate-900 animate-pulse">
-            {unreadCount > 9 ? "9+" : unreadCount}
-          </span>
-        )}
-      </button>
+      {/* BELL BUTTON (only when not controlled by Navbar) */}
+      {!onClose && (
+        <button
+          onClick={handleToggleOpen}
+          aria-label="Pusat Notifikasi"
+          className="relative p-2 text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-all active:scale-90"
+        >
+          <Icon.Bell className="w-5 h-5" />
+          {unreadCount > 0 && (
+            <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[9px] font-black text-white shadow-sm ring-2 ring-white dark:ring-slate-900">
+              {unreadCount > 9 ? "9+" : unreadCount}
+            </span>
+          )}
+        </button>
+      )}
 
       {/* NOTIFICATION POPOVER / MODAL */}
       {isOpen && (
         <>
           {/* Backdrop on mobile for easy dismissal */}
           <div
-            className="fixed inset-0 z-40 bg-black/25 backdrop-blur-[1px] sm:hidden"
-            onClick={() => setIsOpen(false)}
+            className="fixed inset-0 z-40 bg-black/25 sm:hidden"
+            onClick={() => {
+              setIsOpen(false);
+              onClose?.();
+            }}
             aria-hidden="true"
           />
 
-          <div className="fixed inset-x-3 top-[56px] mx-auto max-w-[390px] w-auto bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200 font-sans">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Pusat Notifikasi"
+            className="fixed inset-x-3 top-[64px] mx-auto max-w-[390px] w-auto bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200 font-sans"
+          >
           
           {/* HEADER */}
-          <div className="p-4 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/70 backdrop-blur-md">
+          <div className="p-4 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/70">
             <div className="flex items-center gap-2">
               <Icon.Bell className="h-4 w-4 text-primary" aria-hidden="true" />
               <h3 className="font-extrabold text-sm text-slate-900 dark:text-white tracking-tight">
@@ -270,14 +291,27 @@ export default function NotificationCenter({ onOpenChange }) {
               )}
             </div>
 
-            {unreadCount > 0 && (
+            <div className="flex items-center gap-1">
+              {unreadCount > 0 && (
+                <button
+                  onClick={markAllAsRead}
+                  className="text-[11px] font-bold text-primary dark:text-emerald-400 hover:underline px-2 py-1"
+                >
+                  Tandai dibaca
+                </button>
+              )}
               <button
-                onClick={markAllAsRead}
-                className="text-[11px] font-bold text-primary dark:text-emerald-400 hover:underline"
+                type="button"
+                aria-label="Tutup notifikasi"
+                onClick={() => {
+                  setIsOpen(false);
+                  onClose?.();
+                }}
+                className="w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800"
               >
-                Tandai dibaca
+                <Icon.X className="h-4 w-4" />
               </button>
-            )}
+            </div>
           </div>
 
           {/* PUSH NOTIF PROMO BANNER (IF NOT GRANTED) */}

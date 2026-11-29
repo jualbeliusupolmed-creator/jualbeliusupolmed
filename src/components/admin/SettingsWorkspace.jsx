@@ -118,7 +118,7 @@ export default function SettingsWorkspace() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 text-xs">
         <div className="space-y-0.5">
           <p className="font-extrabold text-emerald-950">
-            💡 Anda sedang berada dalam cakupan wilayah: <u className="decoration-emerald-500/80 font-black">{activeScopeInfo.label}</u>
+            Anda sedang berada dalam cakupan wilayah: <u className="decoration-emerald-500/80 font-black">{activeScopeInfo.label}</u>
           </p>
           <p className="text-emerald-800/80 text-[11px]">
             Formulir di bawah mengatur platform pusat secara nasional. Untuk mengatur perguruan tinggi, unit cabang, dan akun resmi wilayah {activeScopeInfo.label.replace("Provinsi ", "")}, buka menu Struktur Wilayah.

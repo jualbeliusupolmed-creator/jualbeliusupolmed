@@ -42,7 +42,7 @@ export default function ModerasiClient({
           <Icon.Check className="h-8 w-8" />
         </div>
         <h3 className="text-lg font-extrabold text-[#101f15] dark:text-[#ecfeee]">Semua Bersih &amp; Terkendali!</h3>
-        <p className="mt-1 text-xs text-[#707972] dark:text-[#9db8a2] max-w-sm mx-auto">
+        <p className="mt-1 text-xs text-[#59645c] dark:text-[#9db8a2] max-w-sm mx-auto">
           Tidak ada iklan, laporan, atau permintaan profil yang perlu dimoderasi saat ini.
         </p>
       </div>

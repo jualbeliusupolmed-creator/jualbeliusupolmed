@@ -69,7 +69,7 @@ export async function POST() {
       const belumMigrasi = /store_status|column .* does not exist|schema cache/i.test(galat.message || "");
       return NextResponse.json({
         error: belumMigrasi
-          ? "Fitur persetujuan toko belum aktif di database — jalankan migrasi BAGIAN 26 dulu."
+          ? "Fitur persetujuan toko belum aktif di database. Jalankan migrasi BAGIAN 26 dulu."
           : galat.message,
       }, { status: 500 });
     }
@@ -95,7 +95,7 @@ export async function POST() {
     (profil.store_area ? ` Wilayah: ${profil.store_area}\n` : "") +
     (profil.tagline ? ` ${profil.tagline}\n` : "") +
     `\nMohon diaktifkan ya, terima kasih \n\n` +
-    `— Aktifkan lewat panel admin:\n${tautanPersetujuan}`;
+    `Aktifkan lewat panel admin:\n${tautanPersetujuan}`;
 
   return NextResponse.json({
     ok: true,

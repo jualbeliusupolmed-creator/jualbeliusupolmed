@@ -45,7 +45,7 @@ function layananIklan(pricing) {
       price: nomor(pricing?.bump, 1000),
       unit: "per kali sundul",
       desc: "Naikkan kembali posisi barang jualan Anda ke baris paling atas agar dilihat lebih banyak calon pembeli.",
-      features: ["Naik ke urutan pertama", "Pembaruan instan & real-time", "Tanpa batas penggunaan harian"],
+      features: ["Naik ke urutan pertama", "Pembaruan instan", "Tanpa batas penggunaan harian"],
       popular: false,
     },
     {
@@ -97,10 +97,6 @@ export default async function DaftarHargaPage() {
     <div className="mx-auto max-w-5xl px-4 py-10 sm:py-14 space-y-12">
       {/* Header */}
       <div className="text-center space-y-3">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold">
-          <Icon.Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-          <span>Transparan &amp; Terjangkau</span>
-        </div>
         <h1 className="text-3xl font-extrabold sm:text-4xl text-slate-900 dark:text-white tracking-tight">
           Daftar Harga Layanan &amp; Kebijakan
         </h1>

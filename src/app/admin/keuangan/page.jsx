@@ -158,7 +158,7 @@ export default function KeuanganPage() {
                 <td className="text-right font-semibold">{rupiah(m.total)}</td>
                 {TYPES.filter((t) => totalByType[t] > 0).map((t) => (
                   <td key={t} className="text-right">
-                    {m.byType[t] ? rupiah(m.byType[t]) : "—"}
+                    {m.byType[t] ? rupiah(m.byType[t]) : "-"}
                   </td>
                 ))}
               </tr>

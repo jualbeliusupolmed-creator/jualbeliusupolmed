@@ -84,12 +84,12 @@ export default function ProductDetailInteractive({
       {/* ── LEFT COLUMN: Gallery + Diagnostic & Spec Tabs + Safety Guidelines ── */}
       <div className="lg:col-span-7 flex flex-col gap-6">
         {gallery && (
-          <div className="rounded-3xl overflow-hidden shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] border border-[#e2f0e6] dark:border-white/10 bg-white dark:bg-[#112218]">
+          <div className="rounded-3xl overflow-hidden shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] border border-[#e2f0e6] dark:border-white/10 bg-white dark:bg-[var(--bg-surface-1)]">
             {gallery}
           </div>
         )}
 
-        <section className="rounded-3xl border border-[#e2f0e6] bg-white p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] dark:border-white/10 dark:bg-[#112218]">
+        <section className="rounded-3xl border border-[#e2f0e6] bg-white p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] dark:border-white/10 dark:bg-[var(--bg-surface-1)]">
           <h3 className="text-base font-bold text-slate-900 dark:text-white">Tentang barang</h3>
           <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             {listing.description || "Penjual belum menambahkan deskripsi."}
@@ -97,15 +97,15 @@ export default function ProductDetailInteractive({
         </section>
 
         {/* TAB NAVIGATION */}
-        <div className="bg-white dark:bg-[#112218] rounded-3xl p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] border border-[#e2f0e6] dark:border-white/10 flex flex-col gap-4">
+        <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-3xl p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] border border-[#e2f0e6] dark:border-white/10 flex flex-col gap-4">
           <div className="flex items-center gap-2 border-b border-[#e2f0e6] dark:border-white/10 pb-3 overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={() => setActiveTab("specs")}
               className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors shrink-0 flex items-center gap-1.5 whitespace-nowrap ${
                 activeTab === "specs"
-                  ? "bg-[#003622] text-white shadow-xs"
-                  : "bg-[#f4faf5] dark:bg-white/5 text-[#404943] dark:text-slate-300 hover:bg-[#e6f8e8]"
+                  ? "bg-[#134e35] text-white shadow-xs"
+                  : "bg-[var(--bg-canvas)] dark:bg-white/5 text-[#404943] dark:text-slate-300 hover:bg-[var(--bg-surface-2)]"
               }`}
             >
               <Icon.Cpu className="w-4 h-4" aria-hidden="true" />
@@ -117,8 +117,8 @@ export default function ProductDetailInteractive({
               onClick={() => setActiveTab("usage")}
               className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors shrink-0 flex items-center gap-1.5 whitespace-nowrap ${
                 activeTab === "usage"
-                  ? "bg-[#003622] text-white shadow-xs"
-                  : "bg-[#f4faf5] dark:bg-white/5 text-[#404943] dark:text-slate-300 hover:bg-[#e6f8e8]"
+                  ? "bg-[#134e35] text-white shadow-xs"
+                  : "bg-[var(--bg-canvas)] dark:bg-white/5 text-[#404943] dark:text-slate-300 hover:bg-[var(--bg-surface-2)]"
               }`}
             >
               <Icon.FileText className="w-4 h-4" aria-hidden="true" />
@@ -130,8 +130,8 @@ export default function ProductDetailInteractive({
               onClick={() => setActiveTab("diagnostic")}
               className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors shrink-0 flex items-center gap-1.5 whitespace-nowrap ${
                 activeTab === "diagnostic"
-                  ? "bg-[#003622] text-white shadow-xs"
-                  : "bg-[#f4faf5] dark:bg-white/5 text-[#404943] dark:text-slate-300 hover:bg-[#e6f8e8]"
+                  ? "bg-[#134e35] text-white shadow-xs"
+                  : "bg-[var(--bg-canvas)] dark:bg-white/5 text-[#404943] dark:text-slate-300 hover:bg-[var(--bg-surface-2)]"
               }`}
             >
               <Icon.CheckCircle className="w-4 h-4" aria-hidden="true" />
@@ -262,8 +262,8 @@ export default function ProductDetailInteractive({
         </div>
 
         {/* PANDUAN AMAN TRANSAKSI MAHASISWA (COD) (12.html blueprint) */}
-        <div className="rounded-2xl p-6 bg-[#f4faf5] dark:bg-white/5 border border-[#e2f0e6] dark:border-white/10 flex flex-col sm:flex-row gap-5 items-center">
-          <div className="w-14 h-14 rounded-2xl bg-[#003622] text-white flex items-center justify-center shrink-0 shadow-sm">
+        <div className="rounded-2xl p-6 bg-[var(--bg-canvas)] dark:bg-white/5 border border-[#e2f0e6] dark:border-white/10 flex flex-col sm:flex-row gap-5 items-center">
+          <div className="w-14 h-14 rounded-2xl bg-[#134e35] text-white flex items-center justify-center shrink-0 shadow-sm">
             <Icon.ShieldCheck className="w-7 h-7 text-emerald-100" aria-hidden="true" />
           </div>
           <div className="flex flex-col gap-1.5 text-center sm:text-left">
@@ -295,15 +295,15 @@ export default function ProductDetailInteractive({
 
       {/* ── RIGHT COLUMN (STICKY): Price, Interactive COD Picker, Seller & CTA ── */}
       <div className="lg:col-span-5 flex flex-col gap-5 lg:sticky lg:top-24">
-        <div className="bg-white dark:bg-[#112218] rounded-3xl p-6 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] border border-[#e2f0e6] dark:border-white/10 flex flex-col gap-5 lg:gap-4">
+        <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-3xl p-6 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] border border-[#e2f0e6] dark:border-white/10 flex flex-col gap-5 lg:gap-4">
           {/* Header & Badges */}
           <div>
             <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="px-3 py-1 rounded-full bg-[#e6f8e8] dark:bg-[#134e35]/40 text-[#134e35] dark:text-[#bef264] text-xs font-bold">
+              <span className="px-3 py-1 rounded-full bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 text-[#134e35] dark:text-[#bef264] text-xs font-bold">
                 {listing.category}
               </span>
               {viewCount !== null && (
-                <div className="flex items-center gap-1.5 text-xs text-[#707972]">
+                <div className="flex items-center gap-1.5 text-xs text-[#59645c]">
                   <Icon.Eye className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{viewCount.toLocaleString("id-ID")} kali dilihat</span>
                 </div>
@@ -315,7 +315,7 @@ export default function ProductDetailInteractive({
             </h1>
 
             {listing.listing_code && (
-              <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#404943] bg-[#f4faf5] dark:bg-white/5 px-2.5 py-1 rounded-lg">
+              <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#404943] bg-[var(--bg-canvas)] dark:bg-white/5 px-2.5 py-1 rounded-lg">
                 <Icon.Hash className="w-3.5 h-3.5 text-[#134e35] dark:text-[#bef264]" aria-hidden="true" />
                 <span>Kode: #{listing.listing_code}</span>
               </div>
@@ -325,15 +325,15 @@ export default function ProductDetailInteractive({
               <span className="text-2xl sm:text-3xl font-extrabold text-[#003622] dark:text-[#bef264]">
                 {rupiah(listing.price)}
               </span>
-              <span className="text-xs font-bold text-[#134e35] bg-[#ceeb7a] px-2.5 py-1 rounded-full">
+              <span className="text-xs font-bold text-[#134e35] bg-[#134e35] text-white dark:bg-[#10b981] px-2.5 py-1 rounded-full">
                 Nego saat COD
               </span>
             </div>
           </div>
 
           {/* Bebas Ongkir & Temu di Kampus Banner */}
-          <div className="rounded-xl p-3.5 bg-[#e6f8e8] dark:bg-[#134e35]/30 border border-[#c8ecd0] dark:border-[#134e35]/50 flex items-center gap-3 lg:hidden">
-            <div className="w-9 h-9 rounded-xl bg-[#003622] text-white flex items-center justify-center shrink-0 shadow-xs">
+          <div className="rounded-xl p-3.5 bg-[var(--bg-surface-2)] dark:bg-[#134e35]/30 border border-[#c8ecd0] dark:border-[#134e35]/50 flex items-center gap-3 lg:hidden">
+            <div className="w-9 h-9 rounded-xl bg-[#134e35] text-white flex items-center justify-center shrink-0 shadow-xs">
               <Icon.ShoppingBag className="w-4 h-4 text-emerald-100" aria-hidden="true" />
             </div>
             <div className="flex flex-col">
@@ -369,8 +369,8 @@ export default function ProductDetailInteractive({
                     }}
                     className={`text-left p-3 rounded-xl border transition-colors active:translate-y-px flex items-start gap-2.5 lg:p-2 focus-visible:outline-2 focus-visible:outline-[#003622] disabled:opacity-50 ${
                       isSelected
-                        ? "bg-[#e6f8e8] dark:bg-[#134e35]/40 border-[#134e35] shadow-xs"
-                        : "bg-[#f4faf5] dark:bg-white/5 border-[#e2f0e6] dark:border-white/5 hover:border-[#134e35]"
+                        ? "bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 border-[#134e35] shadow-xs"
+                        : "bg-[var(--bg-canvas)] dark:bg-white/5 border-[#e2f0e6] dark:border-white/5 hover:border-[#134e35]"
                     }`}
                   >
                     <Icon.MapPin
@@ -387,7 +387,7 @@ export default function ProductDetailInteractive({
                         <span
                           className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full ${
                             isSelected
-                              ? "bg-[#003622] text-white"
+                              ? "bg-[#134e35] text-white"
                               : "bg-[#e2f0e6] text-[#404943] dark:bg-white/10 dark:text-[#9db8a2]"
                           }`}
                         >
@@ -405,7 +405,7 @@ export default function ProductDetailInteractive({
           </div>
 
           {/* VERIFIED SELLER PROFILE CARD */}
-          <div className="p-4 rounded-xl bg-[#f4faf5] dark:bg-white/5 border border-[#e2f0e6] dark:border-white/10 flex flex-col gap-3 lg:gap-2 lg:p-3">
+          <div className="p-4 rounded-xl bg-[var(--bg-canvas)] dark:bg-white/5 border border-[#e2f0e6] dark:border-white/10 flex flex-col gap-3 lg:gap-2 lg:p-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="relative">
@@ -477,7 +477,7 @@ export default function ProductDetailInteractive({
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-3 px-5 rounded-full bg-[#003622] hover:bg-[#134e35] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-xs transition-colors"
+                className="w-full py-3 px-5 rounded-full bg-[#134e35] hover:bg-[#134e35] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-xs transition-colors"
               >
                 <Icon.MessageCircle className="w-4 h-4" aria-hidden="true" />
                 <span>Janjian COD via WhatsApp</span>
@@ -485,7 +485,7 @@ export default function ProductDetailInteractive({
 
               <OfferButton
                 listing={listing}
-                className="w-full py-2.5 px-4 rounded-full border border-[#e2f0e6] dark:border-white/15 hover:bg-[#e6f8e8] dark:hover:bg-white/5 text-[#003622] dark:text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors"
+                className="w-full py-2.5 px-4 rounded-full border border-[#e2f0e6] dark:border-white/15 hover:bg-[var(--bg-surface-2)] dark:hover:bg-white/5 text-[#003622] dark:text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors"
               >
                 <span>Tawar Harga Mahasiswa</span>
               </OfferButton>
@@ -519,7 +519,7 @@ export default function ProductDetailInteractive({
       {available && (
         <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-white/95 dark:bg-[#0f1e15]/95 backdrop-blur-2xl border-t border-[#e2f0e6] dark:border-white/10 px-4 py-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg flex items-center justify-between gap-3 motion-safe:animate-fade-in motion-reduce:animate-none">
           <div className="min-w-0 flex-1">
-            <span className="text-[10px] text-[#707972] dark:text-[#9db8a2] font-semibold flex items-center leading-tight truncate">
+            <span className="text-[10px] text-[#59645c] dark:text-[#9db8a2] font-semibold flex items-center leading-tight truncate">
               <Icon.MapPin className="inline w-3 h-3 text-[#003622] dark:text-[#ceeb7a] mr-1 shrink-0" aria-hidden="true" />
               <span className="truncate">{selectedCodPoint.title.split("(")[0]}</span>
             </span>
@@ -531,7 +531,7 @@ export default function ProductDetailInteractive({
           <div className="shrink-0 flex items-center gap-2">
             <OfferButton
               listing={listing}
-              className="!w-auto !px-3 !py-2 !text-xs !rounded-xl border border-[#e2f0e6] dark:border-white/15 text-[#003622] dark:text-white font-bold bg-[#f4faf5] dark:bg-white/5 active:translate-y-px transition-colors focus-visible:outline-2 focus-visible:outline-[#003622]"
+              className="!w-auto !px-3 !py-2 !text-xs !rounded-xl border border-[#e2f0e6] dark:border-white/15 text-[#003622] dark:text-white font-bold bg-[var(--bg-canvas)] dark:bg-white/5 active:translate-y-px transition-colors focus-visible:outline-2 focus-visible:outline-[#003622]"
             >
               Nego
             </OfferButton>
@@ -540,7 +540,7 @@ export default function ProductDetailInteractive({
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="!w-auto px-4 py-2 text-xs rounded-xl shadow-xs bg-[#003622] hover:bg-[#134e35] text-white font-bold flex items-center gap-1.5 active:translate-y-px transition-colors focus-visible:outline-2 focus-visible:outline-[#003622]"
+              className="!w-auto px-4 py-2 text-xs rounded-xl shadow-xs bg-[#134e35] hover:bg-[#134e35] text-white font-bold flex items-center gap-1.5 active:translate-y-px transition-colors focus-visible:outline-2 focus-visible:outline-[#003622]"
             >
               <Icon.MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Janjian COD</span>

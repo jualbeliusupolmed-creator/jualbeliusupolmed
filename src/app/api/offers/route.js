@@ -106,7 +106,7 @@ export async function POST(req) {
     // Push browser ke seller
     pushToWa(supa, listing.seller_wa, {
       title: "Tawaran Harga Baru!",
-      body: `${buyer_name} menawar "${listing.title}" — Rp ${Number(offer_price).toLocaleString("id-ID")}`,
+      body: `${buyer_name} menawar "${listing.title}" - Rp ${Number(offer_price).toLocaleString("id-ID")}`,
       url: "/dashboard",
       tag: `offer-${offer.id}`,
     }).catch(() => {});

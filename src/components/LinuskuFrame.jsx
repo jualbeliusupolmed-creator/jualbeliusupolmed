@@ -17,7 +17,7 @@ import {
 const LinusMap = dynamic(() => import("@/components/LinusMap"), {
   ssr: false,
   loading: () => (
-    <div className="h-[340px] lg:h-[460px] w-full rounded-2xl bg-[#eef6f0] dark:bg-[#183022] animate-pulse flex items-center justify-center text-xs font-bold text-[#134e35] dark:text-[#ceeb7a]">
+    <div className="h-[340px] lg:h-[460px] w-full rounded-2xl bg-[var(--bg-surface-2)] dark:bg-[var(--bg-surface-2)] animate-pulse flex items-center justify-center text-xs font-bold text-[#134e35] dark:text-[#ceeb7a]">
       Memuat Peta CARTO LINUSKU...
     </div>
   ),
@@ -33,7 +33,7 @@ const ROUTES_LIST = [
 ];
 
 const MODE_LABEL = {
-  live: { text: "GPS Driver Aktif", badge: "bg-[#ceeb7a] text-[#003622]" },
+  live: { text: "GPS Driver Aktif", badge: "bg-[#134e35] text-white dark:bg-[#10b981] text-[#003622]" },
   community: { text: "Laporan Komunitas", badge: "bg-sky-100 text-sky-800" },
   simulation: { text: "Mode Simulasi Rute", badge: "bg-amber-100 text-amber-800" },
   offline: { text: "Armada Offline", badge: "bg-slate-200 text-slate-700" },
@@ -177,7 +177,7 @@ export default function LinuskuFrame() {
   const modeBadge = MODE_LABEL[feedMode] || MODE_LABEL.simulation;
 
   return (
-    <div className="min-h-screen bg-[#f4faf5] lg:bg-[#ecfeee] dark:bg-[#0a1710] text-[#101f15] dark:text-[#ecfeee]">
+    <div className="min-h-screen bg-[var(--bg-canvas)] lg:bg-[var(--bg-canvas)] dark:bg-[var(--bg-canvas)] text-[#101f15] dark:text-[var(--text-ink)]">
       {/* ==================== MOBILE VIEW (< lg) — STITCH + LIVE CARTO MAP ==================== */}
       <div className="lg:hidden max-w-md mx-auto px-4 pt-3 pb-28 flex flex-col gap-4">
         {/* Top Action Strip */}
@@ -198,7 +198,7 @@ export default function LinuskuFrame() {
                     "flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] whitespace-nowrap active:scale-95 transition-all shadow-xs",
                     active
                       ? "font-bold bg-[#134e35] text-white"
-                      : "font-medium bg-white dark:bg-[#112218] text-slate-600 dark:text-[#99d3b2] border border-emerald-950/10"
+                      : "font-medium bg-white dark:bg-[var(--bg-surface-1)] text-slate-600 dark:text-[var(--text-subtle)] border border-emerald-950/10"
                   )}
                 >
                   <span className={cn("material-symbols-outlined text-[15px]", active ? "text-[#bef264]" : "text-emerald-800 dark:text-[#ceeb7a]")}>
@@ -214,7 +214,7 @@ export default function LinuskuFrame() {
             type="button"
             onClick={handleShare}
             aria-label="Bagikan Rute"
-            className="w-8 h-8 rounded-full bg-white dark:bg-[#112218] border border-emerald-900/10 text-[#134e35] dark:text-[#ceeb7a] flex items-center justify-center shadow-xs shrink-0"
+            className="w-8 h-8 rounded-full bg-white dark:bg-[var(--bg-surface-1)] border border-emerald-900/10 text-[#134e35] dark:text-[#ceeb7a] flex items-center justify-center shadow-xs shrink-0"
           >
             <span className="material-symbols-outlined text-[16px]">share</span>
           </button>
@@ -223,7 +223,7 @@ export default function LinuskuFrame() {
         {/* Map Widget */}
         {activeTab === "peta" && (
           <>
-            <section className="relative w-full rounded-2xl bg-white dark:bg-[#112218] border border-emerald-900/15 overflow-hidden shadow-sm flex flex-col">
+            <section className="relative w-full rounded-2xl bg-white dark:bg-[var(--bg-surface-1)] border border-emerald-900/15 overflow-hidden shadow-sm flex flex-col">
               <LinusMap
                 buses={buses}
                 stops={stops}
@@ -237,16 +237,16 @@ export default function LinuskuFrame() {
                 heightClass="h-[340px]"
               />
 
-              <div className="bg-white dark:bg-[#112218] px-3.5 py-2.5 border-t border-emerald-900/10 flex items-center justify-between gap-2.5">
+              <div className="bg-white dark:bg-[var(--bg-surface-1)] px-3.5 py-2.5 border-t border-emerald-900/10 flex items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-6 h-6 rounded-full bg-[#bef264] text-[#134e35] flex items-center justify-center shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-[#134e35] text-white dark:bg-[#10b981] text-[#134e35] flex items-center justify-center shrink-0">
                     <span className="material-symbols-outlined text-[15px]">campaign</span>
                   </div>
                   <div className="truncate">
                     <p className="text-[11px] font-bold text-[#134e35] dark:text-white truncate leading-tight">
                       {operatingStatus.label}
                     </p>
-                    <p className="text-[10px] text-slate-500 dark:text-[#99d3b2] truncate leading-tight">
+                    <p className="text-[10px] text-slate-500 dark:text-[var(--text-subtle)] truncate leading-tight">
                       {operatingStatus.detail}
                     </p>
                   </div>
@@ -259,25 +259,25 @@ export default function LinuskuFrame() {
 
             {/* 3 Stat Cards */}
             <section className="grid grid-cols-3 gap-2.5">
-              <div className="bg-white dark:bg-[#112218] rounded-2xl p-3 text-center border border-[#134e35]/10 shadow-xs">
-                <div className="w-8 h-8 rounded-full bg-[#e6f8e8] text-[#134e35] flex items-center justify-center mx-auto mb-1.5">
+              <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl p-3 text-center border border-[#134e35]/10 shadow-xs">
+                <div className="w-8 h-8 rounded-full bg-[var(--bg-surface-2)] text-[#134e35] flex items-center justify-center mx-auto mb-1.5">
                   <span className="material-symbols-outlined text-[18px]">directions_bus</span>
                 </div>
-                <p className="text-[10px] text-[#404943] dark:text-[#99d3b2]">Bus Aktif</p>
+                <p className="text-[10px] text-[#404943] dark:text-[var(--text-subtle)]">Bus Aktif</p>
                 <p className="text-sm font-extrabold text-[#134e35] dark:text-white">{buses.length} unit</p>
               </div>
-              <div className="bg-white dark:bg-[#112218] rounded-2xl p-3 text-center border border-[#134e35]/10 shadow-xs">
-                <div className="w-8 h-8 rounded-full bg-[#e6f8e8] text-[#134e35] flex items-center justify-center mx-auto mb-1.5">
+              <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl p-3 text-center border border-[#134e35]/10 shadow-xs">
+                <div className="w-8 h-8 rounded-full bg-[var(--bg-surface-2)] text-[#134e35] flex items-center justify-center mx-auto mb-1.5">
                   <span className="material-symbols-outlined text-[18px]">departure_board</span>
                 </div>
-                <p className="text-[10px] text-[#404943] dark:text-[#99d3b2]">Total Halte</p>
+                <p className="text-[10px] text-[#404943] dark:text-[var(--text-subtle)]">Total Halte</p>
                 <p className="text-sm font-extrabold text-[#134e35] dark:text-white">{stops.length} titik</p>
               </div>
-              <div className="bg-white dark:bg-[#112218] rounded-2xl p-3 text-center border border-[#134e35]/10 shadow-xs">
-                <div className="w-8 h-8 rounded-full bg-[#e6f8e8] text-[#134e35] flex items-center justify-center mx-auto mb-1.5">
+              <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl p-3 text-center border border-[#134e35]/10 shadow-xs">
+                <div className="w-8 h-8 rounded-full bg-[var(--bg-surface-2)] text-[#134e35] flex items-center justify-center mx-auto mb-1.5">
                   <span className="material-symbols-outlined text-[18px]">schedule</span>
                 </div>
-                <p className="text-[10px] text-[#404943] dark:text-[#99d3b2]">Operasional</p>
+                <p className="text-[10px] text-[#404943] dark:text-[var(--text-subtle)]">Operasional</p>
                 <p className="text-sm font-extrabold text-[#134e35] dark:text-white">
                   {settings.service.openingTime}–{settings.service.closingTime}
                 </p>
@@ -299,25 +299,25 @@ export default function LinuskuFrame() {
                     type="button"
                     onClick={() => setSelectedStopId(h.id)}
                     className={cn(
-                      "w-full text-left bg-white dark:bg-[#112218] rounded-2xl p-3.5 border shadow-xs flex items-center justify-between gap-3 transition-colors",
+                      "w-full text-left bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl p-3.5 border shadow-xs flex items-center justify-between gap-3 transition-colors",
                       selectedStopId === h.id ? "border-[#134e35] ring-1 ring-[#134e35]/30" : "border-[#134e35]/10"
                     )}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-[#e6f8e8] text-[#134e35] flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-[var(--bg-surface-2)] text-[#134e35] flex items-center justify-center shrink-0">
                         <span className="material-symbols-outlined text-[20px]">departure_board</span>
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
                           <h3 className="text-xs font-bold text-[#101f15] dark:text-white truncate">{h.name}</h3>
-                          <span className="px-1.5 py-0.5 rounded bg-[#e6f8e8] text-[#134e35] text-[10px] font-bold shrink-0">{h.distText}</span>
+                          <span className="px-1.5 py-0.5 rounded bg-[var(--bg-surface-2)] text-[#134e35] text-[10px] font-bold shrink-0">{h.distText}</span>
                         </div>
-                        <p className="text-[11px] text-[#404943] dark:text-[#99d3b2] truncate mt-0.5">{h.area}</p>
+                        <p className="text-[11px] text-[#404943] dark:text-[var(--text-subtle)] truncate mt-0.5">{h.area}</p>
                       </div>
                     </div>
                     <div className="text-right shrink-0">
                       <p className="text-xs font-extrabold text-[#134e35] dark:text-[#bef264]">{h.etaText}</p>
-                      <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-[#e6f8e8] text-[#134e35] text-[10px] font-semibold">
+                      <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-[var(--bg-surface-2)] text-[#134e35] text-[10px] font-semibold">
                         {h.busText}
                       </span>
                     </div>
@@ -332,13 +332,13 @@ export default function LinuskuFrame() {
           <section className="space-y-3">
             <h2 className="text-base font-extrabold text-[#134e35] dark:text-white">Daftar Rute LINUSKU</h2>
             {ROUTES_LIST.map((r) => (
-              <div key={r.code} className="bg-white dark:bg-[#112218] rounded-2xl p-4 border border-[#134e35]/10 shadow-xs space-y-2">
+              <div key={r.code} className="bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl p-4 border border-[#134e35]/10 shadow-xs space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#bef264] text-[#134e35] text-xs font-bold">{r.code}</span>
-                  <span className="text-xs font-semibold text-[#506600] dark:text-[#ceeb7a]">{r.interval}</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#134e35] text-white dark:bg-[#10b981] text-[#134e35] text-xs font-bold">{r.code}</span>
+                  <span className="text-xs font-semibold text-[#134e35] dark:text-[#34d399] dark:text-[#ceeb7a]">{r.interval}</span>
                 </div>
                 <h3 className="text-sm font-bold text-[#101f15] dark:text-white">{r.title}</h3>
-                <p className="text-xs text-[#404943] dark:text-[#99d3b2]">{r.stops}</p>
+                <p className="text-xs text-[#404943] dark:text-[var(--text-subtle)]">{r.stops}</p>
               </div>
             ))}
           </section>
@@ -348,10 +348,10 @@ export default function LinuskuFrame() {
           <section className="space-y-2.5">
             <h2 className="text-base font-extrabold text-[#134e35] dark:text-white">Semua Halte Kampus ({enrichedStops.length})</h2>
             {enrichedStops.map((h) => (
-              <div key={h.id} className="bg-white dark:bg-[#112218] rounded-2xl p-3.5 border border-[#134e35]/10 shadow-xs flex items-center justify-between gap-3">
+              <div key={h.id} className="bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl p-3.5 border border-[#134e35]/10 shadow-xs flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="text-xs font-bold text-[#101f15] dark:text-white">{h.name}</h3>
-                  <p className="text-[11px] text-[#404943] dark:text-[#99d3b2] mt-0.5">{h.area}</p>
+                  <p className="text-[11px] text-[#404943] dark:text-[var(--text-subtle)] mt-0.5">{h.area}</p>
                 </div>
                 <span className="text-xs font-bold text-[#134e35] dark:text-[#ceeb7a] shrink-0">{h.etaText}</span>
               </div>
@@ -365,14 +365,14 @@ export default function LinuskuFrame() {
         <div className="grid grid-cols-12 gap-5 items-start">
           {/* Left Sidebar */}
           <aside className="col-span-3 flex flex-col gap-5 sticky top-24">
-            <div className="bg-white dark:bg-[#112218] rounded-3xl p-5 shadow-stitch-card space-y-4">
+            <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-3xl p-5 shadow-stitch-card space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#e6f8e8] text-[#003622] flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-[var(--bg-surface-2)] text-[#003622] flex items-center justify-center">
                   <span className="material-symbols-outlined text-[22px]">directions_bus</span>
                 </div>
                 <div>
                   <h1 className="text-lg font-extrabold text-[#003622] dark:text-white leading-tight">LINUSKU</h1>
-                  <p className="text-[11px] text-[#404943] dark:text-[#99d3b2]">Peta CARTO &amp; tracking bus USU real-time.</p>
+                  <p className="text-[11px] text-[#404943] dark:text-[var(--text-subtle)]">Peta CARTO &amp; tracking bus USU real-time.</p>
                 </div>
               </div>
 
@@ -392,8 +392,8 @@ export default function LinuskuFrame() {
                       className={cn(
                         "flex items-center gap-3 px-4 py-3 rounded-xl text-left text-xs font-bold transition-colors",
                         active
-                          ? "bg-[#e6f8e8] text-[#003622]"
-                          : "text-[#404943] dark:text-[#99d3b2] hover:bg-[#e6f8e8]/60"
+                          ? "bg-[var(--bg-surface-2)] text-[#003622]"
+                          : "text-[#404943] dark:text-[var(--text-subtle)] hover:bg-[var(--bg-surface-2)]/60"
                       )}
                     >
                       <span className="material-symbols-outlined text-[19px]">{item.icon}</span>
@@ -404,21 +404,21 @@ export default function LinuskuFrame() {
               </nav>
             </div>
 
-            <div className="bg-white dark:bg-[#112218] rounded-3xl p-5 shadow-stitch-card space-y-3">
+            <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-3xl p-5 shadow-stitch-card space-y-3">
               <h2 className="text-sm font-bold text-[#101f15] dark:text-white">Status &amp; Jam Operasional</h2>
               <div className="space-y-2.5 text-xs">
                 <div className="flex items-start gap-2.5">
                   <span className="material-symbols-outlined text-[18px] text-[#003622] dark:text-[#ceeb7a]">schedule</span>
                   <div>
                     <p className="font-bold text-[#101f15] dark:text-white">{operatingStatus.label}</p>
-                    <p className="text-[#404943] dark:text-[#99d3b2]">{operatingStatus.detail}</p>
+                    <p className="text-[#404943] dark:text-[var(--text-subtle)]">{operatingStatus.detail}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-2.5">
                   <span className="material-symbols-outlined text-[18px] text-[#003622] dark:text-[#ceeb7a]">sensors</span>
                   <div>
                     <p className="font-bold text-[#101f15] dark:text-white">Sumber Posisi</p>
-                    <p className="text-[#404943] dark:text-[#99d3b2]">{modeBadge.text}</p>
+                    <p className="text-[#404943] dark:text-[var(--text-subtle)]">{modeBadge.text}</p>
                   </div>
                 </div>
               </div>
@@ -426,7 +426,7 @@ export default function LinuskuFrame() {
           </aside>
 
           {/* Center Map / Content */}
-          <section className="col-span-6 bg-white dark:bg-[#112218] rounded-3xl p-4 shadow-stitch-card">
+          <section className="col-span-6 bg-white dark:bg-[var(--bg-surface-1)] rounded-3xl p-4 shadow-stitch-card">
             {activeTab === "peta" && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between px-1">
@@ -455,13 +455,13 @@ export default function LinuskuFrame() {
               <div className="space-y-3 p-2">
                 <h2 className="text-lg font-extrabold text-[#003622] dark:text-white">Rute Operasional LINUSKU</h2>
                 {ROUTES_LIST.map((r) => (
-                  <div key={r.code} className="p-4 rounded-2xl bg-[#e6f8e8] dark:bg-[#183022] space-y-1.5">
+                  <div key={r.code} className="p-4 rounded-2xl bg-[var(--bg-surface-2)] dark:bg-[var(--bg-surface-2)] space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="px-3 py-1 rounded-full bg-[#003622] text-[#ceeb7a] text-xs font-bold">{r.code}</span>
-                      <span className="text-xs font-semibold text-[#506600] dark:text-[#ceeb7a]">{r.interval}</span>
+                      <span className="px-3 py-1 rounded-full bg-[#134e35] text-[#ceeb7a] text-xs font-bold">{r.code}</span>
+                      <span className="text-xs font-semibold text-[#134e35] dark:text-[#34d399] dark:text-[#ceeb7a]">{r.interval}</span>
                     </div>
                     <h3 className="text-sm font-bold text-[#101f15] dark:text-white">{r.title}</h3>
-                    <p className="text-xs text-[#404943] dark:text-[#99d3b2]">{r.stops}</p>
+                    <p className="text-xs text-[#404943] dark:text-[var(--text-subtle)]">{r.stops}</p>
                   </div>
                 ))}
               </div>
@@ -471,10 +471,10 @@ export default function LinuskuFrame() {
               <div className="space-y-2.5 p-2">
                 <h2 className="text-lg font-extrabold text-[#003622] dark:text-white">Daftar Halte Resmi ({enrichedStops.length})</h2>
                 {enrichedStops.map((h) => (
-                  <div key={h.id} className="p-3.5 rounded-2xl bg-[#e6f8e8] dark:bg-[#183022] flex items-center justify-between gap-3">
+                  <div key={h.id} className="p-3.5 rounded-2xl bg-[var(--bg-surface-2)] dark:bg-[var(--bg-surface-2)] flex items-center justify-between gap-3">
                     <div>
                       <h3 className="text-sm font-bold text-[#101f15] dark:text-white">{h.name}</h3>
-                      <p className="text-xs text-[#404943] dark:text-[#99d3b2]">{h.area}</p>
+                      <p className="text-xs text-[#404943] dark:text-[var(--text-subtle)]">{h.area}</p>
                     </div>
                     <span className="px-3 py-1 rounded-full bg-white text-[#003622] text-xs font-bold shrink-0">{h.etaText}</span>
                   </div>
@@ -485,7 +485,7 @@ export default function LinuskuFrame() {
             {activeTab === "info" && (
               <div className="space-y-3 p-2">
                 <h2 className="text-lg font-extrabold text-[#003622] dark:text-white">Informasi Layanan LINUSKU</h2>
-                <p className="text-sm text-[#404943] dark:text-[#99d3b2] leading-relaxed">
+                <p className="text-sm text-[#404943] dark:text-[var(--text-subtle)] leading-relaxed">
                   LINUSKU adalah layanan bus listrik dan shuttle internal kampus Universitas Sumatera Utara untuk memudahkan mobilitas mahasiswa antar fakultas, perpustakaan, dan gerbang utama secara gratis.
                 </p>
               </div>
@@ -494,24 +494,24 @@ export default function LinuskuFrame() {
 
           {/* Right Sidebar */}
           <aside className="col-span-3 flex flex-col gap-5 sticky top-24">
-            <div className="bg-white dark:bg-[#112218] rounded-3xl p-5 shadow-stitch-card space-y-3">
+            <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-3xl p-5 shadow-stitch-card space-y-3">
               <h2 className="text-base font-bold text-[#101f15] dark:text-white">Bus Aktif ({enrichedBuses.length})</h2>
               <div className="space-y-2.5">
                 {enrichedBuses.length === 0 ? (
-                  <p className="text-xs text-[#707972] dark:text-[#99d3b2]">Belum ada armada aktif saat ini.</p>
+                  <p className="text-xs text-[#59645c] dark:text-[var(--text-subtle)]">Belum ada armada aktif saat ini.</p>
                 ) : (
                   enrichedBuses.map((b) => (
-                    <div key={b.busId} className="p-3 rounded-2xl bg-[#e6f8e8] dark:bg-[#183022] flex items-center justify-between gap-2">
+                    <div key={b.busId} className="p-3 rounded-2xl bg-[var(--bg-surface-2)] dark:bg-[var(--bg-surface-2)] flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-[#003622] text-[#ceeb7a] flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-lg bg-[#134e35] text-[#ceeb7a] flex items-center justify-center shrink-0">
                           <span className="material-symbols-outlined text-[17px]">directions_bus</span>
                         </div>
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-[#101f15] dark:text-white truncate">{b.busId}</p>
-                          <p className="text-[10px] text-[#404943] dark:text-[#99d3b2] truncate">→ {b.upcomingName}</p>
+                          <p className="text-[10px] text-[#404943] dark:text-[var(--text-subtle)] truncate">→ {b.upcomingName}</p>
                         </div>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 bg-[#ceeb7a] text-[#161f00]">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 bg-[#134e35] text-white dark:bg-[#10b981] text-white">
                         {b.etaText}
                       </span>
                     </div>
@@ -520,7 +520,7 @@ export default function LinuskuFrame() {
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#112218] rounded-3xl p-5 shadow-stitch-card space-y-3">
+            <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-3xl p-5 shadow-stitch-card space-y-3">
               <h2 className="text-base font-bold text-[#101f15] dark:text-white">Halte Terdekat</h2>
               <div className="space-y-2">
                 {enrichedStops.slice(0, 3).map((s) => (
@@ -528,7 +528,7 @@ export default function LinuskuFrame() {
                     key={s.id}
                     type="button"
                     onClick={() => setSelectedStopId(s.id)}
-                    className="w-full text-left p-3 rounded-2xl bg-[#e6f8e8] dark:bg-[#183022] flex items-center justify-between gap-2 hover:bg-[#ceeb7a]/30 transition-colors"
+                    className="w-full text-left p-3 rounded-2xl bg-[var(--bg-surface-2)] dark:bg-[var(--bg-surface-2)] flex items-center justify-between gap-2 hover:bg-[#134e35] hover:text-white/30 transition-colors"
                   >
                     <span className="text-xs font-bold text-[#101f15] dark:text-white truncate">{s.name}</span>
                     <span className="text-[11px] font-extrabold text-[#003622] dark:text-[#ceeb7a] shrink-0">{s.etaText}</span>

@@ -30,7 +30,7 @@ export default function ReferralClient() {
   return (
     <div>
       {toast && <div className={`g-toast${toast.type === "err" ? " is-bad" : ""}`}>{toast.msg}</div>}
-      <p className="mb-4 text-sm text-gray-500">Kelola program referral — lihat siapa yang mengundang siapa, tandai reward, dan berikan free bump secara manual.</p>
+      <p className="mb-4 text-sm text-gray-500">Kelola program referral: lihat siapa yang mengundang siapa, tandai reward, dan berikan free bump secara manual.</p>
       <ReferralPanel action={action} />
     </div>
   );

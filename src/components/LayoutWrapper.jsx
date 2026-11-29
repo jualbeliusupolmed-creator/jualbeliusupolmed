@@ -97,7 +97,7 @@ export default function LayoutWrapper({ children }) {
         children
       ) : (
         <div className={cn(
-          "w-full relative overflow-x-clip bg-[#ecfeee] dark:bg-[#0a1710] text-[#101f15] dark:text-[#ecfeee] flex flex-col justify-between font-sans",
+          "w-full relative overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-ink)] flex flex-col justify-between font-sans transition-colors",
           isChat ? "h-screen h-dvh overflow-hidden" : "min-h-screen"
         )}>
           {/* Emergency Alert Banner */}
@@ -113,7 +113,7 @@ export default function LayoutWrapper({ children }) {
                   : "bg-amber-600 text-white shadow-sm"
               )}
             >
-              <span className="shrink-0">⚠️</span>
+              <span className="shrink-0 font-extrabold uppercase text-[10px] tracking-wider bg-black/20 px-1.5 py-0.5 rounded">Info</span>
               <span className="truncate max-w-2xl">{config.emergencyBanner.text}</span>
               {config.emergencyBanner.link ? (
                 <a

@@ -89,8 +89,8 @@ export default function MenfessClient({
       });
       setPage(nextPage);
       setHasMore(nextPage < (data.totalPages || 1));
-    } catch {
-      // Pertahankan state sebelumnya bila gagal sementara
+    } catch (err) {
+      setFeedback({ kind: "error", text: err?.message || "Gagal memuat menfess. Coba muat ulang." });
     } finally {
       setLoadingFeed(false);
     }
@@ -147,21 +147,21 @@ export default function MenfessClient({
   }
 
   return (
-    <div className="min-h-screen bg-[#f4faf5] text-slate-800 pb-28">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-slate-800 pb-28">
       <div className="max-w-6xl mx-auto px-2.5 sm:px-4 xl:px-5 py-4 sm:py-6 space-y-4">
         {/* Header Hero */}
-        <header className="bg-white rounded-2xl p-5 sm:p-6 border border-[#134e35]/10 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <header className="bg-white rounded-2xl p-5 sm:p-6 border border-[var(--border-hairline)] shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#e6f7e9] text-[#1b6343] text-[11px] font-bold uppercase tracking-wider">
               <span className="material-symbols-outlined text-[14px]">campaign</span>
               <span>Anonim • Auto IG &amp; WA Story</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#003622] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-ink)] tracking-tight">
               Menfess Kampus
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               Ruang curhat anonim, salam, dan info komunitas mahasiswa. Terpisah dari portal{" "}
-              <Link href="/blog" className="font-bold text-[#134e35] hover:underline">
+              <Link href="/blog" className="font-bold text-[var(--text-ink)] hover:underline">
                 Berita Kampus
               </Link>
               .
@@ -178,27 +178,27 @@ export default function MenfessClient({
         </header>
 
         {/* Quick Composer Bar / Form */}
-        <section className="bg-white rounded-2xl p-4 border border-[#134e35]/10 shadow-sm">
+        <section className="bg-white rounded-2xl p-4 border border-[var(--border-hairline)] shadow-sm">
           {!composerOpen ? (
             <button
               type="button"
               onClick={openComposer}
               className="w-full flex items-center gap-3 text-left p-2.5 rounded-xl bg-slate-50 hover:bg-[#e6f7e9]/60 border border-slate-200 transition"
             >
-              <div className="w-9 h-9 rounded-full bg-[#134e35] text-[#bef264] flex items-center justify-center font-extrabold text-xs shrink-0">
+              <div className="w-9 h-9 rounded-full bg-[#134e35] text-[#34d399] flex items-center justify-center font-extrabold text-xs shrink-0">
                 ?
               </div>
               <span className="text-xs sm:text-sm text-slate-500 flex-1">
                 Lagi kepikiran apa di kampus? Tulis menfess anonim di sini...
               </span>
-              <span className="px-3 py-1 rounded-full bg-[#bef264] text-[#161f00] text-[11px] font-extrabold shrink-0">
+              <span className="px-3 py-1 rounded-full bg-[#134e35] text-white dark:bg-[#10b981] text-white text-[11px] font-extrabold shrink-0">
                 Tulis
               </span>
             </button>
           ) : (
             <form onSubmit={handleSubmitMenfess} className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-extrabold text-[#003622]">Tulis Menfess Baru</h2>
+                <h2 className="text-sm font-extrabold text-[var(--text-ink)]">Tulis Menfess Baru</h2>
                 <button
                   type="button"
                   onClick={() => setComposerOpen(false)}
@@ -238,7 +238,7 @@ export default function MenfessClient({
                   value={senderName}
                   onChange={(e) => setSenderName(e.target.value)}
                   placeholder="Alias pengirim (opsional, default Anonim)"
-                  className="rounded-xl border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#134e35] focus:ring-[#134e35]"
+                  className="rounded-xl border-slate-200 text-xs text-slate-800 placeholder:text-slate-600 dark:text-slate-300 focus:border-[#134e35] focus:ring-[#134e35]"
                 />
               </div>
 
@@ -250,7 +250,7 @@ export default function MenfessClient({
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 placeholder="Tulis pesanmu dengan sopan tanpa menyebut nama/inisial target doxxing..."
-                className="w-full rounded-xl border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#134e35] focus:ring-[#134e35]"
+                className="w-full rounded-xl border-slate-200 text-sm text-slate-800 placeholder:text-slate-600 dark:text-slate-300 focus:border-[#134e35] focus:ring-[#134e35]"
               />
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
@@ -308,12 +308,12 @@ export default function MenfessClient({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari kata kunci menfess..."
-              className="w-full pl-3.5 pr-9 py-1.5 rounded-full bg-white border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#134e35] focus:ring-[#134e35]"
+              className="w-full pl-3.5 pr-9 py-1.5 rounded-full bg-white border border-slate-200 text-xs text-slate-800 placeholder:text-slate-600 dark:text-slate-300 focus:border-[#134e35] focus:ring-[#134e35]"
             />
             <button
               type="submit"
               aria-label="Cari menfess"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#134e35]"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-300 hover:text-[var(--text-ink)]"
             >
               <span className="material-symbols-outlined text-[17px]">search</span>
             </button>
@@ -338,11 +338,11 @@ export default function MenfessClient({
               return (
                 <article
                   key={post.id}
-                  className="bg-white rounded-2xl p-4 sm:p-5 border border-[#134e35]/10 shadow-xs space-y-3"
+                  className="bg-white rounded-2xl p-4 sm:p-5 border border-[var(--border-hairline)] shadow-xs space-y-3"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-9 h-9 rounded-full bg-[#e6f7e9] text-[#134e35] font-extrabold text-xs flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-full bg-[#e6f7e9] text-[var(--text-ink)] font-extrabold text-xs flex items-center justify-center shrink-0">
                         {initial}
                       </div>
                       <div className="min-w-0">
@@ -356,7 +356,7 @@ export default function MenfessClient({
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-slate-600 dark:text-slate-300">
                           {formatRelative(post.created_at)}
                         </span>
                       </div>
@@ -368,7 +368,7 @@ export default function MenfessClient({
 
                   <Link href={`/mading/${post.id}`} className="block space-y-2.5 group">
                     {post.title && (
-                      <h2 className="text-sm font-bold text-slate-900 group-hover:text-[#134e35] transition-colors">
+                      <h2 className="text-sm font-bold text-slate-900 group-hover:text-[var(--text-ink)] transition-colors">
                         {post.title}
                       </h2>
                     )}
@@ -391,7 +391,7 @@ export default function MenfessClient({
                   {tagged && (
                     <Link
                       href={`/produk/${buildSlug(tagged.title, tagged.id)}`}
-                      className="flex items-center gap-3 p-2.5 rounded-xl bg-[#f4faf5] border border-[#134e35]/15 hover:bg-[#e6f7e9] transition"
+                      className="flex items-center gap-3 p-2.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:bg-[#e6f7e9] transition"
                     >
                       {tagged.image_url && (
                         <Image
@@ -404,12 +404,12 @@ export default function MenfessClient({
                       )}
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-bold text-slate-900 truncate">{tagged.title}</p>
-                        <p className="text-[11px] font-extrabold text-[#134e35]">
+                        <p className="text-[11px] font-extrabold text-[var(--text-ink)]">
                           {formatRupiah(tagged.price)}
                         </p>
                       </div>
-                      <span className="text-[11px] font-bold text-[#134e35] shrink-0">
-                        Lihat &rarr;
+                      <span className="text-[11px] font-bold text-[var(--text-ink)] shrink-0">
+                        Lihat
                       </span>
                     </Link>
                   )}
@@ -418,14 +418,14 @@ export default function MenfessClient({
                     <div className="flex items-center gap-4">
                       <Link
                         href={`/mading/${post.id}`}
-                        className="inline-flex items-center gap-1 hover:text-[#134e35] font-semibold"
+                        className="inline-flex items-center gap-1 hover:text-[var(--text-ink)] font-semibold"
                       >
                         <span className="material-symbols-outlined text-[16px]">favorite</span>
                         <span>{post.likes_count || 0}</span>
                       </Link>
                       <Link
                         href={`/mading/${post.id}`}
-                        className="inline-flex items-center gap-1 hover:text-[#134e35] font-semibold"
+                        className="inline-flex items-center gap-1 hover:text-[var(--text-ink)] font-semibold"
                       >
                         <span className="material-symbols-outlined text-[16px]">chat_bubble</span>
                         <span>{post.comments_count || 0} Balasan</span>
@@ -433,9 +433,9 @@ export default function MenfessClient({
                     </div>
                     <Link
                       href={`/mading/${post.id}`}
-                      className="text-[11px] font-bold text-[#134e35] hover:underline"
+                      className="text-[11px] font-bold text-[var(--text-ink)] hover:underline"
                     >
-                      Buka Thread &rarr;
+                      Buka Thread
                     </Link>
                   </div>
                 </article>
@@ -457,7 +457,7 @@ export default function MenfessClient({
                   append: true,
                 })
               }
-              className="px-5 py-2.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#134e35] hover:bg-[#e6f7e9] transition disabled:opacity-50"
+              className="px-5 py-2.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-[var(--text-ink)] hover:bg-[#e6f7e9] transition disabled:opacity-50"
             >
               {loadingFeed ? "Memuat..." : "Muat Menfess Lainnya"}
             </button>

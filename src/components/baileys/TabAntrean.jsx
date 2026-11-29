@@ -87,7 +87,7 @@ export function TabAntrean() {
   const warnaStatus = (s) =>
     s === "terkirim" ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
     : s === "tertunda" ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-    : "bg-gray-100 text-gray-500 dark:bg-slate-800 dark:text-gray-400";
+    : "bg-gray-100 text-gray-500 dark:bg-slate-800 dark:text-gray-600 dark:text-slate-300";
 
   return (
     <div className="space-y-5">
@@ -178,10 +178,10 @@ export function TabAntrean() {
         </div>
       )}
 
-      {muat && <p className="text-sm text-gray-400">Memuat…</p>}
+      {muat && <p className="text-sm text-gray-600 dark:text-slate-300">Memuat…</p>}
 
       {!muat && !items.length && !pesan && (
-        <div className="rounded-xl border border-gray-200 bg-white p-10 text-center text-sm text-gray-400 dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-xl border border-gray-200 bg-white p-10 text-center text-sm text-gray-600 dark:text-slate-300 dark:border-slate-800 dark:bg-slate-900">
           Tidak ada yang tertunda. Semua notifikasi sudah sampai.
         </div>
       )}
@@ -208,11 +208,11 @@ export function TabAntrean() {
                 {it.status}
               </span>
               {!!it.percobaan && (
-                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] text-gray-500 dark:bg-slate-800 dark:text-gray-400">
+                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] text-gray-500 dark:bg-slate-800 dark:text-gray-600 dark:text-slate-300">
                   {it.percobaan}× dicoba
                 </span>
               )}
-              <span className="ml-auto text-[11px] text-gray-400">{tgl(it.created_at)}</span>
+              <span className="ml-auto text-[11px] text-gray-600 dark:text-slate-300">{tgl(it.created_at)}</span>
             </div>
 
             <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-gray-50 p-3 text-[13px] leading-relaxed text-gray-600 dark:bg-slate-800/60 dark:text-gray-300">
@@ -265,7 +265,7 @@ export function TabAntrean() {
                   <button
                     onClick={() => kirim({ batal: it.id }, it.id)}
                     disabled={sibuk !== null}
-                    className="rounded-lg border border-gray-200 px-3 py-1 text-xs text-gray-600 hover:bg-gray-100 disabled:opacity-40 dark:border-slate-700 dark:text-gray-400 dark:hover:bg-slate-800"
+                    className="rounded-lg border border-gray-200 px-3 py-1 text-xs text-gray-600 hover:bg-gray-100 disabled:opacity-40 dark:border-slate-700 dark:text-gray-600 dark:text-slate-300 dark:hover:bg-slate-800"
                   >
                     Batalkan
                   </button>

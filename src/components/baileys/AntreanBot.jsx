@@ -157,7 +157,7 @@ export function AntreanBot() {
           </div>
 
           {jumlah === 0 && (
-            <p className="text-xs text-slate-400">Tidak ada pesan pengguna yang menunggu.</p>
+            <p className="text-xs text-slate-600 dark:text-slate-300">Tidak ada pesan pengguna yang menunggu.</p>
           )}
 
           <div className="space-y-3">
@@ -169,7 +169,7 @@ export function AntreanBot() {
                   <span className="g-badge is-ok">user VIP</span>
                   {it.url ? <span className="g-badge">bergambar</span> : null}
                   {it.percobaan ? <span className="g-badge is-warn">{it.percobaan}× dicoba</span> : null}
-                  <span className="ml-auto text-xs text-slate-400 dark:text-slate-500">
+                  <span className="ml-auto text-xs text-slate-600 dark:text-slate-300 dark:text-slate-500">
                     {it.ts ? new Date(it.ts).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""}
                     {" · "}
                     {sisaUmur(it.kedaluwarsa)}
@@ -233,7 +233,7 @@ export function AntreanBot() {
           </p>
 
           {(!data?.broadcastItems || data.broadcastItems.length === 0) && (
-            <p className="text-xs text-slate-400">Tidak ada broadcast yang sedang berjalan.</p>
+            <p className="text-xs text-slate-600 dark:text-slate-300">Tidak ada broadcast yang sedang berjalan.</p>
           )}
 
           <div className="space-y-3">
@@ -244,7 +244,7 @@ export function AntreanBot() {
                   <span className={`g-badge${it.grup ? " is-info" : ""}`}>{it.grup ? "grup" : "pribadi"}</span>
                   <span className="g-badge is-warn">broadcast</span>
                   {it.percobaan ? <span className="g-badge is-warn">{it.percobaan}× dicoba</span> : null}
-                  <span className="ml-auto text-xs text-slate-400 dark:text-slate-500">
+                  <span className="ml-auto text-xs text-slate-600 dark:text-slate-300 dark:text-slate-500">
                     jeda {it.delayMs / 1000}s
                   </span>
                 </div>
@@ -289,7 +289,7 @@ export function AntreanBot() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-sm font-medium">{d.jid}</span>
                     <span className="g-badge is-bad">dibuang</span>
-                    <span className="ml-auto text-xs text-slate-400 dark:text-slate-500">
+                    <span className="ml-auto text-xs text-slate-600 dark:text-slate-300 dark:text-slate-500">
                       {d.dibuangAt ? new Date(d.dibuangAt).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""}
                     </span>
                   </div>

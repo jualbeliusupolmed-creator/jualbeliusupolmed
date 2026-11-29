@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export const metadata = {
-  title: "Etalase Open PO Kampus — Kuliner, Jastip & Merchandise Mahasiswa",
+  title: "Etalase Open PO Kampus | Kuliner, Jastip & Merchandise Mahasiswa",
   description:
     "Etalase Open Pre-Order (PO) mahasiswa lintas kampus. Pesan makanan, minuman, merchandise, dan jastip langsung dari sesama mahasiswa dengan titik pickup yang disepakati.",
   alternates: { canonical: "/open-po" },

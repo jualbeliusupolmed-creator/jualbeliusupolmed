@@ -414,7 +414,7 @@ function DashboardInner() {
         else if (label === 'sold_fee') setActiveQrisFee(feeToShow || 0);
         setActiveQrisOrderId(data.orderId || "");
       } else {
-        setNote(`Tidak bisa memproses ${label} — link pembayaran tidak ditemukan.`);
+        setNote(`Tidak bisa memproses ${label}: link pembayaran tidak ditemukan.`);
       }
     } catch (e) {
       toast.error(e.message);
@@ -484,7 +484,7 @@ function DashboardInner() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f4faf5] dark:bg-[#0a1710] pb-24 lg:pb-12">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] pb-24 lg:pb-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6">
 
       {/* ===== Modals ===== */}
@@ -563,7 +563,7 @@ function DashboardInner() {
         confirmLabel="Lanjut"
         onConfirm={onFeaturedDaysEntered}
         onClose={() => setFeaturedModal(null)}
-        hint="Rp5.000 / hari — barang tampil di banner utama"
+        hint="Rp5.000 / hari: barang tampil di banner utama"
       />
 
       {/* Konfirmasi bayar featured */}
@@ -605,7 +605,7 @@ function DashboardInner() {
           setSponsoredConfirm({ item: sponsoredModal, days, total: days * 7000 });
         }}
         onClose={() => setSponsoredModal(null)}
-        hint="Rp7.000 / hari — barang tampil paling atas dengan label Sponsor"
+        hint="Rp7.000 / hari: barang tampil paling atas dengan label Sponsor"
       />
       <ConfirmModal
         open={!!sponsoredConfirm}
@@ -712,7 +712,7 @@ function DashboardInner() {
       {/* ===== DASHBOARD SHELL (Stitch Desktop Sidebar + Mobile-First Main) ===== */}
       <div className="lg:grid lg:grid-cols-12 lg:gap-7 lg:items-start">
         {/* Desktop Left Sidebar */}
-        <aside className="hidden lg:block lg:col-span-3 bg-white dark:bg-[#112218] rounded-3xl p-4 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] border border-[#e2f0e6] dark:border-white/10 sticky top-24 space-y-1">
+        <aside className="hidden lg:block lg:col-span-3 bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl p-4 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] border border-[var(--border-hairline)] sticky top-24 space-y-1">
           {[
             { id: "jual", label: "Dashboard", icon: "dashboard" },
             { id: "jual-list", target: "jual", label: isUkmAccount ? "Danus / Merch" : "Barang Jualan", icon: "shopping_bag", count: active.length },
@@ -730,8 +730,8 @@ function DashboardInner() {
                 onClick={() => selectTab(targetTab)}
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition ${
                   isActive
-                    ? "bg-[#003622] text-white shadow-xs"
-                    : "text-[#404943] dark:text-slate-300 hover:bg-[#e6f8e8]/70 dark:hover:bg-white/5"
+                    ? "bg-[#134e35] text-white shadow-xs"
+                    : "text-[var(--text-muted)] dark:text-slate-300 hover:bg-[var(--bg-surface-2)]/70 dark:hover:bg-white/5"
                 }`}
               >
                 <span className="flex items-center gap-2.5">
@@ -739,7 +739,7 @@ function DashboardInner() {
                   {nav.label}
                 </span>
                 {typeof nav.count === "number" && nav.count > 0 && (
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isActive ? "bg-[#ceeb7a] text-[#003622]" : "bg-[#e6f8e8] text-[#134e35]"}`}>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isActive ? "bg-[#134e35] text-white dark:bg-[#10b981] text-[var(--text-ink)]" : "bg-[var(--bg-surface-2)] text-[var(--text-ink)]"}`}>
                     {nav.count}
                   </span>
                 )}
@@ -747,7 +747,7 @@ function DashboardInner() {
             );
           })}
 
-          <div className="my-3 border-t border-[#e2f0e6] dark:border-white/10" />
+          <div className="my-3 border-t border-[var(--border-hairline)]" />
 
           {[
             { id: "profil", label: "Profil & Toko", icon: "person_outline" },
@@ -764,10 +764,10 @@ function DashboardInner() {
                 onClick={() => selectTab(nav.id)}
                 className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition ${
                   isActive
-                    ? "bg-[#003622] text-white shadow-xs"
+                    ? "bg-[#134e35] text-white shadow-xs"
                     : nav.highlight
                       ? "text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30"
-                      : "text-[#404943] dark:text-slate-300 hover:bg-[#e6f8e8]/70 dark:hover:bg-white/5"
+                      : "text-[var(--text-muted)] dark:text-slate-300 hover:bg-[var(--bg-surface-2)]/70 dark:hover:bg-white/5"
                 }`}
               >
                 <span className="material-symbols-outlined text-[18px]">{nav.icon}</span>
@@ -782,10 +782,10 @@ function DashboardInner() {
           {/* Header */}
           <header className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl sm:text-2xl font-extrabold text-[#101f15] dark:text-white tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--text-ink)] tracking-tight">
                 Dashboard Saya
               </h1>
-              <p className="text-xs sm:text-sm text-[#404943] dark:text-slate-400">
+              <p className="text-xs sm:text-sm text-[var(--text-muted)] dark:text-slate-400">
                 Kelola jual beli, Open PO, dan aktivitas toko kamu.
               </p>
             </div>
@@ -794,7 +794,7 @@ function DashboardInner() {
               {loaded && (
                 <Link
                   href={isUkmAccount ? "/jual?type=danus" : "/jual"}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-10 rounded-full bg-[#003622] hover:bg-[#134e35] text-white px-4 py-2 text-xs font-extrabold shadow-sm transition"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-10 rounded-full bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white px-4 py-2 text-xs font-extrabold shadow-sm transition"
                 >
                   <span className="material-symbols-outlined text-[16px]">add</span>
                   <span>{isUkmAccount ? "Tambah Danus / Merch" : "Jual Barang"}</span>
@@ -804,10 +804,10 @@ function DashboardInner() {
           </header>
 
           {/* Store Profile Card */}
-          <section className="bg-white dark:bg-[#112218] border border-[#e2f0e6] dark:border-white/10 mb-5 rounded-3xl p-4 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] sm:p-5">
+          <section className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] border border-[var(--border-hairline)] mb-5 rounded-3xl p-4 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] sm:p-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-center gap-3.5">
-                <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#e2f0e6] bg-[#e6f8e8] text-lg font-black text-[#003622] dark:border-white/10 dark:bg-[#134e35]/40 dark:text-[#bef264]">
+                <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-2)] text-lg font-black text-[var(--text-ink)] dark:border-white/10 dark:bg-[#134e35]/40 dark:text-[#34d399]">
                   {sellerProfile?.photo_url ? (
                     <Image
                       src={sellerProfile.photo_url}
@@ -823,10 +823,10 @@ function DashboardInner() {
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-base font-extrabold tracking-tight text-[#101f15] dark:text-white">
+                    <h2 className="text-base font-extrabold tracking-tight text-[var(--text-ink)]">
                       {sellerProfile?.ukm_name || sellerProfile?.name || "Toko Kampus"}
                     </h2>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f8e8] dark:bg-[#134e35]/40 px-2.5 py-0.5 text-[10px] font-extrabold text-[#134e35] dark:text-[#bef264]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 px-2.5 py-0.5 text-[10px] font-extrabold text-[#134e35] dark:text-[#34d399]">
                       <span className="material-symbols-outlined text-[12px]">check_circle</span>
                       Aktif
                     </span>
@@ -846,10 +846,10 @@ function DashboardInner() {
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#707972] dark:text-slate-400">
+                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-subtle)] dark:text-slate-400">
                     <span>Akun Penjual • {wa || "Nomor terhubung"}</span>
                     {sellerProfile?.free_bumps > 0 && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f8e8] px-2 py-0.5 text-[10px] font-bold text-[#134e35]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-surface-2)] px-2 py-0.5 text-[10px] font-bold text-[var(--text-ink)]">
                         {sellerProfile.free_bumps}x Free Bump
                       </span>
                     )}
@@ -861,7 +861,7 @@ function DashboardInner() {
                 <button
                   type="button"
                   onClick={() => selectTab("profil")}
-                  className="px-4 py-2 rounded-full border border-[#e2f0e6] dark:border-white/15 bg-white dark:bg-white/5 hover:bg-[#e6f8e8] text-xs font-bold text-[#101f15] dark:text-white transition"
+                  className="px-4 py-2 rounded-full border border-[var(--border-hairline)] dark:border-white/15 bg-white dark:bg-white/5 hover:bg-[var(--bg-surface-2)] text-xs font-bold text-[var(--text-ink)] transition"
                 >
                   Edit Profil Toko
                 </button>
@@ -870,7 +870,7 @@ function DashboardInner() {
                     href={isUkmAccount ? "/organisasi" : `/toko/${sellerProfile.slug}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-3.5 py-2 rounded-full bg-[#e6f8e8] dark:bg-white/10 text-xs font-bold text-[#003622] dark:text-white hover:bg-[#ceeb7a] transition"
+                    className="px-3.5 py-2 rounded-full bg-[var(--bg-surface-2)] dark:bg-white/10 text-xs font-bold text-[var(--text-ink)] hover:bg-[#134e35] hover:text-white transition"
                   >
                     {isUkmAccount ? "Direktori" : "Lihat Toko"}
                   </a>
@@ -882,37 +882,37 @@ function DashboardInner() {
           {/* 4 KPI Cards (Stitch Grid) */}
           {loaded && (
             <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-              <div className="bg-white dark:bg-[#112218] rounded-2xl p-4 border border-[#e2f0e6] dark:border-white/10 shadow-xs">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#707972] dark:text-slate-400">
-                  <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#bef264]">inventory_2</span>
+              <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-4 border border-[var(--border-hairline)] shadow-xs">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-subtle)] dark:text-slate-400">
+                  <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]">inventory_2</span>
                   Barang aktif
                 </div>
-                <p className="mt-1.5 text-2xl font-extrabold text-[#101f15] dark:text-white">{active.length}</p>
+                <p className="mt-1.5 text-2xl font-extrabold text-[var(--text-ink)]">{active.length}</p>
               </div>
-              <div className="bg-white dark:bg-[#112218] rounded-2xl p-4 border border-[#e2f0e6] dark:border-white/10 shadow-xs">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#707972] dark:text-slate-400">
-                  <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#bef264]">chat_bubble_outline</span>
+              <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-4 border border-[var(--border-hairline)] shadow-xs">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-subtle)] dark:text-slate-400">
+                  <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]">chat_bubble_outline</span>
                   Tawaran masuk
                 </div>
-                <p className="mt-1.5 text-2xl font-extrabold text-[#101f15] dark:text-white">
+                <p className="mt-1.5 text-2xl font-extrabold text-[var(--text-ink)]">
                   {offers.filter((o) => o.status === "pending").length}
                 </p>
               </div>
-              <div className="bg-white dark:bg-[#112218] rounded-2xl p-4 border border-[#e2f0e6] dark:border-white/10 shadow-xs">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#707972] dark:text-slate-400">
-                  <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#bef264]">visibility</span>
+              <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-4 border border-[var(--border-hairline)] shadow-xs">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-subtle)] dark:text-slate-400">
+                  <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]">visibility</span>
                   Total dilihat
                 </div>
-                <p className="mt-1.5 text-2xl font-extrabold text-[#101f15] dark:text-white">
+                <p className="mt-1.5 text-2xl font-extrabold text-[var(--text-ink)]">
                   {totalViews.toLocaleString("id-ID")}
                 </p>
               </div>
-              <div className="bg-white dark:bg-[#112218] rounded-2xl p-4 border border-[#e2f0e6] dark:border-white/10 shadow-xs">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#707972] dark:text-slate-400">
-                  <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#bef264]">shopping_cart</span>
+              <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-4 border border-[var(--border-hairline)] shadow-xs">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-subtle)] dark:text-slate-400">
+                  <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]">shopping_cart</span>
                   Barang terjual
                 </div>
-                <p className="mt-1.5 text-2xl font-extrabold text-[#101f15] dark:text-white">{soldItems.length}</p>
+                <p className="mt-1.5 text-2xl font-extrabold text-[var(--text-ink)]">{soldItems.length}</p>
               </div>
             </section>
           )}
@@ -922,7 +922,7 @@ function DashboardInner() {
             <div className="lg:hidden space-y-4 mb-5">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-xs font-extrabold text-[#101f15] dark:text-white">Akses Cepat</h3>
+                  <h3 className="text-xs font-extrabold text-[var(--text-ink)]">Akses Cepat</h3>
                 </div>
                 <div className="grid grid-cols-5 gap-2">
                   {[
@@ -940,12 +940,12 @@ function DashboardInner() {
                     >
                       <div className={`w-11 h-11 rounded-2xl flex items-center justify-center border shadow-xs transition ${
                         activeTab === q.id
-                          ? "bg-[#003622] text-white border-[#003622]"
-                          : "bg-white dark:bg-[#112218] text-[#134e35] dark:text-[#bef264] border-[#e2f0e6] dark:border-white/10"
+                          ? "bg-[#134e35] text-white border-[#003622]"
+                          : "bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[#134e35] dark:text-[#34d399] border-[var(--border-hairline)]"
                       }`}>
                         <span className="material-symbols-outlined text-[20px]">{q.icon}</span>
                       </div>
-                      <span className="text-[10px] font-semibold text-[#404943] dark:text-slate-300">{q.label}</span>
+                      <span className="text-[10px] font-semibold text-[var(--text-muted)] dark:text-slate-300">{q.label}</span>
                     </button>
                   ))}
                 </div>
@@ -954,7 +954,7 @@ function DashboardInner() {
               <button
                 type="button"
                 onClick={() => selectTab("pro")}
-                className="w-full text-left bg-white dark:bg-[#112218] rounded-2xl p-3.5 border border-[#e2f0e6] dark:border-white/10 shadow-xs flex items-center justify-between"
+                className="w-full text-left bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-3.5 border border-[var(--border-hairline)] shadow-xs flex items-center justify-between"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
@@ -962,13 +962,13 @@ function DashboardInner() {
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-extrabold text-[#101f15] dark:text-white">Kampus Kita PRO</span>
+                      <span className="text-xs font-extrabold text-[var(--text-ink)]">Kampus Kita PRO</span>
                       <span className="px-1.5 py-0.5 rounded bg-amber-400 text-[#451a03] text-[9px] font-extrabold">PRO</span>
                     </div>
-                    <p className="text-[10px] text-[#707972]">Tingkatkan visibilitas dan fitur toko</p>
+                    <p className="text-[10px] text-[var(--text-subtle)]">Tingkatkan visibilitas dan fitur toko</p>
                   </div>
                 </div>
-                <span className="material-symbols-outlined text-[#707972] text-[18px]">chevron_right</span>
+                <span className="material-symbols-outlined text-[var(--text-subtle)] text-[18px]">chevron_right</span>
               </button>
             </div>
           )}
@@ -1240,7 +1240,7 @@ function DashboardInner() {
                     const label = statusGroup === "pending" ? "Menunggu" : statusGroup === "accepted" ? "Diterima" : "Ditolak";
                     return (
                       <div key={statusGroup}>
-                        <p className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-2">
+                        <p className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 dark:text-slate-300 dark:text-slate-500 uppercase tracking-wider mb-2">
                           <MetaIcon className="h-3.5 w-3.5" />
                           {label}
                         </p>
@@ -1248,11 +1248,11 @@ function DashboardInner() {
                           {grouped.map((offer) => (
                             <div key={offer.id} className="card p-4 flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between dark:border-slate-800">
                               <div className="min-w-0 flex-1">
-                                <p className="text-xs text-gray-400 dark:text-slate-500 truncate">{offer.listing_title}</p>
+                                <p className="text-xs text-gray-600 dark:text-slate-300 dark:text-slate-500 truncate">{offer.listing_title}</p>
                                 <p className="font-bold text-gray-900 dark:text-white">{rupiah(offer.offer_price)}</p>
                                 <p className="text-sm text-gray-600 dark:text-slate-300">
                                   {offer.buyer_name}
-                                  {offer.message && <span className="text-gray-400"> · "{offer.message}"</span>}
+                                  {offer.message && <span className="text-gray-600 dark:text-slate-300"> · "{offer.message}"</span>}
                                 </p>
                               </div>
                               <div className="flex gap-2 shrink-0">
@@ -1387,7 +1387,7 @@ function DashboardInner() {
                 <div className="card p-5">
                   <h3 className="text-gray-500 text-sm font-semibold mb-1">Kuota Free Bump Anda</h3>
                   <div className="text-4xl font-black text-indigo-600 dark:text-indigo-400">{sellerProfile?.free_bumps || 0}</div>
-                  <p className="mt-2 text-xs text-gray-400">Gunakan kuota ini untuk menaikkan barang (sundul) secara gratis.</p>
+                  <p className="mt-2 text-xs text-gray-600 dark:text-slate-300">Gunakan kuota ini untuk menaikkan barang (sundul) secara gratis.</p>
                 </div>
               </div>
             </div>
@@ -1563,7 +1563,7 @@ function DashboardInner() {
                           <p className="text-sm text-gray-500 flex items-center gap-2">
                             <span>{rupiah(i.price)} · stok {i.stock}</span>
                             {i.views > 0 && (
-                              <span className="flex items-center gap-0.5 text-xs text-gray-400">
+                              <span className="flex items-center gap-0.5 text-xs text-gray-600 dark:text-slate-300">
                                 <Icon.Eye className="h-3 w-3" /> {i.views}
                               </span>
                             )}
@@ -1650,6 +1650,9 @@ function DashboardInner() {
                               <button
                                 onClick={() => setOpenActionMenu(openActionMenu === i.id ? null : i.id)}
                                 className="btn-outline text-xs px-2.5 py-1.5 font-bold tracking-widest"
+                                aria-label="Aksi lainnya"
+                                aria-expanded={openActionMenu === i.id}
+                                aria-haspopup="menu"
                                 title="Aksi lainnya"
                               >
                                 •••
@@ -1662,13 +1665,13 @@ function DashboardInner() {
                                       onClick={() => { setAutobumpConfirm({ item: i }); setOpenActionMenu(null); }}
                                       className="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
                                     >
-                                      <span className="inline-flex items-center gap-1.5"><Icon.RefreshCcw className="h-3.5 w-3.5" />Auto-Bump</span> <span className="text-xs text-gray-400">(Rp 15rb/7hr)</span>
+                                      <span className="inline-flex items-center gap-1.5"><Icon.RefreshCcw className="h-3.5 w-3.5" />Auto-Bump</span> <span className="text-xs text-gray-600 dark:text-slate-300">(Rp 15rb/7hr)</span>
                                     </button>
                                     <button
                                       onClick={() => { openFeatured(i); setOpenActionMenu(null); }}
                                       className="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
                                     >
-                                      <span className="inline-flex items-center gap-1.5"><Icon.Star className="h-3.5 w-3.5" />Featured</span> <span className="text-xs text-gray-400">(Rp 5rb/hari)</span>
+                                      <span className="inline-flex items-center gap-1.5"><Icon.Star className="h-3.5 w-3.5" />Featured</span> <span className="text-xs text-gray-600 dark:text-slate-300">(Rp 5rb/hari)</span>
                                     </button>
                                     <button
                                       onClick={() => { openUpdateStock(i); setOpenActionMenu(null); }}
@@ -1680,7 +1683,7 @@ function DashboardInner() {
                                       onClick={() => { setSponsoredModal(i); setOpenActionMenu(null); }}
                                       className="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
                                     >
-                                      <span className="inline-flex items-center gap-1.5"><Icon.Megaphone className="h-3.5 w-3.5" />Sponsor</span> <span className="text-xs text-gray-400">(Rp 7rb/hari)</span>
+                                      <span className="inline-flex items-center gap-1.5"><Icon.Megaphone className="h-3.5 w-3.5" />Sponsor</span> <span className="text-xs text-gray-600 dark:text-slate-300">(Rp 7rb/hari)</span>
                                     </button>
                                     <Link
                                       href={`/edit/${i.id}`}
@@ -1780,7 +1783,7 @@ function DashboardInner() {
                               <span className="badge bg-gray-100 text-gray-500 dark:bg-slate-800 dark:text-slate-400">{i.category}</span>
                             </div>
                             <p className="font-semibold text-sm mt-0.5 dark:text-white">{i.title}</p>
-                            <p className="text-xs text-gray-400">{rupiah(i.price)}</p>
+                            <p className="text-xs text-gray-600 dark:text-slate-300">{rupiah(i.price)}</p>
                           </div>
                         </div>
                         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
@@ -1797,7 +1800,7 @@ function DashboardInner() {
                               >
                                 <Icon.RefreshCcw className="h-3.5 w-3.5" /> Perpanjang Masa Tayang
                               </button>
-                              <p className="text-[10px] text-gray-400 max-w-[180px]">
+                              <p className="text-[10px] text-gray-600 dark:text-slate-300 max-w-[180px]">
                                 Tampilkan kembali barang ini
                               </p>
                             </div>
@@ -1916,13 +1919,23 @@ function DashboardInner() {
 
       {/* Modal QRIS Manual */}
       {qrisModalItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="card w-full max-w-md bg-white p-6 shadow-2xl dark:bg-slate-900/95 dark:border-slate-800 animate-fade-in">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          onClick={() => setQrisModalItem(null)}
+          onKeyDown={(e) => { if (e.key === "Escape") setQrisModalItem(null); }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+            className="card w-full max-w-md bg-white p-6 shadow-2xl dark:bg-slate-900/95 dark:border-slate-800 animate-fade-in"
+          >
             <div className="text-center relative">
               <button
                 type="button"
+                aria-label="Tutup modal QRIS"
                 onClick={() => setQrisModalItem(null)}
-                className="absolute -right-2 -top-2 text-gray-400 hover:text-gray-600 text-lg p-1"
+                className="absolute -right-2 -top-2 w-11 h-11 flex items-center justify-center rounded-full text-gray-600 hover:text-gray-900 dark:text-slate-300 dark:hover:text-white"
               >
                 <Icon.X className="h-5 w-5" />
               </button>
@@ -1947,7 +1960,7 @@ function DashboardInner() {
               </div>
 
               <div className="mt-3 p-3 rounded-xl bg-gray-50 dark:bg-slate-950 border border-gray-100 dark:border-slate-800">
-                <p className="text-xs text-gray-400 dark:text-slate-500 uppercase tracking-wider font-semibold">Nominal Transfer</p>
+                <p className="text-xs text-gray-600 dark:text-slate-300 dark:text-slate-500 uppercase tracking-wider font-semibold">Nominal Transfer</p>
                 <p className="text-2xl font-black text-primary dark:text-white mt-0.5">
                   {rupiah(qrisModalItem.payment_type === "sold_fee" ? qrisModalItem.pending_sold_fee_amount : (qrisModalItem.pending_amount || (qrisModalItem.type === "poster" ? 10000 : 5000)))}
                 </p>
@@ -2009,7 +2022,7 @@ function pathAsli() {
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-gray-400">Memuat…</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-gray-600 dark:text-slate-300">Memuat…</div>}>
       <DashboardInner />
     </Suspense>
   );

@@ -79,7 +79,7 @@ export default function TokoKatalog({ listings, warna }) {
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Cari di toko ini…"
                 aria-label="Cari barang di toko ini"
-                className="w-full rounded-xl border border-[#e2f0e6] bg-white py-2 pl-9 pr-3 text-sm outline-none transition focus:border-[#134e35] dark:border-white/10 dark:bg-[#112218] dark:text-white"
+                className="w-full rounded-xl border border-[#e2f0e6] bg-white py-2 pl-9 pr-3 text-sm outline-none transition focus:border-[#134e35] dark:border-white/10 dark:bg-[var(--bg-surface-1)] dark:text-white"
               />
             </div>
           )}
@@ -89,7 +89,7 @@ export default function TokoKatalog({ listings, warna }) {
               value={urut}
               onChange={(e) => setUrut(e.target.value)}
               aria-label="Urutkan barang"
-              className="shrink-0 rounded-xl border border-[#e2f0e6] bg-white px-3 py-2 text-sm font-medium outline-none dark:border-white/10 dark:bg-[#112218] dark:text-white"
+              className="shrink-0 rounded-xl border border-[#e2f0e6] bg-white px-3 py-2 text-sm font-medium outline-none dark:border-white/10 dark:bg-[var(--bg-surface-1)] dark:text-white"
             >
               {URUT.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
@@ -106,7 +106,7 @@ export default function TokoKatalog({ listings, warna }) {
                     onClick={() => setKategori(k)}
                     className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${aktif
                         ? "border-transparent text-white"
-                        : "border-[#e2f0e6] text-[#404943] hover:bg-[#f4faf5] dark:border-white/10 dark:text-[#9db8a2] dark:hover:bg-white/5"
+                        : "border-[#e2f0e6] text-[#404943] hover:bg-[var(--bg-canvas)] dark:border-white/10 dark:text-[#9db8a2] dark:hover:bg-white/5"
                       }`}
                     style={aktif ? { background: warna.utama } : undefined}
                   >
@@ -120,7 +120,7 @@ export default function TokoKatalog({ listings, warna }) {
       )}
 
       {tampil.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#c8ecd0] px-6 py-10 text-center text-sm text-[#707972] dark:border-white/10 dark:text-[#9db8a2]">
+        <div className="rounded-2xl border border-dashed border-[#c8ecd0] px-6 py-10 text-center text-sm text-[#59645c] dark:border-white/10 dark:text-[#9db8a2]">
           Tidak ada barang yang cocok dengan pencarianmu.
           <button
             onClick={() => { setQ(""); setKategori("Semua"); }}

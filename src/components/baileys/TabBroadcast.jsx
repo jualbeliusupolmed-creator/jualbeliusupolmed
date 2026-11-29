@@ -47,7 +47,7 @@ export function TabBroadcast() {
         <button onClick={refetch} className="btn-outline text-xs">Muat ulang</button>
       </div>
 
-      {loading && !data && <p className="text-sm text-gray-400">Memuat...</p>}
+      {loading && !data && <p className="text-sm text-gray-600 dark:text-slate-300">Memuat...</p>}
       {error && <Alert ok={false} msg={error} />}
       <Alert ok={msg?.ok} msg={msg?.text} />
 
@@ -60,7 +60,7 @@ export function TabBroadcast() {
         </p>
 
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs text-gray-400">{targets.length} tujuan tersedia · {dipilih.length} dipilih</span>
+          <span className="text-xs text-gray-600 dark:text-slate-300">{targets.length} tujuan tersedia · {dipilih.length} dipilih</span>
           <div className="flex gap-2">
             <button onClick={() => setDipilih(terlihat.slice(0, max).map(t => t.jid))} className="btn-outline text-xs">
               Pilih semua (maks {max})
@@ -73,15 +73,15 @@ export function TabBroadcast() {
           placeholder="Cari nama / nomor…" className="input mb-2 w-full" />
 
         <div className="mb-3 max-h-72 overflow-y-auto rounded-lg border border-gray-200 dark:border-slate-800">
-          {terlihat.length === 0 && <p className="p-3 text-xs text-gray-400">Belum ada kontak yang pernah chat bot.</p>}
+          {terlihat.length === 0 && <p className="p-3 text-xs text-gray-600 dark:text-slate-300">Belum ada kontak yang pernah chat bot.</p>}
           {terlihat.map(t => (
             <label key={t.jid} className="flex cursor-pointer items-center gap-2 border-b border-gray-100 p-2 text-sm last:border-0 hover:bg-gray-50 dark:border-slate-800 dark:hover:bg-slate-800/50">
               <input type="checkbox" checked={dipilih.includes(t.jid)} onChange={() => toggle(t.jid)} />
               <span className="flex-1 truncate dark:text-white">
                 {t.name || t.jid.split("@")[0]}
-                <span className="ml-2 font-mono text-[11px] text-gray-400">{t.jid.split("@")[0]}</span>
+                <span className="ml-2 font-mono text-[11px] text-gray-600 dark:text-slate-300">{t.jid.split("@")[0]}</span>
               </span>
-              {t.lastTime ? <span className="text-[11px] text-gray-400">{new Date(t.lastTime).toLocaleDateString("id-ID")}</span> : null}
+              {t.lastTime ? <span className="text-[11px] text-gray-600 dark:text-slate-300">{new Date(t.lastTime).toLocaleDateString("id-ID")}</span> : null}
             </label>
           ))}
         </div>
@@ -90,7 +90,7 @@ export function TabBroadcast() {
           placeholder="Isi pesan broadcast…" className="input w-full text-sm" />
 
         <div className="mt-2 flex items-center justify-between">
-          <span className="text-xs text-gray-400">
+          <span className="text-xs text-gray-600 dark:text-slate-300">
             {dipilih.length > max ? `${dipilih.length} melebihi batas ${max}` : `${dipilih.length} dipilih`}
           </span>
           <button onClick={kirim} disabled={mengirim || !dipilih.length || dipilih.length > max}

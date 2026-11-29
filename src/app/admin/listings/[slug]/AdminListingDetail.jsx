@@ -184,13 +184,13 @@ export default function AdminListingDetail({ listing, payments, reports, ratings
               <Field label="Stok">{listing.stock}</Field>
               <Field label="Kategori">{listing.category}</Field>
               <Field label="Tipe">{listing.type}</Field>
-              <Field label="Kampus">{listing.campus || "—"}</Field>
-              <Field label="Area">{listing.area || "—"}</Field>
+              <Field label="Kampus">{listing.campus || "-"}</Field>
+              <Field label="Area">{listing.area || "-"}</Field>
               <Field label="Views">{listing.views || 0}</Field>
-              <Field label="Featured">{listing.featured ? `Aktif s/d ${listing.featured_until ? new Date(listing.featured_until).toLocaleDateString("id-ID") : "—"}` : "Tidak"}</Field>
+              <Field label="Featured">{listing.featured ? `Aktif s/d ${listing.featured_until ? new Date(listing.featured_until).toLocaleDateString("id-ID") : "-"}` : "Tidak"}</Field>
               <Field label="Dibuat">{new Date(listing.created_at).toLocaleDateString("id-ID")}</Field>
-              <Field label="Berakhir">{listing.expires_at ? new Date(listing.expires_at).toLocaleDateString("id-ID") : "—"}</Field>
-              <Field label="Bumped">{listing.bumped_at ? new Date(listing.bumped_at).toLocaleDateString("id-ID") : "—"}</Field>
+              <Field label="Berakhir">{listing.expires_at ? new Date(listing.expires_at).toLocaleDateString("id-ID") : "-"}</Field>
+              <Field label="Bumped">{listing.bumped_at ? new Date(listing.bumped_at).toLocaleDateString("id-ID") : "-"}</Field>
             </div>
             {listing.description && (
               <div className="mt-4 border-t pt-4 dark:border-slate-800">

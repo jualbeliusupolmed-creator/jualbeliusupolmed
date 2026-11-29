@@ -62,7 +62,7 @@ export async function POST(req, { params }) {
       return NextResponse.json(
         {
           error: contoh
-            ? "Oprec ini baru contoh tampilan — pendaftarannya belum dibuka. Pantau terus, ya."
+            ? "Oprec ini baru contoh tampilan, pendaftarannya belum dibuka. Pantau terus, ya."
             : "Oprec ini sudah tidak tersedia.",
         },
         { status: contoh ? 400 : 404 }

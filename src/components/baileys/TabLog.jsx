@@ -56,7 +56,7 @@ export function TabLog() {
         <div className="card border-2 border-blue-300 p-4 space-y-3">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold dark:text-white">Balas ke: +{replyTarget.split("@")[0]}</p>
-            <button onClick={() => setReplyTarget(null)} className="text-xs text-gray-400 hover:text-red-500"> Tutup</button>
+            <button onClick={() => setReplyTarget(null)} className="text-xs text-gray-600 dark:text-slate-300 hover:text-red-500"> Tutup</button>
           </div>
           <textarea className="input min-h-[80px] resize-y" placeholder="Tulis balasan..." value={replyMsg} onChange={e => setReplyMsg(e.target.value)} />
           <Alert ok={replyStatus?.ok} msg={replyStatus?.text} />
@@ -76,14 +76,14 @@ export function TabLog() {
         </select>
       </div>
 
-      {loading && <p className="text-sm text-gray-400">Memuat log...</p>}
+      {loading && <p className="text-sm text-gray-600 dark:text-slate-300">Memuat log...</p>}
       {error && <Alert ok={false} msg={error} />}
-      <p className="text-xs text-gray-400">{logs.length} dari {(data?.logs || []).length} log</p>
+      <p className="text-xs text-gray-600 dark:text-slate-300">{logs.length} dari {(data?.logs || []).length} log</p>
 
       {logs.length > 0 && (
         <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-slate-800">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-xs uppercase text-gray-400 dark:bg-slate-900">
+            <thead className="bg-gray-50 text-left text-xs uppercase text-gray-600 dark:text-slate-300 dark:bg-slate-900">
               <tr>
                 <th className="p-3">Waktu</th>
                 <th className="p-3">Pengirim</th>
@@ -95,7 +95,7 @@ export function TabLog() {
             <tbody className="dark:text-slate-300">
               {logs.map((l, i) => (
                 <tr key={i} className={`border-t dark:border-slate-800 ${replyTarget === l.sender ? "bg-blue-50 dark:bg-blue-900/10" : ""}`}>
-                  <td className="p-3 text-xs text-gray-400 whitespace-nowrap">
+                  <td className="p-3 text-xs text-gray-600 dark:text-slate-300 whitespace-nowrap">
                     {new Date(l.time).toLocaleString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit", day: "2-digit", month: "2-digit" })}
                   </td>
                   <td className="p-3 font-mono text-xs">

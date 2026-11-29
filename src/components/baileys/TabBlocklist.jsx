@@ -45,13 +45,13 @@ export function TabBlocklist() {
       </form>
       <Alert ok={msg?.ok} msg={msg?.text} />
 
-      {loading && <p className="text-sm text-gray-400">Memuat blocklist...</p>}
+      {loading && <p className="text-sm text-gray-600 dark:text-slate-300">Memuat blocklist...</p>}
       {error && <Alert ok={false} msg={error} />}
 
       {data && (
         <>
-          <p className="text-xs text-gray-400">{(data.blocklist || []).length} nomor diblokir</p>
-          {(data.blocklist || []).length === 0 && <p className="text-sm text-gray-400">Tidak ada nomor yang diblokir.</p>}
+          <p className="text-xs text-gray-600 dark:text-slate-300">{(data.blocklist || []).length} nomor diblokir</p>
+          {(data.blocklist || []).length === 0 && <p className="text-sm text-gray-600 dark:text-slate-300">Tidak ada nomor yang diblokir.</p>}
           <div className="space-y-2">
             {(data.blocklist || []).map(jid => (
               <div key={jid} className="card flex items-center justify-between p-3">

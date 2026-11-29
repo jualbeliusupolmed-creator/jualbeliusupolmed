@@ -71,7 +71,7 @@ export async function POST(req) {
         .from("listings").select("id", { count: "exact", head: true }).eq("seller_wa", normalizedWa);
       if (!count) {
         return NextResponse.json(
-          { error: "Nomor ini belum punya akun. Daftar dulu — sekarang tidak perlu kode OTP." },
+          { error: "Nomor ini belum punya akun. Daftar dulu, sekarang tidak perlu kode OTP." },
           { status: 404 }
         );
       }

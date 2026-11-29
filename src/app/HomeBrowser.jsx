@@ -426,7 +426,7 @@ export default function HomeBrowser({
           <section key="featured" className="mb-6">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-[13px] font-bold text-[#6e6e73] dark:text-slate-400 uppercase tracking-tight">Unggulan</h2>
-              <span className="text-[11px] font-semibold text-[#86868b] dark:text-slate-500">Dipromosikan</span>
+              <span className="text-[11px] font-semibold text-[#59645c] dark:text-slate-500">Dipromosikan</span>
             </div>
             <div className="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden no-tap-highlight">
               {featured.map((f) => (
@@ -501,7 +501,7 @@ export default function HomeBrowser({
           <section key="wanted" className="mb-5">
             <div className="mb-2.5 flex items-center justify-between">
               <h2 className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
                 Ada yang Butuh Ini
               </h2>
               <Link href="/dicari" className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
@@ -545,7 +545,7 @@ export default function HomeBrowser({
             <div className="w-full bg-slate-100/90 dark:bg-slate-800/60 rounded-2xl px-3.5 py-2.5 mb-3.5 flex items-center justify-between gap-3 shadow-2xs border border-slate-200/70 dark:border-slate-700/60">
               <div className="flex items-center gap-2 shrink-0">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-600 text-white font-bold text-[11px] shadow-2xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-200 animate-ping" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-200" aria-hidden="true" />
                   WTB Ticker
                 </span>
                 <span className="hidden md:inline text-[11px] text-slate-500 font-bold uppercase tracking-wider">
@@ -556,22 +556,21 @@ export default function HomeBrowser({
               {/* Marquee Viewport */}
               <div className="wtb-marquee-container flex-1 overflow-hidden relative select-none">
                 <div className="wtb-marquee-track flex items-center gap-8 text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                  <Link href="/dicari" className="inline-flex items-center gap-1.5 hover:text-emerald-700 transition-colors">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#047857]" />
-                    <strong>Kalkulator Casio fx-991EX</strong> <span className="text-slate-400 text-[10px]">[Teknik Sipil &apos;23]</span> Max 250rb COD FT
-                  </Link>
-                  <Link href="/dicari" className="inline-flex items-center gap-1.5 hover:text-emerald-700 transition-colors">
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-600" />
-                    <strong>Buku Purcell Kalkulus Edisi 9</strong> <span className="text-slate-400 text-[10px]">[Mahasiswa]</span> Butuh cepat sebelum kuis
-                  </Link>
-                  <Link href="/dicari" className="inline-flex items-center gap-1.5 hover:text-emerald-700 transition-colors">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                    <strong>Papan Gambar Segitiga A3 Rotring</strong> <span className="text-slate-400 text-[10px]">[Mahasiswa]</span> Budget 150k
-                  </Link>
-                  <Link href="/dicari" className="inline-flex items-center gap-1.5 hover:text-emerald-700 transition-colors">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-600" />
-                    <strong>Jas Lab Kimia Ukuran L / XL</strong> <span className="text-slate-400 text-[10px]">[Mahasiswa]</span> Siap ambil sesuai kesepakatan
-                  </Link>
+                  {wantedTeaser.length > 0 ? (
+                    wantedTeaser.map((w) => (
+                      <Link key={w.id} href="/dicari" className="inline-flex items-center gap-1.5 hover:text-emerald-700 transition-colors">
+                        <strong>{w.title}</strong>
+                        <span className="text-slate-600 dark:text-slate-300 text-[10px]">
+                          [{w.campus || "Kampus"}]
+                        </span>
+                        {w.max_budget ? `Maks Rp${Number(w.max_budget).toLocaleString("id-ID")}` : ""}
+                      </Link>
+                    ))
+                  ) : (
+                    <Link href="/dicari" className="inline-flex items-center gap-1.5 hover:text-emerald-700 transition-colors">
+                      <span>Cari barang atau tulis permintaan belimu di papan WTB mahasiswa.</span>
+                    </Link>
+                  )}
                 </div>
               </div>
 
@@ -616,7 +615,7 @@ export default function HomeBrowser({
 
             <div className="relative mb-5">
               <svg
-                className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86868b] dark:text-slate-400"
+                className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#59645c] dark:text-slate-400"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -847,7 +846,7 @@ export default function HomeBrowser({
               <div className="mt-3 rounded-[28px] border border-black/[0.06] bg-white/80 p-3.5 backdrop-blur dark:border-white/[0.08] dark:bg-[#1c1c1e]/80">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#86868b] dark:text-slate-500">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#59645c] dark:text-slate-500">
                       Filter Spesifikasi
                     </p>
                     <p className="mt-1 text-sm font-semibold text-[#1d1d1f] dark:text-white">
@@ -914,7 +913,7 @@ export default function HomeBrowser({
             {(cat === "makanan" || (q && /risol|kopi|brownies|dimsum|matcha|makanan|snack|cemilan|minuman|jus|catering|nasi|cake|kue|kuliner/i.test(q))) && (
               <div className="mt-3 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-emerald-500/5 border border-emerald-500/20 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="text-xl shrink-0">🍵</span>
+                  <span className="material-symbols-outlined text-[20px] text-emerald-700 dark:text-emerald-300 shrink-0" aria-hidden="true">local_cafe</span>
                   <div className="min-w-0">
                     <p className="text-xs sm:text-sm font-bold text-emerald-950 dark:text-emerald-200">
                       {q ? `Mencari jajanan/minuman "${q}"?` : "Mau Pesan Pre-Order Makanan & Minuman Kampus?"}
@@ -945,7 +944,7 @@ export default function HomeBrowser({
                 <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
                   <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-slate-800">
                     <p className="flex items-center gap-2 font-bold text-sm text-gray-900 dark:text-white"><Icon.Bell className="h-4 w-4" /> Notifikasi Kategori</p>
-                    <button onClick={() => setShowCatSubModal(false)} className="text-gray-400 hover:text-gray-600" aria-label="Tutup"><Icon.X className="h-5 w-5" /></button>
+                    <button onClick={() => setShowCatSubModal(false)} className="text-gray-600 dark:text-slate-300 hover:text-gray-600" aria-label="Tutup"><Icon.X className="h-5 w-5" /></button>
                   </div>
                   <div className="p-4 space-y-3">
                     <p className="text-xs text-gray-500 dark:text-slate-400">
@@ -1003,7 +1002,7 @@ export default function HomeBrowser({
                     >
                       {catSubBusy ? "Menyimpan…" : <><Icon.Bell className="h-4 w-4" /> Aktifkan Notifikasi</>}
                     </button>
-                    <p className="text-[10px] text-center text-gray-400">Untuk berhenti langganan, hubungi admin WA.</p>
+                    <p className="text-[10px] text-center text-gray-600 dark:text-slate-300">Untuk berhenti langganan, hubungi admin WA.</p>
                   </div>
                 </div>
               </div>
@@ -1029,7 +1028,7 @@ export default function HomeBrowser({
                 </div>
                 <h3 className="text-xl font-extrabold text-gray-900 dark:text-white mb-2">Belum ada barang di kategori ini</h3>
                 <p className="max-w-md text-sm text-gray-500 dark:text-slate-400 mb-8 leading-relaxed">
-                  Belum ada yang jual di kategori ini — kamu duluan yuk!
+                  Belum ada yang jual di kategori ini, kamu duluan yuk!
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <Link
@@ -1105,7 +1104,7 @@ export default function HomeBrowser({
                       <div className="p-2.5">
                         <p className="truncate text-xs font-semibold dark:text-slate-200">{t.title}</p>
                         <p className="text-xs font-bold text-accent dark:text-accent-light">{rupiah(t.price)}</p>
-                        <p className="mt-0.5 flex items-center gap-0.5 text-[10px] text-gray-400 dark:text-slate-500">
+                        <p className="mt-0.5 flex items-center gap-0.5 text-[10px] text-gray-600 dark:text-slate-300 dark:text-slate-500">
                           <Icon.Eye className="h-3 w-3" /> {t.views}×
                         </p>
                       </div>

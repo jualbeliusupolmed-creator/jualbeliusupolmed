@@ -55,7 +55,7 @@ export default function RightSidebar({ config }) {
         <div className="rounded-[20px] overflow-hidden border border-black/[0.06] dark:border-white/[0.08] shadow-sm mb-6">
           <a href={config?.bannerLink || "#"} target="_blank" rel="noopener noreferrer">
              {/* eslint-disable-next-line @next/next/no-img-element */}
-             <img src={config.bannerUrl} alt="Sponsor" className="w-full h-auto object-cover hover:opacity-90 transition-opacity" />
+             <img src={config.bannerUrl} alt="Sponsor" width={600} height={320} className="w-full h-auto object-cover hover:opacity-90 transition-opacity" />
           </a>
         </div>
       )}

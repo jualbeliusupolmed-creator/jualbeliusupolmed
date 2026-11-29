@@ -6,7 +6,7 @@ import { compressImage, validateImageFile } from "@/lib/image";
 import { parseVideoEmbed } from "@/lib/videoEmbed";
 
 const NADA = {
-  published: "bg-[#e6f8e8] text-[#134e35] dark:bg-[#134e35]/40 dark:text-[#bef264]",
+  published: "bg-[var(--bg-surface-2)] text-[#134e35] dark:bg-[#134e35]/40 dark:text-[#bef264]",
   menunggu: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300",
   ditolak: "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300",
   draft: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
@@ -250,7 +250,7 @@ export default function BlogPenulisPanel() {
             setForm({ ...KOSONG });
             setActiveFilter("tulis");
           }}
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#003622] text-white text-xs font-bold"
+          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#134e35] text-white text-xs font-bold"
         >
           <span className="material-symbols-outlined text-[15px]">add</span>
           Tulis Baru
@@ -258,7 +258,7 @@ export default function BlogPenulisPanel() {
       </div>
 
       {filteredArticles.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#c0c9c1] dark:border-white/15 bg-white dark:bg-[#112218] py-12 px-4 text-center text-xs text-[#707972] dark:text-slate-400">
+        <div className="rounded-2xl border border-dashed border-[#c0c9c1] dark:border-white/15 bg-white dark:bg-[var(--bg-surface-1)] py-12 px-4 text-center text-xs text-[#59645c] dark:text-slate-400">
           Belum ada artikel di kategori ini. Mulai tulis artikel pertamamu seputar kehidupan kampus!
         </div>
       ) : (
@@ -266,12 +266,12 @@ export default function BlogPenulisPanel() {
           {filteredArticles.map((a) => (
             <div
               key={a.id}
-              className="rounded-2xl bg-white dark:bg-[#112218] border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-2"
+              className="rounded-2xl bg-white dark:bg-[var(--bg-surface-1)] border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-2"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-bold text-sm text-[#101f15] dark:text-white">{a.title}</p>
-                  <p className="text-[11px] text-[#707972]">
+                  <p className="text-[11px] text-[#59645c]">
                     {new Date(a.created_at).toLocaleDateString("id-ID", {
                       day: "numeric",
                       month: "long",
@@ -327,9 +327,9 @@ export default function BlogPenulisPanel() {
   const renderEditor = () => (
     <div className="space-y-3.5">
       {/* Top Action Strip (Kompasiana-style) */}
-      <div className="bg-white dark:bg-[#112218] rounded-2xl border border-[#e2f0e6] dark:border-white/10 px-4 py-2.5 shadow-xs flex flex-wrap items-center justify-between gap-2">
+      <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl border border-[#e2f0e6] dark:border-white/10 px-4 py-2.5 shadow-xs flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs">
-          <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold ${berbadge ? "bg-[#e6f8e8] text-[#134e35]" : "bg-amber-50 text-amber-800"}`}>
+          <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold ${berbadge ? "bg-[var(--bg-surface-2)] text-[#134e35]" : "bg-amber-50 text-amber-800"}`}>
             <span className="material-symbols-outlined text-[14px]">
               {berbadge ? "verified" : "schedule"}
             </span>
@@ -365,10 +365,10 @@ export default function BlogPenulisPanel() {
       </div>
 
       {/* Judul Berita */}
-      <div className="bg-white dark:bg-[#112218] rounded-2xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs">
+      <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs">
         <div className="flex items-center justify-between mb-1">
-          <span className="text-[11px] font-bold text-[#707972]">Judul Artikel *</span>
-          <span className={`text-[11px] font-semibold ${titleLen > 75 ? "text-amber-600" : "text-[#707972]"}`}>
+          <span className="text-[11px] font-bold text-[#59645c]">Judul Artikel *</span>
+          <span className={`text-[11px] font-semibold ${titleLen > 75 ? "text-amber-600" : "text-[#59645c]"}`}>
             {titleLen}/120
           </span>
         </div>
@@ -383,7 +383,7 @@ export default function BlogPenulisPanel() {
       </div>
 
       {/* Editor Isi Artikel */}
-      <div className="bg-white dark:bg-[#112218] rounded-2xl border border-[#e2f0e6] dark:border-white/10 overflow-hidden shadow-xs">
+      <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl border border-[#e2f0e6] dark:border-white/10 overflow-hidden shadow-xs">
         {/* Markdown Toolbar */}
         <div className="flex flex-wrap items-center gap-1 px-3 py-2 bg-[#f8faf9] dark:bg-white/5 border-b border-[#e2f0e6] dark:border-white/10">
           <button
@@ -460,7 +460,7 @@ export default function BlogPenulisPanel() {
           placeholder="Tulis artikel atau berita kampus di sini (minimal 200 karakter)..."
           className="w-full border-0 bg-transparent p-4 text-sm text-[#101f15] dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-0"
         />
-        <div className="px-4 py-2 border-t border-[#e2f0e6] dark:border-white/10 flex items-center justify-between text-[11px] text-[#707972]">
+        <div className="px-4 py-2 border-t border-[#e2f0e6] dark:border-white/10 flex items-center justify-between text-[11px] text-[#59645c]">
           <span className={form.content_markdown.trim().length < 200 ? "text-amber-600 font-semibold" : "text-[#134e35] dark:text-[#bef264] font-semibold"}>
             Min. 200 karakter ({Math.min(200, form.content_markdown.trim().length)}/200)
           </span>
@@ -469,12 +469,12 @@ export default function BlogPenulisPanel() {
       </div>
 
       {/* Teaser Artikel */}
-      <div className="bg-white dark:bg-[#112218] rounded-2xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-1.5">
+      <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-1.5">
         <div className="flex justify-between items-center">
           <label className="text-xs font-bold text-[#101f15] dark:text-white">
             Tulis teaser untuk menarik pembaca:
           </label>
-          <span className={`text-[11px] font-semibold ${excerptLen > 150 ? "text-amber-600" : "text-[#707972]"}`}>
+          <span className={`text-[11px] font-semibold ${excerptLen > 150 ? "text-amber-600" : "text-[#59645c]"}`}>
             {excerptLen}/150
           </span>
         </div>
@@ -489,7 +489,7 @@ export default function BlogPenulisPanel() {
       </div>
 
       {/* Tag Input (Add tag and press Enter) */}
-      <div className="bg-white dark:bg-[#112218] rounded-2xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-2">
+      <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-2">
         <div className="flex items-center gap-2">
           <input
             type="text"
@@ -504,14 +504,14 @@ export default function BlogPenulisPanel() {
             placeholder="Add tag and press Enter (contoh: PKKMB, USU, Beasiswa)"
             className="flex-1 min-w-0 border-0 bg-transparent px-0 py-1 text-xs text-[#101f15] dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-0"
           />
-          <span className="text-[11px] font-bold text-[#707972]">{tagsList.length}</span>
+          <span className="text-[11px] font-bold text-[#59645c]">{tagsList.length}</span>
         </div>
         {tagsList.length > 0 && (
           <div className="flex flex-wrap gap-1.5 pt-1">
             {tagsList.map((tag) => (
               <span
                 key={tag}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#e6f8e8] dark:bg-[#134e35]/40 text-[#134e35] dark:text-[#bef264] text-[11px] font-bold"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 text-[#134e35] dark:text-[#bef264] text-[11px] font-bold"
               >
                 #{tag}
                 <button type="button" onClick={() => removeTag(tag)} className="hover:text-rose-600">
@@ -524,11 +524,11 @@ export default function BlogPenulisPanel() {
       </div>
 
       {/* Gambar Utama & Gambar Tambahan (Upload -> Auto WebP) */}
-      <div className="bg-white dark:bg-[#112218] rounded-2xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-4">
+      <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-4">
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <label className="text-xs font-extrabold text-[#101f15] dark:text-white">
-              Gambar Utama <span className="text-[#707972] font-normal">(Upload bebas format → otomatis WebP)</span>
+              Gambar Utama <span className="text-[#59645c] font-normal">(Upload bebas format → otomatis WebP)</span>
             </label>
             {form.image_url && (
               <button
@@ -543,10 +543,10 @@ export default function BlogPenulisPanel() {
           {form.image_url ? (
             <div className="relative rounded-xl overflow-hidden border border-[#e2f0e6] dark:border-white/10 bg-slate-50">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={form.image_url} alt="Sampul artikel" className="w-full max-h-56 object-cover" />
+              <img src={form.image_url} alt="Sampul artikel" width={640} height={360} className="w-full max-h-56 object-cover" />
             </div>
           ) : null}
-          <label className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl border-2 border-dashed border-[#86efac] dark:border-[#134e35] bg-[#f8faf9] dark:bg-white/5 hover:bg-[#e6f8e8]/60 cursor-pointer text-xs font-bold text-[#134e35] dark:text-[#bef264] transition">
+          <label className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl border-2 border-dashed border-[#86efac] dark:border-[#134e35] bg-[#f8faf9] dark:bg-white/5 hover:bg-[var(--bg-surface-2)]/60 cursor-pointer text-xs font-bold text-[#134e35] dark:text-[#bef264] transition">
             <span className="material-symbols-outlined text-[18px]">upload</span>
             <span>{uploadingCover ? "Mengonversi & mengunggah ke WebP..." : form.image_url ? "Ganti Gambar Utama" : "Upload Gambar Utama (JPG/PNG/HEIC/WebP)"}</span>
             <input
@@ -562,10 +562,10 @@ export default function BlogPenulisPanel() {
         <div className="pt-3 border-t border-[#e2f0e6] dark:border-white/10 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-extrabold text-[#101f15] dark:text-white">
-              Gambar Tambahan <span className="text-[#707972] font-normal">(Bebas jumlah → otomatis WebP)</span>
+              Gambar Tambahan <span className="text-[#59645c] font-normal">(Bebas jumlah → otomatis WebP)</span>
             </span>
           </div>
-          <label className="inline-flex items-center gap-2 py-2 px-3.5 rounded-xl bg-[#e6f8e8] hover:bg-[#d5f2da] dark:bg-[#134e35]/40 text-xs font-bold text-[#134e35] dark:text-[#bef264] cursor-pointer transition">
+          <label className="inline-flex items-center gap-2 py-2 px-3.5 rounded-xl bg-[var(--bg-surface-2)] hover:bg-[#d5f2da] dark:bg-[#134e35]/40 text-xs font-bold text-[#134e35] dark:text-[#bef264] cursor-pointer transition">
             <span className="material-symbols-outlined text-[17px]">add_photo_alternate</span>
             <span>{uploadingExtra ? "Mengunggah..." : "+ Upload Gambar Tambahan (Bisa Banyak Sekaligus)"}</span>
             <input
@@ -592,7 +592,7 @@ export default function BlogPenulisPanel() {
         {/* Video Link Only (YouTube / Google Drive / Vimeo) + Preview Otomatis */}
         <div className="pt-3 border-t border-[#e2f0e6] dark:border-white/10 space-y-2">
           <label className="text-xs font-extrabold text-[#101f15] dark:text-white block">
-            Sisipkan Video <span className="text-[#707972] font-normal">(Hanya link YouTube / Google Drive / Vimeo)</span>
+            Sisipkan Video <span className="text-[#59645c] font-normal">(Hanya link YouTube / Google Drive / Vimeo)</span>
           </label>
           <div className="flex gap-2">
             <input
@@ -600,7 +600,7 @@ export default function BlogPenulisPanel() {
               value={videoInput}
               onChange={(e) => setVideoInput(e.target.value)}
               placeholder="https://www.youtube.com/watch?v=... atau https://drive.google.com/file/d/..."
-              className="flex-1 min-w-0 rounded-xl bg-[#f8faf9] dark:bg-[#0a1710] border border-[#e2f0e6] dark:border-white/10 px-3 py-2 text-xs text-[#101f15] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#134e35]"
+              className="flex-1 min-w-0 rounded-xl bg-[#f8faf9] dark:bg-[var(--bg-canvas)] border border-[#e2f0e6] dark:border-white/10 px-3 py-2 text-xs text-[#101f15] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#134e35]"
             />
             <button
               type="button"
@@ -635,14 +635,14 @@ export default function BlogPenulisPanel() {
 
   const renderSettingsPanel = () => (
     <div className="space-y-4">
-      <div className="bg-white dark:bg-[#112218] rounded-2xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-4">
+      <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#101f15] dark:text-white flex items-center gap-1.5">
             <span className="material-symbols-outlined text-[16px]">tune</span>
             Pengaturan Artikel
           </h3>
           {isiCukup && (
-            <span className="px-2 py-0.5 rounded-full bg-[#e6f8e8] text-[#134e35] text-[10px] font-bold">
+            <span className="px-2 py-0.5 rounded-full bg-[var(--bg-surface-2)] text-[#134e35] text-[10px] font-bold">
               Lengkap
             </span>
           )}
@@ -651,7 +651,7 @@ export default function BlogPenulisPanel() {
         <div>
           <div className="flex justify-between mb-1">
             <label className="text-xs font-bold text-[#101f15] dark:text-white">Ringkasan / Lead</label>
-            <span className="text-[11px] text-[#707972]">{form.excerpt.length}/220</span>
+            <span className="text-[11px] text-[#59645c]">{form.excerpt.length}/220</span>
           </div>
           <textarea
             rows={3}
@@ -659,13 +659,13 @@ export default function BlogPenulisPanel() {
             value={form.excerpt}
             onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
             placeholder="Tulis ringkasan singkat artikel (±20-30 kata)..."
-            className="w-full rounded-xl bg-[#f4faf5] dark:bg-white/5 border border-[#e2f0e6] dark:border-white/10 p-3 text-xs text-[#101f15] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#134e35]"
+            className="w-full rounded-xl bg-[var(--bg-canvas)] dark:bg-white/5 border border-[#e2f0e6] dark:border-white/10 p-3 text-xs text-[#101f15] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#134e35]"
           />
         </div>
 
         <div>
           <label className="text-xs font-bold text-[#101f15] dark:text-white block mb-1">
-            Tag <span className="text-[#707972] font-normal">(Opsional)</span>
+            Tag <span className="text-[#59645c] font-normal">(Opsional)</span>
           </label>
           <div className="flex gap-1.5">
             <input
@@ -679,12 +679,12 @@ export default function BlogPenulisPanel() {
                 }
               }}
               placeholder="# Tambah tag, contoh: PKKMB, USU..."
-              className="flex-1 min-w-0 rounded-xl bg-[#f4faf5] dark:bg-white/5 border border-[#e2f0e6] dark:border-white/10 px-3 py-2 text-xs text-[#101f15] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#134e35]"
+              className="flex-1 min-w-0 rounded-xl bg-[var(--bg-canvas)] dark:bg-white/5 border border-[#e2f0e6] dark:border-white/10 px-3 py-2 text-xs text-[#101f15] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#134e35]"
             />
             <button
               type="button"
               onClick={addTag}
-              className="px-3 py-2 rounded-xl bg-[#e6f8e8] text-[#134e35] text-xs font-bold"
+              className="px-3 py-2 rounded-xl bg-[var(--bg-surface-2)] text-[#134e35] text-xs font-bold"
             >
               Tambah
             </button>
@@ -694,7 +694,7 @@ export default function BlogPenulisPanel() {
               {tagsList.map((tag) => (
                 <span
                   key={tag}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#e6f8e8] dark:bg-[#134e35]/40 text-[#134e35] dark:text-[#bef264] text-[11px] font-bold"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 text-[#134e35] dark:text-[#bef264] text-[11px] font-bold"
                 >
                   {tag}
                   <button type="button" onClick={() => removeTag(tag)} className="hover:text-rose-600">
@@ -708,7 +708,7 @@ export default function BlogPenulisPanel() {
       </div>
 
       {/* Opsi Publikasi */}
-      <div className="bg-white dark:bg-[#112218] rounded-2xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-3">
+      <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-3">
         <h3 className="text-xs font-extrabold text-[#101f15] dark:text-white flex items-center gap-1.5">
           <span className="material-symbols-outlined text-[16px]">publish</span>
           Opsi Publikasi
@@ -719,7 +719,7 @@ export default function BlogPenulisPanel() {
           onClick={() => setPubMode("kirim")}
           className={`w-full text-left p-3 rounded-xl border transition ${
             pubMode === "kirim"
-              ? "border-[#134e35] bg-[#e6f8e8]/70 dark:bg-[#134e35]/30"
+              ? "border-[#134e35] bg-[var(--bg-surface-2)]/70 dark:bg-[#134e35]/30"
               : "border-[#e2f0e6] dark:border-white/10"
           }`}
         >
@@ -736,7 +736,7 @@ export default function BlogPenulisPanel() {
           onClick={() => setPubMode("simpan")}
           className={`w-full text-left p-3 rounded-xl border transition ${
             pubMode === "simpan"
-              ? "border-[#134e35] bg-[#e6f8e8]/70 dark:bg-[#134e35]/30"
+              ? "border-[#134e35] bg-[var(--bg-surface-2)]/70 dark:bg-[#134e35]/30"
               : "border-[#e2f0e6] dark:border-white/10"
           }`}
         >
@@ -751,7 +751,7 @@ export default function BlogPenulisPanel() {
             type="button"
             onClick={() => simpan("kirim")}
             disabled={sibuk || !isiCukup}
-            className="w-full py-2.5 rounded-full bg-[#003622] hover:bg-[#134e35] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 disabled:opacity-40 transition"
+            className="w-full py-2.5 rounded-full bg-[#134e35] hover:bg-[#134e35] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 disabled:opacity-40 transition"
           >
             <span className="material-symbols-outlined text-[16px]">send</span>
             {berbadge ? "Terbitkan Artikel" : "Ajukan Artikel"}
@@ -760,7 +760,7 @@ export default function BlogPenulisPanel() {
             type="button"
             onClick={() => simpan("simpan")}
             disabled={sibuk || !form.title.trim()}
-            className="w-full py-2.5 rounded-full border border-[#c0c9c1] dark:border-white/15 text-[#101f15] dark:text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-40 hover:bg-[#f4faf5] dark:hover:bg-white/5 transition"
+            className="w-full py-2.5 rounded-full border border-[#c0c9c1] dark:border-white/15 text-[#101f15] dark:text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-40 hover:bg-[var(--bg-canvas)] dark:hover:bg-white/5 transition"
           >
             <span className="material-symbols-outlined text-[16px]">save</span>
             Simpan Draft
@@ -779,7 +779,7 @@ export default function BlogPenulisPanel() {
           onClick={() => setActiveFilter("tulis")}
           className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1 ${
             activeFilter === "tulis"
-              ? "bg-[#003622] text-white"
+              ? "bg-[#134e35] text-white"
               : "bg-white dark:bg-white/10 text-[#404943] dark:text-slate-300 border border-[#e2f0e6] dark:border-white/10"
           }`}
         >
@@ -797,12 +797,12 @@ export default function BlogPenulisPanel() {
             onClick={() => setActiveFilter(tab.key)}
             className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 ${
               activeFilter === tab.key
-                ? "bg-[#003622] text-white"
+                ? "bg-[#134e35] text-white"
                 : "bg-white dark:bg-white/10 text-[#404943] dark:text-slate-300 border border-[#e2f0e6] dark:border-white/10"
             }`}
           >
             <span>{tab.label}</span>
-            <span className="px-1.5 py-0.5 rounded-full bg-[#ceeb7a] text-[#003622] text-[10px]">
+            <span className="px-1.5 py-0.5 rounded-full bg-[#134e35] text-white dark:bg-[#10b981] text-[#003622] text-[10px]">
               {tab.count}
             </span>
           </button>
@@ -825,13 +825,13 @@ export default function BlogPenulisPanel() {
       <div className="hidden lg:grid lg:grid-cols-12 gap-6 items-start">
         {/* Left Sidebar */}
         <aside className="col-span-3 space-y-4">
-          <div className="bg-white dark:bg-[#112218] rounded-3xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-2">
+          <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-3xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-2">
             <div className="px-2 pb-2">
-              <div className="w-9 h-9 rounded-xl bg-[#e6f8e8] dark:bg-[#134e35]/40 text-[#134e35] dark:text-[#bef264] flex items-center justify-center mb-2">
+              <div className="w-9 h-9 rounded-xl bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 text-[#134e35] dark:text-[#bef264] flex items-center justify-center mb-2">
                 <span className="material-symbols-outlined text-[20px]">edit_document</span>
               </div>
               <h2 className="font-extrabold text-sm text-[#003622] dark:text-white">Ruang Penulis</h2>
-              <p className="text-[11px] text-[#707972]">Kelola dan tulis artikel untuk Berita Kampus Kita.</p>
+              <p className="text-[11px] text-[#59645c]">Kelola dan tulis artikel untuk Berita Kampus Kita.</p>
             </div>
 
             {[
@@ -847,8 +847,8 @@ export default function BlogPenulisPanel() {
                 onClick={() => setActiveFilter(item.key)}
                 className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition ${
                   activeFilter === item.key
-                    ? "bg-[#e6f8e8] dark:bg-[#134e35]/40 text-[#003622] dark:text-[#bef264]"
-                    : "text-[#404943] dark:text-slate-300 hover:bg-[#f4faf5] dark:hover:bg-white/5"
+                    ? "bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 text-[#003622] dark:text-[#bef264]"
+                    : "text-[#404943] dark:text-slate-300 hover:bg-[var(--bg-canvas)] dark:hover:bg-white/5"
                 }`}
               >
                 <span className="flex items-center gap-2">
@@ -856,7 +856,7 @@ export default function BlogPenulisPanel() {
                   {item.label}
                 </span>
                 {item.count !== null && (
-                  <span className="px-2 py-0.5 rounded-full bg-[#f4faf5] dark:bg-white/10 text-[10px]">
+                  <span className="px-2 py-0.5 rounded-full bg-[var(--bg-canvas)] dark:bg-white/10 text-[10px]">
                     {item.count}
                   </span>
                 )}
@@ -864,11 +864,11 @@ export default function BlogPenulisPanel() {
             ))}
           </div>
 
-          <div className="bg-white dark:bg-[#112218] rounded-3xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-2.5">
+          <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-3xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-2.5">
             <h3 className="text-xs font-extrabold text-[#003622] dark:text-white">
               Kelengkapan Performa Artikel
             </h3>
-            <p className="text-[11px] text-[#707972]">
+            <p className="text-[11px] text-[#59645c]">
               Kelengkapan ini membantu artikelmu lebih rapi &amp; mudah dibaca.
             </p>
             <ul className="space-y-2 pt-1">
@@ -878,7 +878,7 @@ export default function BlogPenulisPanel() {
                   <span
                     className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
                       item.ok
-                        ? "bg-[#e6f8e8] text-[#134e35]"
+                        ? "bg-[var(--bg-surface-2)] text-[#134e35]"
                         : "border border-amber-400 text-amber-500"
                     }`}
                   >
@@ -889,7 +889,7 @@ export default function BlogPenulisPanel() {
             </ul>
           </div>
 
-          <div className="bg-white dark:bg-[#112218] rounded-3xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-2">
+          <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-3xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-2">
             <h3 className="text-xs font-extrabold text-[#003622] dark:text-white">Rekomendasi Tag</h3>
             <div className="flex flex-wrap gap-1.5">
               {RECOMMENDED_TAGS.map((tag) => (
@@ -897,7 +897,7 @@ export default function BlogPenulisPanel() {
                   key={tag}
                   type="button"
                   onClick={() => addTag(tag)}
-                  className="px-2.5 py-1 rounded-full bg-[#f4faf5] hover:bg-[#e6f8e8] text-[#134e35] text-[11px] font-bold border border-[#e2f0e6] transition"
+                  className="px-2.5 py-1 rounded-full bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-2)] text-[#134e35] text-[11px] font-bold border border-[#e2f0e6] transition"
                 >
                   + {tag}
                 </button>
@@ -914,19 +914,19 @@ export default function BlogPenulisPanel() {
         {/* Right Settings */}
         <aside className="col-span-3 space-y-4">
           {renderSettingsPanel()}
-          <div className="bg-white dark:bg-[#112218] rounded-2xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-2">
+          <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-2">
             <h3 className="text-xs font-extrabold text-[#101f15] dark:text-white">
               Syarat &amp; Ketentuan Konten
             </h3>
-            <p className="text-[11px] text-[#707972] leading-relaxed">
+            <p className="text-[11px] text-[#59645c] leading-relaxed">
               Hindari plagiarisme, berita hoaks, promosi barang terlarang, atau doxxing civitas akademika.
             </p>
           </div>
-          <div className="bg-white dark:bg-[#112218] rounded-2xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-2">
+          <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl border border-[#e2f0e6] dark:border-white/10 p-4 shadow-xs space-y-2">
             <h3 className="text-xs font-extrabold text-[#101f15] dark:text-white">
               Optimasi Konten
             </h3>
-            <p className="text-[11px] text-[#707972] leading-relaxed">
+            <p className="text-[11px] text-[#59645c] leading-relaxed">
               Gunakan prinsip 5W+1H, tambahkan subjudul H2 setiap 2–3 paragraf, dan lengkapi teaser 150 karakter.
             </p>
           </div>
@@ -941,7 +941,7 @@ export default function BlogPenulisPanel() {
           aria-modal="true"
           aria-label="Preview Artikel"
         >
-          <div className="bg-white dark:bg-[#112218] rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+          <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3">
               <span className="text-xs font-extrabold uppercase tracking-wider text-[#134e35] dark:text-[#bef264]">
                 Preview Artikel
@@ -974,7 +974,7 @@ export default function BlogPenulisPanel() {
             {tagsList.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100 dark:border-white/10">
                 {tagsList.map((t) => (
-                  <span key={t} className="px-2.5 py-0.5 rounded-full bg-[#e6f8e8] text-[#134e35] text-xs font-semibold">
+                  <span key={t} className="px-2.5 py-0.5 rounded-full bg-[var(--bg-surface-2)] text-[#134e35] text-xs font-semibold">
                     #{t}
                   </span>
                 ))}

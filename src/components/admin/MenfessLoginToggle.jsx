@@ -133,7 +133,7 @@ export default function MenfessLoginToggle({ variant = "card", initialRequireLog
                   : "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
               }`}
             >
-              {requireLogin ? "🔒 Wajib Login (ON)" : "⚡ Bebas Tanpa Login (OFF)"}
+              {requireLogin ? "Wajib Login (ON)" : "Bebas Tanpa Login (OFF)"}
             </span>
           </div>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">

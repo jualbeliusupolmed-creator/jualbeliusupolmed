@@ -8,13 +8,13 @@ import { getOpenPoBatchMetrics } from "@/lib/openPoDisplay";
 import { toast } from "sonner";
 
 const CATEGORIES = [
-  { id: "Semua", label: "Semua", desktopLabel: "Semua Kategori", icon: "apps", emoji: "" },
-  { id: "Makanan", label: "Makanan", desktopLabel: "Makanan & Minuman", icon: "restaurant", emoji: "🍱" },
-  { id: "Minuman", label: "Minuman", desktopLabel: "Minuman", icon: "local_cafe", emoji: "🧋" },
-  { id: "Merchandise", label: "Merch", desktopLabel: "Merchandise", icon: "checkroom", emoji: "👕" },
-  { id: "Snack", label: "Snack", desktopLabel: "Snack & Kue", icon: "bakery_dining", emoji: "🍪" },
-  { id: "Jastip", label: "Jastip", desktopLabel: "Jastip", icon: "shopping_bag", emoji: "🛍️" },
-  { id: "Lainnya", label: "Lainnya", desktopLabel: "Lainnya", icon: "more_horiz", emoji: "📦" },
+  { id: "Semua", label: "Semua", desktopLabel: "Semua Kategori", icon: "apps" },
+  { id: "Makanan", label: "Makanan", desktopLabel: "Makanan & Minuman", icon: "restaurant" },
+  { id: "Minuman", label: "Minuman", desktopLabel: "Minuman", icon: "local_cafe" },
+  { id: "Merchandise", label: "Merch", desktopLabel: "Merchandise", icon: "checkroom" },
+  { id: "Snack", label: "Snack", desktopLabel: "Snack & Kue", icon: "bakery_dining" },
+  { id: "Jastip", label: "Jastip", desktopLabel: "Jastip", icon: "shopping_bag" },
+  { id: "Lainnya", label: "Lainnya", desktopLabel: "Lainnya", icon: "more_horiz" },
 ];
 
 function countdownLabel(value) {
@@ -79,7 +79,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
         );
         if (match) setCampusFilter(match.campus);
       }
-    } catch {}
+    } catch { }
   }, [initialBatches]);
 
   const campuses = useMemo(
@@ -147,21 +147,21 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
   const nextPath = isAuthenticated ? "/dashboard/open-po" : "/dashboard/login?next=%2Fdashboard%2Fopen-po";
 
   return (
-    <div className="min-h-screen bg-[#ecfeee] dark:bg-[#0a1710] text-[#101f15] dark:text-[#ecfeee]">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] text-[var(--text-ink)]">
       {/* ==================== MOBILE VIEW (< lg) — 100% STITCH open_po_1 ==================== */}
       <div className="lg:hidden max-w-lg mx-auto px-2.5 pt-2.5 pb-28">
         <div className="mb-3.5">
-          <h1 className="text-[22px] font-extrabold text-[#134e35] dark:text-white tracking-tight leading-tight">
+          <h1 className="text-[22px] font-extrabold text-[var(--text-ink)] tracking-tight leading-tight">
             Open Pre-Order
           </h1>
-          <p className="text-[13px] text-[#404943] dark:text-[#99d3b2] font-normal">
+          <p className="text-[13px] text-[var(--text-subtle)] font-normal">
             Preorder bareng teman kampus, kuota tercapai lebih hemat!
           </p>
         </div>
 
         {/* Search Bar */}
         <div className="relative w-full mb-3">
-          <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#404943] text-[20px]">
+          <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] text-[20px]">
             search
           </span>
           <input
@@ -169,12 +169,12 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari makanan, minuman, merch kampus..."
-            className="w-full bg-white dark:bg-[#112218] text-[#101f15] dark:text-white placeholder:text-[#404943]/70 text-[13px] rounded-2xl pl-10 pr-10 py-2.5 border border-[#134e35]/15 focus:outline-none focus:ring-2 focus:ring-[#134e35] shadow-xs transition"
+            className="w-full bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/70 text-[13px] rounded-2xl pl-10 pr-10 py-2.5 border border-[var(--border-hairline)] focus:outline-none focus:ring-2 focus:ring-[#134e35] shadow-xs transition"
           />
           <Link
             href="/keranjang?tab=po"
             aria-label="Pesanan PO Saya"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-xl bg-[#ecfeee] flex items-center justify-center text-[#134e35] hover:bg-[#bef264] transition"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-[var(--bg-canvas)] flex items-center justify-center text-[var(--text-ink)] hover:bg-[#134e35] text-white dark:bg-[#10b981] transition"
           >
             <span className="material-symbols-outlined text-[17px]">shopping_bag</span>
           </Link>
@@ -198,7 +198,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                   "px-3.5 py-1.5 rounded-full text-[12px] whitespace-nowrap flex items-center gap-1.5 transition active:scale-95",
                   active
                     ? "font-semibold bg-[#134e35] text-white shadow-xs"
-                    : "font-medium bg-white dark:bg-[#112218] text-[#101f15] dark:text-[#ecfeee] border border-[#134e35]/15 hover:bg-[#e0f3e3]"
+                    : "font-medium bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-ink)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-2)]"
                 )}
               >
                 {cat.emoji && <span>{cat.emoji}</span>}
@@ -217,16 +217,16 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
         {/* Horizontal Pre-Order Cards List */}
         <div className="flex flex-col gap-3 mb-5">
           {filtered.length === 0 ? (
-            <div className="bg-white dark:bg-[#112218] rounded-2xl p-8 text-center border border-[#134e35]/10">
-              <span className="material-symbols-outlined text-[36px] text-[#707972]">inventory_2</span>
-              <p className="mt-2 text-sm font-bold text-[#101f15] dark:text-white">
+            <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-8 text-center border border-[var(--border-hairline)]">
+              <span className="material-symbols-outlined text-[36px] text-[var(--text-subtle)]">inventory_2</span>
+              <p className="mt-2 text-sm font-bold text-[var(--text-ink)]">
                 {initialError
                   ? "Open PO belum dapat dimuat"
                   : initialBatches.length === 0
                     ? "Belum ada batch Open PO aktif"
                     : "Belum ada batch yang cocok"}
               </p>
-              <p className="text-xs text-[#404943] dark:text-[#99d3b2] mt-1">
+              <p className="text-xs text-[var(--text-subtle)] mt-1">
                 {initialError
                   ? "Coba muat ulang halaman beberapa saat lagi."
                   : "Coba kata kunci atau kategori lain, atau buka PO baru."}
@@ -241,17 +241,17 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
               return (
                 <article
                   key={batch.id}
-                  className="bg-white dark:bg-[#112218] rounded-2xl p-3 border border-[#134e35]/10 shadow-sm flex gap-3 relative transition hover:shadow-md cursor-pointer"
+                  className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-3 border border-[var(--border-hairline)] shadow-sm flex gap-3 relative transition hover:shadow-md cursor-pointer"
                 >
-                  <div className="relative w-[104px] h-[104px] shrink-0 rounded-xl overflow-hidden bg-[#e6f8e8]">
+                  <div className="relative w-[104px] h-[104px] shrink-0 rounded-xl overflow-hidden bg-[var(--bg-surface-2)]">
                     {photo ? (
                       <img src={photo} alt={title} className="w-full h-full object-cover" />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-[#134e35]">
+                      <div className="w-full h-full flex items-center justify-center text-[var(--text-ink)]">
                         <span className="material-symbols-outlined text-[32px]">local_mall</span>
                       </div>
                     )}
-                    <span className="absolute top-1.5 left-1.5 bg-[#bef264] text-[#134e35] text-[10px] font-bold px-2 py-0.5 rounded-md shadow-xs">
+                    <span className="absolute top-1.5 left-1.5 bg-[#134e35] text-white dark:bg-[#10b981] text-[var(--text-ink)] text-[10px] font-bold px-2 py-0.5 rounded-md shadow-xs">
                       {batch.category || "PO"}
                     </span>
                   </div>
@@ -259,7 +259,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                   <div className="flex flex-col justify-between flex-1 min-w-0 py-0.5">
                     <div>
                       <div className="flex items-start justify-between gap-1">
-                        <h3 className="font-bold text-[14px] text-[#101f15] dark:text-white truncate">{title}</h3>
+                        <h3 className="font-bold text-[14px] text-[var(--text-ink)] truncate">{title}</h3>
                         <button
                           type="button"
                           onClick={(e) => {
@@ -267,25 +267,25 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                             setFavorites((p) => ({ ...p, [batch.id]: !p[batch.id] }));
                           }}
                           aria-label="Favorit"
-                          className={cn("p-0.5 transition-colors", isFav ? "text-[#ba1a1a]" : "text-[#707972] hover:text-[#ba1a1a]")}
+                          className={cn("p-0.5 transition-colors", isFav ? "text-[#ba1a1a]" : "text-[var(--text-subtle)] hover:text-[#ba1a1a]")}
                         >
                           <span className="material-symbols-outlined text-[19px]">favorite</span>
                         </button>
                       </div>
-                      <p className="text-[11px] text-[#404943] dark:text-[#99d3b2] truncate mt-0.5">
+                      <p className="text-[11px] text-[var(--text-subtle)] truncate mt-0.5">
                         oleh {batch.seller_name || "Penjual"} • {batch.pickup_point || batch.campus || "Kampus"}
                       </p>
-                      <div className="text-[15px] font-extrabold text-[#134e35] dark:text-[#bef264] mt-1">
+                      <div className="text-[15px] font-extrabold text-[#134e35] dark:text-[#34d399] mt-1">
                         {rupiah(batch.price)}
                       </div>
                     </div>
 
                     <div className="mt-1">
                       <div className="flex items-center justify-between text-[11px] mb-1">
-                        <span className="font-bold text-[#134e35] dark:text-white">
+                        <span className="font-bold text-[var(--text-ink)]">
                           {ordered} dari {quota} slot dipesan
                         </span>
-                        <span className="text-[#404943] dark:text-[#99d3b2] text-[10.5px] flex items-center gap-1">
+                        <span className="text-[var(--text-subtle)] text-[10.5px] flex items-center gap-1">
                           <span className="material-symbols-outlined text-[13px] text-[#ba1a1a]">schedule</span>
                           {countdownLabel(closesAt)}
                         </span>
@@ -296,15 +296,15 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                         aria-valuemin={0}
                         aria-valuemax={quota > 0 ? quota : 1}
                         aria-valuenow={Math.min(ordered, quota > 0 ? quota : 1)}
-                        className="w-full h-1.5 bg-[#e0f3e3] rounded-full overflow-hidden"
+                        className="w-full h-1.5 bg-[var(--bg-surface-2)] rounded-full overflow-hidden"
                       >
-                        <div className="h-full bg-[#134e35] dark:bg-[#bef264] rounded-full" style={{ width: `${pct}%` }} />
+                        <div className="h-full bg-[#134e35] dark:bg-[#134e35] text-white dark:bg-[#10b981] rounded-full" style={{ width: `${pct}%` }} />
                       </div>
                       <div className="mt-2 flex justify-end">
                         <button
                           type="button"
                           onClick={(event) => openReservation(batch, event)}
-                          className="rounded-full bg-[#134e35] px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-[#003622] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#134e35]"
+                          className="rounded-full bg-[#134e35] px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-[#134e35] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#134e35]"
                         >
                           Pesan slot
                         </button>
@@ -321,7 +321,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
         <section className="relative bg-[#134e35] text-white rounded-2xl p-4 shadow-sm overflow-hidden mb-2">
           <div className="flex items-center justify-between gap-3">
             <div className="flex-1 pr-1">
-              <div className="flex items-center gap-1.5 text-[#bef264] text-[10px] font-bold uppercase tracking-wider mb-1">
+              <div className="flex items-center gap-1.5 text-[#34d399] text-[10px] font-bold uppercase tracking-wider mb-1">
                 <span className="material-symbols-outlined text-[14px]">storefront</span>
                 PUNYA USAHA SENDIRI?
               </div>
@@ -332,7 +332,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
             </div>
             <Link
               href={nextPath}
-              className="shrink-0 px-3.5 py-2 rounded-full bg-[#bef264] text-[#134e35] text-xs font-extrabold shadow-sm active:scale-95 transition-transform"
+              className="shrink-0 px-3.5 py-2 rounded-full bg-[#134e35] text-white dark:bg-[#10b981] text-[var(--text-ink)] text-xs font-extrabold shadow-sm active:scale-95 transition-transform"
             >
               + Buka PO
             </Link>
@@ -340,60 +340,59 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
         </section>
       </div>
 
-      {/* ==================== DESKTOP VIEW (lg+) — 100% STITCH open_po_2 ==================== */}
-      <div className="hidden lg:flex max-w-[1640px] mx-auto w-full px-3 xl:px-5 py-4 pb-20 flex-col gap-5">
+      {/* ==================== DESKTOP VIEW (lg+) — COMPACT E-COMMERCE ==================== */}
+      <div className="hidden lg:flex max-w-[1440px] mx-auto w-full px-3 xl:px-5 py-3 pb-16 flex-col gap-3.5">
         {/* Header Banner */}
-        <div className="w-full bg-white dark:bg-[#112218] rounded-2xl p-6 shadow-sm flex items-center justify-between gap-6 relative overflow-hidden">
-          <div className="flex items-center gap-5 z-10">
-            <div className="w-16 h-16 rounded-2xl bg-[#e0f3e3] flex items-center justify-center text-[#003622] flex-shrink-0 shadow-sm">
-              <span className="material-symbols-outlined text-[36px]">storefront</span>
+        <div className="w-full bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-xl p-4 shadow-xs border border-[var(--border-hairline)] flex items-center justify-between gap-4 relative overflow-hidden">
+          <div className="flex items-center gap-3.5 z-10">
+            <div className="w-11 h-11 rounded-xl bg-[var(--bg-surface-2)] flex items-center justify-center text-[var(--text-ink)] flex-shrink-0">
+              <span className="material-symbols-outlined text-[24px]">storefront</span>
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
-                <h1 className="text-[24px] font-extrabold text-[#003622] dark:text-white tracking-tight">Open PO</h1>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#ceeb7a] text-[#161f00] text-[10px] font-bold uppercase">
+                <h1 className="text-[18px] font-extrabold text-[var(--text-ink)] tracking-tight">Open PO</h1>
+                <span className="px-2 py-0.5 rounded-md bg-[#134e35] text-white text-[10px] font-bold uppercase">
                   Pre-order Bareng
                 </span>
               </div>
-              <p className="text-[13px] text-[#404943] dark:text-[#99d3b2] mt-1">
+              <p className="text-[12px] text-[var(--text-subtle)] mt-0.5">
                 Temukan dan ikuti sistem preorder bareng di lingkungan kampus. Lebih hemat, transparan, dan terpercaya.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-6 z-10 justify-end">
-            <div className="flex items-center gap-3 px-4 py-2 bg-[#e6f8e8] dark:bg-[#183022] rounded-xl">
-              <div className="w-10 h-10 rounded-lg bg-[#ceeb7a] flex items-center justify-center text-[#161f00] shadow-sm">
-                <span className="material-symbols-outlined text-[24px]">inventory_2</span>
+          <div className="flex items-center gap-3 z-10 justify-end">
+            <div className="flex items-center gap-2.5 px-3 py-1.5 bg-[var(--bg-surface-2)] rounded-lg">
+              <div className="w-8 h-8 rounded-md bg-[#134e35] text-white dark:bg-[#10b981] flex items-center justify-center text-white">
+                <span className="material-symbols-outlined text-[18px]">inventory_2</span>
               </div>
               <div className="flex flex-col">
-                <span className="text-[10px] text-[#404943] dark:text-[#99d3b2] font-bold">BATCH AKTIF</span>
-                <span className="text-[14px] text-[#003622] dark:text-white font-bold">
+                <span className="text-[9.5px] text-[var(--text-subtle)] font-bold">BATCH AKTIF</span>
+                <span className="text-[12.5px] text-[var(--text-ink)] font-bold">
                   {initialBatches.length} Pesanan Terbuka
                 </span>
               </div>
             </div>
             <Link
               href={nextPath}
-              className="flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#134e35] hover:bg-[#003622] text-white text-[13px] font-bold transition-all shadow-md hover:shadow-lg active:scale-95 flex-shrink-0"
+              className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-[12px] font-bold transition-all shadow-xs active:scale-95 flex-shrink-0"
             >
-              <span className="material-symbols-outlined text-[20px]">add_circle</span>
+              <span className="material-symbols-outlined text-[17px]">add_circle</span>
               <span>Buat Open PO</span>
             </Link>
           </div>
-          <div className="absolute -right-12 -top-12 w-48 h-48 bg-[#ceeb7a]/20 rounded-full blur-2xl pointer-events-none" />
         </div>
 
         {/* Main Grid Content */}
-        <div className="flex items-start gap-4">
+        <div className="flex items-start gap-3.5">
           {/* Left Sidebar */}
-          <aside className="w-[240px] xl:w-[260px] shrink-0 flex flex-col gap-4 sticky top-24">
-            <div className="bg-white dark:bg-[#112218] rounded-2xl p-5 shadow-sm flex flex-col gap-2">
-              <div className="flex items-center justify-between px-2 pb-2">
-                <h2 className="text-[16px] text-[#003622] dark:text-white font-bold">Kategori PO</h2>
-                <span className="material-symbols-outlined text-[#707972] text-[20px]">category</span>
+          <aside className="w-[195px] xl:w-[210px] shrink-0 flex flex-col gap-3 sticky top-16">
+            <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-xl p-3 shadow-xs border border-[var(--border-hairline)] flex flex-col gap-1.5">
+              <div className="flex items-center justify-between px-2 pb-1">
+                <h2 className="text-[13px] text-[var(--text-ink)] font-bold">Kategori PO</h2>
+                <span className="material-symbols-outlined text-[var(--text-subtle)] text-[16px]">category</span>
               </div>
-              <nav className="flex flex-col gap-1.5">
+              <nav className="flex flex-col gap-0.5">
                 {CATEGORIES.map((cat) => {
                   const active = category === cat.id;
                   return (
@@ -402,14 +401,14 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                       type="button"
                       onClick={() => setCategory(cat.id)}
                       className={cn(
-                        "flex items-center justify-between w-full px-4 py-3 rounded-xl text-left transition-all",
+                        "flex items-center justify-between w-full px-2.5 py-1.5 rounded-lg text-left transition-all",
                         active
-                          ? "bg-[#e0f3e3] text-[#003622] text-[13px] font-bold"
-                          : "hover:bg-[#e6f8e8] text-[#404943] dark:text-[#99d3b2] text-[13px]"
+                          ? "bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-[12px] font-bold"
+                          : "hover:bg-[var(--bg-surface-2)] text-[var(--text-subtle)] text-[12px]"
                       )}
                     >
-                      <div className="flex items-center gap-3">
-                        <span className={cn("material-symbols-outlined text-[20px]", active ? "text-[#003622]" : "text-[#707972]")}>
+                      <div className="flex items-center gap-2">
+                        <span className={cn("material-symbols-outlined text-[16px]", active ? "text-[var(--text-ink)]" : "text-[var(--text-subtle)]")}>
                           {cat.icon}
                         </span>
                         <span>{cat.desktopLabel}</span>
@@ -421,7 +420,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
             </div>
 
             <div className="bg-[#134e35] text-white rounded-2xl p-5 shadow-sm flex flex-col gap-3 relative overflow-hidden">
-              <div className="w-8 h-8 rounded-full bg-[#ceeb7a] text-[#161f00] flex items-center justify-center font-bold">
+              <div className="w-8 h-8 rounded-full bg-[#134e35] text-white flex items-center justify-center font-bold">
                 <span className="material-symbols-outlined text-[18px]">verified_user</span>
               </div>
               <span className="text-[14px] font-bold">Titik Pickup Terverifikasi</span>
@@ -433,9 +432,9 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
 
           {/* Right Main Area */}
           <div className="flex-1 min-w-0 flex flex-col gap-5">
-            <div className="bg-white dark:bg-[#112218] rounded-2xl p-4 shadow-sm flex items-center gap-3">
+            <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-4 shadow-sm flex items-center gap-3">
               <div className="relative flex-1">
-                <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#707972] text-[20px]">
+                <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[20px]">
                   search
                 </span>
                 <input
@@ -443,13 +442,13 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder='Cari Open PO, misalnya "makanan", "merch USU", "buku"...'
-                  className="w-full pl-11 pr-4 py-2.5 bg-[#e6f8e8] dark:bg-[#183022] text-[#101f15] dark:text-white text-[13px] rounded-xl outline-none placeholder:text-[#707972]"
+                  className="w-full pl-11 pr-4 py-2.5 bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-[13px] rounded-xl outline-none placeholder:text-[var(--text-subtle)]"
                 />
               </div>
               <select
                 value={campusFilter}
                 onChange={(e) => setCampusFilter(e.target.value)}
-                className="bg-[#e6f8e8] dark:bg-[#183022] text-[#101f15] dark:text-white text-[12px] py-2.5 px-3.5 rounded-xl outline-none cursor-pointer"
+                className="bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-[12px] py-2.5 px-3.5 rounded-xl outline-none cursor-pointer"
               >
                 {campuses.map((c) => (
                   <option key={c} value={c}>{c === "Semua" ? "Semua Kampus" : c}</option>
@@ -458,7 +457,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="bg-[#e6f8e8] dark:bg-[#183022] text-[#101f15] dark:text-white text-[12px] py-2.5 px-3.5 rounded-xl outline-none cursor-pointer"
+                className="bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-[12px] py-2.5 px-3.5 rounded-xl outline-none cursor-pointer"
               >
                 <option value="newest">Urutkan: Terbaru</option>
                 <option value="quota">Kuota Terbanyak</option>
@@ -480,7 +479,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                     "px-5 py-2 rounded-full text-[13px] font-bold whitespace-nowrap transition-colors shadow-sm",
                     statusTab === t.id
                       ? "bg-[#134e35] text-white"
-                      : "bg-white dark:bg-[#112218] text-[#404943] dark:text-[#99d3b2] hover:bg-[#e6f8e8]"
+                      : "bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-subtle)] hover:bg-[var(--bg-surface-2)]"
                   )}
                 >
                   {t.label}
@@ -488,16 +487,16 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
               ))}
               <Link
                 href="/keranjang?tab=po"
-                className="px-5 py-2 rounded-full bg-white dark:bg-[#112218] text-[#404943] dark:text-[#99d3b2] hover:bg-[#e6f8e8] text-[13px] font-bold whitespace-nowrap shadow-sm ml-auto"
+                className="px-5 py-2 rounded-full bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-subtle)] hover:bg-[var(--bg-surface-2)] text-[13px] font-bold whitespace-nowrap shadow-sm ml-auto"
               >
                 Pesanan Saya
               </Link>
             </div>
 
             {filtered.length === 0 ? (
-              <div className="bg-white dark:bg-[#112218] rounded-2xl p-12 text-center shadow-sm">
-                <span className="material-symbols-outlined text-[42px] text-[#707972]">inventory_2</span>
-                <p className="mt-2 text-base font-bold text-[#101f15] dark:text-white">
+              <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-12 text-center shadow-sm">
+                <span className="material-symbols-outlined text-[42px] text-[var(--text-subtle)]">inventory_2</span>
+                <p className="mt-2 text-base font-bold text-[var(--text-ink)]">
                   {initialError
                     ? "Open PO belum dapat dimuat"
                     : initialBatches.length === 0
@@ -515,10 +514,10 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                   return (
                     <div
                       key={batch.id}
-                      className="bg-white dark:bg-[#112218] rounded-2xl p-4 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+                      className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-4 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
                     >
                       <div className="flex flex-col gap-3">
-                        <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-[#e0f3e3]">
+                        <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-[var(--bg-surface-2)]">
                           {photo ? (
                             <img
                               src={photo}
@@ -526,36 +525,37 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-[#134e35]">
+                            <div className="w-full h-full flex items-center justify-center text-[var(--text-ink)]">
                               <span className="material-symbols-outlined text-[44px]">local_mall</span>
                             </div>
                           )}
                           <button
                             type="button"
+                            aria-label={isFav ? "Hapus dari favorit" : "Tambah ke favorit"}
                             onClick={() => setFavorites((p) => ({ ...p, [batch.id]: !p[batch.id] }))}
                             className={cn(
-                              "absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/85 backdrop-blur-md flex items-center justify-center transition-colors",
-                              isFav ? "text-[#ba1a1a]" : "text-[#404943] hover:text-[#ba1a1a]"
+                              "absolute top-2 right-2 w-11 h-11 rounded-full bg-white/95 flex items-center justify-center transition-colors shadow-xs",
+                              isFav ? "text-[#ba1a1a]" : "text-[var(--text-muted)] hover:text-[#ba1a1a]"
                             )}
                           >
                             <span className="material-symbols-outlined text-[18px]">favorite</span>
                           </button>
-                          <div className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-md bg-[#ceeb7a] text-[#161f00] text-[10px] font-bold shadow-sm">
+                          <div className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-md bg-[#134e35] text-white text-[10px] font-bold shadow-sm">
                             Sisa {sisa} kuota
                           </div>
                         </div>
 
                         <div className="flex flex-col">
                           <div className="flex items-center justify-between">
-                            <span className="text-[10px] text-[#404943] dark:text-[#99d3b2] font-medium">
+                            <span className="text-[10px] text-[var(--text-subtle)] font-medium">
                               {batch.category || "Open PO"} • {batch.seller_name || "Mahasiswa"}
                             </span>
-                            <span className="material-symbols-outlined text-[#707972] text-[16px]">verified</span>
+                            <span className="material-symbols-outlined text-[var(--text-subtle)] text-[16px]">verified</span>
                           </div>
-                          <h3 className="text-[14px] text-[#101f15] dark:text-white font-bold mt-0.5 line-clamp-1">
+                          <h3 className="text-[14px] text-[var(--text-ink)] font-bold mt-0.5 line-clamp-1">
                             {title}
                           </h3>
-                          <span className="text-[20px] text-[#003622] dark:text-[#bef264] font-extrabold mt-1">
+                          <span className="text-[20px] text-[#134e35] dark:text-[#34d399] font-extrabold mt-1">
                             {rupiah(batch.price)}
                           </span>
                         </div>
@@ -567,13 +567,13 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                             aria-valuemin={0}
                             aria-valuemax={quota > 0 ? quota : 1}
                             aria-valuenow={Math.min(ordered, quota > 0 ? quota : 1)}
-                            className="w-full bg-[#e0f3e3] rounded-full h-2 overflow-hidden"
+                            className="w-full bg-[var(--bg-surface-2)] rounded-full h-2 overflow-hidden"
                           >
-                            <div className="bg-[#134e35] dark:bg-[#bef264] h-full rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
+                            <div className="bg-[#134e35] dark:bg-[#134e35] text-white dark:bg-[#10b981] h-full rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
                           </div>
-                          <div className="flex items-center justify-between text-[10px] text-[#404943] dark:text-[#99d3b2]">
+                          <div className="flex items-center justify-between text-[10px] text-[var(--text-subtle)]">
                             <span>Progres pesanan</span>
-                            <span className="font-bold text-[#003622] dark:text-white">{ordered}/{quota} kuota</span>
+                            <span className="font-bold text-[var(--text-ink)]">{ordered}/{quota} kuota</span>
                           </div>
                         </div>
 
@@ -583,18 +583,18 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                         </div>
                       </div>
 
-                      <div className="flex flex-col gap-3 mt-4 pt-3 bg-[#e6f8e8]/60 dark:bg-[#183022] -mx-4 -mb-4 p-4 rounded-b-2xl">
+                      <div className="flex flex-col gap-3 mt-4 pt-3 bg-[var(--bg-surface-2)]/60 dark:bg-[var(--bg-surface-2)] -mx-4 -mb-4 p-4 rounded-b-2xl">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] text-[#404943] dark:text-[#99d3b2] font-semibold truncate">
+                          <span className="text-[11px] text-[var(--text-subtle)] font-semibold truncate">
                             {batch.pickup_point || "Titik Pickup Kampus"}
                           </span>
-                          <span className="text-[10px] text-[#707972] shrink-0">{batch.campus || "Kampus"}</span>
+                          <span className="text-[10px] text-[var(--text-subtle)] shrink-0">{batch.campus || "Kampus"}</span>
                         </div>
                         <button
                           type="button"
                           onClick={(event) => openReservation(batch, event)}
                           aria-label={`Pesan slot untuk ${title}`}
-                          className="w-full py-2.5 rounded-xl bg-[#134e35] hover:bg-[#003622] text-white text-[13px] font-bold transition-colors flex items-center justify-center gap-1.5"
+                          className="w-full py-2.5 rounded-xl bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-[13px] font-bold transition-colors flex items-center justify-center gap-1.5"
                         >
                           <span>Pesan slot</span>
                           <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
@@ -611,22 +611,27 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
 
       {/* Modal Reservasi Open PO */}
       {selected && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div
+          className="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4"
+          onClick={closeReservation}
+          onKeyDown={(e) => { if (e.key === "Escape") closeReservation(); }}
+        >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="open-po-reservation-title"
-            className="bg-white dark:bg-[#112218] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#ceeb7a] text-[#161f00]">
+                <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#134e35] text-white">
                   Ikuti Open PO
                 </span>
-                <h3 id="open-po-reservation-title" className="text-lg font-extrabold text-[#003622] dark:text-white mt-1.5">
+                <h3 id="open-po-reservation-title" className="text-lg font-extrabold text-[var(--text-ink)] mt-1.5">
                   {selected.title || selected.name}
                 </h3>
-                <p className="text-xs text-[#404943] dark:text-[#99d3b2]">
+                <p className="text-xs text-[var(--text-subtle)]">
                   {rupiah(selected.price)} • Pickup: {selected.pickup_point || selected.campus || "Kampus"}
                 </p>
               </div>
@@ -634,7 +639,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                 type="button"
                 onClick={closeReservation}
                 aria-label="Tutup reservasi"
-                className="w-8 h-8 rounded-full bg-[#e6f8e8] flex items-center justify-center text-[#003622]"
+                className="w-11 h-11 rounded-full bg-[var(--bg-surface-2)] flex items-center justify-center text-[var(--text-ink)]"
               >
                 <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
@@ -642,28 +647,28 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
 
             <form onSubmit={reserve} className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-[#101f15] dark:text-white mb-1">Nama Pemesan</label>
+                <label className="block text-xs font-bold text-[var(--text-ink)] mb-1">Nama Pemesan</label>
                 <input
                   type="text"
                   required
                   value={buyerName}
                   onChange={(e) => setBuyerName(e.target.value)}
                   placeholder="Nama lengkap kamu"
-                  className="w-full rounded-xl bg-[#e6f8e8] dark:bg-[#183022] px-3.5 py-2.5 text-sm text-[#101f15] dark:text-white outline-none focus:ring-2 focus:ring-[#134e35]"
+                  className="w-full rounded-xl bg-[var(--bg-surface-2)] px-3.5 py-2.5 text-sm text-[var(--text-ink)] outline-none focus:ring-2 focus:ring-[#134e35]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#101f15] dark:text-white mb-1">Jumlah Pesanan</label>
+                <label className="block text-xs font-bold text-[var(--text-ink)] mb-1">Jumlah Pesanan</label>
                 <input
                   type="number"
                   min={1}
                   max={20}
                   value={quantity}
                   onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
-                  className="w-full rounded-xl bg-[#e6f8e8] dark:bg-[#183022] px-3.5 py-2.5 text-sm text-[#101f15] dark:text-white outline-none focus:ring-2 focus:ring-[#134e35]"
+                  className="w-full rounded-xl bg-[var(--bg-surface-2)] px-3.5 py-2.5 text-sm text-[var(--text-ink)] outline-none focus:ring-2 focus:ring-[#134e35]"
                 />
               </div>
-              <label className="flex items-start gap-2.5 text-xs text-[#404943] dark:text-[#99d3b2] cursor-pointer">
+              <label className="flex items-start gap-2.5 text-xs text-[var(--text-subtle)] cursor-pointer">
                 <input
                   type="checkbox"
                   required
@@ -676,7 +681,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3 rounded-full bg-[#134e35] hover:bg-[#003622] text-white text-sm font-bold shadow-md disabled:opacity-50"
+                className="w-full py-3 rounded-full bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-sm font-bold shadow-md disabled:opacity-50"
               >
                 {submitting ? "Memproses..." : `Konfirmasi Pesanan (${rupiah(Number(selected.price || 0) * quantity)})`}
               </button>
@@ -687,19 +692,28 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
 
       {/* Modal Sukses Reservasi */}
       {success && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#112218] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-3 text-center">
-            <div className="w-12 h-12 rounded-full bg-[#ceeb7a] text-[#134e35] flex items-center justify-center mx-auto">
+        <div
+          className="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4"
+          onClick={() => setSuccess(null)}
+          onKeyDown={(e) => { if (e.key === "Escape") setSuccess(null); }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-3 text-center"
+          >
+            <div className="w-12 h-12 rounded-full bg-[#134e35] text-white dark:bg-[#10b981] text-[var(--text-ink)] flex items-center justify-center mx-auto">
               <span className="material-symbols-outlined text-[28px]">check_circle</span>
             </div>
-            <h3 className="text-lg font-extrabold text-[#003622] dark:text-white">Reservasi Berhasil!</h3>
-            <p className="text-xs text-[#404943] dark:text-[#99d3b2]">
+            <h3 className="text-lg font-extrabold text-[var(--text-ink)]">Reservasi Berhasil!</h3>
+            <p className="text-xs text-[var(--text-subtle)]">
               Pesanan untuk <strong>{success.productName}</strong> telah dicatat.
             </p>
             <button
               type="button"
               onClick={() => setSuccess(null)}
-              className="w-full py-2.5 rounded-full bg-[#134e35] text-white text-sm font-bold"
+              className="w-full py-2.5 rounded-xl bg-[#134e35] text-white text-sm font-bold"
             >
               Tutup
             </button>

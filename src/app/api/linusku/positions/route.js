@@ -15,9 +15,9 @@ let memoryCache = null;
 let inflightRequest = null;
 
 const SIMULATED_FLEET = [
-  { busId: "LINUS-01", name: "Linus 01 — Rute Kampus", offset: 0.05, speedKmh: 20, occupancy: "medium" },
-  { busId: "LINUS-02", name: "Linus 02 — Rute Kampus", offset: 0.42, speedKmh: 18, occupancy: "low" },
-  { busId: "LINUS-03", name: "Linus 03 — Rute Kampus", offset: 0.74, speedKmh: 22, occupancy: "full" },
+  { busId: "LINUS-01", name: "Linus 01 - Rute Kampus", offset: 0.05, speedKmh: 20, occupancy: "medium" },
+  { busId: "LINUS-02", name: "Linus 02 - Rute Kampus", offset: 0.42, speedKmh: 18, occupancy: "low" },
+  { busId: "LINUS-03", name: "Linus 03 - Rute Kampus", offset: 0.74, speedKmh: 22, occupancy: "full" },
 ];
 
 function buildSimulatedBuses(nowMs, roadPolyline) {
@@ -92,7 +92,7 @@ async function fetchFreshPositions() {
     .filter((row) => row.source_type === "driver" && isInsideCampusWithSettings(row.lat, row.lng, settings))
     .map((row) => ({
       busId: row.bus_id,
-      name: `${row.bus_id} — Rute Kampus`,
+      name: `${row.bus_id} - Rute Kampus`,
       lat: row.lat,
       lng: row.lng,
       speedKmh: row.speed_kmh,
@@ -119,7 +119,7 @@ async function fetchFreshPositions() {
       seen.add(row.bus_id);
       crowdPositions.push({
         busId: row.bus_id,
-        name: `${row.bus_id} — Rute Kampus`,
+        name: `${row.bus_id} - Rute Kampus`,
         lat: row.lat,
         lng: row.lng,
         speedKmh: 18,
