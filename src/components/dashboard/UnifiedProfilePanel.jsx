@@ -488,6 +488,14 @@ export default function UnifiedProfilePanel({ onProfileUpdated }) {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/dashboard/portofolio"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#134e35] hover:bg-[#0b3826] px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors"
+              >
+                <Icon.Briefcase className="h-3.5 w-3.5" />
+                <span>Buat / Edit Web Portofolio</span>
+                <Icon.ArrowRight className="h-3.5 w-3.5" />
+              </Link>
               {peran.organisasi && (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-white/80 px-3 py-1.5 text-xs font-bold text-primary shadow-sm dark:border-white/[0.08] dark:bg-white/[0.05]">
                   <Icon.Landmark className="h-4 w-4" />

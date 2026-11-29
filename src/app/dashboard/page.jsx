@@ -749,6 +749,17 @@ function DashboardInner() {
 
           <div className="my-3 border-t border-[var(--border-hairline)]" />
 
+          <Link
+            href="/dashboard/portofolio"
+            className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-[#134e35]/10 text-[#134e35] dark:text-[#34d399] hover:bg-[#134e35] hover:text-white transition"
+          >
+            <span className="flex items-center gap-2.5">
+              <span className="material-symbols-outlined text-[18px]">badge</span>
+              <span>Web Portofolio Saya</span>
+            </span>
+            <span className="material-symbols-outlined text-[15px]">open_in_new</span>
+          </Link>
+
           {[
             { id: "profil", label: "Profil & Toko", icon: "person_outline" },
             { id: "pro", label: "Kampus Kita PRO", icon: "workspace_premium", highlight: true },
@@ -791,6 +802,13 @@ function DashboardInner() {
             </div>
             <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row sm:items-center">
               {wa && <PushNotificationButton wa={wa} />}
+              <Link
+                href="/dashboard/portofolio"
+                className="inline-flex items-center justify-center gap-1.5 min-h-10 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] hover:border-[#134e35] text-[var(--text-ink)] px-4 py-2 text-xs font-bold shadow-xs transition"
+              >
+                <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]">badge</span>
+                <span>Buat / Edit Portofolio</span>
+              </Link>
               {loaded && (
                 <Link
                   href={isUkmAccount ? "/jual?type=danus" : "/jual"}
@@ -917,47 +935,35 @@ function DashboardInner() {
             </section>
           )}
 
-          {/* Mobile Akses Cepat & PRO Card */}
+          {/* Mobile Portofolio & PRO Cards (tanpa duplikasi bar Akses Cepat) */}
           {loaded && (
-            <div className="lg:hidden space-y-4 mb-5">
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-xs font-extrabold text-[var(--text-ink)]">Akses Cepat</h3>
+            <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+              <Link
+                href="/dashboard/portofolio"
+                className="w-full text-left bg-[var(--bg-surface-1)] rounded-2xl p-3.5 border border-[var(--border-hairline)] shadow-xs flex items-center justify-between"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-[#134e35] text-white flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-[20px]">badge</span>
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-extrabold text-[var(--text-ink)]">Web Portofolio Saya</span>
+                      <span className="px-1.5 py-0.5 rounded bg-[#134e35]/15 text-[#134e35] dark:text-[#34d399] text-[9px] font-extrabold">BARU</span>
+                    </div>
+                    <p className="text-[10px] text-[var(--text-subtle)]">Buat web CV pribadi kampuskita.my.id/username</p>
+                  </div>
                 </div>
-                <div className="grid grid-cols-5 gap-2">
-                  {[
-                    { id: "jual", label: "Barang", icon: "inventory_2" },
-                    { id: "open-po", label: "Open PO", icon: "calendar_today" },
-                    { id: "tawaran", label: "Tawaran", icon: "chat" },
-                    { id: "statistik", label: "Performa", icon: "bar_chart" },
-                    { id: "profil", label: "Profil", icon: "person" },
-                  ].map((q) => (
-                    <button
-                      key={q.id}
-                      type="button"
-                      onClick={() => selectTab(q.id)}
-                      className="flex flex-col items-center gap-1"
-                    >
-                      <div className={`w-11 h-11 rounded-2xl flex items-center justify-center border shadow-xs transition ${
-                        activeTab === q.id
-                          ? "bg-[#134e35] text-white border-[#003622]"
-                          : "bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[#134e35] dark:text-[#34d399] border-[var(--border-hairline)]"
-                      }`}>
-                        <span className="material-symbols-outlined text-[20px]">{q.icon}</span>
-                      </div>
-                      <span className="text-[10px] font-semibold text-[var(--text-muted)] dark:text-slate-300">{q.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
+                <span className="material-symbols-outlined text-[var(--text-subtle)] text-[18px]">chevron_right</span>
+              </Link>
 
               <button
                 type="button"
                 onClick={() => selectTab("pro")}
-                className="w-full text-left bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-3.5 border border-[var(--border-hairline)] shadow-xs flex items-center justify-between"
+                className="w-full text-left bg-[var(--bg-surface-1)] rounded-2xl p-3.5 border border-[var(--border-hairline)] shadow-xs flex items-center justify-between"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
                     <span className="material-symbols-outlined material-symbols-fill text-[20px]">star</span>
                   </div>
                   <div>
@@ -1015,10 +1021,10 @@ function DashboardInner() {
 
       {loaded && (
         <>
-          {/* One navigation layer for every dashboard workspace. */}
+          {/* Mobile navigation layer for dashboard workspace (desktop uses left sidebar). */}
           <nav
             aria-label="Bagian dashboard"
-            className="sticky top-14 z-30 mb-5 flex min-w-0 gap-1 overflow-x-auto rounded-2xl border border-slate-200/80 bg-slate-100/95 p-1.5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 lg:top-16 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="lg:hidden sticky top-12 z-30 mb-5 flex min-w-0 gap-1 overflow-x-auto rounded-2xl border border-slate-200/80 bg-slate-100/95 p-1.5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {(isUkmAccount ? [
               {
