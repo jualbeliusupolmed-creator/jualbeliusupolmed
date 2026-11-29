@@ -60,6 +60,14 @@ export function normalizeUsername(raw) {
     .replace(/[^a-z0-9._-]/g, "");
 }
 
+export function normalizeWa(raw) {
+  const digits = String(raw || "").replace(/[^0-9]/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("0")) return "62" + digits.slice(1);
+  if (digits.startsWith("8")) return "62" + digits;
+  return digits;
+}
+
 export function isReservedUsername(username) {
   const clean = normalizeUsername(username);
   return !clean || clean.length < 3 || RESERVED_USERNAMES.has(clean);
@@ -196,6 +204,107 @@ const SEED_PORTFOLIOS = {
     is_published: true,
     updated_at: new Date().toISOString(),
   },
+  ridhopasii: {
+    username: "ridhopasii",
+    owner_wa: "6282381118520",
+    theme: "ituaku-dark",
+    full_name: "Ridho Pasi",
+    headline: "Full-Stack Developer & Digital Entrepreneur",
+    university: "Universitas Sumatera Utara",
+    faculty: "Fasilkom-TI • Ilmu Komputer",
+    bio: "Mahasiswa & pengembang aplikasi web modern yang membangun ekosistem digital untuk mahasiswa dan UMKM kampus di Medan.",
+    avatar_url: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+    cv_url: "#contact",
+    mosaic: {
+      photoTopLeft: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80",
+      captionTopLeft: "TIM INOVASI KAMPUS USU",
+      collageTopRight: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1000&q=80",
+      eyebrowTopRight: "Kenal lebih jauh",
+      titleTopRight: "Tentang Saya",
+      collageBottomLeft: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1000&q=80",
+      eyebrowBottomLeft: "Galeri Foto & Sertifikat",
+      titleBottomLeft: "Behind My Work",
+      photoBottomRight: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1000&q=80",
+    },
+    expertise: [
+      {
+        category: "Software Engineering",
+        skills: ["Next.js & React", "TypeScript", "Node.js", "PostgreSQL & Supabase", "REST API Design"],
+      },
+      {
+        category: "Data & Analytics",
+        skills: ["Python (Pandas)", "SQL Querying", "Looker Studio", "A/B Testing", "Dashboard KPI"],
+      },
+      {
+        category: "Product & UI/UX",
+        skills: ["Figma Prototyping", "Design System", "Technical Writing", "Agile Scrum"],
+      },
+    ],
+    experiences: [
+      {
+        role: "Founder & Lead Developer",
+        org: "Kampus Kita Ecosystem",
+        period: "2024 - Sekarang",
+        location: "Medan, Sumatera Utara",
+        desc: "Membangun platform super-app mahasiswa USU & POLMED yang mencakup marketplace, pelacak bus kampus LINUSKU, dan portofolio digital.",
+      },
+      {
+        role: "Ketua Divisi Riset & Teknologi",
+        org: "Komunitas Teknologi Kampus USU",
+        period: "2024 - 2025",
+        location: "Kampus USU Padang Bulan",
+        desc: "Memimpin pelatihan pengembangan aplikasi web dan inovasi digital mahasiswa.",
+      },
+    ],
+    projects: [
+      {
+        title: "Kampus Kita — Super-App Mahasiswa USU & POLMED",
+        category: "Full-Stack Platform",
+        summary: "Ekosistem marketplace, Open PO, informasi transportasi kampus LINUSKU, dan halaman portofolio mahasiswa mandiri.",
+        metrics: " ribuan pengguna aktif",
+        link: "#contact",
+      },
+      {
+        title: "Sistem Analitik Penjualan UMKM Kampus",
+        category: "Data Dashboard",
+        summary: "Dashboard analitik real-time untuk memantau tren pesanan pre-order mahasiswa dan proyeksi stok mingguan.",
+        metrics: "+35% efisiensi stok",
+        link: "#contact",
+      },
+    ],
+    services: [
+      {
+        title: "Pembuatan Website Portofolio & Aplikasi Web",
+        price: "Mulai Rp 350.000",
+        desc: "Desain responsif, cepat, SEO-friendly, dan siap dihubungkan ke domain kustom atau WhatsApp bisnis.",
+      },
+      {
+        title: "Pembuatan Dashboard Data & Olah Data",
+        price: "Mulai Rp 250.000",
+        desc: "Visualisasi data menggunakan Looker Studio, Excel/Sheets, Python, atau SQL beserta interpretasi laporan.",
+      },
+    ],
+    gallery: [
+      {
+        title: "Sertifikat Kompetensi Full-Stack Web Developer",
+        issuer: "Dicoding Indonesia • 2025",
+        image: "https://images.unsplash.com/photo-1589330694653-ded6df03f754?auto=format&fit=crop&w=800&q=80",
+      },
+      {
+        title: "Penghargaan Inovasi Digital Kampus",
+        issuer: "Festival Teknologi Kampus • 2024",
+        image: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80",
+      },
+    ],
+    socials: {
+      whatsapp: "6282381118520",
+      instagram: "https://instagram.com",
+      linkedin: "https://linkedin.com",
+      email: "ridhopasii@students.usu.ac.id",
+    },
+    is_published: true,
+    updated_at: new Date().toISOString(),
+  },
 };
 
 const memoryPortfolios = new Map(Object.entries(SEED_PORTFOLIOS));
@@ -214,7 +323,19 @@ export async function getPortfolioByUsername(rawUsername) {
         .eq("is_published", true)
         .single();
       if (!error && data) {
+        memoryPortfolios.set(username, data);
         return data;
+      }
+
+      // Fallback to public.settings persistent JSONB store across Cloudflare Worker isolates
+      const { data: settingRow, error: settingErr } = await supabase
+        .from("settings")
+        .select("value")
+        .eq("key", `student_portfolio:${username}`)
+        .maybeSingle();
+      if (!settingErr && settingRow?.value && typeof settingRow.value === "object") {
+        memoryPortfolios.set(username, settingRow.value);
+        return settingRow.value;
       }
     }
   } catch {
@@ -225,21 +346,41 @@ export async function getPortfolioByUsername(rawUsername) {
 }
 
 export async function getPortfolioByOwnerWa(ownerWa) {
-  const cleanWa = String(ownerWa || "").trim();
-  if (!cleanWa) return null;
+  const rawWa = String(ownerWa || "").trim();
+  const normWa = normalizeWa(rawWa);
+  if (!rawWa && !normWa) return null;
 
   try {
     const supabase = getAdminClient();
     if (supabase) {
+      const candidates = Array.from(new Set([rawWa, normWa, normWa.replace(/^62/, "0")].filter(Boolean)));
       const { data, error } = await supabase
         .from("student_portfolios")
         .select("*")
-        .eq("owner_wa", cleanWa)
+        .in("owner_wa", candidates)
         .order("updated_at", { ascending: false })
         .limit(1)
         .maybeSingle();
       if (!error && data) {
+        memoryPortfolios.set(data.username, data);
         return data;
+      }
+
+      // Check settings index by normalized WA
+      if (normWa) {
+        const { data: waIndexRow } = await supabase
+          .from("settings")
+          .select("value")
+          .eq("key", `student_portfolio_wa:${normWa}`)
+          .maybeSingle();
+        const indexedUsername =
+          typeof waIndexRow?.value === "string"
+            ? waIndexRow.value
+            : waIndexRow?.value?.username;
+        if (indexedUsername) {
+          const found = await getPortfolioByUsername(indexedUsername);
+          if (found) return found;
+        }
       }
     }
   } catch {
@@ -247,7 +388,13 @@ export async function getPortfolioByOwnerWa(ownerWa) {
   }
 
   for (const item of memoryPortfolios.values()) {
-    if (item.owner_wa === cleanWa) return item;
+    if (
+      item.owner_wa === rawWa ||
+      (normWa && normalizeWa(item.owner_wa) === normWa) ||
+      (normWa && normalizeWa(item.socials?.whatsapp) === normWa)
+    ) {
+      return item;
+    }
   }
   return null;
 }
@@ -258,34 +405,50 @@ export async function upsertStudentPortfolio(payload) {
     throw new Error("Username tersebut tidak tersedia atau merupakan alamat sistem. Pilih username lain (min. 3 karakter).");
   }
 
-  const base = SEED_PORTFOLIOS.budi;
+  const existing = (await getPortfolioByUsername(username)) || SEED_PORTFOLIOS.budi;
+  const normWa = normalizeWa(payload.owner_wa || payload.socials?.whatsapp || existing.owner_wa || "");
   const record = {
     username,
-    owner_wa: String(payload.owner_wa || "").trim(),
+    owner_wa: normWa || String(payload.owner_wa || existing.owner_wa || "").trim(),
     theme: ["ituaku-dark", "linear-clean", "emerald-campus"].includes(payload.theme)
       ? payload.theme
-      : "ituaku-dark",
-    full_name: String(payload.full_name || "").trim().slice(0, 80) || username,
-    headline: String(payload.headline || "").trim().slice(0, 140) || "Mahasiswa & Profesional Muda",
-    university: String(payload.university || "Universitas Sumatera Utara").trim().slice(0, 100),
-    faculty: String(payload.faculty || "").trim().slice(0, 100),
-    bio: String(payload.bio || "").trim().slice(0, 800),
-    avatar_url: String(payload.avatar_url || base.avatar_url).trim(),
-    cv_url: String(payload.cv_url || "#contact").trim(),
-    mosaic: payload.mosaic && typeof payload.mosaic === "object" ? { ...base.mosaic, ...payload.mosaic } : base.mosaic,
-    expertise: Array.isArray(payload.expertise) && payload.expertise.length > 0 ? payload.expertise : base.expertise,
-    experiences: Array.isArray(payload.experiences) && payload.experiences.length > 0 ? payload.experiences : base.experiences,
-    projects: Array.isArray(payload.projects) && payload.projects.length > 0 ? payload.projects : base.projects,
-    services: Array.isArray(payload.services) && payload.services.length > 0 ? payload.services : base.services,
-    gallery: Array.isArray(payload.gallery) && payload.gallery.length > 0 ? payload.gallery : base.gallery,
-    socials: payload.socials && typeof payload.socials === "object" ? { ...base.socials, ...payload.socials } : base.socials,
+      : existing.theme || "ituaku-dark",
+    full_name: String(payload.full_name || "").trim().slice(0, 80) || existing.full_name || username,
+    headline: String(payload.headline || "").trim().slice(0, 140) || existing.headline || "Mahasiswa & Profesional Muda",
+    university: String(payload.university || existing.university || "Universitas Sumatera Utara").trim().slice(0, 100),
+    faculty: String(payload.faculty || existing.faculty || "").trim().slice(0, 100),
+    bio: String(payload.bio || existing.bio || "").trim().slice(0, 800),
+    avatar_url: String(payload.avatar_url || existing.avatar_url).trim(),
+    cv_url: String(payload.cv_url || existing.cv_url || "#contact").trim(),
+    mosaic: payload.mosaic && typeof payload.mosaic === "object" ? { ...existing.mosaic, ...payload.mosaic } : existing.mosaic,
+    expertise: Array.isArray(payload.expertise) && payload.expertise.length > 0 ? payload.expertise : existing.expertise,
+    experiences: Array.isArray(payload.experiences) && payload.experiences.length > 0 ? payload.experiences : existing.experiences,
+    projects: Array.isArray(payload.projects) && payload.projects.length > 0 ? payload.projects : existing.projects,
+    services: Array.isArray(payload.services) && payload.services.length > 0 ? payload.services : existing.services,
+    gallery: Array.isArray(payload.gallery) && payload.gallery.length > 0 ? payload.gallery : existing.gallery,
+    socials: payload.socials && typeof payload.socials === "object" ? { ...existing.socials, ...payload.socials } : existing.socials,
     is_published: payload.is_published !== false,
     updated_at: new Date().toISOString(),
   };
 
+  memoryPortfolios.set(username, record);
+
   try {
     const supabase = getAdminClient();
     if (supabase) {
+      // Persist in settings table so it always survives across Cloudflare Worker isolates
+      await supabase
+        .from("settings")
+        .upsert({ key: `student_portfolio:${username}`, value: record }, { onConflict: "key" });
+      if (normWa) {
+        await supabase
+          .from("settings")
+          .upsert(
+            { key: `student_portfolio_wa:${normWa}`, value: { username, updated_at: record.updated_at } },
+            { onConflict: "key" }
+          );
+      }
+
       const { data, error } = await supabase
         .from("student_portfolios")
         .upsert(record, { onConflict: "username" })
@@ -295,11 +458,11 @@ export async function upsertStudentPortfolio(payload) {
         memoryPortfolios.set(username, data);
         return { portfolio: data, source: "supabase" };
       }
+      return { portfolio: record, source: "supabase_settings" };
     }
   } catch {
     // fallback to memory store
   }
 
-  memoryPortfolios.set(username, record);
   return { portfolio: record, source: "memory" };
 }

@@ -44,32 +44,114 @@ export default function DashboardPortofolioBuilderPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const query = sesiWa ? `?wa=${encodeURIComponent(sesiWa)}` : "?username=budi";
+    if (typeof window === "undefined") return;
+
+    const applyPortfolio = (p) => {
+      if (!p) return;
+      setForm({
+        username: p.username || "budi",
+        theme: p.theme || "ituaku-dark",
+        full_name: p.full_name || sesiNama || "Mahasiswa USU",
+        headline: p.headline || "",
+        university: p.university || "Universitas Sumatera Utara",
+        faculty: p.faculty || "",
+        bio: p.bio || "",
+        avatar_url: p.avatar_url || DEFAULT_FORM.avatar_url,
+        cv_url: p.cv_url || "#contact",
+        mosaic: { ...DEFAULT_FORM.mosaic, ...(p.mosaic || {}) },
+        socials: { ...DEFAULT_FORM.socials, ...(p.socials || {}) },
+      });
+      if (Array.isArray(p.expertise) && p.expertise.length > 0) {
+        setSkillsText(
+          p.expertise
+            .map((g) => `${g.category}: ${(g.skills || []).join(", ")}`)
+            .join("\n")
+        );
+      }
+    };
+
+    const urlUsername = new URLSearchParams(window.location.search).get("username")?.trim();
+    const savedUsername = window.localStorage.getItem("kk_my_portfolio_username")?.trim();
+    const effectiveWa = (sesiWa || window.localStorage.getItem("seller_wa") || "").trim();
+    const effectiveName = (sesiNama || window.localStorage.getItem("seller_name") || "").trim();
+
+    // Instant hydration from localStorage cache if available and matches
+    try {
+      const cachedRaw = window.localStorage.getItem("kk_my_portfolio_cache");
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached && (!urlUsername || cached.username === urlUsername)) {
+          applyPortfolio(cached);
+        }
+      }
+    } catch {
+      // ignore cache parse errors
+    }
+
+    let query = "";
+    if (urlUsername) {
+      query = `?username=${encodeURIComponent(urlUsername)}`;
+    } else if (effectiveWa) {
+      query = `?wa=${encodeURIComponent(effectiveWa)}`;
+    } else if (savedUsername) {
+      query = `?username=${encodeURIComponent(savedUsername)}`;
+    }
+
+    if (!query) {
+      if (effectiveName) {
+        const slugFromName = effectiveName.toLowerCase().replace(/[^a-z0-9]/g, "");
+        setForm((prev) => ({
+          ...prev,
+          username: prev.username === "budi" && slugFromName.length >= 3 ? slugFromName : prev.username,
+          full_name: prev.full_name === "Budi Pratama" ? effectiveName : prev.full_name,
+        }));
+      }
+      return;
+    }
+
     fetch(`/api/portofolio${query}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
+      .then(async (data) => {
         if (data?.portfolio) {
-          const p = data.portfolio;
-          setForm({
-            username: p.username || "budi",
-            theme: p.theme || "ituaku-dark",
-            full_name: p.full_name || sesiNama || "Mahasiswa USU",
-            headline: p.headline || "",
-            university: p.university || "Universitas Sumatera Utara",
-            faculty: p.faculty || "",
-            bio: p.bio || "",
-            avatar_url: p.avatar_url || DEFAULT_FORM.avatar_url,
-            cv_url: p.cv_url || "#contact",
-            mosaic: { ...DEFAULT_FORM.mosaic, ...(p.mosaic || {}) },
-            socials: { ...DEFAULT_FORM.socials, ...(p.socials || {}) },
-          });
-          if (Array.isArray(p.expertise) && p.expertise.length > 0) {
-            setSkillsText(
-              p.expertise
-                .map((g) => `${g.category}: ${(g.skills || []).join(", ")}`)
-                .join("\n")
-            );
+          applyPortfolio(data.portfolio);
+          try {
+            window.localStorage.setItem("kk_my_portfolio_username", data.portfolio.username);
+            window.localStorage.setItem("kk_my_portfolio_cache", JSON.stringify(data.portfolio));
+          } catch {
+            // ignore storage quota
           }
+          return;
+        }
+        // If WA lookup returned null but the user has a saved username locally, load by savedUsername
+        if (!urlUsername && savedUsername) {
+          const fallbackRes = await fetch(
+            `/api/portofolio?username=${encodeURIComponent(savedUsername)}`,
+            { cache: "no-store" }
+          ).catch(() => null);
+          const fallbackData = fallbackRes?.ok ? await fallbackRes.json().catch(() => null) : null;
+          if (fallbackData?.portfolio) {
+            applyPortfolio(fallbackData.portfolio);
+            return;
+          }
+        }
+        // Brand new user who hasn't created a portfolio yet: pre-fill their own name & WA instead of Budi
+        if (effectiveName || effectiveWa) {
+          const slugFromName = effectiveName.toLowerCase().replace(/[^a-z0-9]/g, "");
+          setForm((prev) => ({
+            ...prev,
+            username:
+              prev.username === "budi"
+                ? slugFromName.length >= 3
+                  ? slugFromName
+                  : savedUsername || "portofolioku"
+                : prev.username,
+            full_name:
+              prev.full_name === "Budi Pratama" && effectiveName ? effectiveName : prev.full_name,
+            socials: {
+              ...prev.socials,
+              whatsapp: effectiveWa || prev.socials.whatsapp,
+            },
+          }));
         }
       })
       .catch(() => {});
@@ -96,13 +178,19 @@ export default function DashboardPortofolioBuilderPage() {
         };
       });
 
+    const effectiveWa =
+      sesiWa ||
+      (typeof window !== "undefined" ? window.localStorage.getItem("seller_wa") : "") ||
+      form.socials?.whatsapp ||
+      "";
+
     try {
       const res = await fetch("/api/portofolio", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
-          owner_wa: sesiWa || "",
+          owner_wa: effectiveWa,
           expertise: parsedExpertise,
         }),
       });
@@ -112,6 +200,14 @@ export default function DashboardPortofolioBuilderPage() {
         return;
       }
       setForm((f) => ({ ...f, username: data.portfolio.username }));
+      if (typeof window !== "undefined") {
+        try {
+          window.localStorage.setItem("kk_my_portfolio_username", data.portfolio.username);
+          window.localStorage.setItem("kk_my_portfolio_cache", JSON.stringify(data.portfolio));
+        } catch {
+          // ignore
+        }
+      }
       setNotice(`Web Portofolio berhasil disimpan! Buka di /${data.portfolio.username}`);
     } catch {
       setError("Terjadi gangguan jaringan.");

@@ -625,7 +625,10 @@ export default function PortfolioWebsiteClient({ portfolio }) {
               &copy; {new Date().getFullYear()} {portfolio.full_name}. All rights reserved.
             </p>
             <div className="flex items-center gap-3">
-              <Link href="/dashboard/portofolio" className="hover:text-white transition-colors">
+              <Link
+                href={`/dashboard/portofolio?username=${encodeURIComponent(portfolio.username || "budi")}`}
+                className="hover:text-white transition-colors"
+              >
                 Edit Portofolio
               </Link>
               <span>•</span>
