@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, LoaderCircle, Save, Settings2, MapPin } from "lucide-react";
 
@@ -190,7 +191,7 @@ export default function SettingsWorkspace() {
           </label>
         </div>
       </section>
-      {form.organizationManagedRelationally ? <section className="rounded-2xl border border-slate-200/80 bg-emerald-50 p-4 sm:p-5"><h3 className="text-sm font-black text-emerald-950">Katalog provinsi dan universitas dipindahkan</h3><p className="mt-1 text-xs leading-relaxed text-emerald-900">Kelola provinsi, kanal sosial, universitas, dan unit/cabang melalui <a href="/admin/organization" className="font-extrabold underline">Struktur wilayah</a>. Pemisahan ini mencegah pengaturan umum menimpa data organisasi nasional.</p></section> : <section className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
+      {form.organizationManagedRelationally ? <section className="rounded-2xl border border-slate-200/80 bg-emerald-50 p-4 sm:p-5"><h3 className="text-sm font-black text-emerald-950">Katalog provinsi dan universitas dipindahkan</h3><p className="mt-1 text-xs leading-relaxed text-emerald-900">Kelola provinsi, kanal sosial, universitas, dan unit/cabang melalui <Link href="/admin/organization" className="font-extrabold underline">Struktur wilayah</Link>. Pemisahan ini mencegah pengaturan umum menimpa data organisasi nasional.</p></section> : <section className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div><h3 className="text-sm font-black">Katalog kampus</h3><p className="mt-1 max-w-2xl text-[11px] leading-relaxed text-slate-500">Atur nama kampus dan provinsi yang dipakai marketplace serta cakupan owner. Kampus yang sudah terdaftar dapat dinonaktifkan, tetapi tidak dihapus.</p><p className="mt-1 text-[11px] leading-relaxed text-slate-500">Domain email bersifat opsional dan hanya untuk verifikasi mahasiswa. Email kampus bukan syarat membuat akun atau masuk ke platform.</p></div>
           <button type="button" onClick={addCampus} className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-full border border-emerald-200 px-3 text-[11px] font-extrabold text-emerald-800 hover:bg-emerald-50">Tambah kampus</button>

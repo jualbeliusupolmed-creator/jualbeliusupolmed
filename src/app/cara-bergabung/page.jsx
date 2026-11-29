@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { WA_GROUP_LINK, MARKETPLACE_WA } from "@/lib/constants";
 import { getSettings } from "@/lib/settings";
 import { kontakDenganCadangan } from "@/lib/kontakAdmin";
@@ -154,12 +155,12 @@ export default async function CaraBergabungPage() {
             Buka marketplace resmi, kelola akun Instagram, dan saluran WhatsApp di universitasmu. Terbuka untuk BEM, HIMA, dan mahasiswa.
           </p>
         </div>
-        <a
+        <Link
           href="/gabung-admin"
           className="shrink-0 rounded-full bg-white px-5 py-2.5 text-xs font-black text-emerald-900 shadow-xs transition-colors hover:bg-emerald-50 active:translate-y-px focus-visible:outline-2 focus-visible:outline-emerald-600"
         >
           Daftar Jadi Admin Kampus
-        </a>
+        </Link>
       </div>
     </div>
   );
