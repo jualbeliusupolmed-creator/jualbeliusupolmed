@@ -323,8 +323,12 @@ export async function getPortfolioByUsername(rawUsername) {
         .eq("is_published", true)
         .single();
       if (!error && data) {
-        memoryPortfolios.set(username, data);
-        return data;
+        const merged = {
+          ...data,
+          theme: data.mosaic?.customTheme || data.theme || "ituaku-dark",
+        };
+        memoryPortfolios.set(username, merged);
+        return merged;
       }
 
       // Fallback to public.settings persistent JSONB store across Cloudflare Worker isolates
@@ -362,8 +366,12 @@ export async function getPortfolioByOwnerWa(ownerWa) {
         .limit(1)
         .maybeSingle();
       if (!error && data) {
-        memoryPortfolios.set(data.username, data);
-        return data;
+        const merged = {
+          ...data,
+          theme: data.mosaic?.customTheme || data.theme || "ituaku-dark",
+        };
+        memoryPortfolios.set(data.username, merged);
+        return merged;
       }
 
       // Check settings index by normalized WA
@@ -407,25 +415,40 @@ export async function upsertStudentPortfolio(payload) {
 
   const existing = (await getPortfolioByUsername(username)) || SEED_PORTFOLIOS.budi;
   const normWa = normalizeWa(payload.owner_wa || payload.socials?.whatsapp || existing.owner_wa || "");
+  const validThemes = [
+    "ituaku-dark",
+    "linear-clean",
+    "emerald-campus",
+    "ocean-breeze",
+    "sunset-studio",
+    "royal-violet",
+  ];
+  const theme = validThemes.includes(payload.theme)
+    ? payload.theme
+    : existing.theme || "ituaku-dark";
+
+  const incomingMosaic =
+    payload.mosaic && typeof payload.mosaic === "object"
+      ? { ...existing.mosaic, ...payload.mosaic }
+      : { ...(existing.mosaic || {}) };
+
   const record = {
     username,
     owner_wa: normWa || String(payload.owner_wa || existing.owner_wa || "").trim(),
-    theme: ["ituaku-dark", "linear-clean", "emerald-campus"].includes(payload.theme)
-      ? payload.theme
-      : existing.theme || "ituaku-dark",
+    theme,
     full_name: String(payload.full_name || "").trim().slice(0, 80) || existing.full_name || username,
     headline: String(payload.headline || "").trim().slice(0, 140) || existing.headline || "Mahasiswa & Profesional Muda",
     university: String(payload.university || existing.university || "Universitas Sumatera Utara").trim().slice(0, 100),
     faculty: String(payload.faculty || existing.faculty || "").trim().slice(0, 100),
-    bio: String(payload.bio || existing.bio || "").trim().slice(0, 800),
+    bio: String(payload.bio || existing.bio || "").trim().slice(0, 1500),
     avatar_url: String(payload.avatar_url || existing.avatar_url).trim(),
     cv_url: String(payload.cv_url || existing.cv_url || "#contact").trim(),
-    mosaic: payload.mosaic && typeof payload.mosaic === "object" ? { ...existing.mosaic, ...payload.mosaic } : existing.mosaic,
+    mosaic: incomingMosaic,
     expertise: Array.isArray(payload.expertise) && payload.expertise.length > 0 ? payload.expertise : existing.expertise,
-    experiences: Array.isArray(payload.experiences) && payload.experiences.length > 0 ? payload.experiences : existing.experiences,
-    projects: Array.isArray(payload.projects) && payload.projects.length > 0 ? payload.projects : existing.projects,
-    services: Array.isArray(payload.services) && payload.services.length > 0 ? payload.services : existing.services,
-    gallery: Array.isArray(payload.gallery) && payload.gallery.length > 0 ? payload.gallery : existing.gallery,
+    experiences: Array.isArray(payload.experiences) ? payload.experiences : existing.experiences,
+    projects: Array.isArray(payload.projects) ? payload.projects : existing.projects,
+    services: Array.isArray(payload.services) ? payload.services : existing.services,
+    gallery: Array.isArray(payload.gallery) ? payload.gallery : existing.gallery,
     socials: payload.socials && typeof payload.socials === "object" ? { ...existing.socials, ...payload.socials } : existing.socials,
     is_published: payload.is_published !== false,
     updated_at: new Date().toISOString(),
@@ -449,14 +472,43 @@ export async function upsertStudentPortfolio(payload) {
           );
       }
 
+      // Map only valid columns for student_portfolios table
+      const dbRow = {
+        username: record.username,
+        owner_wa: record.owner_wa,
+        theme: ["ituaku-dark", "linear-clean", "emerald-campus"].includes(record.theme)
+          ? record.theme
+          : "ituaku-dark",
+        full_name: record.full_name,
+        headline: record.headline,
+        university: record.university,
+        faculty: record.faculty,
+        bio: record.bio,
+        avatar_url: record.avatar_url,
+        cv_url: record.cv_url,
+        mosaic: { ...record.mosaic, customTheme: record.theme },
+        expertise: record.expertise,
+        experiences: record.experiences,
+        projects: record.projects,
+        services: record.services,
+        gallery: record.gallery,
+        socials: record.socials,
+        is_published: record.is_published,
+        updated_at: record.updated_at,
+      };
+
       const { data, error } = await supabase
         .from("student_portfolios")
-        .upsert(record, { onConflict: "username" })
+        .upsert(dbRow, { onConflict: "username" })
         .select("*")
         .single();
       if (!error && data) {
-        memoryPortfolios.set(username, data);
-        return { portfolio: data, source: "supabase" };
+        const merged = {
+          ...data,
+          theme: data.mosaic?.customTheme || record.theme || data.theme,
+        };
+        memoryPortfolios.set(username, merged);
+        return { portfolio: merged, source: "supabase" };
       }
       return { portfolio: record, source: "supabase_settings" };
     }

@@ -22,12 +22,15 @@ const ALLOWED_TYPES = {
   "image/gif": [
     [0x47, 0x49, 0x46, 0x38], // GIF8
   ],
+  "application/pdf": [
+    [0x25, 0x50, 0x44, 0x46], // %PDF
+  ],
 };
 
 const MAX_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
 
 /**
- * Validates file magic bytes to ensure it's actually an image.
+ * Validates file magic bytes to ensure it's actually an image or PDF.
  * Returns the detected MIME type or null if invalid.
  */
 function validateMagicBytes(buffer) {
@@ -57,23 +60,28 @@ function validateMagicBytes(buffer) {
  * Returns: { url: string }
  */
 export async function POST(req) {
-  const sessionWa = await getSellerSessionAsync();
-  if (!sessionWa) {
-    return NextResponse.json({ error: "Sesi tidak valid. Silakan login kembali." }, { status: 401 });
-  }
-
-  // Rate limit: 20 uploads per minute per akun WA, bukan per IP (melindungi WiFi asrama/kampus)
-  const rl = rateLimit(`upload:${sessionWa}`, { limit: 20, windowMs: 60_000 });
-  if (!rl.ok) {
-    return NextResponse.json(
-      { error: `Terlalu banyak upload. Coba lagi dalam ${rl.retryAfter} detik.` },
-      { status: 429 }
-    );
-  }
-
   try {
     const formData = await req.formData();
     const file = formData.get("file");
+    const folderRaw = String(formData.get("folder") || "listings").trim();
+    const folder = folderRaw === "portfolios" ? "portfolios" : "listings";
+    const ownerWaHint = String(formData.get("owner_wa") || "").replace(/\D+/g, "");
+
+    const sessionWa = await getSellerSessionAsync();
+    const rateKey = sessionWa || ownerWaHint || getClientIp(req) || "anon";
+
+    if (!sessionWa && folder !== "portfolios") {
+      return NextResponse.json({ error: "Sesi tidak valid. Silakan login kembali." }, { status: 401 });
+    }
+
+    // Rate limit: 30 uploads per minute per akun WA / IP
+    const rl = rateLimit(`upload:${rateKey}`, { limit: 30, windowMs: 60_000 });
+    if (!rl.ok) {
+      return NextResponse.json(
+        { error: `Terlalu banyak upload. Coba lagi dalam ${rl.retryAfter} detik.` },
+        { status: 429 }
+      );
+    }
 
     if (!file || typeof file === "string") {
       return NextResponse.json({ error: "File tidak ditemukan" }, { status: 400 });
@@ -95,15 +103,24 @@ export async function POST(req) {
       return NextResponse.json(
         {
           error:
-            "Format file tidak valid. Hanya gambar JPG, PNG, WebP, atau GIF yang diizinkan.",
+            "Format file tidak valid. Hanya gambar (JPG, PNG, WebP, GIF) atau dokumen PDF yang diizinkan.",
         },
         { status: 400 }
       );
     }
 
-    // Upload buffer as-is (Cloudflare Pages does not support sharp image processing)
-    const detectedExtension = detectedMime === "image/webp" ? "webp" : (detectedMime === "image/jpeg" ? "jpg" : detectedMime === "image/png" ? "png" : "gif");
-    const path = `listings/${Date.now()}-${Math.random().toString(36).slice(2)}.${detectedExtension}`;
+    // Upload buffer as-is (Cloudflare Workers does not use sharp image processing)
+    const detectedExtension =
+      detectedMime === "application/pdf"
+        ? "pdf"
+        : detectedMime === "image/webp"
+        ? "webp"
+        : detectedMime === "image/jpeg"
+        ? "jpg"
+        : detectedMime === "image/png"
+        ? "png"
+        : "gif";
+    const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2)}.${detectedExtension}`;
 
     // Upload with retry logic for transient failures
     let uploadResult;
