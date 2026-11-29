@@ -260,9 +260,14 @@ export default function BlogListing({
             <h1>Berita <span>Kampus Kita</span></h1>
             <p>Informasi, kegiatan, prestasi, dan kabar terbaru seputar kampus.</p>
           </div>
-          <Link href="/dashboard?tab=blog" className="blog-writer-link">
-            Ruang penulis
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/menfess" className="blog-writer-link">
+              Curhat Anonim → Menfess
+            </Link>
+            <Link href="/dashboard?tab=blog" className="blog-writer-link">
+              Ruang penulis
+            </Link>
+          </div>
           <div className="blog-search">
             <label htmlFor="blog-search-input">Cari berita</label>
             <div className="blog-search-field">

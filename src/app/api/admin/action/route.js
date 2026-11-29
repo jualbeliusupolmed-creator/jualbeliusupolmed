@@ -807,12 +807,23 @@ export async function POST(req) {
           .select("wa, name, blog_badge")
           .eq("wa", normalizedWa)
           .maybeSingle();
-        if (!profil) return NextResponse.json({ error: "Penjual tidak ditemukan" }, { status: 404 });
 
-        const { error } = await supa
-          .from("seller_profiles")
-          .update({ blog_badge: beri, blog_badge_at: beri ? new Date().toISOString() : null })
-          .eq("wa", normalizedWa);
+        const nowIso = new Date().toISOString();
+        let error;
+        if (!profil) {
+          if (!beri) return NextResponse.json({ error: "Penjual tidak ditemukan" }, { status: 404 });
+          ({ error } = await supa.from("seller_profiles").insert({
+            wa: normalizedWa,
+            name: (typeof body.name === "string" && body.name.trim()) ? body.name.trim().slice(0, 60) : "Penulis Terverifikasi",
+            blog_badge: true,
+            blog_badge_at: nowIso,
+          }));
+        } else {
+          ({ error } = await supa
+            .from("seller_profiles")
+            .update({ blog_badge: beri, blog_badge_at: beri ? nowIso : null })
+            .eq("wa", normalizedWa));
+        }
         if (error) {
           const belumMigrasi = /blog_badge|column .* does not exist|schema cache/i.test(error.message || "");
           throw new Error(belumMigrasi
@@ -822,7 +833,7 @@ export async function POST(req) {
 
         // Hanya kabari kalau nilainya benar-benar berubah — menekan tombol dua
         // kali tidak boleh mengirim dua pesan yang sama ke orangnya.
-        if (profil.blog_badge !== beri) {
+        if (profil?.blog_badge !== beri) {
           const dasar = (process.env.NEXT_PUBLIC_BASE_URL || "https://www.kampuskita.my.id").trim();
           sendWa(
             normalizedWa,

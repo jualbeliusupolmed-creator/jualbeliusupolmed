@@ -12,6 +12,8 @@ export default function BlogsClient({ blogs = [], penulisBadge = [] }) {
   const [toast, setToast] = useState(null);
   const [tolakArtikel, setTolakArtikel] = useState(null);
   const [catatanTolak, setCatatanTolak] = useState("");
+  const [newWriterWa, setNewWriterWa] = useState("");
+  const [newWriterName, setNewWriterName] = useState("");
   
   const [confirmState, setConfirmState] = useState({ show: false, title: "", message: "", action: null, danger: false });
 
@@ -229,26 +231,89 @@ export default function BlogsClient({ blogs = [], penulisBadge = [] }) {
         </table>
       </div>
 
-      {penulisBadge.length > 0 && (
-        <div className="mt-6 rounded-xl border border-[var(--g-primary)]/20 bg-[var(--g-primary)]/5 p-4">
-          <h3 className="flex items-center gap-1.5 text-sm font-bold text-[var(--g-primary)]"><Icon.PencilSquare className="h-4 w-4" /> Penulis berbadge</h3>
-          <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
-            Artikel dari nomor-nomor ini terbit tanpa melewati antrean review.
-          </p>
-          <ul className="mt-3 space-y-2">
+      <div className="mt-6 rounded-xl border border-[var(--g-primary)]/20 bg-[var(--g-primary)]/5 p-4 sm:p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 className="flex items-center gap-1.5 text-sm font-bold text-[var(--g-primary)]">
+              <Icon.PencilSquare className="h-4 w-4" /> Penulis Terverifikasi (Auto-Publish)
+            </h3>
+            <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
+              Artikel dari nomor WhatsApp di daftar ini langsung terbit di /blog tanpa menunggu review admin.
+            </p>
+          </div>
+          <span className="text-xs font-semibold text-[var(--g-primary)]">
+            {penulisBadge.length} penulis aktif
+          </span>
+        </div>
+
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!newWriterWa.trim() || busy) return;
+            const ok = await action(
+              {
+                action: "set_blog_badge",
+                wa: newWriterWa.trim(),
+                name: newWriterName.trim(),
+                value: true,
+              },
+              "Penulis terverifikasi ditambahkan"
+            );
+            if (ok) {
+              setNewWriterWa("");
+              setNewWriterName("");
+            }
+          }}
+          className="mt-4 flex flex-col sm:flex-row gap-2"
+        >
+          <input
+            type="text"
+            value={newWriterWa}
+            onChange={(e) => setNewWriterWa(e.target.value)}
+            placeholder="No. WhatsApp (mis. 081234567890)"
+            required
+            className="flex-1 rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-gray-900 dark:text-slate-100"
+          />
+          <input
+            type="text"
+            value={newWriterName}
+            onChange={(e) => setNewWriterName(e.target.value)}
+            placeholder="Nama / Tim (opsional)"
+            className="sm:w-52 rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-gray-900 dark:text-slate-100"
+          />
+          <button
+            type="submit"
+            disabled={busy || !newWriterWa.trim()}
+            className="g-btn g-btn-filled text-xs px-4 py-2 whitespace-nowrap disabled:opacity-50"
+          >
+            + Jadikan Penulis Terverifikasi
+          </button>
+        </form>
+
+        {penulisBadge.length > 0 ? (
+          <ul className="mt-4 space-y-2 border-t border-[var(--g-primary)]/10 pt-3">
             {penulisBadge.map((p) => (
               <li key={p.wa} className="flex items-center justify-between gap-3 text-sm">
                 <span className="dark:text-slate-200">
                   {p.name || "(tanpa nama)"} <span className="text-xs text-gray-400">{p.wa}</span>
                   {p.blog_badge_at && (
-                    <span className="ml-2 text-[11px] text-gray-400">sejak {new Date(p.blog_badge_at).toLocaleDateString("id-ID")}</span>
+                    <span className="ml-2 text-[11px] text-gray-400">
+                      sejak {new Date(p.blog_badge_at).toLocaleDateString("id-ID")}
+                    </span>
                   )}
                 </span>
                 <button
-                  onClick={() => confirmThen(
-                    { title: "Cabut badge penulis", message: `Artikel dari ${p.name || p.wa} akan kembali melewati antrean review. Artikel yang sudah tayang tidak diturunkan. Lanjutkan?`, danger: true },
-                    () => action({ action: "set_blog_badge", wa: p.wa, value: false }, "Badge dicabut")
-                  )}
+                  type="button"
+                  onClick={() =>
+                    confirmThen(
+                      {
+                        title: "Cabut status penulis terverifikasi",
+                        message: `Artikel dari ${p.name || p.wa} akan kembali melewati antrean review. Artikel yang sudah tayang tidak diturunkan. Lanjutkan?`,
+                        danger: true,
+                      },
+                      () => action({ action: "set_blog_badge", wa: p.wa, value: false }, "Status terverifikasi dicabut")
+                    )
+                  }
                   className="text-xs text-rose-600 hover:underline"
                 >
                   Cabut
@@ -256,8 +321,12 @@ export default function BlogsClient({ blogs = [], penulisBadge = [] }) {
               </li>
             ))}
           </ul>
-        </div>
-      )}
+        ) : (
+          <p className="mt-3 text-xs text-gray-500 dark:text-slate-400">
+            Belum ada penulis terverifikasi. Tambahkan nomor WA di atas agar bisa langsung menerbitkan berita.
+          </p>
+        )}
+      </div>
 
       {confirmState.show && (
         <ConfirmModal

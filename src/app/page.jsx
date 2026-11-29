@@ -134,6 +134,15 @@ export default async function HomePage() {
         initialPoBatches={poBatches}
         heroTitle={settings.site?.heroTitle}
         heroSubtitle={settings.site?.heroSubtitle?.includes("dibantu admin") ? "" : settings.site?.heroSubtitle}
+        promoBanner={{
+          enabled: settings.site?.promoBannerEnabled !== false,
+          badge: settings.site?.promoBannerBadge || "Open PO",
+          title: settings.site?.promoBannerTitle || "Ikuti Open PO Terbaru!",
+          subtitle: settings.site?.promoBannerSubtitle || "Pesan bareng teman sejurusan, lebih hemat ongkir, praktis, dan terpercaya.",
+          cta: settings.site?.promoBannerCta || "Lihat Open PO",
+          href: settings.site?.promoBannerHref || "/open-po",
+          imageUrl: settings.site?.promoBannerImageUrl || "",
+        }}
       />
     </>
   );

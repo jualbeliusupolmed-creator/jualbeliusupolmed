@@ -149,7 +149,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
   return (
     <div className="min-h-screen bg-[#ecfeee] dark:bg-[#0a1710] text-[#101f15] dark:text-[#ecfeee]">
       {/* ==================== MOBILE VIEW (< lg) — 100% STITCH open_po_1 ==================== */}
-      <div className="lg:hidden max-w-md mx-auto px-4 pt-3 pb-28">
+      <div className="lg:hidden max-w-lg mx-auto px-2.5 pt-2.5 pb-28">
         <div className="mb-3.5">
           <h1 className="text-[22px] font-extrabold text-[#134e35] dark:text-white tracking-tight leading-tight">
             Open Pre-Order
@@ -341,7 +341,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
       </div>
 
       {/* ==================== DESKTOP VIEW (lg+) — 100% STITCH open_po_2 ==================== */}
-      <div className="hidden lg:flex max-w-7xl mx-auto w-full px-6 py-6 pb-20 flex-col gap-6">
+      <div className="hidden lg:flex max-w-[1640px] mx-auto w-full px-3 xl:px-5 py-4 pb-20 flex-col gap-5">
         {/* Header Banner */}
         <div className="w-full bg-white dark:bg-[#112218] rounded-2xl p-6 shadow-sm flex items-center justify-between gap-6 relative overflow-hidden">
           <div className="flex items-center gap-5 z-10">
@@ -385,9 +385,9 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
         </div>
 
         {/* Main Grid Content */}
-        <div className="grid grid-cols-12 gap-8 items-start">
+        <div className="flex items-start gap-4">
           {/* Left Sidebar */}
-          <aside className="col-span-3 flex flex-col gap-4 sticky top-24">
+          <aside className="w-[240px] xl:w-[260px] shrink-0 flex flex-col gap-4 sticky top-24">
             <div className="bg-white dark:bg-[#112218] rounded-2xl p-5 shadow-sm flex flex-col gap-2">
               <div className="flex items-center justify-between px-2 pb-2">
                 <h2 className="text-[16px] text-[#003622] dark:text-white font-bold">Kategori PO</h2>
@@ -432,7 +432,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
           </aside>
 
           {/* Right Main Area */}
-          <div className="col-span-9 flex flex-col gap-6">
+          <div className="flex-1 min-w-0 flex flex-col gap-5">
             <div className="bg-white dark:bg-[#112218] rounded-2xl p-4 shadow-sm flex items-center gap-3">
               <div className="relative flex-1">
                 <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#707972] text-[20px]">
@@ -506,7 +506,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 xl:grid-cols-3 gap-5">
+              <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
                 {filtered.map((batch) => {
                   const { quota, reserved: ordered, remaining: sisa, progress: pct, photo, closesAt } = getOpenPoBatchMetrics(batch);
                   const title = batch.title || batch.name || "Open PO Kampus";

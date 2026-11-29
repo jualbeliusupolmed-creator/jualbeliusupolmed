@@ -2,6 +2,8 @@ import { WA_GROUP_LINK, MARKETPLACE_WA } from "@/lib/constants";
 import { getSettings } from "@/lib/settings";
 import { kontakDenganCadangan } from "@/lib/kontakAdmin";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Cara Bergabung: Komunitas Jual Beli Mahasiswa",
   description: "Panduan bergabung di komunitas jual-beli mahasiswa: cara menjual, membeli, memahami biaya, dan menjaga keamanan transaksi.",

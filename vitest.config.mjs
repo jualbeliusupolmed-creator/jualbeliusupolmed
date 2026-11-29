@@ -23,6 +23,7 @@ export default defineConfig({
       '.worktrees/**',
       '.kilo/**',
       'scratch/**',
+      'tests/**',
     ],
     alias: {
       '@': resolve(import.meta.dirname, './src'),

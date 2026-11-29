@@ -36,6 +36,8 @@
     "node_modules",
     "worker.ts",
     "worker/**/*.ts",
-    "video-dokumentasi"
+    "video-dokumentasi",
+    "playwright.config.ts",
+    "tests"
   ]
 }

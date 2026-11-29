@@ -53,6 +53,13 @@ export async function GET() {
       metaDescription: settings.site?.metaDescription || "",
       logoUrl: settings.site?.logoUrl || "",
       faviconUrl: settings.site?.faviconUrl || "",
+      promoBannerEnabled: settings.site?.promoBannerEnabled !== false,
+      promoBannerBadge: settings.site?.promoBannerBadge || "Open PO",
+      promoBannerTitle: settings.site?.promoBannerTitle || "Ikuti Open PO Terbaru!",
+      promoBannerSubtitle: settings.site?.promoBannerSubtitle || "Pesan bareng teman sejurusan, lebih hemat ongkir, praktis, dan terpercaya.",
+      promoBannerCta: settings.site?.promoBannerCta || "Lihat Open PO",
+      promoBannerHref: settings.site?.promoBannerHref || "/open-po",
+      promoBannerImageUrl: settings.site?.promoBannerImageUrl || "",
     },
     pricing: {
       freeMode: !!settings.pricing?.freeMode,
@@ -106,9 +113,31 @@ export async function PUT(req) {
     }
     if (body.site && typeof body.site === "object") {
       const site = { ...current.site };
-      const textFields = { heroTitle: 160, heroSubtitle: 300, footerTagline: 300, metaTitle: 160, metaDescription: 320 };
+      const textFields = {
+        heroTitle: 160,
+        heroSubtitle: 300,
+        footerTagline: 300,
+        metaTitle: 160,
+        metaDescription: 320,
+        promoBannerBadge: 30,
+        promoBannerTitle: 120,
+        promoBannerSubtitle: 220,
+        promoBannerCta: 40,
+      };
       for (const [key, max] of Object.entries(textFields)) {
         if (body.site[key] !== undefined) site[key] = safeText(body.site[key], max, key);
+      }
+      if (body.site.promoBannerEnabled !== undefined) {
+        site.promoBannerEnabled = Boolean(body.site.promoBannerEnabled);
+      }
+      if (body.site.promoBannerHref !== undefined) {
+        const rawHref = String(body.site.promoBannerHref || "").trim();
+        if (!rawHref) site.promoBannerHref = "/open-po";
+        else if (rawHref.startsWith("/")) site.promoBannerHref = rawHref.slice(0, 500);
+        else site.promoBannerHref = safeUrl(rawHref, "Link Banner");
+      }
+      if (body.site.promoBannerImageUrl !== undefined) {
+        site.promoBannerImageUrl = safeUrl(body.site.promoBannerImageUrl, "Gambar Banner");
       }
       if (body.site.logoUrl !== undefined) site.logoUrl = safeUrl(body.site.logoUrl, "Logo");
       if (body.site.faviconUrl !== undefined) site.faviconUrl = safeUrl(body.site.faviconUrl, "Favicon");

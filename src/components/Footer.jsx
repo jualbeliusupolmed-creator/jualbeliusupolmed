@@ -1,18 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import { KampusKitaMark } from "@/components/KampusKitaLogo";
 
 export default function Footer() {
   return (
     <footer className="hidden lg:block w-full bg-white/90 dark:bg-[#112218] border-t border-[#134e35]/10 mt-auto">
-      <div className="max-w-7xl mx-auto px-6 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="max-w-[1640px] mx-auto px-3 xl:px-5 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-[#003622] flex items-center justify-center text-[#ceeb7a]">
-            <span className="material-symbols-outlined text-[17px]">local_library</span>
+          <KampusKitaMark size={34} variant="dark-badge" className="shrink-0" />
+          <div className="flex flex-col">
+            <span className="text-sm font-extrabold text-[#003622] dark:text-white tracking-tight leading-tight">
+              Kampus Kita
+            </span>
+            <span className="text-[11px] font-medium text-[#404943] dark:text-[#99d3b2] leading-tight">
+              Satu Ekosistem untuk <strong className="text-[#134e35] dark:text-[#bef264]">Cerita Kampusmu.</strong>
+            </span>
           </div>
-          <span className="text-sm font-bold text-[#003622] dark:text-white tracking-tight">
-            Kampus Kita • Universitas Sumatera Utara
-          </span>
         </div>
 
         <nav aria-label="Bantuan dan informasi" className="flex flex-wrap items-center gap-6 text-xs font-medium text-[#404943] dark:text-[#99d3b2]">

@@ -614,7 +614,7 @@ export default function JasaBrowser({
               </div>
             ) : (
               <>
-                <div className="mt-4 grid grid-cols-2 gap-2.5 xs:gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+                <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:gap-3">
                   {listings.map((l) => (
                     <ProductCard key={l.id} listing={l} />
                   ))}
@@ -688,7 +688,7 @@ export default function JasaBrowser({
 
   return (
     <div className="min-h-screen bg-[#f4faf5] dark:bg-[#0f1e15] pb-28 lg:pb-14">
-      <main className="mx-auto max-w-6xl px-4 pt-4 pb-6">
+      <main className="mx-auto max-w-[1600px] px-2.5 sm:px-4 xl:px-5 pt-3 pb-6">
         {order.map(renderSection)}
       </main>
     </div>

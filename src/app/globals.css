@@ -409,6 +409,14 @@ body::before {
 
 .material-symbols-outlined {
   font-variation-settings: 'FILL' 0, 'wght' 450, 'GRAD' 0, 'opsz' 22;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .material-symbols-fill {
   font-variation-settings: 'FILL' 1, 'wght' 550, 'GRAD' 0, 'opsz' 22;

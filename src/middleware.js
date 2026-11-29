@@ -78,6 +78,18 @@ export function isAdminWorkspacePath(pathname) {
   return pathname === "/admin" || matchesAdminPath(pathname, ADMIN_WORKSPACE_PATHS);
 }
 
+const CSP_REPORT_ONLY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com https://app.midtrans.com https://app.sandbox.midtrans.com https://accounts.google.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https: https://tile.openstreetmap.org https://*.basemaps.cartocdn.com https://*.supabase.co",
+  "connect-src 'self' https://*.supabase.co https://tile.openstreetmap.org https://*.basemaps.cartocdn.com https://api.fonnte.com https://app.midtrans.com https://api.midtrans.com https://app.sandbox.midtrans.com https://accounts.google.com",
+  "frame-src 'self' https://app.midtrans.com https://api.midtrans.com https://app.sandbox.midtrans.com https://accounts.google.com https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com",
+  "worker-src 'self' blob:",
+  "report-uri /api/csp-report",
+].join("; ");
+
 export async function middleware(request) {
   const { pathname, hostname } = request.nextUrl;
 
@@ -149,7 +161,9 @@ export async function middleware(request) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
-  return NextResponse.next();
+  const res = NextResponse.next();
+  res.headers.set("Content-Security-Policy-Report-Only", CSP_REPORT_ONLY);
+  return res;
 }
 
 export const config = {

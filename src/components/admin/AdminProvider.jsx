@@ -56,7 +56,7 @@ export function AdminProvider({ children }) {
   }
 
   return (
-    <AdminContext.Provider value={{ busy, action, confirmThen, promptThen, logout, setToast, demo }}>
+    <AdminContext.Provider value={{ busy, action, confirmThen, promptThen, logout, setToast, demo: false }}>
       {children}
       
       <ConfirmModal

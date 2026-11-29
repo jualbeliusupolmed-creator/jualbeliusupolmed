@@ -56,6 +56,13 @@ export const DEFAULT_SETTINGS = {
       "Marketplace mahasiswa lintas kampus. Jual-beli aman, dibantu admin.",
     logoUrl: "",
     faviconUrl: "",
+    promoBannerEnabled: true,
+    promoBannerBadge: "Open PO",
+    promoBannerTitle: "Ikuti Open PO Terbaru!",
+    promoBannerSubtitle: "Pesan bareng teman sejurusan, lebih hemat ongkir, praktis, dan terpercaya.",
+    promoBannerCta: "Lihat Open PO",
+    promoBannerHref: "/open-po",
+    promoBannerImageUrl: "",
     metaTitle: "Kampus Kita: Marketplace Mahasiswa",
     metaDescription:
       "Marketplace jual-beli mahasiswa lintas kampus: laptop bekas, HP, buku, fashion, makanan, kos, dan jasa. Transaksi aman dan praktis, dibantu admin.",

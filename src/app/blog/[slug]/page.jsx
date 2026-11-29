@@ -71,30 +71,42 @@ async function getBlog(slug) {
 
 async function getArticleSuggestions(blog) {
   const supabase = getAdminClient();
-  const [recentResult, popularResult] = await Promise.all([
-    supabase
+  const baseFields = "id, title, slug, image_url, author, created_at, excerpt, keywords";
+
+  let recentResult = await supabase
+    .from("blogs")
+    .select(`${baseFields}, views`)
+    .eq("status", "published")
+    .neq("id", blog.id)
+    .order("created_at", { ascending: false })
+    .limit(12);
+
+  if (recentResult.error && /views/i.test(recentResult.error.message || "")) {
+    recentResult = await supabase
       .from("blogs")
-      .select("id, title, slug, image_url, author, created_at, excerpt, keywords, views")
+      .select(baseFields)
       .eq("status", "published")
       .neq("id", blog.id)
       .order("created_at", { ascending: false })
-      .limit(12),
-    supabase
-      .from("blogs")
-      .select("id, title, slug, created_at, views")
-      .eq("status", "published")
-      .neq("id", blog.id)
-      .not("views", "is", null)
-      .gt("views", 0)
-      .order("views", { ascending: false })
-      .limit(4),
-  ]);
+      .limit(12);
+  }
+
+  let popularResult = await supabase
+    .from("blogs")
+    .select("id, title, slug, image_url, created_at, views")
+    .eq("status", "published")
+    .neq("id", blog.id)
+    .not("views", "is", null)
+    .gt("views", 0)
+    .order("views", { ascending: false })
+    .limit(5);
+
+  if (popularResult.error) {
+    popularResult = { data: [], error: null };
+  }
 
   if (recentResult.error) {
     console.error("[Blog] Gagal memuat artikel terkait.", { code: recentResult.error.code });
-  }
-  if (popularResult.error) {
-    console.error("[Blog] Gagal memuat artikel populer.", { code: popularResult.error.code });
   }
 
   const currentTags = new Set(getTags(blog.keywords).map((tag) => tag.toLocaleLowerCase("id")));
@@ -102,12 +114,16 @@ async function getArticleSuggestions(blog) {
   const matching = recent.filter((article) =>
     getTags(article.keywords).some((tag) => currentTags.has(tag.toLocaleLowerCase("id")))
   );
+  const popular = (popularResult.data && popularResult.data.length > 0)
+    ? popularResult.data
+    : recent.slice(0, 5);
 
   return {
-    related: (matching.length ? matching : recent).slice(0, 4),
-    popular: popularResult.data || [],
+    related: (matching.length >= 3 ? matching : recent).slice(0, 6),
+    popular: popular.slice(0, 5),
+    latest: recent.slice(0, 5),
     relatedError: Boolean(recentResult.error),
-    popularError: Boolean(popularResult.error),
+    popularError: false,
   };
 }
 
@@ -156,7 +172,7 @@ export default async function BlogPost({ params }) {
   const blog = await getBlog(slug);
   if (!blog) notFound();
 
-  const { related, popular, relatedError, popularError } = await getArticleSuggestions(blog);
+  const { related, popular, latest, relatedError, popularError } = await getArticleSuggestions(blog);
   const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || "https://www.kampuskita.my.id").trim();
   const siteName = process.env.NEXT_PUBLIC_SITE_NAME || "Kampus Kita";
   const url = `${baseUrl}/blog/${blog.slug}`;
@@ -198,6 +214,7 @@ export default async function BlogPost({ params }) {
         blog={blog}
         related={related}
         popular={popular}
+        latest={latest}
         relatedError={relatedError}
         popularError={popularError}
       />

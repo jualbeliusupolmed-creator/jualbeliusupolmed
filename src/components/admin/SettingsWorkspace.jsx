@@ -13,7 +13,22 @@ const EMPTY = {
     broadcastToInstagram: true,
     notifySellerOnPublish: true,
   },
-  site: { heroTitle: "", heroSubtitle: "", footerTagline: "", metaTitle: "", metaDescription: "", logoUrl: "", faviconUrl: "" },
+  site: {
+    heroTitle: "",
+    heroSubtitle: "",
+    footerTagline: "",
+    metaTitle: "",
+    metaDescription: "",
+    logoUrl: "",
+    faviconUrl: "",
+    promoBannerEnabled: true,
+    promoBannerBadge: "Open PO",
+    promoBannerTitle: "Ikuti Open PO Terbaru!",
+    promoBannerSubtitle: "Pesan bareng teman sejurusan, lebih hemat ongkir, praktis, dan terpercaya.",
+    promoBannerCta: "Lihat Open PO",
+    promoBannerHref: "/open-po",
+    promoBannerImageUrl: "",
+  },
   pricing: { freeMode: true, listingDays: 14, adBarang: 0, adPoster: 0, bump: 0, featuredPerDay: 0, featuredMaxPerDay: 0, renewalFee: 0, proMonthly: 0 },
   areas: [],
   campuses: [],
@@ -132,6 +147,49 @@ export default function SettingsWorkspace() {
         <label className="text-xs font-bold text-slate-700">URL logo<input type="url" value={form.site.logoUrl} onChange={(event) => updateSite("logoUrl", event.target.value)} placeholder="https://..." className={inputClass} /></label>
         <label className="text-xs font-bold text-slate-700">URL favicon<input type="url" value={form.site.faviconUrl} onChange={(event) => updateSite("faviconUrl", event.target.value)} placeholder="https://..." className={inputClass} /></label>
       </div></section>
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-black">Banner Iklan Beranda (Mobile &amp; Desktop)</h3>
+            <p className="mt-1 text-[11px] text-slate-500">Digunakan untuk iklan umum, promo kampus, atau Open PO di beranda.</p>
+          </div>
+          <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700">
+            <input
+              type="checkbox"
+              checked={form.site.promoBannerEnabled !== false}
+              onChange={(event) => updateSite("promoBannerEnabled", event.target.checked)}
+              className="h-4 w-4 accent-emerald-700"
+            />
+            Aktifkan Banner
+          </label>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <label className="text-xs font-bold text-slate-700">
+            Badge Label
+            <input maxLength={30} value={form.site.promoBannerBadge || ""} onChange={(event) => updateSite("promoBannerBadge", event.target.value)} placeholder="Open PO / Promo / Iklan" className={inputClass} />
+          </label>
+          <label className="text-xs font-bold text-slate-700">
+            Teks Tombol (CTA)
+            <input maxLength={40} value={form.site.promoBannerCta || ""} onChange={(event) => updateSite("promoBannerCta", event.target.value)} placeholder="Lihat Selengkapnya" className={inputClass} />
+          </label>
+          <label className="text-xs font-bold text-slate-700 md:col-span-2">
+            Judul Banner
+            <input maxLength={120} value={form.site.promoBannerTitle || ""} onChange={(event) => updateSite("promoBannerTitle", event.target.value)} placeholder="Ikuti Open PO Terbaru!" className={inputClass} />
+          </label>
+          <label className="text-xs font-bold text-slate-700 md:col-span-2">
+            Deskripsi Singkat
+            <input maxLength={220} value={form.site.promoBannerSubtitle || ""} onChange={(event) => updateSite("promoBannerSubtitle", event.target.value)} placeholder="Pesan bareng teman sejurusan, lebih hemat ongkir..." className={inputClass} />
+          </label>
+          <label className="text-xs font-bold text-slate-700">
+            Link Tujuan (Path / URL)
+            <input maxLength={500} value={form.site.promoBannerHref || ""} onChange={(event) => updateSite("promoBannerHref", event.target.value)} placeholder="/open-po atau https://..." className={inputClass} />
+          </label>
+          <label className="text-xs font-bold text-slate-700">
+            Gambar Banner (Opsional, URL)
+            <input type="url" value={form.site.promoBannerImageUrl || ""} onChange={(event) => updateSite("promoBannerImageUrl", event.target.value)} placeholder="Kosongkan untuk banner teks otomatis" className={inputClass} />
+          </label>
+        </div>
+      </section>
       {form.organizationManagedRelationally ? <section className="rounded-2xl border border-slate-200/80 bg-emerald-50 p-4 sm:p-5"><h3 className="text-sm font-black text-emerald-950">Katalog provinsi dan universitas dipindahkan</h3><p className="mt-1 text-xs leading-relaxed text-emerald-900">Kelola provinsi, kanal sosial, universitas, dan unit/cabang melalui <a href="/admin/organization" className="font-extrabold underline">Struktur wilayah</a>. Pemisahan ini mencegah pengaturan umum menimpa data organisasi nasional.</p></section> : <section className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div><h3 className="text-sm font-black">Katalog kampus</h3><p className="mt-1 max-w-2xl text-[11px] leading-relaxed text-slate-500">Atur nama kampus dan provinsi yang dipakai marketplace serta cakupan owner. Kampus yang sudah terdaftar dapat dinonaktifkan, tetapi tidak dihapus.</p><p className="mt-1 text-[11px] leading-relaxed text-slate-500">Domain email bersifat opsional dan hanya untuk verifikasi mahasiswa. Email kampus bukan syarat membuat akun atau masuk ke platform.</p></div>

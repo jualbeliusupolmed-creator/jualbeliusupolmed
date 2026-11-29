@@ -8,6 +8,7 @@ import { useSesi } from "@/components/SesiProvider";
 import { cn } from "@/lib/utils";
 import { getCartItems } from "@/lib/cart";
 import { fetchCampusesCached } from "@/lib/cachedKampus";
+import { KampusKitaMark } from "@/components/KampusKitaLogo";
 
 const OTPModal = dynamic(() => import("@/components/OTPModal"), { ssr: false });
 const NotificationCenter = dynamic(() => import("@/components/NotificationCenter"), { ssr: false });
@@ -38,16 +39,16 @@ const NAV_ITEMS = [
   {
     key: "berita",
     label: "Berita",
-    href: "/mading",
+    href: "/blog",
     icon: "newspaper",
-    match: ["/mading", "/blog"],
+    match: ["/blog"],
   },
   {
     key: "jelajahi",
     label: "Jelajahi",
     href: "/jelajahi",
     icon: "explore",
-    match: ["/jelajahi", "/organisasi", "/oprec", "/faq", "/teman", "/cari-teman", "/sosial", "/panduan-aman"],
+    match: ["/jelajahi", "/menfess", "/mading", "/organisasi", "/oprec", "/faq", "/teman", "/cari-teman", "/sosial", "/panduan-aman"],
   },
 ];
 
@@ -158,20 +159,25 @@ export default function Navbar() {
 
   // Sub-pages like /jual or /mading/[id] render their own Stitch back header on mobile if desired,
   // while keeping the unified sticky top header on desktop.
-  const isCustomMobileHeader = pathname?.startsWith("/jual") || pathname?.startsWith("/edit/");
+  const isCustomMobileHeader =
+    pathname?.startsWith("/jual") ||
+    pathname?.startsWith("/edit/") ||
+    pathname?.startsWith("/blog/");
 
   return (
     <>
       {/* Desktop Sticky Header (Stitch Design System: h-20, 5-menu pill nav) */}
       <header className="hidden lg:block sticky top-0 left-0 right-0 w-full z-50 bg-white/90 dark:bg-[#112218]/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-b border-[#134e35]/5">
-        <div className="h-20 max-w-7xl mx-auto px-6 flex items-center justify-between gap-4">
+        <div className="h-20 max-w-[1640px] mx-auto px-3 xl:px-5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6 flex-shrink-0">
             <Link href="/" className="flex items-center gap-3 text-[#003622] dark:text-[#ecfeee] group">
-              <div className="w-10 h-10 rounded-full bg-[#003622] flex items-center justify-center text-[#ceeb7a] shadow-[0_4px_16px_-2px_rgba(19,78,53,0.15)] transition-transform group-hover:scale-105">
-                <span className="material-symbols-outlined text-[22px]">local_library</span>
-              </div>
+              <KampusKitaMark
+                size={40}
+                variant="dark-badge"
+                className="shadow-[0_4px_16px_-2px_rgba(19,78,53,0.18)] transition-transform group-hover:scale-105 shrink-0"
+              />
               <div className="flex flex-col">
-                <span className="text-[20px] font-bold text-[#003622] dark:text-white leading-tight tracking-tight">
+                <span className="text-[20px] font-extrabold text-[#003622] dark:text-white leading-tight tracking-tight">
                   Kampus Kita
                 </span>
                 <span className="text-[10px] font-semibold text-[#404943] dark:text-[#99d3b2] leading-none mt-0.5">
@@ -327,11 +333,9 @@ export default function Navbar() {
       {/* Mobile Top App Bar (Stitch Design System: h-14, crisp white/mint translucent) */}
       {!isCustomMobileHeader && (
         <header className="lg:hidden sticky top-0 inset-x-0 z-40 bg-[#f4faf5]/90 dark:bg-[#112218]/90 backdrop-blur-md border-b border-emerald-950/5">
-          <div className="h-14 px-4 flex items-center justify-between max-w-md mx-auto">
+          <div className="h-14 px-3 flex items-center justify-between max-w-lg mx-auto">
             <Link href={activeNav.href} className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-full bg-[#134e35] flex items-center justify-center text-[#bef264] shadow-sm shrink-0">
-                <span className="material-symbols-outlined text-[19px]">{mobileMeta.icon}</span>
-              </div>
+              <KampusKitaMark size={32} variant="dark-badge" className="shadow-sm shrink-0" />
               <div className="min-w-0">
                 <span className="font-bold text-[17px] tracking-tight text-[#134e35] dark:text-[#ecfeee] block leading-tight truncate">
                   {mobileMeta.title}

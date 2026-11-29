@@ -5,6 +5,15 @@ import Link from "next/link";
 
 const LAYANAN = [
   {
+    href: "/menfess",
+    icon: "campaign",
+    title: "Menfess Kampus",
+    badge: "Anonim & IG",
+    desc: "Kirim curhat anonim, salam, dan suara mahasiswa. Otomatis masuk antrean IG Menfess & WA Story.",
+    meta: "Suara Mahasiswa",
+    cta: "Buka Menfess",
+  },
+  {
     href: "/jelajahi/agenda",
     icon: "calendar_month",
     title: "Agenda Kampus",
@@ -127,7 +136,7 @@ export default function JelajahiHubClient() {
   return (
     <div className="min-h-screen bg-[#ecfeee] dark:bg-[#0a1710] text-[#101f15] dark:text-[#ecfeee] pb-28 lg:pb-16">
       {/* MOBILE DISCOVERY HUB (Stitch jelajahi_discovery_hub) */}
-      <div className="lg:hidden max-w-md mx-auto px-4 pt-4 pb-6 space-y-5">
+      <div className="lg:hidden max-w-lg mx-auto px-2.5 pt-3 pb-24 space-y-3.5">
         <div className="flex items-start justify-between gap-2">
           <div>
             <h1 className="text-2xl font-extrabold text-[#003622] dark:text-white tracking-tight">
@@ -302,7 +311,7 @@ export default function JelajahiHubClient() {
       </div>
 
       {/* DESKTOP JELAJAHI HUB (Exact Stitch jelajahi/code.html + screen.png) */}
-      <div className="hidden lg:flex max-w-7xl mx-auto px-6 py-8 flex-col gap-8">
+      <div className="hidden lg:flex max-w-[1640px] mx-auto px-3 xl:px-5 py-6 flex-col gap-6">
         {/* Hero / Title Banner Jelajahi */}
         <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#112218] p-6 md:p-8 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="relative z-10 flex items-center gap-5 max-w-xl">
@@ -363,11 +372,11 @@ export default function JelajahiHubClient() {
               </h2>
             </div>
             <span className="text-[11px] font-medium text-[#404943] dark:text-[#99d3b2]">
-              5 Modul Akses Aktif
+              6 Modul Akses Aktif
             </span>
           </div>
 
-          <div className="grid grid-cols-5 gap-4">
+          <div className="grid grid-cols-3 xl:grid-cols-6 gap-4">
             {LAYANAN.map((item) => (
               <Link
                 key={item.href}

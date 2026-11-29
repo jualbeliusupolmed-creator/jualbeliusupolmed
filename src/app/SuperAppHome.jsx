@@ -56,7 +56,17 @@ function getListingImage(item) {
 export default function SuperAppHome({
   latestListings = [],
   initialPoBatches = [],
+  promoBanner = {},
 }) {
+  const banner = {
+    enabled: promoBanner?.enabled !== false,
+    badge: promoBanner?.badge || "Open PO",
+    title: promoBanner?.title || "Ikuti Open PO Terbaru!",
+    subtitle: promoBanner?.subtitle || "Pesan bareng teman sejurusan, lebih hemat ongkir, praktis, dan terpercaya.",
+    cta: promoBanner?.cta || "Lihat Open PO",
+    href: promoBanner?.href || "/open-po",
+    imageUrl: promoBanner?.imageUrl || "",
+  };
   const router = useRouter();
   const { nama: sesiNama, profil } = useSesi();
 
@@ -114,9 +124,12 @@ export default function SuperAppHome({
     return Array.from(set);
   }, [latestListings]);
 
+  const [sortBy, setSortBy] = useState("terkait");
+  const [mobileCols, setMobileCols] = useState(3);
+
   const filteredListings = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return latestListings.filter((item) => {
+    const list = latestListings.filter((item) => {
       if (q) {
         const hay = `${item.title || ""} ${item.description || ""} ${item.category || ""} ${item.area || ""} ${item.seller_name || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -144,7 +157,21 @@ export default function SuperAppHome({
       if (maxPrice < 5000000 && priceNum > maxPrice) return false;
       return true;
     });
-  }, [latestListings, searchQuery, selectedCategory, selectedCampus, condNew, condUsed, maxPrice]);
+
+    if (sortBy === "terbaru") {
+      return [...list].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+    }
+    if (sortBy === "terlaris") {
+      return [...list].sort((a, b) => Number(b.views || 0) - Number(a.views || 0));
+    }
+    if (sortBy === "price_asc") {
+      return [...list].sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+    }
+    if (sortBy === "price_desc") {
+      return [...list].sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+    }
+    return list;
+  }, [latestListings, searchQuery, selectedCategory, selectedCampus, condNew, condUsed, maxPrice, sortBy]);
 
   const displayedListings = filteredListings.slice(0, visibleCount);
 
@@ -198,180 +225,96 @@ export default function SuperAppHome({
 
   return (
     <div className="w-full min-h-screen bg-[#f4faf5] lg:bg-[#ecfeee] dark:bg-[#0a1710]">
-      {/* ==================== MOBILE VIEW (< lg) — 100% STITCH jual_beli_beranda ==================== */}
-      <div className="lg:hidden max-w-md mx-auto px-4 pt-3 pb-28 space-y-4">
-        {/* Greeting & Top Sub-actions */}
-        <section className="flex items-center justify-between pt-1">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="relative w-11 h-11 rounded-full overflow-hidden ring-2 ring-emerald-200/60 bg-[#134e35] text-[#bef264] flex items-center justify-center flex-shrink-0 shadow-sm font-extrabold text-base">
-              {greetingName.charAt(0).toUpperCase()}
-              <span className="absolute bottom-0 right-0 w-3 h-3 bg-lime-500 rounded-full border-2 border-white" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h1 className="font-bold text-[16px] text-slate-900 dark:text-white leading-tight truncate">
+      {/* ==================== MOBILE VIEW (< lg) — DENSE 3-COL CAMPUS COMMERCE ==================== */}
+      <div className="lg:hidden max-w-lg mx-auto px-2.5 pt-2 pb-28 space-y-3">
+        {/* 1. Top Profile & Quick Action Bar */}
+        <section className="flex flex-col gap-2 pt-1">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-7 h-7 rounded-full bg-[#d1ee7c] text-[#161f00] flex items-center justify-center font-bold text-[11px] shrink-0">
+                {greetingName.charAt(0).toUpperCase()}
+              </div>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <h1 className="text-[14px] font-bold text-[#101f15] dark:text-white truncate">
                   Halo, {greetingName}!
                 </h1>
-                <span className="text-sm">👋</span>
+                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#dbeddd] text-[#003622] font-bold text-[10px] shrink-0">
+                  <span className="material-symbols-outlined material-symbols-fill text-[11px]">verified</span>
+                  USU
+                </span>
               </div>
-              <p className="text-[12px] text-slate-500 dark:text-[#99d3b2] leading-tight mt-0.5 font-medium">
-                Selamat datang di Kampus Kita
-              </p>
+            </div>
+            <div className="flex items-center gap-1 text-[10px] font-bold text-[#404943] dark:text-[#99d3b2] shrink-0">
+              <span className="w-2 h-2 rounded-full bg-[#506600] animate-pulse" />
+              <span>Pasar Aktif</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Search Bar + Dual Action Buttons (Jual & WTB) */}
+          <div className="flex items-center gap-1.5">
+            <div className="flex-1 flex items-center bg-white dark:bg-[#112218] rounded-full px-3 py-2 shadow-sm border border-[#134e35]/10">
+              <span className="material-symbols-outlined text-[#707972] text-[18px] mr-1.5">search</span>
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari buku, laptop, kosan, dll..."
+                className="w-full bg-transparent text-[#101f15] dark:text-white text-[11px] focus:outline-none placeholder:text-[#707972]"
+              />
+            </div>
             <Link
-              href="/chat"
-              aria-label="Pesan Chat"
-              className="relative w-9 h-9 rounded-full bg-white dark:bg-[#112218] text-slate-700 dark:text-white shadow-sm border border-slate-100 dark:border-white/10 flex items-center justify-center hover:bg-slate-50 active:scale-95 transition-all"
+              href="/jual"
+              className="flex items-center gap-1 px-3 py-2 bg-[#003622] text-white rounded-full shadow-sm hover:opacity-95 transition-opacity shrink-0"
             >
-              <span className="material-symbols-outlined text-[19px]">chat_bubble_outline</span>
+              <span className="material-symbols-outlined text-[15px]">add_circle</span>
+              <span className="text-[11px] font-bold">Jual</span>
             </Link>
             <Link
-              href="/favorit"
-              aria-label="Favorit"
-              className="relative w-9 h-9 rounded-full bg-white dark:bg-[#112218] text-slate-700 dark:text-white shadow-sm border border-slate-100 dark:border-white/10 flex items-center justify-center hover:bg-slate-50 active:scale-95 transition-all"
+              href="/dicari"
+              className="flex items-center gap-1 px-2.5 py-2 bg-[#d1ee7c] text-[#161f00] rounded-full shadow-sm hover:opacity-95 transition-opacity shrink-0"
             >
-              <span className="material-symbols-outlined text-[20px]">favorite_border</span>
+              <span className="material-symbols-outlined text-[15px]">search_check</span>
+              <span className="text-[11px] font-bold">WTB</span>
             </Link>
           </div>
         </section>
 
-        {/* Search Bar */}
-        <section>
-          <div className="w-full bg-white dark:bg-[#112218] rounded-2xl shadow-sm border border-emerald-950/5 dark:border-white/10 flex items-center px-3.5 py-2.5 gap-2.5 focus-within:ring-2 focus-within:ring-[#134e35]/20 focus-within:border-[#134e35] transition-all">
-            <span className="material-symbols-outlined text-slate-400 text-[20px]">search</span>
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari barang yang kamu butuhkan..."
-              className="w-full bg-transparent text-[14px] text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none font-normal"
-            />
-            <button
-              type="button"
-              onClick={() => setShowMobileFilter((v) => !v)}
-              aria-label="Filter"
-              className={cn(
-                "p-1 rounded-lg transition-colors",
-                showMobileFilter ? "bg-[#134e35] text-[#bef264]" : "text-slate-400 hover:text-[#134e35]"
+        {/* 2. Mini Slim Promo Banner (Iklan / Promo Umum) */}
+        {banner.enabled && (
+          <section className="w-full">
+            <Link
+              href={banner.href}
+              className={
+                banner.imageUrl
+                  ? "block w-full overflow-hidden rounded-xl shadow-sm border border-[#dbeddd]/40"
+                  : "flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#003622] to-[#134e35] text-white shadow-sm border border-[#dbeddd]/30"
+              }
+            >
+              {banner.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={banner.imageUrl} alt={banner.title} className="w-full max-h-24 object-cover block" />
+              ) : (
+                <>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="px-2 py-0.5 rounded-full bg-[#ceeb7a] text-[#161f00] text-[9px] font-extrabold uppercase shrink-0">
+                      {banner.badge}
+                    </span>
+                    <span className="text-[11px] font-bold truncate">
+                      {banner.title}
+                    </span>
+                  </div>
+                  <span className="material-symbols-outlined text-[#ceeb7a] text-[16px] shrink-0">
+                    arrow_forward
+                  </span>
+                </>
               )}
-            >
-              <span className="material-symbols-outlined text-[20px]">tune</span>
-            </button>
-          </div>
-
-          {showMobileFilter && (
-            <div className="mt-2 bg-white dark:bg-[#112218] rounded-2xl p-3.5 border border-emerald-950/10 shadow-sm space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#134e35] dark:text-white">Filter Cepat</span>
-                <button type="button" onClick={resetFilters} className="text-[11px] font-semibold text-[#506600] hover:underline">
-                  Reset
-                </button>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <select
-                  value={selectedCampus}
-                  onChange={(e) => setSelectedCampus(e.target.value)}
-                  className="bg-[#e6f8e8] text-[#101f15] text-xs rounded-xl px-2.5 py-2 outline-none"
-                >
-                  {campusOptions.map((c) => (
-                    <option key={c} value={c}>{c === "Semua" ? "Semua Kampus" : c}</option>
-                  ))}
-                </select>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setCondNew((v) => !v)}
-                    className={cn(
-                      "flex-1 py-2 rounded-xl text-xs font-semibold border transition-colors",
-                      condNew ? "bg-[#134e35] text-white border-[#134e35]" : "bg-white text-slate-600 border-slate-200"
-                    )}
-                  >
-                    Baru
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCondUsed((v) => !v)}
-                    className={cn(
-                      "flex-1 py-2 rounded-xl text-xs font-semibold border transition-colors",
-                      condUsed ? "bg-[#134e35] text-white border-[#134e35]" : "bg-white text-slate-600 border-slate-200"
-                    )}
-                  >
-                    Preloved
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* Quick Actions Grid (Jual Barang & Buat WTB) */}
-        <section className="grid grid-cols-2 gap-2.5">
-          <Link
-            href="/jual"
-            className="flex items-center justify-between p-3 bg-[#134e35] text-white rounded-2xl shadow-sm hover:bg-[#1b6345] active:scale-[0.98] transition-all text-left group"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-[#bef264] flex-shrink-0">
-                <span className="material-symbols-outlined text-[22px]">add_circle</span>
-              </div>
-              <div className="min-w-0">
-                <span className="text-[13px] font-bold block leading-tight text-white">Jual Barang</span>
-                <span className="text-[11px] text-emerald-200/90 leading-tight block mt-0.5 truncate">Pasang iklan kilat</span>
-              </div>
-            </div>
-            <span className="material-symbols-outlined text-[#bef264] text-[18px] opacity-80 shrink-0">chevron_right</span>
-          </Link>
-
-          <Link
-            href="/dicari"
-            className="flex items-center justify-between p-3 bg-white dark:bg-[#112218] text-[#134e35] border border-emerald-900/10 rounded-2xl shadow-sm hover:bg-emerald-50/50 active:scale-[0.98] transition-all text-left group"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-emerald-100/70 flex items-center justify-center text-[#134e35] flex-shrink-0">
-                <span className="material-symbols-outlined text-[20px]">assignment</span>
-              </div>
-              <div className="min-w-0">
-                <span className="text-[13px] font-bold block leading-tight text-slate-900 dark:text-white">Buat WTB</span>
-                <span className="text-[11px] text-slate-500 dark:text-[#99d3b2] leading-tight block mt-0.5 truncate">Cari kebutuhan</span>
-              </div>
-            </div>
-            <span className="material-symbols-outlined text-[#134e35]/60 text-[18px] shrink-0">chevron_right</span>
-          </Link>
-        </section>
-
-        {/* Promotional Banner: Open Preorder */}
-        <Link
-          href="/open-po"
-          className="relative overflow-hidden bg-gradient-to-br from-emerald-100/80 via-white to-lime-100/70 dark:from-[#134e35] dark:via-[#112218] dark:to-[#183022] p-3.5 rounded-2xl border border-emerald-200/50 shadow-sm flex items-center justify-between active:scale-[0.99] transition-transform"
-        >
-          <div className="max-w-[74%] space-y-1">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-lime-300 text-lime-950 text-[10px] font-bold tracking-wide uppercase">
-              <span className="material-symbols-outlined text-[12px]">local_mall</span>
-              HEMAT ONGKIR
-            </span>
-            <h2 className="text-[15px] font-bold text-[#134e35] dark:text-[#bef264] leading-snug">Open Preorder</h2>
-            <p className="text-[11px] text-slate-600 dark:text-[#e6f8e8] leading-snug font-normal">
-              Preorder makanan &amp; merchandise kampus bareng mahasiswa lain.
-            </p>
-          </div>
-          <div className="w-14 h-14 rounded-2xl bg-[#134e35]/10 border border-[#134e35]/10 flex items-center justify-center text-[#134e35] dark:text-[#bef264] flex-shrink-0 shadow-inner">
-            <span className="material-symbols-outlined text-[30px]">shopping_bag</span>
-          </div>
-        </Link>
-
-        {/* Category Filter Tabs */}
-        <section className="space-y-2.5 pt-1">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-bold text-slate-900 dark:text-white tracking-tight">Produk Terbaru</h2>
-            <Link href="/jual-beli" className="inline-flex items-center gap-0.5 text-[12px] text-[#134e35] dark:text-[#bef264] font-semibold hover:underline">
-              Lihat semua
-              <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
             </Link>
-          </div>
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-4 px-4 no-scrollbar">
+          </section>
+        )}
+
+        {/* 3. Category Pill Filter (Horizontal Scroll) */}
+        <section className="w-full overflow-hidden">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
             {CATEGORIES.map((cat) => {
               const active = selectedCategory === cat.label;
               return (
@@ -380,10 +323,10 @@ export default function SuperAppHome({
                   type="button"
                   onClick={() => setSelectedCategory(cat.label)}
                   className={cn(
-                    "px-3 py-1.5 rounded-full text-[12px] whitespace-nowrap transition-colors",
+                    "px-3.5 py-1.5 rounded-full text-[11px] font-semibold shrink-0 shadow-xs transition-colors",
                     active
-                      ? "bg-[#134e35] text-[#bef264] font-semibold shadow-sm"
-                      : "bg-white dark:bg-[#112218] text-slate-600 dark:text-[#99d3b2] border border-slate-200/80 dark:border-white/10 font-medium hover:bg-slate-50"
+                      ? "bg-[#003622] text-white"
+                      : "bg-white dark:bg-[#112218] text-[#404943] dark:text-[#99d3b2] hover:bg-[#e0f3e3]"
                   )}
                 >
                   {cat.label}
@@ -393,7 +336,101 @@ export default function SuperAppHome({
           </div>
         </section>
 
-        {/* Product Listing Grid (2 Columns) */}
+        {/* 4. Sort & Column Switcher Bar */}
+        <div className="flex items-center justify-between pt-0.5 text-[#101f15] dark:text-white">
+          <div className="flex items-center gap-1.5 text-[11px] text-[#404943] dark:text-[#99d3b2]">
+            <button
+              type="button"
+              onClick={() => setShowMobileFilter((v) => !v)}
+              className="inline-flex items-center gap-1"
+            >
+              <span className="material-symbols-outlined text-[15px] text-[#003622] dark:text-[#bef264]">tune</span>
+              <span className="font-medium">Urutkan:</span>
+            </button>
+            <select
+              aria-label="Urutkan produk"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="font-bold text-[#003622] dark:text-[#bef264] bg-[#dbeddd] dark:bg-[#183022] px-2.5 py-0.5 rounded-full text-[11px] outline-none cursor-pointer border-0"
+            >
+              <option value="terkait">Terkait</option>
+              <option value="terbaru">Terbaru</option>
+              <option value="terlaris">Terlaris</option>
+              <option value="price_asc">Termurah</option>
+              <option value="price_desc">Termahal</option>
+            </select>
+          </div>
+          <div className="flex items-center gap-1 bg-[#e6f8e8] dark:bg-[#183022] p-0.5 rounded-full border border-[#dbeddd] dark:border-white/10">
+            <button
+              type="button"
+              onClick={() => setMobileCols(2)}
+              aria-label="Tampilan 2 Kolom"
+              className={cn(
+                "w-6 h-6 flex items-center justify-center rounded-full transition-colors",
+                mobileCols === 2 ? "bg-[#003622] text-white shadow-sm" : "text-[#707972]"
+              )}
+            >
+              <span className="material-symbols-outlined text-[15px]">grid_view</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileCols(3)}
+              aria-label="Tampilan 3 Kolom"
+              className={cn(
+                "w-6 h-6 flex items-center justify-center rounded-full transition-colors",
+                mobileCols === 3 ? "bg-[#003622] text-white shadow-sm" : "text-[#707972]"
+              )}
+            >
+              <span className="material-symbols-outlined text-[15px]">view_comfy</span>
+            </button>
+          </div>
+        </div>
+
+        {showMobileFilter && (
+          <div className="bg-white dark:bg-[#112218] rounded-2xl p-3 border border-emerald-950/10 shadow-sm space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[#134e35] dark:text-white">Filter Kampus &amp; Kondisi</span>
+              <button type="button" onClick={resetFilters} className="text-[11px] font-semibold text-[#506600] hover:underline">
+                Reset
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={selectedCampus}
+                onChange={(e) => setSelectedCampus(e.target.value)}
+                className="bg-[#e6f8e8] text-[#101f15] text-xs rounded-xl px-2.5 py-1.5 outline-none"
+              >
+                {campusOptions.map((c) => (
+                  <option key={c} value={c}>{c === "Semua" ? "Semua Kampus" : c}</option>
+                ))}
+              </select>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setCondNew((v) => !v)}
+                  className={cn(
+                    "flex-1 py-1.5 rounded-xl text-xs font-semibold border transition-colors",
+                    condNew ? "bg-[#134e35] text-white border-[#134e35]" : "bg-white text-slate-600 border-slate-200"
+                  )}
+                >
+                  Baru
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCondUsed((v) => !v)}
+                  className={cn(
+                    "flex-1 py-1.5 rounded-xl text-xs font-semibold border transition-colors",
+                    condUsed ? "bg-[#134e35] text-white border-[#134e35]" : "bg-white text-slate-600 border-slate-200"
+                  )}
+                >
+                  Preloved
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 5. Product Catalog Grid (Dense 3-Col or 2-Col) */}
         {displayedListings.length === 0 ? (
           <div className="bg-white dark:bg-[#112218] rounded-2xl p-8 text-center border border-slate-200/60 space-y-2">
             <span className="material-symbols-outlined text-[36px] text-slate-400">inventory_2</span>
@@ -403,21 +440,25 @@ export default function SuperAppHome({
             </button>
           </div>
         ) : (
-          <section className="grid grid-cols-2 gap-2.5">
+          <section className={cn("grid w-full", mobileCols === 3 ? "grid-cols-3 gap-1.5" : "grid-cols-2 gap-2.5")}>
             {displayedListings.map((item) => {
               const img = getListingImage(item);
               const cond = formatCondition(item.condition);
               const href = `/produk/${buildSlug(item.title, item.id)}`;
               const sellerInitial = (item.seller_name || "M").charAt(0).toUpperCase();
+              const isThreeCol = mobileCols === 3;
 
               return (
                 <article
                   key={item.id}
                   onClick={() => router.push(href)}
-                  className="flex flex-col justify-between bg-white dark:bg-[#112218] rounded-2xl border border-slate-200/60 dark:border-white/10 shadow-sm overflow-hidden p-2.5 space-y-2 hover:shadow-md transition-shadow cursor-pointer"
+                  className={cn(
+                    "bg-white dark:bg-[#112218] flex flex-col justify-between shadow-sm border border-[#e0f3e3] dark:border-white/10 cursor-pointer transition-shadow hover:shadow-md",
+                    isThreeCol ? "rounded-md p-1.5" : "rounded-2xl p-2.5"
+                  )}
                 >
-                  <div className="space-y-2">
-                    <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-slate-100">
+                  <div className="space-y-1">
+                    <div className={cn("relative w-full aspect-square overflow-hidden bg-[#e0f3e3]", isThreeCol ? "rounded" : "rounded-xl")}>
                       {img ? (
                         <img
                           src={img}
@@ -427,13 +468,14 @@ export default function SuperAppHome({
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-slate-300">
-                          <span className="material-symbols-outlined text-[36px]">image</span>
+                          <span className="material-symbols-outlined text-[28px]">image</span>
                         </div>
                       )}
                       <span
                         className={cn(
-                          "absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-white text-[10px] font-bold tracking-tight shadow-sm",
-                          cond.isNew ? "bg-[#134e35]" : "bg-slate-700/80 backdrop-blur-xs"
+                          "absolute top-1 left-1 text-white font-bold shadow-sm",
+                          isThreeCol ? "text-[8px] px-1 py-0.5 rounded" : "text-[10px] px-2 py-0.5 rounded-full",
+                          cond.isNew ? "bg-[#003622]" : "bg-[#707972]"
                         )}
                       >
                         {cond.label}
@@ -442,58 +484,73 @@ export default function SuperAppHome({
                         type="button"
                         onClick={(e) => handleAddCart(e, item)}
                         aria-label="Tambah ke keranjang"
-                        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white/90 text-slate-700 flex items-center justify-center shadow-sm hover:text-[#134e35] active:scale-95 transition-all"
+                        className={cn(
+                          "absolute top-1 right-1 rounded-full bg-white/90 text-[#003622] flex items-center justify-center shadow-sm",
+                          isThreeCol ? "w-5 h-5" : "w-6 h-6"
+                        )}
                       >
-                        <span className="material-symbols-outlined text-[15px]">shopping_cart</span>
+                        <span className={cn("material-symbols-outlined", isThreeCol ? "text-[11px]" : "text-[14px]")}>
+                          shopping_cart
+                        </span>
                       </button>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-4 h-4 rounded-full bg-lime-200 text-lime-900 text-[9px] font-bold flex items-center justify-center flex-shrink-0">
+                    <div className="flex items-center gap-1 pt-0.5">
+                      <div
+                        className={cn(
+                          "rounded-full bg-[#d1ee7c] text-[#161f00] flex items-center justify-center font-bold shrink-0",
+                          isThreeCol ? "w-3.5 h-3.5 text-[8px]" : "w-4 h-4 text-[9px]"
+                        )}
+                      >
                         {sellerInitial}
                       </div>
-                      <span className="text-[11px] font-semibold text-slate-800 dark:text-white truncate">
+                      <span className={cn("text-[#404943] dark:text-[#99d3b2] truncate", isThreeCol ? "text-[9px]" : "text-[11px] font-semibold")}>
                         {item.seller_name || "Mahasiswa"}
                       </span>
-                      {item.campus && (
-                        <span className="text-[10px] text-slate-400 font-medium shrink-0">({item.campus})</span>
-                      )}
                     </div>
 
-                    <div className="space-y-0.5">
-                      <h3 className="text-[13px] font-bold text-slate-900 dark:text-white line-clamp-1 leading-snug">
+                    <div>
+                      <h3 className={cn("text-[#101f15] dark:text-white line-clamp-1 leading-snug font-bold", isThreeCol ? "text-[11px]" : "text-[13px]")}>
                         {item.title}
                       </h3>
-                      <p className="text-[11px] text-slate-500 dark:text-[#99d3b2] line-clamp-1 leading-normal">
-                        {item.description || "Siap COD di area kampus"}
-                      </p>
-                      <p className="text-[14px] font-extrabold text-[#134e35] dark:text-[#bef264] pt-0.5">
-                        {rupiah(item.price)}
+                      <p className={cn("text-[#404943] dark:text-[#99d3b2] truncate", isThreeCol ? "text-[9px]" : "text-[11px]")}>
+                        {item.description || "Siap COD kampus"}
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-1 text-slate-500 dark:text-[#99d3b2] text-[11px]">
-                      <span className="material-symbols-outlined text-[13px] text-[#134e35] dark:text-[#bef264]">location_on</span>
+                    <div className={cn("text-[#003622] dark:text-[#bef264] font-extrabold leading-none pt-0.5", isThreeCol ? "text-[12px]" : "text-[14px]")}>
+                      {rupiah(item.price)}
+                    </div>
+
+                    <div className={cn("flex items-center gap-0.5 text-[#404943] dark:text-[#99d3b2] truncate", isThreeCol ? "text-[9px]" : "text-[11px]")}>
+                      <span className={cn("material-symbols-outlined text-[#003622] dark:text-[#bef264] shrink-0", isThreeCol ? "text-[10px]" : "text-[13px]")}>
+                        location_on
+                      </span>
                       <span className="truncate">{item.area || item.campus || "Area Kampus"}</span>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+                  <div className={cn("grid grid-cols-2 gap-1 mt-1.5 pt-1 border-t border-[#e0f3e3]/60 dark:border-white/10")}>
                     <Link
                       href={href}
                       onClick={(e) => e.stopPropagation()}
-                      className="py-1 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold flex items-center justify-center gap-1 active:scale-95 transition-all"
+                      className={cn(
+                        "flex items-center justify-center gap-0.5 rounded bg-[#e0f3e3] text-[#404943] font-bold hover:bg-[#dbeddd] transition-colors",
+                        isThreeCol ? "py-1 px-1 text-[9px]" : "py-1.5 px-2 text-[11px]"
+                      )}
                     >
-                      <span className="material-symbols-outlined text-[13px]">visibility</span>
-                      Detail
+                      <span>Detail</span>
                     </Link>
                     <button
                       type="button"
                       onClick={(e) => handleWaClick(e, item)}
-                      className="py-1 px-2 rounded-lg bg-[#134e35] hover:bg-[#1b6345] text-white text-[11px] font-semibold flex items-center justify-center gap-1 active:scale-95 transition-all"
+                      className={cn(
+                        "flex items-center justify-center gap-0.5 rounded bg-[#003622] text-white font-bold hover:opacity-95 transition-opacity",
+                        isThreeCol ? "py-1 px-1 text-[9px]" : "py-1.5 px-2 text-[11px]"
+                      )}
                     >
-                      <span className="material-symbols-outlined text-[13px]">chat</span>
-                      WA
+                      <span className={cn("material-symbols-outlined", isThreeCol ? "text-[10px]" : "text-[13px]")}>chat</span>
+                      <span>WA</span>
                     </button>
                   </div>
                 </article>
@@ -515,11 +572,31 @@ export default function SuperAppHome({
         )}
       </div>
 
-      {/* ==================== DESKTOP VIEW (lg+) — 100% STITCH jual_beli ==================== */}
-      <div className="hidden lg:block max-w-7xl mx-auto px-6 w-full pt-5 pb-16">
-        <div className="grid grid-cols-12 gap-5 items-start">
-          {/* SIDEBAR KIRI (Kategori & Filter) Col 1-3 */}
-          <aside className="col-span-3 flex flex-col gap-5 sticky top-24">
+      {/* ==================== DESKTOP VIEW (lg+) — WIDE EDGE-TO-EDGE ==================== */}
+      <div className="hidden lg:block max-w-[1640px] mx-auto px-3 xl:px-4 w-full pt-4 pb-16">
+        <div className="flex items-start gap-4">
+          {/* SIDEBAR KIRI (Greeting, Kategori & Filter) */}
+          <aside className="w-[235px] xl:w-[250px] shrink-0 flex flex-col gap-4 sticky top-24">
+            <div className="bg-white dark:bg-[#112218] rounded-2xl p-4 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] flex items-center gap-3.5 relative overflow-hidden">
+              <div className="relative flex-shrink-0">
+                <div className="w-12 h-12 rounded-full bg-[#134e35] text-[#ceeb7a] flex items-center justify-center text-lg font-extrabold shadow-sm">
+                  {greetingName.charAt(0).toUpperCase()}
+                </div>
+                <span className="absolute bottom-0 right-0 w-3 h-3 bg-[#ceeb7a] rounded-full ring-2 ring-white" />
+              </div>
+              <div className="flex flex-col min-w-0">
+                <div className="flex items-center gap-1">
+                  <h1 className="text-[16px] font-bold text-[#003622] dark:text-white leading-tight truncate">
+                    Halo, {greetingName}!
+                  </h1>
+                  <span className="text-base">👋</span>
+                </div>
+                <p className="text-[11px] text-[#404943] dark:text-[#99d3b2] truncate">
+                  Kampus Kita • Marketplace Mahasiswa
+                </p>
+              </div>
+            </div>
+
             <div className="bg-white dark:bg-[#112218] rounded-2xl p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]">
               <div className="flex items-center gap-2 mb-4 pb-1">
                 <span className="material-symbols-outlined text-[#003622] dark:text-[#bef264] text-[20px]">grid_view</span>
@@ -655,147 +732,137 @@ export default function SuperAppHome({
             </div>
           </aside>
 
-          {/* KONTEN TENGAH UTAMA Col 4-9 */}
-          <section className="col-span-6 flex flex-col gap-5 min-w-0">
-            {/* Greeting Card */}
-            <div className="relative overflow-hidden bg-white dark:bg-[#112218] rounded-3xl p-6 shadow-[0_4px_24px_-6px_rgba(19,78,53,0.08)] flex items-center justify-between">
-              <div className="flex items-center gap-4 z-10">
-                <div className="relative flex-shrink-0">
-                  <div className="w-14 h-14 rounded-full bg-[#134e35] text-[#ceeb7a] flex items-center justify-center text-xl font-extrabold shadow-sm">
-                    {greetingName.charAt(0).toUpperCase()}
-                  </div>
-                  <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-[#ceeb7a] rounded-full ring-2 ring-white" />
+          {/* KONTEN TENGAH UTAMA (Lebar Penuh) */}
+          <section className="flex-1 flex flex-col gap-4 min-w-0">
+            {/* Combined Search Bar + Jual Barang & Buat WTB Inline */}
+            <div className="flex flex-col md:flex-row items-center gap-3 w-full">
+              <div className="bg-white dark:bg-[#112218] p-1.5 rounded-2xl shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] flex items-center gap-2 flex-1 w-full">
+                <div className="flex items-center gap-2.5 flex-1 pl-3">
+                  <span className="material-symbols-outlined text-[#707972] text-[20px]">search</span>
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder='Cari barang, misalnya "buku kalkulus", "tas kuliah", atau "laptop"...'
+                    className="w-full bg-transparent text-[12px] text-[#101f15] dark:text-white placeholder:text-[#707972] outline-none"
+                  />
                 </div>
-                <div className="flex flex-col">
-                  <div className="flex items-center gap-1.5">
-                    <h1 className="text-[20px] font-bold text-[#003622] dark:text-white leading-tight">
-                      Halo, {greetingName}!
-                    </h1>
-                    <span className="text-xl">👋</span>
-                  </div>
-                  <p className="text-[12px] text-[#404943] dark:text-[#99d3b2]">
-                    Selamat datang di Kampus Kita • Marketplace Mahasiswa
-                  </p>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => router.push(`/jual-beli${searchQuery ? `?q=${encodeURIComponent(searchQuery)}` : ""}`)}
+                  className="px-4 py-2 bg-[#003622] hover:bg-[#134e35] text-white text-[12px] font-bold rounded-xl transition-all shadow-sm shrink-0"
+                >
+                  Cari
+                </button>
               </div>
-
-              <div className="hidden xl:flex items-center opacity-90 z-0">
-                <svg className="w-36 h-20 text-[#dbeddd]" fill="none" viewBox="0 0 160 80">
-                  <path d="M10 70C25 65 40 68 55 64C75 58 90 72 110 65C130 58 145 66 155 70V80H10V70Z" fill="currentColor" fillOpacity="0.4" />
-                  <rect fill="currentColor" fillOpacity="0.7" height="38" rx="2" width="28" x="70" y="32" />
-                  <polygon fill="currentColor" points="84,14 62,32 106,32" />
-                  <circle cx="84" cy="24" fill="#d1ee7c" r="4" />
-                  <rect fill="#ecfeee" height="10" rx="1" width="6" x="76" y="44" />
-                  <rect fill="#ecfeee" height="10" rx="1" width="6" x="86" y="44" />
-                  <rect fill="#ecfeee" height="12" width="10" x="79" y="58" />
-                  <circle cx="40" cy="55" fill="#99d3b2" fillOpacity="0.5" r="14" />
-                  <circle cx="126" cy="52" fill="#99d3b2" fillOpacity="0.5" r="16" />
-                </svg>
+              <div className="flex items-center gap-2.5 flex-shrink-0 w-full md:w-auto">
+                <Link
+                  href="/jual"
+                  className="flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#003622] hover:bg-[#134e35] text-white rounded-xl text-[12px] font-bold shadow-[0_4px_14px_-2px_rgba(0,54,34,0.25)] transition-all hover:scale-[1.02]"
+                >
+                  <span className="material-symbols-outlined text-[18px] text-[#ceeb7a]">add</span>
+                  <span>Jual Barang</span>
+                </Link>
+                <Link
+                  href="/dicari"
+                  className="flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#ceeb7a]/45 hover:bg-[#ceeb7a]/75 text-[#161f00] rounded-xl text-[12px] font-bold border border-[#ceeb7a] transition-all hover:scale-[1.02]"
+                >
+                  <span className="material-symbols-outlined text-[18px] text-[#506600]">edit_note</span>
+                  <span>Buat WTB</span>
+                </Link>
               </div>
             </div>
 
-            {/* Search Bar */}
-            <div className="bg-white dark:bg-[#112218] p-2 rounded-2xl shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] flex items-center gap-2">
-              <div className="flex items-center gap-2.5 flex-1 pl-3">
-                <span className="material-symbols-outlined text-[#707972] text-[22px]">search</span>
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder='Cari barang, misalnya "buku kalkulus", "tas kuliah", atau "laptop"...'
-                  className="w-full bg-transparent text-[13px] text-[#101f15] dark:text-white placeholder:text-[#707972] outline-none"
-                />
-              </div>
-              <button
-                type="button"
-                onClick={() => router.push(`/jual-beli${searchQuery ? `?q=${encodeURIComponent(searchQuery)}` : ""}`)}
-                className="px-5 py-2.5 bg-[#003622] hover:bg-[#134e35] text-white text-[13px] font-bold rounded-xl transition-all shadow-sm"
-              >
-                Cari
-              </button>
-            </div>
-
-            {/* Quick Actions */}
-            <div className="grid grid-cols-2 gap-3.5">
-              <Link
-                href="/jual"
-                className="group relative overflow-hidden bg-[#003622] text-white rounded-2xl p-4 flex items-center justify-between shadow-[0_8px_20px_-4px_rgba(0,54,34,0.3)] transition-all hover:scale-[1.01]"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-[#ceeb7a] transition-transform group-hover:rotate-45">
-                    <span className="material-symbols-outlined text-[24px]">add</span>
+            {/* Banner Iklan / Promo Beranda */}
+            {banner.enabled && (
+              banner.imageUrl ? (
+                <Link
+                  href={banner.href}
+                  className="block overflow-hidden rounded-3xl shadow-lg border border-[#dbeddd]/60 hover:opacity-95 transition"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={banner.imageUrl} alt={banner.title} className="w-full max-h-52 object-cover block" />
+                </Link>
+              ) : (
+                <div className="relative overflow-hidden bg-[#134e35] rounded-3xl p-6 text-white shadow-lg flex items-center justify-between gap-6">
+                  <div className="flex flex-col gap-2 z-10 max-w-sm">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ceeb7a] text-[#161f00] text-[10px] font-bold w-fit">
+                      <span className="material-symbols-outlined text-[14px]">campaign</span>
+                      {banner.badge}
+                    </div>
+                    <h2 className="text-[20px] font-extrabold text-white leading-tight">{banner.title}</h2>
+                    <p className="text-[12px] text-[#99d3b2] leading-relaxed">
+                      {banner.subtitle}
+                    </p>
+                    <div className="pt-2">
+                      <Link
+                        href={banner.href}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#ceeb7a] text-[#161f00] text-[12px] font-bold hover:bg-[#b5d263] transition-transform hover:scale-105 shadow-sm"
+                      >
+                        <span>{banner.cta}</span>
+                        <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                      </Link>
+                    </div>
                   </div>
-                  <div className="flex flex-col">
-                    <span className="text-[14px] font-bold text-white">Jual Barang</span>
-                    <span className="text-[10px] font-semibold text-[#b4f0cd]">Pasang listing cepat</span>
+                  <div className="hidden sm:flex items-center justify-center z-10">
+                    <div className="w-24 h-24 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-[#ceeb7a]">
+                      <span className="material-symbols-outlined text-[48px]">campaign</span>
+                    </div>
+                  </div>
+                  <div className="absolute -right-8 -bottom-10 w-48 h-48 bg-[#ceeb7a]/10 rounded-full blur-2xl pointer-events-none" />
+                </div>
+              )
+            )}
+
+            {/* Section: Produk Terbaru (Shopee-style Sort Bar + Dense 4-Col Grid) */}
+            <div className="flex flex-col gap-3">
+              <div className="bg-white dark:bg-[#112218] p-3 rounded-2xl shadow-[0_2px_12px_-3px_rgba(19,78,53,0.06)] flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#404943] dark:text-[#99d3b2]">
+                  <span className="font-bold text-[#101f15] dark:text-white mr-1">Urutkan:</span>
+                  {[
+                    { key: "terkait", label: "Terkait" },
+                    { key: "terbaru", label: "Terbaru" },
+                    { key: "terlaris", label: "Terlaris" },
+                  ].map((tab) => (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setSortBy(tab.key)}
+                      className={cn(
+                        "px-3.5 py-1.5 rounded-lg text-[11px] transition-all",
+                        sortBy === tab.key
+                          ? "bg-[#003622] text-white font-bold shadow-sm"
+                          : "bg-[#e6f8e8] dark:bg-[#183022] hover:bg-[#dbeddd] text-[#101f15] dark:text-white font-medium"
+                      )}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                  <div className="relative inline-flex items-center">
+                    <select
+                      aria-label="Urutkan harga"
+                      value={sortBy.startsWith("price_") ? sortBy : "default"}
+                      onChange={(e) => setSortBy(e.target.value === "default" ? "terkait" : e.target.value)}
+                      className="appearance-none bg-[#e6f8e8] dark:bg-[#183022] hover:bg-[#dbeddd] text-[#101f15] dark:text-white px-3.5 py-1.5 pr-7 rounded-lg text-[11px] font-medium cursor-pointer outline-none focus:ring-1 focus:ring-[#003622]"
+                    >
+                      <option value="default">Harga: Rekomendasi</option>
+                      <option value="price_asc">Harga: Rendah ke Tinggi</option>
+                      <option value="price_desc">Harga: Tinggi ke Rendah</option>
+                    </select>
+                    <span className="material-symbols-outlined text-[16px] text-[#707972] absolute right-2 pointer-events-none">
+                      expand_more
+                    </span>
                   </div>
                 </div>
-                <span className="material-symbols-outlined text-[#ceeb7a] text-[20px] transition-transform group-hover:translate-x-1">
-                  arrow_forward
-                </span>
-              </Link>
-
-              <Link
-                href="/dicari"
-                className="group bg-[#ceeb7a]/45 hover:bg-[#ceeb7a]/70 text-[#161f00] rounded-2xl p-4 flex items-center justify-between transition-all hover:scale-[1.01]"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-[#506600] shadow-sm">
-                    <span className="material-symbols-outlined text-[22px]">edit_note</span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-[14px] font-bold text-[#101f15]">Buat WTB</span>
-                    <span className="text-[10px] font-semibold text-[#506600]">Request barang dicari</span>
-                  </div>
-                </div>
-                <span className="material-symbols-outlined text-[#506600] text-[20px] transition-transform group-hover:translate-x-1">
-                  arrow_forward
-                </span>
-              </Link>
-            </div>
-
-            {/* Banner Promosi Open PO */}
-            <div className="relative overflow-hidden bg-[#134e35] rounded-3xl p-6 text-white shadow-lg flex items-center justify-between gap-6">
-              <div className="flex flex-col gap-2 z-10 max-w-sm">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ceeb7a] text-[#161f00] text-[10px] font-bold w-fit">
-                  <span className="material-symbols-outlined text-[14px]">local_mall</span>
-                  Open PO
-                </div>
-                <h2 className="text-[20px] font-extrabold text-white leading-tight">Ikuti Open PO Terbaru!</h2>
-                <p className="text-[12px] text-[#99d3b2] leading-relaxed">
-                  Pesan bareng teman sejurusan, lebih hemat ongkir, praktis, dan terpercaya.
-                </p>
-                <div className="pt-2">
-                  <Link
-                    href="/open-po"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#ceeb7a] text-[#161f00] text-[12px] font-bold hover:bg-[#b5d263] transition-transform hover:scale-105 shadow-sm"
-                  >
-                    <span>Lihat Open PO</span>
-                    <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                  </Link>
-                </div>
-              </div>
-              <div className="hidden sm:flex items-center justify-center z-10">
-                <div className="w-24 h-24 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-[#ceeb7a]">
-                  <span className="material-symbols-outlined text-[48px]">inventory_2</span>
-                </div>
-              </div>
-              <div className="absolute -right-8 -bottom-10 w-48 h-48 bg-[#ceeb7a]/10 rounded-full blur-2xl pointer-events-none" />
-            </div>
-
-            {/* Section: Produk Terbaru */}
-            <div className="flex flex-col gap-3.5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <h2 className="text-[20px] font-bold text-[#101f15] dark:text-white tracking-tight">Produk Terbaru</h2>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#dbeddd] text-[#003622] text-[10px] font-bold">
+                <div className="flex items-center gap-2 text-[11px]">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#dbeddd] text-[#003622] font-bold">
                     {filteredListings.length} Barang
                   </span>
+                  <Link href="/jual-beli" className="font-bold text-[#506600] dark:text-[#bef264] hover:underline flex items-center gap-0.5">
+                    <span>Semua</span>
+                    <span className="material-symbols-outlined text-[14px]">chevron_right</span>
+                  </Link>
                 </div>
-                <Link href="/jual-beli" className="text-[12px] font-bold text-[#506600] dark:text-[#bef264] hover:underline flex items-center gap-1">
-                  <span>Lihat semua</span>
-                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                </Link>
               </div>
 
               {displayedListings.length === 0 ? (
@@ -806,7 +873,7 @@ export default function SuperAppHome({
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 xl:grid-cols-3 gap-3.5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
                   {displayedListings.map((item) => {
                     const img = getListingImage(item);
                     const cond = formatCondition(item.condition);
@@ -814,10 +881,10 @@ export default function SuperAppHome({
                     const isFav = !!favorites[item.id];
 
                     return (
-                      <Link
+                      <article
                         key={item.id}
-                        href={href}
-                        className="bg-white dark:bg-[#112218] rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_3px_16px_-3px_rgba(19,78,53,0.06)] hover:shadow-md transition-all group"
+                        onClick={() => router.push(href)}
+                        className="bg-white dark:bg-[#112218] rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_3px_16px_-3px_rgba(19,78,53,0.06)] hover:shadow-md transition-all group cursor-pointer"
                       >
                         <div>
                           <div className="relative aspect-square w-full overflow-hidden bg-[#e6f8e8]">
@@ -857,25 +924,45 @@ export default function SuperAppHome({
                               </span>
                             </button>
                           </div>
-                          <div className="p-3">
+                          <div className="p-3 pb-2">
                             <h3 className="text-[14px] text-[#101f15] dark:text-white font-semibold line-clamp-1 group-hover:text-[#003622] transition-colors">
                               {item.title}
                             </h3>
-                            <p className="text-[17px] text-[#003622] dark:text-[#bef264] font-extrabold mt-0.5">
+                            <p className="text-[16px] text-[#003622] dark:text-[#bef264] font-extrabold mt-0.5">
                               {rupiah(item.price)}
                             </p>
                           </div>
                         </div>
-                        <div className="px-3 pb-3 pt-1 flex items-center justify-between text-[#404943] dark:text-[#99d3b2] text-[11px]">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="material-symbols-outlined text-[14px] text-[#707972] flex-shrink-0">storefront</span>
-                            <span className="truncate">{item.seller_name || "Mahasiswa"}</span>
+                        <div className="px-3 pb-3 space-y-2">
+                          <div className="flex items-center justify-between text-[#404943] dark:text-[#99d3b2] text-[11px]">
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span className="material-symbols-outlined text-[14px] text-[#707972] flex-shrink-0">storefront</span>
+                              <span className="truncate">{item.seller_name || "Mahasiswa"}</span>
+                            </div>
+                            <span className="text-[10px] font-semibold text-[#707972] flex-shrink-0">
+                              {item.area || item.campus || "Kampus"}
+                            </span>
                           </div>
-                          <span className="text-[10px] font-semibold text-[#707972] flex-shrink-0">
-                            {item.area || item.campus || "Kampus"}
-                          </span>
+                          <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-[#e0f3e3]/60 dark:border-white/10">
+                            <Link
+                              href={href}
+                              onClick={(e) => e.stopPropagation()}
+                              className="py-1.5 px-2 rounded-lg bg-[#e6f8e8] hover:bg-[#dbeddd] text-[#003622] text-[11px] font-bold flex items-center justify-center gap-1 transition-colors"
+                            >
+                              <span className="material-symbols-outlined text-[14px]">visibility</span>
+                              <span>Detail</span>
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={(e) => handleWaClick(e, item)}
+                              className="py-1.5 px-2 rounded-lg bg-[#003622] hover:bg-[#134e35] text-white text-[11px] font-bold flex items-center justify-center gap-1 transition-colors shadow-xs"
+                            >
+                              <span className="material-symbols-outlined text-[14px]">chat</span>
+                              <span>WA</span>
+                            </button>
+                          </div>
                         </div>
-                      </Link>
+                      </article>
                     );
                   })}
                 </div>
@@ -895,8 +982,8 @@ export default function SuperAppHome({
             </div>
           </section>
 
-          {/* SIDEBAR KANAN (Widgets & LINUSKU) Col 10-12 */}
-          <aside className="col-span-3 flex flex-col gap-5 sticky top-24">
+          {/* SIDEBAR KANAN (Widgets & LINUSKU) */}
+          <aside className="w-[245px] xl:w-[265px] shrink-0 flex flex-col gap-4 sticky top-24">
             {/* Widget: Open PO Populer */}
             <div className="bg-white dark:bg-[#112218] rounded-2xl p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)]">
               <div className="flex items-center justify-between mb-4">

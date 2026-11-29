@@ -30,16 +30,16 @@ const BOTTOM_TABS = [
   {
     key: "berita",
     label: "Berita",
-    href: "/mading",
+    href: "/blog",
     icon: "newspaper",
-    match: ["/mading", "/blog"],
+    match: ["/blog"],
   },
   {
     key: "jelajahi",
     label: "Jelajahi",
     href: "/jelajahi",
     icon: "explore",
-    match: ["/jelajahi", "/organisasi", "/oprec", "/faq", "/teman", "/cari-teman", "/sosial", "/panduan-aman"],
+    match: ["/jelajahi", "/menfess", "/mading", "/organisasi", "/oprec", "/faq", "/teman", "/cari-teman", "/sosial", "/panduan-aman"],
   },
 ];
 
