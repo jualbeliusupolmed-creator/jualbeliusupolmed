@@ -102,18 +102,19 @@ function DashboardInner() {
 
   const router = useRouter();
 
-  function selectTab(tab) {
+  function selectTab(tab, anchorId = "") {
     if (!DASHBOARD_TABS.includes(tab)) return;
-    const currentTabParam = params.get("tab");
-    if (
-      activeTab === tab &&
-      (tab === "jual" ? !currentTabParam : currentTabParam === tab)
-    ) {
-      return;
-    }
-
     setActiveTab(tab);
-    router.push(tab === "jual" ? "/dashboard" : `/dashboard?tab=${tab}`, { scroll: false });
+    const currentTabParam = params.get("tab");
+    if (tab === "jual" ? currentTabParam : currentTabParam !== tab) {
+      router.push(tab === "jual" ? "/dashboard" : `/dashboard?tab=${tab}`, { scroll: false });
+    }
+    if (anchorId && typeof window !== "undefined") {
+      setTimeout(() => {
+        const el = document.getElementById(anchorId);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    }
   }
 
   useEffect(() => {
@@ -714,20 +715,19 @@ function DashboardInner() {
         {/* Desktop Left Sidebar */}
         <aside className="hidden lg:block lg:col-span-3 bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl p-4 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] border border-[var(--border-hairline)] sticky top-24 space-y-1">
           {[
-            { id: "jual", label: "Dashboard", icon: "dashboard" },
-            { id: "jual-list", target: "jual", label: isUkmAccount ? "Danus / Merch" : "Barang Jualan", icon: "shopping_bag", count: active.length },
-            { id: "open-po", label: "Open PO", icon: "calendar_today" },
-            { id: "dicari", label: "Barang Dicari (WTB)", icon: "campaign", count: wantedItems.length },
-            { id: "tawaran", label: "Tawaran Masuk", icon: "chat_bubble_outline", count: offers.filter((o) => o.status === "pending").length },
-            { id: "statistik", label: "Performa", icon: "bar_chart" },
+            { id: "jual", label: isUkmAccount ? "Danus & Barang" : "Barang Jualan", icon: "shopping_bag", count: active.length, anchor: "dashboard-workspace-panel" },
+            { id: "open-po", label: "Open PO", icon: "calendar_today", anchor: "dashboard-workspace-panel" },
+            { id: "dicari", label: "Barang Dicari (WTB)", icon: "campaign", count: wantedItems.length, anchor: "dashboard-workspace-panel" },
+            { id: "tawaran", label: "Tawaran Masuk", icon: "chat_bubble_outline", count: offers.filter((o) => o.status === "pending").length, anchor: "dashboard-workspace-panel" },
+            { id: "statistik", label: "Performa", icon: "bar_chart", anchor: "dashboard-workspace-panel" },
           ].map((nav) => {
             const targetTab = nav.target || nav.id;
-            const isActive = nav.id === "jual" ? activeTab === "jual" : activeTab === targetTab && nav.id !== "jual-list";
+            const isActive = activeTab === targetTab;
             return (
               <button
                 key={nav.id}
                 type="button"
-                onClick={() => selectTab(targetTab)}
+                onClick={() => selectTab(targetTab, nav.anchor)}
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition ${
                   isActive
                     ? "bg-[#134e35] text-white shadow-xs"
@@ -739,7 +739,7 @@ function DashboardInner() {
                   {nav.label}
                 </span>
                 {typeof nav.count === "number" && nav.count > 0 && (
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isActive ? "bg-[#134e35] text-white dark:bg-[#10b981] text-[var(--text-ink)]" : "bg-[var(--bg-surface-2)] text-[var(--text-ink)]"}`}>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isActive ? "bg-white/20 text-white" : "bg-[var(--bg-surface-2)] text-[var(--text-ink)]"}`}>
                     {nav.count}
                   </span>
                 )}
@@ -897,8 +897,8 @@ function DashboardInner() {
             </div>
           </section>
 
-          {/* 4 KPI Cards (Stitch Grid) */}
-          {loaded && (
+          {/* 4 KPI Cards (Stitch Grid) — hanya tampil di tab Barang Jualan agar tab lain langsung naik ke atas */}
+          {loaded && activeTab === "jual" && (
             <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
               <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-4 border border-[var(--border-hairline)] shadow-xs">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-subtle)] dark:text-slate-400">
@@ -1098,6 +1098,7 @@ function DashboardInner() {
           </nav>
 
           {/* SUB-TABS ROW (Contextual inside active category) */}
+          <div id="dashboard-workspace-panel" />
           {(activeTab === "jual" || activeTab === "dicari") && (
             <div role="group" aria-label="Barang dan kebutuhan" className="mb-5 flex min-w-0 items-center gap-1 overflow-x-auto rounded-2xl bg-slate-100 p-1.5 dark:bg-slate-900 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <button
@@ -1223,9 +1224,9 @@ function DashboardInner() {
             />
           )}
 
-          {activeTab === "open-po" && <UserOpenPoWorkspace embedded />}
-
-          {activeTab === "tawaran" ? (
+          {activeTab === "open-po" ? (
+            <UserOpenPoWorkspace embedded />
+          ) : activeTab === "tawaran" ? (
 
             <div className="space-y-5">
               <h2 className="section-heading">Tawaran Harga Masuk</h2>
