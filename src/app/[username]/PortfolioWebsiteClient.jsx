@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 
 const NAV_LINKS = [
@@ -49,13 +49,32 @@ function formatSocialUrl(platform, raw) {
   }
 }
 
-export default function PortfolioWebsiteClient({ portfolio }) {
+export default function PortfolioWebsiteClient({ portfolio: initialPortfolio }) {
+  const [portfolio, setPortfolio] = useState(initialPortfolio);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [lightboxItem, setLightboxItem] = useState(null);
   const [aboutModalOpen, setAboutModalOpen] = useState(false);
   const [activeTheme, setActiveTheme] = useState(
-    portfolio.mosaic?.customTheme || portfolio.theme || "ituaku-dark"
+    initialPortfolio.mosaic?.customTheme || initialPortfolio.theme || "ituaku-dark"
   );
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && initialPortfolio?.username) {
+      fetch(`/api/portofolio?username=${encodeURIComponent(initialPortfolio.username)}&t=${Date.now()}`, {
+        cache: "no-store",
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data?.portfolio) {
+            setPortfolio(data.portfolio);
+            setActiveTheme(
+              data.portfolio.mosaic?.customTheme || data.portfolio.theme || "ituaku-dark"
+            );
+          }
+        })
+        .catch(() => {});
+    }
+  }, [initialPortfolio?.username]);
 
   const mosaic = portfolio.mosaic || {};
   const socials = portfolio.socials || {};

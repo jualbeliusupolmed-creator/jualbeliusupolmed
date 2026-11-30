@@ -618,9 +618,21 @@ export default function DashboardPortofolioBuilderPage() {
     setNotice("");
     setError("");
 
+    const slugCheck = String(form.username || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]/g, "");
+    if (!slugCheck || slugCheck.length < 3) {
+      setSaving(false);
+      setActiveTab("identity");
+      setError("Username URL minimal 3 karakter (di Tab 1: Profil, Tema & Desain).");
+      return;
+    }
+
     try {
       const payload = {
         ...form,
+        username: slugCheck,
         owner_wa: effectiveWa,
         mosaic: {
           ...form.mosaic,
@@ -647,9 +659,9 @@ export default function DashboardPortofolioBuilderPage() {
           // ignore
         }
       }
-      setNotice(`Web Portofolio berhasil disimpan! Buka di /${data.portfolio.username}`);
+      setNotice(`Tersimpan! Web Portofolio berhasil dipublikasikan di kampuskita.my.id/${data.portfolio.username}`);
     } catch {
-      setError("Terjadi gangguan jaringan.");
+      setError("Terjadi gangguan jaringan saat menyimpan.");
     } finally {
       setSaving(false);
     }
@@ -760,7 +772,7 @@ export default function DashboardPortofolioBuilderPage() {
           })}
         </div>
 
-        <form onSubmit={handleSave} className="space-y-6">
+        <form onSubmit={handleSave} noValidate className="space-y-6">
           {/* TAB 1: IDENTITY, THEME, DESIGN & VISIBILITY */}
           {activeTab === "identity" && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -2271,29 +2283,58 @@ export default function DashboardPortofolioBuilderPage() {
           )}
 
           {/* Bottom Floating / Sticky Save Bar */}
-          <div className="sticky bottom-4 z-30 rounded-2xl bg-[var(--bg-surface-1)]/95 backdrop-blur-md border border-[var(--border-hairline)] shadow-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-              <span className="font-medium">
-                Portofolio aktif di{" "}
-                <strong className="font-mono">kampuskita.my.id/{cleanSlug || "username"}</strong>
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Link
-                href={`/${cleanSlug || "budi"}`}
-                target="_blank"
-                className="px-4 py-2 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-semibold"
-              >
-                Pratinjau Live
-              </Link>
-              <button
-                type="submit"
-                disabled={saving}
-                className="px-6 py-2.5 rounded-xl bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold transition-colors disabled:opacity-50"
-              >
-                {saving ? "Menyimpan Perubahan..." : "Simpan & Publikasikan Sekarang"}
-              </button>
+          <div className="sticky bottom-4 z-30 rounded-2xl bg-[var(--bg-surface-1)]/95 backdrop-blur-md border border-[var(--border-hairline)] shadow-xl p-4 space-y-2.5">
+            {notice && (
+              <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-3.5 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[16px]">check_circle</span>
+                  <span>{notice}</span>
+                </div>
+                <Link
+                  href={`/${cleanSlug}`}
+                  target="_blank"
+                  className="underline font-bold shrink-0"
+                >
+                  Lihat Halaman Live &rarr;
+                </Link>
+              </div>
+            )}
+            {error && (
+              <div className="rounded-xl bg-rose-500/15 border border-rose-500/30 px-3.5 py-2 text-xs font-semibold text-rose-600 dark:text-rose-300 flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[16px]">error</span>
+                <span>{error}</span>
+              </div>
+            )}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                <span className="font-medium">
+                  Portofolio aktif di{" "}
+                  <strong className="font-mono">kampuskita.my.id/{cleanSlug || "username"}</strong>
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/${cleanSlug || "budi"}`}
+                  target="_blank"
+                  className="px-4 py-2 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-semibold"
+                >
+                  Pratinjau Live
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold transition-colors disabled:opacity-50"
+                >
+                  <span className="material-symbols-outlined text-[16px]">
+                    {saving ? "sync" : "check_circle"}
+                  </span>
+                  <span>
+                    {saving ? "Menyimpan Perubahan..." : "Simpan & Publikasikan Sekarang"}
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
         </form>

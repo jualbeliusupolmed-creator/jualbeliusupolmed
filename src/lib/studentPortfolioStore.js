@@ -316,12 +316,35 @@ export async function getPortfolioByUsername(rawUsername) {
   try {
     const supabase = getAdminClient();
     if (supabase) {
+      // Check settings first because it stores the full extended customization payload
+      const { data: settingRow, error: settingErr } = await supabase
+        .from("settings")
+        .select("value")
+        .eq("key", `student_portfolio:${username}`)
+        .maybeSingle();
+
       const { data, error } = await supabase
         .from("student_portfolios")
         .select("*")
         .eq("username", username)
         .eq("is_published", true)
-        .single();
+        .maybeSingle();
+
+      if (!settingErr && settingRow?.value && typeof settingRow.value === "object") {
+        const sVal = settingRow.value;
+        const merged = data
+          ? {
+              ...data,
+              ...sVal,
+              mosaic: { ...(data.mosaic || {}), ...(sVal.mosaic || {}) },
+              socials: { ...(data.socials || {}), ...(sVal.socials || {}) },
+              theme: sVal.mosaic?.customTheme || sVal.theme || data.mosaic?.customTheme || data.theme || "ituaku-dark",
+            }
+          : sVal;
+        memoryPortfolios.set(username, merged);
+        return merged;
+      }
+
       if (!error && data) {
         const merged = {
           ...data,
@@ -329,17 +352,6 @@ export async function getPortfolioByUsername(rawUsername) {
         };
         memoryPortfolios.set(username, merged);
         return merged;
-      }
-
-      // Fallback to public.settings persistent JSONB store across Cloudflare Worker isolates
-      const { data: settingRow, error: settingErr } = await supabase
-        .from("settings")
-        .select("value")
-        .eq("key", `student_portfolio:${username}`)
-        .maybeSingle();
-      if (!settingErr && settingRow?.value && typeof settingRow.value === "object") {
-        memoryPortfolios.set(username, settingRow.value);
-        return settingRow.value;
       }
     }
   } catch {
@@ -357,24 +369,7 @@ export async function getPortfolioByOwnerWa(ownerWa) {
   try {
     const supabase = getAdminClient();
     if (supabase) {
-      const candidates = Array.from(new Set([rawWa, normWa, normWa.replace(/^62/, "0")].filter(Boolean)));
-      const { data, error } = await supabase
-        .from("student_portfolios")
-        .select("*")
-        .in("owner_wa", candidates)
-        .order("updated_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (!error && data) {
-        const merged = {
-          ...data,
-          theme: data.mosaic?.customTheme || data.theme || "ituaku-dark",
-        };
-        memoryPortfolios.set(data.username, merged);
-        return merged;
-      }
-
-      // Check settings index by normalized WA
+      // Check settings index by normalized WA first so we return the full merged record
       if (normWa) {
         const { data: waIndexRow } = await supabase
           .from("settings")
@@ -389,6 +384,25 @@ export async function getPortfolioByOwnerWa(ownerWa) {
           const found = await getPortfolioByUsername(indexedUsername);
           if (found) return found;
         }
+      }
+
+      const candidates = Array.from(new Set([rawWa, normWa, normWa.replace(/^62/, "0")].filter(Boolean)));
+      const { data, error } = await supabase
+        .from("student_portfolios")
+        .select("*")
+        .in("owner_wa", candidates)
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (!error && data?.username) {
+        const fullRecord = await getPortfolioByUsername(data.username);
+        if (fullRecord) return fullRecord;
+        const merged = {
+          ...data,
+          theme: data.mosaic?.customTheme || data.theme || "ituaku-dark",
+        };
+        memoryPortfolios.set(data.username, merged);
+        return merged;
       }
     }
   } catch {
