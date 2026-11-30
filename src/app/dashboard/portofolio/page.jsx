@@ -115,6 +115,7 @@ const DEFAULT_FORM = {
       projects: true,
       gallery: true,
       services: true,
+      storefront: true,
       testimonials: true,
     },
   },
@@ -715,14 +716,21 @@ export default function DashboardPortofolioBuilderPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/portofolio"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[var(--bg-surface-1)] hover:bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-semibold"
+            >
+              <span className="material-symbols-outlined text-[16px]">groups</span>
+              <span>Direktori Talenta</span>
+            </Link>
             <Link
               href={`/${cleanSlug || "budi"}`}
               target="_blank"
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--bg-surface-1)] hover:bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-semibold"
             >
               <span className="material-symbols-outlined text-[16px]">open_in_new</span>
-              <span>Lihat Live (/{cleanSlug || "budi"})</span>
+              <span>Lihat Live &amp; Cetak CV (/{cleanSlug || "budi"})</span>
             </Link>
             <button
               type="button"
@@ -1069,6 +1077,7 @@ export default function DashboardPortofolioBuilderPage() {
                       { key: "projects", label: "Portofolio Proyek" },
                       { key: "gallery", label: "Galeri Foto & Sertifikat" },
                       { key: "services", label: "Layanan / Freelance" },
+                      { key: "storefront", label: "Etalase Toko & Open PO Aktif" },
                       { key: "testimonials", label: "Testimoni & Rekomendasi" },
                     ].map((sec) => {
                       const enabled = form.mosaic.sectionsVisibility?.[sec.key] ?? true;

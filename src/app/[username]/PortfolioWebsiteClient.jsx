@@ -49,20 +49,30 @@ function formatSocialUrl(platform, raw) {
   }
 }
 
-export default function PortfolioWebsiteClient({ portfolio: initialPortfolio }) {
+export default function PortfolioWebsiteClient({
+  portfolio: initialPortfolio,
+  initialStorefront = { listings: [], openPoBatches: [] },
+}) {
   const [portfolio, setPortfolio] = useState(initialPortfolio);
+  const [storefront, setStorefront] = useState(initialStorefront);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [lightboxItem, setLightboxItem] = useState(null);
   const [aboutModalOpen, setAboutModalOpen] = useState(false);
+  const [cardModalOpen, setCardModalOpen] = useState(false);
+  const [cvModalOpen, setCvModalOpen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [activeTheme, setActiveTheme] = useState(
     initialPortfolio.mosaic?.customTheme || initialPortfolio.theme || "ituaku-dark"
   );
 
   useEffect(() => {
     if (typeof window !== "undefined" && initialPortfolio?.username) {
-      fetch(`/api/portofolio?username=${encodeURIComponent(initialPortfolio.username)}&t=${Date.now()}`, {
-        cache: "no-store",
-      })
+      fetch(
+        `/api/portofolio?username=${encodeURIComponent(initialPortfolio.username)}&storefront=1&t=${Date.now()}`,
+        {
+          cache: "no-store",
+        }
+      )
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           if (data?.portfolio) {
@@ -70,6 +80,9 @@ export default function PortfolioWebsiteClient({ portfolio: initialPortfolio }) 
             setActiveTheme(
               data.portfolio.mosaic?.customTheme || data.portfolio.theme || "ituaku-dark"
             );
+          }
+          if (data?.storefront) {
+            setStorefront(data.storefront);
           }
         })
         .catch(() => {});
@@ -87,6 +100,7 @@ export default function PortfolioWebsiteClient({ portfolio: initialPortfolio }) 
     projects: true,
     gallery: true,
     services: true,
+    storefront: true,
     testimonials: true,
     ...(mosaic.sectionsVisibility || {}),
   };
@@ -205,8 +219,28 @@ export default function PortfolioWebsiteClient({ portfolio: initialPortfolio }) 
             ))}
           </nav>
 
-          {/* Right Quick Socials + Theme Switcher + Mobile Hamburger */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          {/* Right Quick Socials + Digital Card + CV Generator + Theme Switcher */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setCardModalOpen(true)}
+              title="Kartu Nama Digital & QR Code"
+              aria-label="Kartu Nama Digital & QR Code"
+              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/90 transition-colors"
+            >
+              <span className="material-symbols-outlined text-[16px]">qr_code_2</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setCvModalOpen(true)}
+              title="Cetak / Unduh CV ATS-Friendly (PDF)"
+              aria-label="Cetak / Unduh CV ATS-Friendly (PDF)"
+              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/90 transition-colors"
+            >
+              <span className="material-symbols-outlined text-[16px]">description</span>
+            </button>
+
             <button
               type="button"
               onClick={() =>
@@ -371,14 +405,30 @@ export default function PortfolioWebsiteClient({ portfolio: initialPortfolio }) 
               >
                 Lihat Portofolio
               </a>
+              <button
+                type="button"
+                onClick={() => setCvModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full border border-current/25 hover:border-current text-xs sm:text-sm font-semibold transition-colors"
+              >
+                <span className="material-symbols-outlined text-[16px]">print</span>
+                <span>CV ATS (PDF)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setCardModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full border border-current/25 hover:border-current text-xs sm:text-sm font-semibold transition-colors"
+              >
+                <span className="material-symbols-outlined text-[16px]">qr_code_2</span>
+                <span>Kartu QR</span>
+              </button>
               {portfolio.cv_url && portfolio.cv_url !== "#contact" && (
                 <a
                   href={portfolio.cv_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-5 py-3 rounded-full text-xs sm:text-sm font-semibold opacity-85 hover:opacity-100 underline underline-offset-4"
+                  className="px-4 py-3 rounded-full text-xs sm:text-sm font-semibold opacity-85 hover:opacity-100 underline underline-offset-4"
                 >
-                  Unduh CV / Resume
+                  File CV Asli
                 </a>
               )}
             </div>
@@ -878,6 +928,156 @@ export default function PortfolioWebsiteClient({ portfolio: initialPortfolio }) 
         </section>
       )}
 
+      {/* 8.5 LIVE STOREFRONT & OPEN PO SECTION (#storefront) */}
+      {vis.storefront &&
+        ((storefront?.listings || []).length > 0 || (storefront?.openPoBatches || []).length > 0) && (
+          <section id="storefront" className="py-16 lg:py-20 border-b border-current/10">
+            <div className="max-w-[1200px] mx-auto px-6 lg:px-12 space-y-8">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="space-y-1">
+                  <p
+                    className="text-xs font-bold uppercase tracking-widest"
+                    style={{ color: customAccent }}
+                  >
+                    Etalase Kampus Kita
+                  </p>
+                  <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                    Produk, Jasa &amp; Pre-Order Aktif dari {portfolio.full_name}
+                  </h2>
+                </div>
+                <Link
+                  href="/"
+                  className="text-xs font-semibold opacity-75 hover:opacity-100 underline underline-offset-4"
+                >
+                  Lihat Semua di Marketplace &rarr;
+                </Link>
+              </div>
+
+              {(storefront?.openPoBatches || []).length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="text-sm font-bold uppercase tracking-wider opacity-75">
+                    Pre-Order (Open PO) Sedang Dibuka
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    {storefront.openPoBatches.map((po) => (
+                      <div
+                        key={po.id}
+                        className={`rounded-2xl overflow-hidden border flex flex-col justify-between ${themeSurface.card}`}
+                      >
+                        <div>
+                          {po.image_url && (
+                            <div className="aspect-video w-full overflow-hidden bg-black/20">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={po.image_url}
+                                alt={po.title}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                          )}
+                          <div className="p-5 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span
+                                className="px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white"
+                                style={{ backgroundColor: customAccent }}
+                              >
+                                OPEN PO • {po.category}
+                              </span>
+                              <span className="text-xs font-bold text-[#27a644]">
+                                {po.reserved_count}/{po.quota} Slot
+                              </span>
+                            </div>
+                            <h4 className="text-base font-bold leading-snug">{po.title}</h4>
+                            <p className="text-sm font-extrabold text-[#27a644]">
+                              Rp {Number(po.price_idr || 0).toLocaleString("id-ID")} / {po.unit}
+                            </p>
+                            <p className="text-xs opacity-70">
+                              Titik ambil: {po.pickup_point}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="px-5 pb-5">
+                          <Link
+                            href={`/open-po?batch=${encodeURIComponent(po.id)}`}
+                            style={{ backgroundColor: customAccent }}
+                            className="block w-full py-2.5 rounded-full text-white text-center text-xs font-semibold hover:opacity-90"
+                          >
+                            Ikut Pre-Order Sekarang
+                          </Link>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {(storefront?.listings || []).length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="text-sm font-bold uppercase tracking-wider opacity-75">
+                    Barang &amp; Jasa Ready di Toko
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {storefront.listings.map((item) => (
+                      <div
+                        key={item.id}
+                        className={`rounded-2xl overflow-hidden border flex flex-col justify-between ${themeSurface.card}`}
+                      >
+                        <div>
+                          <div className="aspect-square w-full overflow-hidden bg-black/20 relative">
+                            {item.image_url ? (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img
+                                src={item.image_url}
+                                alt={item.title}
+                                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center opacity-40">
+                                <span className="material-symbols-outlined text-3xl">
+                                  shopping_bag
+                                </span>
+                              </div>
+                            )}
+                            <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/65 text-white text-[10px] font-semibold">
+                              {item.category || "Produk"}
+                            </span>
+                          </div>
+                          <div className="p-4 space-y-1">
+                            <h4 className="text-xs sm:text-sm font-bold line-clamp-2 leading-snug">
+                              {item.title}
+                            </h4>
+                            <p className="text-sm font-extrabold text-[#27a644]">
+                              Rp {Number(item.price || 0).toLocaleString("id-ID")}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="px-4 pb-4">
+                          <a
+                            href={
+                              normalizedWa
+                                ? `https://wa.me/${normalizedWa}?text=${encodeURIComponent(
+                                    `Halo ${portfolio.full_name}, saya tertarik dengan "${item.title}" (Rp ${Number(
+                                      item.price || 0
+                                    ).toLocaleString("id-ID")}) di halaman portofolio Anda.`
+                                  )}`
+                                : `/produk/${item.id}`
+                            }
+                            target={normalizedWa ? "_blank" : undefined}
+                            rel={normalizedWa ? "noopener noreferrer" : undefined}
+                            className="block w-full py-2 rounded-full border border-current/25 hover:bg-white hover:text-[#18181B] text-center text-xs font-semibold transition-colors"
+                          >
+                            Pesan / Tanya Produk
+                          </a>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
       {/* 9. TESTIMONIALS & RECOMMENDATIONS */}
       {vis.testimonials && testimonialsList.length > 0 && (
         <section className="py-16 lg:py-20 border-b border-current/10">
@@ -1123,6 +1323,274 @@ export default function PortfolioWebsiteClient({ portfolio: initialPortfolio }) 
               >
                 Tutup
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DIGITAL BUSINESS CARD & QR CODE MODAL */}
+      {cardModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setCardModalOpen(false)}
+        >
+          <div
+            className="bg-[#18181B] border border-white/15 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl text-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              className="p-6 text-center space-y-3 relative"
+              style={{
+                background: `linear-gradient(135deg, ${customAccent}33 0%, #18181B 100%)`,
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setCardModalOpen(false)}
+                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+
+              <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-white/30 mx-auto shadow-lg bg-[#212121]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={
+                    portfolio.avatar_url ||
+                    "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80"
+                  }
+                  alt={portfolio.full_name}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+
+              <div>
+                <h3 className="text-lg font-bold">{portfolio.full_name}</h3>
+                <p className="text-xs font-semibold" style={{ color: customAccent }}>
+                  {portfolio.headline}
+                </p>
+                <p className="text-[11px] text-white/65 mt-0.5">
+                  {portfolio.university} {portfolio.faculty ? `• ${portfolio.faculty}` : ""}
+                </p>
+              </div>
+
+              {/* QR Code Container */}
+              <div className="bg-white p-4 rounded-2xl inline-block mx-auto shadow-md">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(
+                    `https://kampuskita.my.id/${portfolio.username}`
+                  )}`}
+                  alt={`QR Code kampuskita.my.id/${portfolio.username}`}
+                  className="w-44 h-44"
+                />
+              </div>
+
+              <p className="text-xs font-mono text-white/80">
+                kampuskita.my.id/{portfolio.username}
+              </p>
+            </div>
+
+            <div className="p-5 bg-[#212126] border-t border-white/10 flex flex-col gap-2.5">
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const url = `https://kampuskita.my.id/${portfolio.username}`;
+                    navigator.clipboard?.writeText(url);
+                    setCopiedLink(true);
+                    setTimeout(() => setCopiedLink(false), 2500);
+                  }}
+                  className="py-2.5 px-4 rounded-xl bg-white text-[#18181B] text-xs font-bold hover:bg-slate-100 transition-colors"
+                >
+                  {copiedLink ? "Link Tersalin!" : "Salin Link Portofolio"}
+                </button>
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(
+                    `Lihat Web Portofolio & CV resmi ${portfolio.full_name} (${portfolio.headline}) di https://kampuskita.my.id/${portfolio.username}`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ backgroundColor: customAccent }}
+                  className="py-2.5 px-4 rounded-xl text-white text-xs font-bold text-center hover:opacity-90 transition-opacity"
+                >
+                  Bagikan ke WA
+                </a>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setCardModalOpen(false);
+                  setCvModalOpen(true);
+                }}
+                className="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold"
+              >
+                Buka &amp; Cetak Resume ATS-Friendly (PDF)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ATS-FRIENDLY CV / RESUME PRINTABLE MODAL */}
+      {cvModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+          onClick={() => setCvModalOpen(false)}
+        >
+          <div
+            className="bg-white text-slate-900 rounded-2xl max-w-3xl w-full my-auto overflow-hidden shadow-2xl border border-slate-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Top Action Toolbar (Hidden when printing) */}
+            <div className="bg-slate-900 text-white px-6 py-4 flex items-center justify-between gap-4 print:hidden">
+              <div>
+                <h3 className="text-sm font-bold">Resume / CV ATS-Friendly Otomatis</h3>
+                <p className="text-[11px] text-slate-300">
+                  Klik &ldquo;Cetak / Simpan PDF&rdquo; lalu pilih &ldquo;Save as PDF&rdquo; pada dialog printer browser.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  style={{ backgroundColor: customAccent }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold shadow-sm"
+                >
+                  <span className="material-symbols-outlined text-[16px]">print</span>
+                  <span>Cetak / Simpan PDF</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCvModalOpen(false)}
+                  className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold"
+                >
+                  Tutup
+                </button>
+              </div>
+            </div>
+
+            {/* Printable ATS Document Area */}
+            <div className="p-6 sm:p-10 space-y-6 max-h-[80vh] overflow-y-auto print:max-h-none print:overflow-visible font-sans text-slate-900">
+              {/* Header Identity */}
+              <div className="border-b-2 border-slate-900 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                  <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight uppercase">
+                    {portfolio.full_name}
+                  </h1>
+                  <p className="text-sm font-bold text-slate-700 mt-0.5">{portfolio.headline}</p>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    {portfolio.university} {portfolio.faculty ? `• ${portfolio.faculty}` : ""}
+                  </p>
+                </div>
+                <div className="text-xs text-slate-700 sm:text-right space-y-0.5">
+                  <p className="font-mono font-semibold">
+                    kampuskita.my.id/{portfolio.username}
+                  </p>
+                  {socials.email && <p>{socials.email}</p>}
+                  {normalizedWa && <p>WA: +{normalizedWa}</p>}
+                </div>
+              </div>
+
+              {/* Summary */}
+              {portfolio.bio && (
+                <div className="space-y-1">
+                  <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1">
+                    Ringkasan Profesional
+                  </h2>
+                  <p className="text-xs leading-relaxed text-slate-700">{portfolio.bio}</p>
+                </div>
+              )}
+
+              {/* Education */}
+              {educationList.length > 0 && (
+                <div className="space-y-2">
+                  <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1">
+                    Pendidikan
+                  </h2>
+                  <div className="space-y-2.5">
+                    {educationList.map((ed, idx) => (
+                      <div key={idx}>
+                        <div className="flex items-center justify-between text-xs font-bold">
+                          <span>
+                            {ed.school} — {ed.degree}
+                          </span>
+                          <span>{ed.period}</span>
+                        </div>
+                        {ed.gpa && (
+                          <p className="text-[11px] font-semibold text-slate-700">{ed.gpa}</p>
+                        )}
+                        {ed.notes && <p className="text-[11px] text-slate-600 mt-0.5">{ed.notes}</p>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Experience */}
+              {(portfolio.experiences || []).length > 0 && (
+                <div className="space-y-2">
+                  <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1">
+                    Pengalaman Kerja, Organisasi &amp; Prestasi
+                  </h2>
+                  <div className="space-y-3">
+                    {(portfolio.experiences || []).map((exp, idx) => (
+                      <div key={idx}>
+                        <div className="flex items-center justify-between text-xs font-bold">
+                          <span>
+                            {exp.role} • {exp.org}
+                          </span>
+                          <span>
+                            {exp.period} {exp.location ? `(${exp.location})` : ""}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-700 mt-0.5 leading-relaxed">
+                          {exp.desc}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Projects */}
+              {(portfolio.projects || []).length > 0 && (
+                <div className="space-y-2">
+                  <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1">
+                    Proyek &amp; Studi Kasus Pilihan
+                  </h2>
+                  <div className="space-y-2.5">
+                    {(portfolio.projects || []).map((pr, idx) => (
+                      <div key={idx}>
+                        <div className="flex items-center justify-between text-xs font-bold">
+                          <span>
+                            {pr.title} ({pr.category})
+                          </span>
+                          {pr.metrics && <span className="text-emerald-700">{pr.metrics}</span>}
+                        </div>
+                        <p className="text-[11px] text-slate-700 mt-0.5">{pr.summary}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Skills */}
+              {(portfolio.expertise || []).length > 0 && (
+                <div className="space-y-1.5">
+                  <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1">
+                    Keahlian &amp; Tech Stack
+                  </h2>
+                  <div className="space-y-1 text-xs">
+                    {(portfolio.expertise || []).map((g, idx) => (
+                      <p key={idx}>
+                        <strong className="font-bold">{g.category}:</strong>{" "}
+                        <span className="text-slate-700">{(g.skills || []).join(", ")}</span>
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>

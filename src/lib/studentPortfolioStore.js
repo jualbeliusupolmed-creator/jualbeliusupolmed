@@ -532,3 +532,128 @@ export async function upsertStudentPortfolio(payload) {
 
   return { portfolio: record, source: "memory" };
 }
+
+export async function listPublishedPortfolios({ limit = 60 } = {}) {
+  const byUsername = new Map();
+  for (const [uname, item] of memoryPortfolios.entries()) {
+    if (item && item.is_published !== false) {
+      byUsername.set(uname, item);
+    }
+  }
+
+  try {
+    const supabase = getAdminClient();
+    if (supabase) {
+      const [{ data: dbRows }, { data: settingRows }] = await Promise.all([
+        supabase
+          .from("student_portfolios")
+          .select("*")
+          .eq("is_published", true)
+          .order("updated_at", { ascending: false })
+          .limit(limit),
+        supabase
+          .from("settings")
+          .select("key, value")
+          .like("key", "student_portfolio:%")
+          .limit(limit),
+      ]);
+
+      if (Array.isArray(dbRows)) {
+        for (const row of dbRows) {
+          if (row?.username) {
+            byUsername.set(row.username, {
+              ...row,
+              theme: row.mosaic?.customTheme || row.theme || "ituaku-dark",
+            });
+          }
+        }
+      }
+
+      if (Array.isArray(settingRows)) {
+        for (const sRow of settingRows) {
+          const val = sRow?.value;
+          if (val && typeof val === "object" && val.username && val.is_published !== false) {
+            const prev = byUsername.get(val.username) || {};
+            byUsername.set(val.username, {
+              ...prev,
+              ...val,
+              mosaic: { ...(prev.mosaic || {}), ...(val.mosaic || {}) },
+              socials: { ...(prev.socials || {}), ...(val.socials || {}) },
+              theme:
+                val.mosaic?.customTheme ||
+                val.theme ||
+                prev.mosaic?.customTheme ||
+                prev.theme ||
+                "ituaku-dark",
+            });
+          }
+        }
+      }
+    }
+  } catch {
+    // fallback to memory entries
+  }
+
+  return Array.from(byUsername.values()).sort((a, b) => {
+    const tA = new Date(a.updated_at || 0).getTime();
+    const tB = new Date(b.updated_at || 0).getTime();
+    return tB - tA;
+  });
+}
+
+export async function getPortfolioStorefrontByWa(rawOwnerWa) {
+  const normWa = normalizeWa(rawOwnerWa);
+  if (!normWa) return { listings: [], openPoBatches: [] };
+
+  const localZeroWa = normWa.replace(/^62/, "0");
+  const candidates = Array.from(new Set([String(rawOwnerWa || "").trim(), normWa, localZeroWa].filter(Boolean)));
+
+  const result = { listings: [], openPoBatches: [] };
+
+  try {
+    const supabase = getAdminClient();
+    if (!supabase) return result;
+
+    const [{ data: listingsData }, { data: poData }] = await Promise.all([
+      supabase
+        .from("listings")
+        .select("id, title, price, category, type, image_url, campus, status, views, created_at")
+        .in("seller_wa", candidates)
+        .eq("status", "active")
+        .order("created_at", { ascending: false })
+        .limit(8),
+      supabase
+        .from("open_po_batches")
+        .select(
+          "id, seller_wa, title, price_idr, quota, reserved_count, closes_at, pickup_point, status, product:open_po_products(name, category, unit, image_url, campus)"
+        )
+        .in("seller_wa", candidates)
+        .eq("status", "open")
+        .order("closes_at", { ascending: true })
+        .limit(6),
+    ]);
+
+    if (Array.isArray(listingsData)) {
+      result.listings = listingsData;
+    }
+    if (Array.isArray(poData)) {
+      result.openPoBatches = poData.map((b) => ({
+        id: b.id,
+        title: b.title || b.product?.name || "Pre-Order Kampus",
+        name: b.product?.name || b.title,
+        category: b.product?.category || "Open PO",
+        unit: b.product?.unit || "pcs",
+        price_idr: Number(b.price_idr || 0),
+        quota: Number(b.quota || 0),
+        reserved_count: Number(b.reserved_count || 0),
+        closes_at: b.closes_at,
+        pickup_point: b.pickup_point || "Kampus",
+        image_url: b.product?.image_url || "",
+      }));
+    }
+  } catch {
+    // ignore
+  }
+
+  return result;
+}

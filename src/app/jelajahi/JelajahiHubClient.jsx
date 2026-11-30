@@ -5,6 +5,15 @@ import Link from "next/link";
 
 const LAYANAN = [
   {
+    href: "/portofolio",
+    icon: "badge",
+    title: "Portofolio & Talenta",
+    badge: "Web CV Pribadi",
+    desc: "Direktori web portofolio mandiri mahasiswa (kampuskita.my.id/username), rekam jejak karya, dan layanan freelance.",
+    meta: "Talenta USU & POLMED",
+    cta: "Lihat Talenta",
+  },
+  {
     href: "/menfess",
     icon: "campaign",
     title: "Menfess Kampus",

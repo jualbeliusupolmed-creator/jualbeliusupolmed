@@ -49,7 +49,7 @@ const NAV_ITEMS = [
     label: "Jelajahi",
     href: "/jelajahi",
     icon: "explore",
-    match: ["/jelajahi", "/menfess", "/mading", "/organisasi", "/oprec", "/faq", "/teman", "/cari-teman", "/sosial", "/panduan-aman"],
+    match: ["/jelajahi", "/portofolio", "/menfess", "/mading", "/organisasi", "/oprec", "/faq", "/teman", "/cari-teman", "/sosial", "/panduan-aman"],
   },
 ];
 

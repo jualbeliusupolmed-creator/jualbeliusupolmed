@@ -1,5 +1,8 @@
 import { notFound } from "next/navigation";
-import { getPortfolioByUsername } from "@/lib/studentPortfolioStore";
+import {
+  getPortfolioByUsername,
+  getPortfolioStorefrontByWa,
+} from "@/lib/studentPortfolioStore";
 import PortfolioWebsiteClient from "./PortfolioWebsiteClient";
 
 export const dynamic = "force-dynamic";
@@ -35,5 +38,8 @@ export default async function StudentPortfolioPage({ params }) {
     notFound();
   }
 
-  return <PortfolioWebsiteClient portfolio={portfolio} />;
+  const ownerWa = portfolio.owner_wa || portfolio.socials?.whatsapp || "";
+  const storefront = await getPortfolioStorefrontByWa(ownerWa);
+
+  return <PortfolioWebsiteClient portfolio={portfolio} initialStorefront={storefront} />;
 }
