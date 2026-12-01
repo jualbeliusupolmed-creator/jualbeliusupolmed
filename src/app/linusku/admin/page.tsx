@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
+import { USU_CENTER } from '@/data/usuRoutes';
 import {
   Dispatch,
   FormEvent,
@@ -319,12 +321,30 @@ const EMPTY_BUS_FORM: BusForm = {
   driverId: '',
 };
 
+const StopLocationPickerMap = dynamic(() => import('./StopLocationPickerMap'), {
+  ssr: false,
+  loading: () => (
+    <div
+      style={{
+        height: 360,
+        borderRadius: 14,
+        background: 'rgba(15, 23, 42, 0.06)',
+        display: 'grid',
+        placeItems: 'center',
+        fontSize: 13,
+      }}
+    >
+      Memuat peta interaktif halte…
+    </div>
+  ),
+});
+
 const EMPTY_STOP_FORM: StopForm = {
   id: '',
   name: '',
   area: '',
-  lat: '',
-  lng: '',
+  lat: String(USU_CENTER[0]),
+  lng: String(USU_CENTER[1]),
 };
 
 function messageFromError(error: unknown): string {
@@ -1642,82 +1662,80 @@ export default function AdminPage() {
       </form>
     );
 
-  const renderStopForm = () => (
-    <form className="admin-form" onSubmit={submitStop}>
-      <div className="admin-form-heading">
-        <h2>{editingStopId ? `Ubah halte ${editingStopId}` : 'Tambah halte'}</h2>
-        <button
-          type="button"
-          className="admin-button admin-button--quiet"
-          onClick={() => setStopEditorOpen(false)}
-        >
-          Tutup
+  const renderStopForm = () => {
+    const parsedLat = Number(stopForm.lat);
+    const parsedLng = Number(stopForm.lng);
+    const pinLat = Number.isFinite(parsedLat) && parsedLat !== 0 ? parsedLat : USU_CENTER[0];
+    const pinLng = Number.isFinite(parsedLng) && parsedLng !== 0 ? parsedLng : USU_CENTER[1];
+
+    return (
+      <form className="admin-form" onSubmit={submitStop}>
+        <div className="admin-form-heading">
+          <h2>{editingStopId ? `Ubah halte ${editingStopId}` : 'Tambah halte'}</h2>
+          <button
+            type="button"
+            className="admin-button admin-button--quiet"
+            onClick={() => setStopEditorOpen(false)}
+          >
+            Tutup
+          </button>
+        </div>
+        <div className="admin-fields admin-fields--three">
+          <label className="admin-field">
+            ID halte
+            <input
+              name="stop-id"
+              autoComplete="off"
+              value={stopForm.id}
+              disabled={Boolean(editingStopId)}
+              placeholder="halte-nama"
+              onChange={(event) => setStopForm({ ...stopForm, id: event.target.value })}
+              required
+            />
+          </label>
+          <label className="admin-field">
+            Nama halte
+            <input
+              name="stop-name"
+              value={stopForm.name}
+              onChange={(event) => setStopForm({ ...stopForm, name: event.target.value })}
+              required
+            />
+          </label>
+          <label className="admin-field">
+            Area atau jalan
+            <input
+              name="stop-area"
+              value={stopForm.area}
+              onChange={(event) => setStopForm({ ...stopForm, area: event.target.value })}
+              required
+            />
+          </label>
+        </div>
+
+        <StopLocationPickerMap
+          lat={pinLat}
+          lng={pinLng}
+          editingStopId={editingStopId}
+          stops={data?.stops ?? []}
+          onChange={({ lat, lng }) =>
+            setStopForm((current) => ({
+              ...current,
+              lat: String(lat),
+              lng: String(lng),
+            }))
+          }
+        />
+
+        <p className="admin-help">
+          Geser pin hijau atau klik langsung di peta Kampus USU untuk memindahkan titik halte. Urutan halte membentuk rute putar.
+        </p>
+        <button className="admin-button admin-button--primary" type="submit" disabled={saving}>
+          {saving ? 'Menyimpan…' : editingStopId ? 'Simpan perubahan' : 'Tambah halte'}
         </button>
-      </div>
-      <div className="admin-fields admin-fields--three">
-        <label className="admin-field">
-          ID halte
-          <input
-            name="stop-id"
-            autoComplete="off"
-            value={stopForm.id}
-            disabled={Boolean(editingStopId)}
-            placeholder="halte-nama"
-            onChange={(event) => setStopForm({ ...stopForm, id: event.target.value })}
-            required
-          />
-        </label>
-        <label className="admin-field">
-          Nama halte
-          <input
-            name="stop-name"
-            value={stopForm.name}
-            onChange={(event) => setStopForm({ ...stopForm, name: event.target.value })}
-            required
-          />
-        </label>
-        <label className="admin-field">
-          Area atau jalan
-          <input
-            name="stop-area"
-            value={stopForm.area}
-            onChange={(event) => setStopForm({ ...stopForm, area: event.target.value })}
-            required
-          />
-        </label>
-        <label className="admin-field">
-          Latitude
-          <input
-            name="stop-lat"
-            type="number"
-            step="any"
-            inputMode="decimal"
-            value={stopForm.lat}
-            onChange={(event) => setStopForm({ ...stopForm, lat: event.target.value })}
-            required
-          />
-        </label>
-        <label className="admin-field">
-          Longitude
-          <input
-            name="stop-lng"
-            type="number"
-            step="any"
-            inputMode="decimal"
-            value={stopForm.lng}
-            onChange={(event) => setStopForm({ ...stopForm, lng: event.target.value })}
-            required
-          />
-        </label>
-      </div>
-      <p className="admin-help">
-        Koordinat harus berada di area Kampus USU. Urutan halte membentuk rute putar.
-      </p>
-      <button className="admin-button admin-button--primary" type="submit" disabled={saving}>
-        {saving ? 'Menyimpan…' : editingStopId ? 'Simpan perubahan' : 'Tambah halte'}
-      </button>
-    </form>
-  );
+      </form>
+    );
+  };
 
   if (authLoading) {
     return (
