@@ -8,104 +8,86 @@ import { compressImage, validateImageFile } from "@/lib/image";
 const THEME_OPTIONS = [
   {
     id: "ituaku-dark",
-    name: "Editorial Mosaic Dark (Gaya ituAku)",
+    name: "Mosaik editorial gelap",
     previewBg: "bg-[#18181B]",
     accent: "bg-[#E63946]",
   },
   {
     id: "linear-clean",
-    name: "Minimalist Clean Light",
+    name: "Minimalis terang",
     previewBg: "bg-[#F8FAFC] border border-slate-300",
     accent: "bg-[#0F172A]",
   },
   {
     id: "emerald-campus",
-    name: "Forest Emerald Executive",
+    name: "Hijau hutan",
     previewBg: "bg-[#06281B]",
     accent: "bg-[#10B981]",
   },
   {
     id: "ocean-breeze",
-    name: "Ocean Midnight Blue",
+    name: "Biru malam",
     previewBg: "bg-[#0B192C]",
     accent: "bg-[#38BDF8]",
   },
   {
     id: "sunset-studio",
-    name: "Sunset Creative Studio",
+    name: "Oranye hangat",
     previewBg: "bg-[#1F1216]",
     accent: "bg-[#F97316]",
   },
   {
     id: "royal-violet",
-    name: "Royal Violet Tech",
+    name: "Ungu gelap",
     previewBg: "bg-[#151026]",
     accent: "bg-[#A855F7]",
   },
 ];
 
 const ACCENT_PRESETS = [
-  { label: "Crimson ituAku", hex: "#E63946" },
-  { label: "Forest Emerald", hex: "#134e35" },
-  { label: "Vibrant Emerald", hex: "#10B981" },
-  { label: "Royal Blue", hex: "#2563EB" },
-  { label: "Sunset Orange", hex: "#F97316" },
-  { label: "Violet Studio", hex: "#8B5CF6" },
-  { label: "Gold Executive", hex: "#D97706" },
+  { label: "Merah", hex: "#E63946" },
+  { label: "Hijau hutan", hex: "#134e35" },
+  { label: "Hijau cerah", hex: "#10B981" },
+  { label: "Biru", hex: "#2563EB" },
+  { label: "Oranye", hex: "#F97316" },
+  { label: "Ungu", hex: "#8B5CF6" },
+  { label: "Emas", hex: "#D97706" },
 ];
 
 const DEFAULT_FORM = {
-  username: "budi",
-  theme: "ituaku-dark",
-  full_name: "Budi Pratama",
-  headline: "Full-Stack Developer & Data Analyst",
-  university: "Universitas Sumatera Utara",
-  faculty: "Fasilkom-TI • Ilmu Komputer",
-  bio: "Mahasiswa tingkat akhir yang berfokus pada pengembangan aplikasi web modern, visualisasi data, dan solusi digital untuk UMKM serta komunitas kampus di Medan.",
-  avatar_url: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
-  cv_url: "#contact",
+  username: "",
+  is_published: false,
+  theme: "emerald-campus",
+  full_name: "",
+  headline: "",
+  university: "",
+  faculty: "",
+  bio: "",
+  avatar_url: "",
+  cv_url: "",
   mosaic: {
-    photoTopLeft: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80",
-    captionTopLeft: "TIM INOVASI KAMPUS USU",
-    collageTopRight: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1000&q=80",
-    eyebrowTopRight: "Kenal lebih jauh",
-    titleTopRight: "Tentang Saya",
-    collageBottomLeft: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1000&q=80",
-    eyebrowBottomLeft: "Galeri Foto & Sertifikat",
-    titleBottomLeft: "Behind My Work",
-    photoBottomRight: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1000&q=80",
-    captionBottomRight: "KOLABORASI & RISET",
-    brandPrefix: "itu",
+    showInDirectory: true,
+    photoTopLeft: "",
+    captionTopLeft: "",
+    collageTopRight: "",
+    eyebrowTopRight: "",
+    titleTopRight: "",
+    collageBottomLeft: "",
+    eyebrowBottomLeft: "",
+    titleBottomLeft: "",
+    photoBottomRight: "",
+    captionBottomRight: "",
+    brandPrefix: "",
     brandName: "",
-    heroGreeting: "Halo, Itu Aku —",
-    availabilityBadge: "Open to Work & Freelance",
-    primaryCtaText: "Hubungi & Kolaborasi",
-    accentColor: "#E63946",
+    heroGreeting: "",
+    availabilityBadge: "",
+    primaryCtaText: "",
+    accentColor: "#134e35",
     fontStyle: "sans",
     heroLayout: "split-right",
-    stats: [
-      { value: "3.88", label: "IPK / GPA" },
-      { value: "15+", label: "Proyek Selesai" },
-      { value: "8+", label: "Sertifikasi & Penghargaan" },
-      { value: "3 Thn", label: "Pengalaman" },
-    ],
-    education: [
-      {
-        school: "Universitas Sumatera Utara",
-        degree: "S1 Ilmu Komputer (Fasilkom-TI)",
-        period: "2022 - Sekarang",
-        gpa: "IPK 3.88 / 4.00",
-        notes: "Aktif di laboratorium riset rekayasa perangkat lunak, asisten praktikum pemrograman web, dan komunitas inovasi digital kampus.",
-      },
-    ],
-    testimonials: [
-      {
-        name: "Dr. Andi Kurniawan, M.Kom",
-        role: "Dosen Pembimbing & Kepala Lab Riset",
-        quote: "Sangat disiplin, komunikatif, dan memiliki kemampuan eksekusi teknis yang melampaui rata-rata mahasiswa tingkat akhir.",
-        avatar: "",
-      },
-    ],
+    stats: [],
+    education: [],
+    testimonials: [],
     sectionsVisibility: {
       mosaic: true,
       stats: true,
@@ -119,86 +101,13 @@ const DEFAULT_FORM = {
       testimonials: true,
     },
   },
-  expertise: [
-    {
-      category: "Software Engineering",
-      skills: ["Next.js & React", "TypeScript", "Node.js", "PostgreSQL & Supabase", "REST API Design"],
-    },
-    {
-      category: "Data & Analytics",
-      skills: ["Python (Pandas)", "SQL Querying", "Looker Studio", "A/B Testing", "Dashboard KPI"],
-    },
-    {
-      category: "Product & UI/UX",
-      skills: ["Figma Prototyping", "Design System", "Technical Writing", "Agile Scrum"],
-    },
-  ],
-  experiences: [
-    {
-      role: "Lead Frontend Engineer (Intern)",
-      org: "Startup EduTech Medan",
-      period: "2025 - Sekarang",
-      location: "Medan, Sumatera Utara",
-      desc: "Merancang ulang antarmuka belajar interaktif untuk 12.000+ pelajar dan meningkatkan kecepatan muat halaman sebesar 40%.",
-      logo: "",
-    },
-    {
-      role: "Ketua Divisi Riset & Teknologi",
-      org: "Himpunan Mahasiswa Teknologi Informasi USU",
-      period: "2024 - 2025",
-      location: "Kampus USU Padang Bulan",
-      desc: "Memimpin pelatihan bootcamp web development dan kompetisi hackathon internal kampus.",
-      logo: "",
-    },
-  ],
-  projects: [
-    {
-      title: "Sistem Analitik Penjualan UMKM Kampus",
-      category: "Data Dashboard",
-      summary: "Dashboard analitik real-time untuk memantau tren pesanan pre-order mahasiswa dan proyeksi stok mingguan.",
-      metrics: "+35% efisiensi stok",
-      link: "#contact",
-      image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80",
-      tags: ["Next.js", "Supabase", "Looker Studio"],
-    },
-    {
-      title: "Landing Page & Portal Registrasi Event Fakultas",
-      category: "Web Development",
-      summary: "Website registrasi tiket seminar dan workshop terintegrasi QR Code check-in untuk 800 peserta.",
-      metrics: "800+ peserta terdaftar",
-      link: "#contact",
-      image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80",
-      tags: ["React", "Tailwind CSS", "QR Check-In"],
-    },
-  ],
-  services: [
-    {
-      title: "Pembuatan Website Portofolio & Landing Page",
-      price: "Mulai Rp 350.000",
-      desc: "Desain responsif, cepat, SEO-friendly, dan siap dihubungkan ke domain kustom atau WhatsApp bisnis.",
-      features: ["Desain Custom Responsif", "Integrasi WhatsApp & Form", "Optimasi Kecepatan & SEO"],
-    },
-    {
-      title: "Pembuatan Dashboard Data & Olah Data Skripsi",
-      price: "Mulai Rp 250.000",
-      desc: "Visualisasi data menggunakan Looker Studio, Excel/Sheets, Python, atau SQL beserta interpretasi laporan.",
-      features: ["Cleaning & Validasi Data", "Visualisasi Grafik Interaktif", "Pendampingan Presentasi"],
-    },
-  ],
-  gallery: [
-    {
-      title: "Sertifikat Kompetensi Full-Stack Web Developer",
-      issuer: "Dicoding Indonesia • 2025",
-      image: "https://images.unsplash.com/photo-1589330694653-ded6df03f754?auto=format&fit=crop&w=800&q=80",
-    },
-    {
-      title: "Penghargaan 1st Runner Up Inovasi Digital",
-      issuer: "Festival Teknologi Kampus • 2024",
-      image: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80",
-    },
-  ],
+  expertise: [],
+  experiences: [],
+  projects: [],
+  services: [],
+  gallery: [],
   socials: {
-    whatsapp: "6281234567890",
+    whatsapp: "",
     instagram: "",
     linkedin: "",
     github: "",
@@ -206,7 +115,7 @@ const DEFAULT_FORM = {
     youtube: "",
     behance: "",
     website: "",
-    email: "budi.pratama@students.usu.ac.id",
+    email: "",
   },
 };
 
@@ -275,18 +184,18 @@ function PhotoUploadCard({
   const isPdfUrl = typeof value === "string" && value.toLowerCase().endsWith(".pdf");
 
   return (
-    <div className="space-y-1.5">
+    <div className="portfolio-photo-upload group space-y-1.5">
       {label && (
         <div className="flex items-center justify-between gap-2">
           <label htmlFor={inputId} className="text-[11px] font-semibold text-[var(--text-ink)]">
             {label}
           </label>
-          {hint && <span className="text-[10px] text-[var(--text-subtle)]">{hint}</span>}
+          {hint && <span className="text-[11px] text-[var(--text-subtle)]">{hint}</span>}
         </div>
       )}
 
       <div
-        className={`relative rounded-xl border border-dashed border-[var(--border-hairline)] bg-[var(--bg-surface-2)] overflow-hidden transition-colors hover:border-[#134e35] ${
+        className={`relative rounded-xl border border-dashed border-[var(--portfolio-control-border)] bg-[var(--bg-surface-2)] overflow-hidden transition-colors hover:border-[#134e35] ${
           isPdfAllowed ? "p-3" : aspect
         }`}
       >
@@ -294,26 +203,26 @@ function PhotoUploadCard({
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 rounded-lg bg-[#134e35]/15 text-[#134e35] dark:text-[#34d399] flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-[18px]">description</span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-semibold truncate">
                   {isPdfUrl
-                    ? "File CV / Resume PDF Terunggah"
+                    ? "CV tersimpan sebagai PDF"
                     : value && value !== "#contact"
                     ? "Dokumen CV Tersimpan"
                     : "Belum ada file CV diunggah"}
                 </p>
-                <p className="text-[10px] text-[var(--text-subtle)] truncate">
-                  {uploading ? "Sedang mengunggah file..." : "Format PDF atau Gambar (Maks 20MB)"}
+                <p className="text-[11px] text-[var(--text-subtle)] truncate">
+                  {uploading ? "Sedang mengunggah file..." : "PDF atau gambar, maksimal 20 MB"}
                 </p>
               </div>
             </div>
             <label
               htmlFor={inputId}
-              className="px-3 py-1.5 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-[11px] font-semibold cursor-pointer shrink-0 transition-colors"
+              className="inline-flex min-h-11 items-center px-3 py-1.5 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-[11px] font-semibold cursor-pointer shrink-0 transition-colors"
             >
-              {uploading ? "Mengunggah..." : "Upload File CV"}
+              {uploading ? "Mengunggah..." : "Unggah CV"}
             </label>
           </div>
         ) : value ? (
@@ -324,12 +233,12 @@ function PhotoUploadCard({
               alt={label || "Preview Foto"}
               className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-2">
+            <div className="absolute inset-x-0 bottom-0 flex justify-end p-2 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
               <label
                 htmlFor={inputId}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-semibold cursor-pointer shadow-md hover:bg-slate-100"
+                className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-semibold cursor-pointer shadow-sm hover:bg-slate-100"
               >
-                <span className="material-symbols-outlined text-[15px]">photo_camera</span>
+                <span className="material-symbols-outlined text-[15px]" aria-hidden="true">photo_camera</span>
                 <span>{uploading ? "Mengunggah..." : "Ganti Foto"}</span>
               </label>
             </div>
@@ -355,11 +264,11 @@ function PhotoUploadCard({
             ) : (
               <>
                 <div className="w-9 h-9 rounded-full bg-[#134e35]/10 text-[#134e35] dark:text-[#34d399] flex items-center justify-center">
-                  <span className="material-symbols-outlined text-[18px]">add_a_photo</span>
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add_a_photo</span>
                 </div>
-                <span className="text-xs font-semibold">Klik untuk Upload Foto</span>
-                <span className="text-[10px] text-[var(--text-subtle)]">
-                  JPG, PNG, atau WebP (Otomatis dikompres HD)
+                <span className="text-xs font-semibold">Klik untuk upload foto</span>
+                <span className="text-[11px] text-[var(--text-subtle)]">
+                  JPG, PNG, atau WebP. Foto diperkecil bila memungkinkan.
                 </span>
               </>
             )}
@@ -382,17 +291,18 @@ function PhotoUploadCard({
 }
 
 const BUILDER_TABS = [
-  { id: "identity", label: "1. Profil, Tema & Desain", icon: "palette" },
-  { id: "mosaic", label: "2. Foto Papan Catur 2x2 & Statistik", icon: "grid_view" },
-  { id: "expertise", label: "3. Keahlian, Pengalaman & Pendidikan", icon: "school" },
-  { id: "projects", label: "4. Proyek, Sertifikat & Galeri Foto", icon: "workspace_premium" },
-  { id: "services", label: "5. Layanan, Testimoni & Kontak", icon: "handshake" },
+  { id: "identity", label: "Profil", icon: "palette" },
+  { id: "mosaic", label: "Tampilan & angka", icon: "grid_view" },
+  { id: "expertise", label: "Keahlian & studi", icon: "school" },
+  { id: "projects", label: "Karya & galeri", icon: "workspace_premium" },
+  { id: "services", label: "Layanan & kontak", icon: "handshake" },
 ];
 
 export default function DashboardPortofolioBuilderPage() {
   const { wa: sesiWa, nama: sesiNama } = useSesi();
   const [activeTab, setActiveTab] = useState("identity");
   const [form, setForm] = useState(DEFAULT_FORM);
+  const [savedVisibility, setSavedVisibility] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -408,22 +318,23 @@ export default function DashboardPortofolioBuilderPage() {
     if (typeof window === "undefined") return;
 
     const applyPortfolio = (p) => {
-      if (!p) return;
+      if (!p || p.is_demo === true) return;
       const mergedMosaic = {
         ...DEFAULT_FORM.mosaic,
         ...(p.mosaic || {}),
+        showInDirectory: p.mosaic?.showInDirectory !== false,
         stats:
-          Array.isArray(p.mosaic?.stats) && p.mosaic.stats.length > 0
+          Array.isArray(p.mosaic?.stats)
             ? p.mosaic.stats
-            : DEFAULT_FORM.mosaic.stats,
+            : [],
         education:
-          Array.isArray(p.mosaic?.education) && p.mosaic.education.length > 0
+          Array.isArray(p.mosaic?.education)
             ? p.mosaic.education
-            : DEFAULT_FORM.mosaic.education,
+            : [],
         testimonials:
           Array.isArray(p.mosaic?.testimonials)
             ? p.mosaic.testimonials
-            : DEFAULT_FORM.mosaic.testimonials,
+            : [],
         sectionsVisibility: {
           ...DEFAULT_FORM.mosaic.sectionsVisibility,
           ...(p.mosaic?.sectionsVisibility || {}),
@@ -431,66 +342,62 @@ export default function DashboardPortofolioBuilderPage() {
       };
 
       setForm({
-        username: p.username || "budi",
-        theme: p.mosaic?.customTheme || p.theme || "ituaku-dark",
-        full_name: p.full_name || sesiNama || "Mahasiswa USU",
+        username: p.username || "",
+        is_published: p.is_published === true,
+        theme: p.mosaic?.customTheme || p.theme || "emerald-campus",
+        full_name: p.full_name || sesiNama || "",
         headline: p.headline || "",
-        university: p.university || "Universitas Sumatera Utara",
+        university: p.university || "",
         faculty: p.faculty || "",
         bio: p.bio || "",
-        avatar_url: p.avatar_url || DEFAULT_FORM.avatar_url,
-        cv_url: p.cv_url || "#contact",
+        avatar_url: p.avatar_url || "",
+        cv_url: p.cv_url || "",
         mosaic: mergedMosaic,
-        expertise:
-          Array.isArray(p.expertise) && p.expertise.length > 0
-            ? p.expertise.map((g) => ({
-                category: g.category || "Keahlian",
-                skills: Array.isArray(g.skills) ? g.skills : [],
-              }))
-            : DEFAULT_FORM.expertise,
-        experiences:
-          Array.isArray(p.experiences) && p.experiences.length > 0
-            ? p.experiences
-            : DEFAULT_FORM.experiences,
-        projects:
-          Array.isArray(p.projects) && p.projects.length > 0
-            ? p.projects.map((pr) => ({
-                title: pr.title || "",
-                category: pr.category || "Proyek",
-                summary: pr.summary || "",
-                metrics: pr.metrics || "",
-                link: pr.link || "#contact",
-                image: pr.image || "",
-                tags: Array.isArray(pr.tags) ? pr.tags : [],
-              }))
-            : DEFAULT_FORM.projects,
-        services:
-          Array.isArray(p.services) && p.services.length > 0
-            ? p.services.map((sv) => ({
-                title: sv.title || "",
-                price: sv.price || "",
-                desc: sv.desc || "",
-                features: Array.isArray(sv.features) ? sv.features : [],
-              }))
-            : DEFAULT_FORM.services,
-        gallery:
-          Array.isArray(p.gallery) && p.gallery.length > 0
-            ? p.gallery
-            : DEFAULT_FORM.gallery,
+        expertise: Array.isArray(p.expertise)
+          ? p.expertise.map((g) => ({
+              category: g.category || "",
+              skills: Array.isArray(g.skills) ? g.skills : [],
+            }))
+          : [],
+        experiences: Array.isArray(p.experiences) ? p.experiences : [],
+        projects: Array.isArray(p.projects)
+          ? p.projects.map((pr) => ({
+              title: pr.title || "",
+              category: pr.category || "",
+              summary: pr.summary || "",
+              metrics: pr.metrics || "",
+              link: pr.link || "",
+              image: pr.image || "",
+              tags: Array.isArray(pr.tags) ? pr.tags : [],
+            }))
+          : [],
+        services: Array.isArray(p.services)
+          ? p.services.map((sv) => ({
+              title: sv.title || "",
+              price: sv.price || "",
+              desc: sv.desc || "",
+              features: Array.isArray(sv.features) ? sv.features : [],
+            }))
+          : [],
+        gallery: Array.isArray(p.gallery) ? p.gallery : [],
         socials: { ...DEFAULT_FORM.socials, ...(p.socials || {}) },
       });
+      setSavedVisibility(p.is_published === true);
     };
 
     const urlUsername = new URLSearchParams(window.location.search).get("username")?.trim();
     const savedUsername = window.localStorage.getItem("kk_my_portfolio_username")?.trim();
     const localWa = (sesiWa || window.localStorage.getItem("seller_wa") || "").trim();
     const localName = (sesiNama || window.localStorage.getItem("seller_name") || "").trim();
+    let ignoredDemoCache = false;
 
     try {
       const cachedRaw = window.localStorage.getItem("kk_my_portfolio_cache");
       if (cachedRaw) {
         const cached = JSON.parse(cachedRaw);
-        if (cached && (!urlUsername || cached.username === urlUsername)) {
+        if (cached?.is_demo === true) {
+          ignoredDemoCache = true;
+        } else if (cached && (!urlUsername || cached.username === urlUsername)) {
           applyPortfolio(cached);
         }
       }
@@ -500,11 +407,11 @@ export default function DashboardPortofolioBuilderPage() {
 
     let query = "";
     if (urlUsername) {
-      query = `?username=${encodeURIComponent(urlUsername)}`;
+      query = `?username=${encodeURIComponent(urlUsername)}&include_draft=1`;
     } else if (localWa) {
       query = `?wa=${encodeURIComponent(localWa)}`;
-    } else if (savedUsername) {
-      query = `?username=${encodeURIComponent(savedUsername)}`;
+    } else if (savedUsername && !ignoredDemoCache) {
+      query = `?username=${encodeURIComponent(savedUsername)}&include_draft=1`;
     }
 
     if (!query) {
@@ -512,8 +419,8 @@ export default function DashboardPortofolioBuilderPage() {
         const slugFromName = localName.toLowerCase().replace(/[^a-z0-9]/g, "");
         setForm((prev) => ({
           ...prev,
-          username: prev.username === "budi" && slugFromName.length >= 3 ? slugFromName : prev.username,
-          full_name: prev.full_name === "Budi Pratama" ? localName : prev.full_name,
+          username: !prev.username && slugFromName.length >= 3 ? slugFromName : prev.username,
+          full_name: prev.full_name || localName,
         }));
       }
       return;
@@ -522,7 +429,7 @@ export default function DashboardPortofolioBuilderPage() {
     fetch(`/api/portofolio${query}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then(async (data) => {
-        if (data?.portfolio) {
+        if (data?.portfolio && data.portfolio.is_demo !== true) {
           applyPortfolio(data.portfolio);
           try {
             window.localStorage.setItem("kk_my_portfolio_username", data.portfolio.username);
@@ -532,13 +439,13 @@ export default function DashboardPortofolioBuilderPage() {
           }
           return;
         }
-        if (!urlUsername && savedUsername) {
+        if (!urlUsername && savedUsername && !ignoredDemoCache) {
           const fallbackRes = await fetch(
-            `/api/portofolio?username=${encodeURIComponent(savedUsername)}`,
+            `/api/portofolio?username=${encodeURIComponent(savedUsername)}&include_draft=1`,
             { cache: "no-store" }
           ).catch(() => null);
           const fallbackData = fallbackRes?.ok ? await fallbackRes.json().catch(() => null) : null;
-          if (fallbackData?.portfolio) {
+          if (fallbackData?.portfolio && fallbackData.portfolio.is_demo !== true) {
             applyPortfolio(fallbackData.portfolio);
             return;
           }
@@ -548,13 +455,11 @@ export default function DashboardPortofolioBuilderPage() {
           setForm((prev) => ({
             ...prev,
             username:
-              prev.username === "budi"
-                ? slugFromName.length >= 3
-                  ? slugFromName
-                  : savedUsername || "portofolioku"
-                : prev.username,
-            full_name:
-              prev.full_name === "Budi Pratama" && localName ? localName : prev.full_name,
+              prev.username ||
+              urlUsername ||
+              (ignoredDemoCache ? "" : savedUsername) ||
+              (slugFromName.length >= 3 ? slugFromName : ""),
+            full_name: prev.full_name || localName,
             socials: {
               ...prev.socials,
               whatsapp: localWa || prev.socials.whatsapp,
@@ -595,7 +500,7 @@ export default function DashboardPortofolioBuilderPage() {
             .replace(/[-_]+/g, " ");
           uploadedItems.push({
             title: cleanTitle.charAt(0).toUpperCase() + cleanTitle.slice(1),
-            issuer: `${form.university || "Kampus"} • ${new Date().getFullYear()}`,
+            issuer: "",
             image: data.url,
           });
         }
@@ -626,7 +531,21 @@ export default function DashboardPortofolioBuilderPage() {
     if (!slugCheck || slugCheck.length < 3) {
       setSaving(false);
       setActiveTab("identity");
-      setError("Username URL minimal 3 karakter (di Tab 1: Profil, Tema & Desain).");
+      setError("Username URL minimal 3 karakter. Periksa bagian Profil.");
+      return;
+    }
+
+    if (!String(form.full_name || "").trim()) {
+      setSaving(false);
+      setActiveTab("identity");
+      setError("Isi nama lengkap sebelum menyimpan portofolio.");
+      return;
+    }
+
+    if (form.is_published && !String(form.headline || "").trim()) {
+      setSaving(false);
+      setActiveTab("identity");
+      setError("Isi bidang atau peran sebelum memublikasikan portofolio.");
       return;
     }
 
@@ -651,7 +570,13 @@ export default function DashboardPortofolioBuilderPage() {
         setError(data.error || "Gagal menyimpan portofolio.");
         return;
       }
-      setForm((f) => ({ ...f, username: data.portfolio.username }));
+      const isPublished = data.portfolio.is_published === true;
+      setForm((f) => ({
+        ...f,
+        username: data.portfolio.username,
+        is_published: isPublished,
+      }));
+      setSavedVisibility(isPublished);
       if (typeof window !== "undefined") {
         try {
           window.localStorage.setItem("kk_my_portfolio_username", data.portfolio.username);
@@ -660,7 +585,11 @@ export default function DashboardPortofolioBuilderPage() {
           // ignore
         }
       }
-      setNotice(`Tersimpan! Web Portofolio berhasil dipublikasikan di kampuskita.my.id/${data.portfolio.username}`);
+      setNotice(
+        isPublished
+          ? `Portofolio publik tersimpan di kampuskita.my.id/${data.portfolio.username}.`
+          : `Portofolio tersimpan sebagai privat. Halaman /${data.portfolio.username} tidak dapat dibuka publik.`
+      );
     } catch {
       setError("Terjadi gangguan jaringan saat menyimpan.");
     } finally {
@@ -668,7 +597,7 @@ export default function DashboardPortofolioBuilderPage() {
     }
   };
 
-  const cleanSlug = String(form.username || "budi")
+  const cleanSlug = String(form.username || "")
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9._-]/g, "");
@@ -692,26 +621,35 @@ export default function DashboardPortofolioBuilderPage() {
     }));
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] pb-32 lg:pb-20">
+    <div className="portfolio-editor min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] pb-32 lg:pb-20">
       <div className="max-w-[1220px] mx-auto px-4 sm:px-6 py-6 space-y-6">
         {/* Top Action Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-hairline)]">
           <div className="flex items-center gap-3">
             <Link
               href="/dashboard"
-              className="w-9 h-9 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] flex items-center justify-center hover:bg-[var(--bg-surface-2)]"
+              aria-label="Kembali ke dashboard"
+              className="w-11 h-11 shrink-0 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] flex items-center justify-center hover:bg-[var(--bg-surface-2)]"
             >
-              <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
             </Link>
             <div>
               <h1 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em]">
-                Studio Kustomisasi Web Portofolio
+                Editor portofolio
               </h1>
               <p className="text-xs text-[var(--text-subtle)]">
-                Semua foto langsung di-upload dari perangkatmu • Live di{" "}
-                <code className="font-mono font-semibold text-[#134e35] dark:text-[#34d399]">
-                  kampuskita.my.id/{cleanSlug || "username"}
-                </code>
+                Isi profil, pilih tampilannya, lalu atur akses publik.
+                {" · "}
+                {cleanSlug ? (
+                  <>
+                    <span>Alamat publik: </span>
+                    <code className="font-mono font-semibold text-[#134e35] dark:text-[#a3e635]">
+                      kampuskita.my.id/{cleanSlug}
+                    </code>
+                  </>
+                ) : (
+                  <span>Alamat publik muncul setelah username diisi.</span>
+                )}
               </p>
             </div>
           </div>
@@ -719,44 +657,13 @@ export default function DashboardPortofolioBuilderPage() {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/portofolio"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[var(--bg-surface-1)] hover:bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-semibold"
+              className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[var(--bg-surface-1)] hover:bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-semibold"
             >
-              <span className="material-symbols-outlined text-[16px]">groups</span>
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">groups</span>
               <span>Direktori Talenta</span>
             </Link>
-            <Link
-              href={`/${cleanSlug || "budi"}`}
-              target="_blank"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--bg-surface-1)] hover:bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-semibold"
-            >
-              <span className="material-symbols-outlined text-[16px]">open_in_new</span>
-              <span>Lihat Live &amp; Cetak CV (/{cleanSlug || "budi"})</span>
-            </Link>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={saving}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold shadow-sm transition-colors disabled:opacity-50"
-            >
-              <span className="material-symbols-outlined text-[16px]">publish</span>
-              <span>{saving ? "Menyimpan..." : "Simpan & Publikasikan"}</span>
-            </button>
           </div>
         </div>
-
-        {notice && (
-          <div className="rounded-xl bg-[#134e35]/10 border border-[#134e35]/30 px-4 py-3 text-xs font-medium text-[#134e35] dark:text-[#34d399] flex items-center justify-between">
-            <span>{notice}</span>
-            <Link href={`/${cleanSlug}`} target="_blank" className="underline font-bold">
-              Buka Sekarang &rarr;
-            </Link>
-          </div>
-        )}
-        {error && (
-          <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 px-4 py-3 text-xs font-medium text-rose-600">
-            {error}
-          </div>
-        )}
 
         {/* Section Navigation Tabs */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
@@ -767,13 +674,14 @@ export default function DashboardPortofolioBuilderPage() {
                 key={t.id}
                 type="button"
                 onClick={() => setActiveTab(t.id)}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition-colors ${
+                aria-pressed={active}
+                className={`inline-flex min-h-11 items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition-colors ${
                   active
-                    ? "bg-[#134e35] text-white border-[#134e35] shadow-xs"
+                    ? "bg-[#134e35] text-white border-[#134e35]"
                     : "bg-[var(--bg-surface-1)] text-[var(--text-ink)] border-[var(--border-hairline)] hover:bg-[var(--bg-surface-2)]"
                 }`}
               >
-                <span className="material-symbols-outlined text-[16px]">{t.icon}</span>
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">{t.icon}</span>
                 <span>{t.label}</span>
               </button>
             );
@@ -787,57 +695,165 @@ export default function DashboardPortofolioBuilderPage() {
               <div className="lg:col-span-7 space-y-5">
                 {/* URL & Brand Header */}
                 <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-2xl p-5 space-y-4">
-                  <h2 className="text-sm font-semibold">1. Alamat URL &amp; Branding Header</h2>
+                  <h2 className="text-sm font-semibold">Alamat dan nama situs</h2>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="sm:col-span-1 space-y-1">
-                      <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+                      <label htmlFor="portfolio-username" className="text-[11px] font-medium text-[var(--text-subtle)]">
                         Username URL
                       </label>
-                      <div className="flex items-center rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs">
+                      <div className="flex items-center rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-0 text-xs">
                         <span className="text-[var(--text-subtle)] select-none">/</span>
                         <input
+                          id="portfolio-username"
                           type="text"
                           required
                           value={form.username}
                           onChange={(e) => setForm((f) => ({ ...f, username: e.target.value }))}
-                          placeholder="ridhopasii"
+                          placeholder="nama-pengguna"
                           className="w-full bg-transparent text-[var(--text-ink)] font-mono font-semibold outline-none pl-0.5"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                        Teks Awalan Logo (Default: itu)
+                      <label htmlFor="portfolio-brand-prefix" className="text-[11px] font-medium text-[var(--text-subtle)]">
+                        Awalan logo (opsional)
                       </label>
                       <input
+                        id="portfolio-brand-prefix"
                         type="text"
-                        value={form.mosaic.brandPrefix || "itu"}
+                        value={form.mosaic.brandPrefix || ""}
                         onChange={(e) => updateMosaic({ brandPrefix: e.target.value })}
-                        placeholder="itu / halo / by"
+                        placeholder="Nama atau inisial"
                         className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                        Nama Panggilan Logo Header
+                      <label htmlFor="portfolio-brand-name" className="text-[11px] font-medium text-[var(--text-subtle)]">
+                        Nama di logo
                       </label>
                       <input
+                        id="portfolio-brand-name"
                         type="text"
                         value={form.mosaic.brandName || ""}
                         onChange={(e) => updateMosaic({ brandName: e.target.value })}
-                        placeholder={form.full_name?.split(" ")[0] || "Ridho"}
+                        placeholder={form.full_name?.split(" ")[0] || "Nama panggilan"}
                         className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                       />
                     </div>
                   </div>
 
+                  <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-2)] p-4">
+                    <div className="min-w-0">
+                      <label
+                        htmlFor="portfolio-public-toggle"
+                        className="cursor-pointer text-xs font-semibold"
+                      >
+                        Tampilkan web portofolio secara publik
+                      </label>
+                      <p
+                        id="portfolio-public-description"
+                        className="mt-1 text-[11px] leading-relaxed text-[var(--text-subtle)]"
+                      >
+                        {form.is_published
+                          ? `Halaman /${cleanSlug || "username"} dapat dibuka siapa saja setelah disimpan.`
+                          : `Halaman /${cleanSlug || "username"} disembunyikan dari publik setelah disimpan.`}
+                      </p>
+                      <p
+                        className="mt-1 text-[11px] font-semibold"
+                        aria-live="polite"
+                      >
+                        {form.is_published ? "Status pilihan: Publik" : "Status pilihan: Privat"}
+                        {form.is_published !== savedVisibility && " · Belum disimpan"}
+                      </p>
+                    </div>
+                    <label className="relative inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center">
+                      <input
+                        id="portfolio-public-toggle"
+                        type="checkbox"
+                        role="switch"
+                        checked={form.is_published === true}
+                        onChange={(event) =>
+                          setForm((current) => ({
+                            ...current,
+                            is_published: event.target.checked,
+                          }))
+                        }
+                        aria-describedby="portfolio-public-description"
+                        className="peer sr-only cursor-pointer"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className={`relative h-6 w-11 rounded-full border transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#134e35] ${
+                          form.is_published
+                            ? "border-[#134e35] bg-[#134e35]"
+                            : "border-[var(--portfolio-control-border)] bg-[var(--bg-surface-3)]"
+                        }`}
+                      >
+                        <span
+                          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
+                            form.is_published ? "translate-x-5" : "translate-x-0.5"
+                          }`}
+                        />
+                      </span>
+                    </label>
+                  </div>
+
+                  {/* Directory Visibility Toggle (/portofolio) */}
+                  <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-2)] p-4">
+                    <div className="min-w-0">
+                      <label
+                        htmlFor="portfolio-directory-toggle"
+                        className="cursor-pointer text-xs font-semibold"
+                      >
+                        Tampilkan di direktori talenta (/portofolio)
+                      </label>
+                      <p
+                        id="portfolio-directory-description"
+                        className="mt-1 text-[11px] leading-relaxed text-[var(--text-subtle)]"
+                      >
+                        {form.mosaic.showInDirectory !== false
+                          ? "Kartu profilmu ikut muncul di halaman direktori /portofolio (jika status Publik aktif)."
+                          : "Hanya bisa diakses lewat link langsung /username, tidak tampil di daftar /portofolio."}
+                      </p>
+                    </div>
+                    <label className="relative inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center">
+                      <input
+                        id="portfolio-directory-toggle"
+                        type="checkbox"
+                        role="switch"
+                        checked={form.mosaic.showInDirectory !== false}
+                        onChange={(event) =>
+                          updateMosaic({ showInDirectory: event.target.checked })
+                        }
+                        aria-describedby="portfolio-directory-description"
+                        className="peer sr-only cursor-pointer"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className={`relative h-6 w-11 rounded-full border transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#134e35] ${
+                          form.mosaic.showInDirectory !== false
+                            ? "border-[#134e35] bg-[#134e35]"
+                            : "border-[var(--portfolio-control-border)] bg-[var(--bg-surface-3)]"
+                        }`}
+                      >
+                        <span
+                          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
+                            form.mosaic.showInDirectory !== false
+                              ? "translate-x-5"
+                              : "translate-x-0.5"
+                          }`}
+                        />
+                      </span>
+                    </label>
+                  </div>
+
                   {/* Theme Grid */}
                   <div className="space-y-2 pt-1">
                     <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                      Pilih Tema Visual Portofolio (6 Pilihan Tema)
+                      Tema portofolio
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {THEME_OPTIONS.map((t) => {
@@ -847,7 +863,8 @@ export default function DashboardPortofolioBuilderPage() {
                             key={t.id}
                             type="button"
                             onClick={() => setForm((f) => ({ ...f, theme: t.id }))}
-                            className={`flex items-center gap-3 p-3 rounded-xl border text-left transition-all ${
+                            aria-pressed={selected}
+                            className={`flex min-h-11 items-center gap-3 p-3 rounded-xl border text-left transition-colors ${
                               selected
                                 ? "border-[#134e35] bg-[#134e35]/10 ring-1 ring-[#134e35]"
                                 : "border-[var(--border-hairline)] bg-[var(--bg-surface-2)] hover:border-slate-400"
@@ -869,60 +886,73 @@ export default function DashboardPortofolioBuilderPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                     <div className="space-y-1.5">
                       <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                        Warna Aksen Tombol &amp; Highlight
+                        Warna aksen
                       </label>
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        {ACCENT_PRESETS.map((ac) => (
-                          <button
-                            key={ac.hex}
-                            type="button"
-                            title={ac.label}
-                            onClick={() => updateMosaic({ accentColor: ac.hex })}
-                            className={`w-6 h-6 rounded-full border-2 transition-transform ${
-                              form.mosaic.accentColor === ac.hex
-                                ? "scale-110 border-white ring-2 ring-[#134e35]"
-                                : "border-transparent"
-                            }`}
-                            style={{ backgroundColor: ac.hex }}
-                          />
-                        ))}
+                        {ACCENT_PRESETS.map((ac) => {
+                          const selected = form.mosaic.accentColor === ac.hex;
+                          return (
+                            <button
+                              key={ac.hex}
+                              type="button"
+                              title={ac.label}
+                              aria-label={`Gunakan warna ${ac.label}`}
+                              aria-pressed={selected}
+                              onClick={() => updateMosaic({ accentColor: ac.hex })}
+                              className="inline-flex h-11 w-11 items-center justify-center rounded-full"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className={`h-6 w-6 rounded-full border-2 ${
+                                  selected
+                                    ? "border-white ring-2 ring-[#134e35] dark:ring-[#a3e635]"
+                                    : "border-[var(--portfolio-control-border)]"
+                                }`}
+                                style={{ backgroundColor: ac.hex }}
+                              />
+                            </button>
+                          );
+                        })}
                         <input
                           type="color"
-                          value={form.mosaic.accentColor || "#E63946"}
+                          value={form.mosaic.accentColor || "#134e35"}
                           onChange={(e) => updateMosaic({ accentColor: e.target.value })}
-                          className="w-7 h-7 rounded cursor-pointer bg-transparent border-0"
-                          title="Pilih warna bebas"
+                          className="h-11 w-11 rounded cursor-pointer bg-transparent border-0"
+                          aria-label="Pilih warna aksen lain"
+                          title="Pilih warna aksen lain"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                        Gaya Tipografi (Font)
+                      <label htmlFor="portfolio-theme-font" className="text-[11px] font-medium text-[var(--text-subtle)]">
+                        Tipografi
                       </label>
                       <select
+                        id="portfolio-theme-font"
                         value={form.mosaic.fontStyle || "sans"}
                         onChange={(e) => updateMosaic({ fontStyle: e.target.value })}
                         className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                       >
-                        <option value="sans">Modern Sans-Serif (Clean)</option>
-                        <option value="serif">Editorial Serif (Majalah)</option>
-                        <option value="mono">Developer Tech Mono</option>
+                        <option value="sans">Sans serif</option>
+                        <option value="serif">Serif editorial</option>
+                        <option value="mono">Monospace</option>
                       </select>
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                        Tata Letak Hero Atas
+                      <label htmlFor="portfolio-hero-layout" className="text-[11px] font-medium text-[var(--text-subtle)]">
+                        Tata letak pembuka
                       </label>
                       <select
+                        id="portfolio-hero-layout"
                         value={form.mosaic.heroLayout || "split-right"}
                         onChange={(e) => updateMosaic({ heroLayout: e.target.value })}
                         className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                       >
                         <option value="split-right">Foto di Kanan, Teks di Kiri</option>
                         <option value="split-left">Foto di Kiri, Teks di Kanan</option>
-                        <option value="centered">Tengah Simetris (Centered Spotlight)</option>
+                        <option value="centered">Teks dan foto di tengah</option>
                       </select>
                     </div>
                   </div>
@@ -930,41 +960,45 @@ export default function DashboardPortofolioBuilderPage() {
 
                 {/* Personal Profile Details */}
                 <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-2xl p-5 space-y-4">
-                  <h2 className="text-sm font-semibold">2. Profil Utama, Status &amp; Bio</h2>
+                  <h2 className="text-sm font-semibold">Profil mahasiswa</h2>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                        Sapaan Hero Atas
+                      <label htmlFor="portfolio-hero-caption" className="text-[11px] font-medium text-[var(--text-subtle)]">
+                        Keterangan singkat
                       </label>
                       <input
+                        id="portfolio-hero-caption"
                         type="text"
-                        value={form.mosaic.heroGreeting || "Halo, Itu Aku —"}
+                        value={form.mosaic.heroGreeting || ""}
                         onChange={(e) => updateMosaic({ heroGreeting: e.target.value })}
-                        placeholder="Halo, Itu Aku —"
+                        placeholder="Fokus atau peranmu"
                         className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                        Badge Status Ketersediaan
+                      <label htmlFor="portfolio-availability" className="text-[11px] font-medium text-[var(--text-subtle)]">
+                        Ketersediaan (opsional)
                       </label>
                       <input
+                        id="portfolio-availability"
                         type="text"
-                        value={form.mosaic.availabilityBadge ?? "Open to Work & Freelance"}
+                        value={form.mosaic.availabilityBadge || ""}
                         onChange={(e) => updateMosaic({ availabilityBadge: e.target.value })}
-                        placeholder="Open to Work / Magang / Freelance"
+                        placeholder="Misalnya, siap menerima proyek"
                         className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                        Teks Tombol Utama Hero
+                      <label htmlFor="portfolio-primary-cta" className="text-[11px] font-medium text-[var(--text-subtle)]">
+                        Teks tombol utama
                       </label>
                       <input
+                        id="portfolio-primary-cta"
                         type="text"
-                        value={form.mosaic.primaryCtaText || "Hubungi & Kolaborasi"}
+                        value={form.mosaic.primaryCtaText || ""}
                         onChange={(e) => updateMosaic({ primaryCtaText: e.target.value })}
+                        placeholder="Contoh: Hubungi saya"
                         className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                       />
                     </div>
@@ -972,27 +1006,30 @@ export default function DashboardPortofolioBuilderPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                        Nama Lengkap
+                      <label htmlFor="portfolio-full-name" className="text-[11px] font-medium text-[var(--text-subtle)]">
+                        Nama lengkap
                       </label>
                       <input
+                        id="portfolio-full-name"
                         type="text"
                         required
                         value={form.full_name}
                         onChange={(e) => setForm((f) => ({ ...f, full_name: e.target.value }))}
+                        placeholder="Nama sesuai profil"
                         className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                        Headline Profesi / Spesialisasi
+                      <label htmlFor="portfolio-headline" className="text-[11px] font-medium text-[var(--text-subtle)]">
+                        Bidang atau peran
                       </label>
                       <input
+                        id="portfolio-headline"
                         type="text"
                         required
                         value={form.headline}
                         onChange={(e) => setForm((f) => ({ ...f, headline: e.target.value }))}
-                        placeholder="Full-Stack Developer & Data Analyst"
+                        placeholder="Bidang atau peran yang kamu tekuni"
                         className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                       />
                     </div>
@@ -1000,38 +1037,43 @@ export default function DashboardPortofolioBuilderPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                        Universitas / Kampus
+                      <label htmlFor="portfolio-university" className="text-[11px] font-medium text-[var(--text-subtle)]">
+                        Universitas atau kampus
                       </label>
                       <input
+                        id="portfolio-university"
                         type="text"
                         value={form.university}
                         onChange={(e) => setForm((f) => ({ ...f, university: e.target.value }))}
+                        placeholder="Nama kampus"
                         className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                        Fakultas • Program Studi
+                      <label htmlFor="portfolio-faculty" className="text-[11px] font-medium text-[var(--text-subtle)]">
+                        Fakultas dan program studi
                       </label>
                       <input
+                        id="portfolio-faculty"
                         type="text"
                         value={form.faculty}
                         onChange={(e) => setForm((f) => ({ ...f, faculty: e.target.value }))}
-                        placeholder="Fasilkom-TI • Ilmu Komputer"
+                        placeholder="Fakultas dan program studi"
                         className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                      Ringkasan Tentang Saya (Bio Lengkap)
+                    <label htmlFor="portfolio-bio" className="text-[11px] font-medium text-[var(--text-subtle)]">
+                      Tentang saya
                     </label>
                     <textarea
+                      id="portfolio-bio"
                       rows={4}
                       value={form.bio}
                       onChange={(e) => setForm((f) => ({ ...f, bio: e.target.value }))}
+                      placeholder="Ceritakan minat, fokus, atau pengalamanmu secara singkat"
                       className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                     />
                   </div>
@@ -1041,10 +1083,10 @@ export default function DashboardPortofolioBuilderPage() {
               {/* Right 5 Cols: Direct Photo Upload for Avatar, CV File, and Section Toggles */}
               <div className="lg:col-span-5 space-y-5">
                 <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-2xl p-5 space-y-4">
-                  <h2 className="text-sm font-semibold">3. Upload Foto Profil &amp; File CV</h2>
+                  <h2 className="text-sm font-semibold">Foto profil dan CV</h2>
                   <PhotoUploadCard
-                    label="Foto Profil Utama (Hero)"
-                    hint="Rasio 1:1 / Portrait"
+                    label="Foto profil"
+                    hint="Foto persegi (1:1)"
                     value={form.avatar_url}
                     ownerWa={effectiveWa}
                     aspect="aspect-square max-h-[260px]"
@@ -1052,7 +1094,7 @@ export default function DashboardPortofolioBuilderPage() {
                   />
 
                   <PhotoUploadCard
-                    label="Upload Dokumen CV / Resume (PDF atau Gambar)"
+                    label="CV atau resume (PDF atau gambar)"
                     value={form.cv_url}
                     ownerWa={effectiveWa}
                     accept="application/pdf,image/*"
@@ -1063,28 +1105,28 @@ export default function DashboardPortofolioBuilderPage() {
 
                 {/* Section Visibility Toggles */}
                 <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-2xl p-5 space-y-3">
-                  <h2 className="text-sm font-semibold">4. Pengaturan Bagian yang Ditampilkan</h2>
+                  <h2 className="text-sm font-semibold">Bagian di halaman</h2>
                   <p className="text-[11px] text-[var(--text-subtle)]">
-                    Aktifkan atau sembunyikan seksi tertentu di halaman portofoliomu.
+                    Pilih bagian yang ingin kamu tampilkan.
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {[
-                      { key: "mosaic", label: "Grid Papan Catur 2x2" },
-                      { key: "stats", label: "Bar Statistik Angka" },
-                      { key: "expertise", label: "Expertise & Tech Stack" },
-                      { key: "experience", label: "Pengalaman & Organisasi" },
-                      { key: "education", label: "Riwayat Pendidikan" },
-                      { key: "projects", label: "Portofolio Proyek" },
-                      { key: "gallery", label: "Galeri Foto & Sertifikat" },
-                      { key: "services", label: "Layanan / Freelance" },
-                      { key: "storefront", label: "Etalase Toko & Open PO Aktif" },
-                      { key: "testimonials", label: "Testimoni & Rekomendasi" },
+                      { key: "mosaic", label: "Kolase foto" },
+                      { key: "stats", label: "Statistik" },
+                      { key: "expertise", label: "Keahlian dan teknologi" },
+                      { key: "experience", label: "Pengalaman dan organisasi" },
+                      { key: "education", label: "Pendidikan" },
+                      { key: "projects", label: "Proyek" },
+                      { key: "gallery", label: "Foto dan sertifikat" },
+                      { key: "services", label: "Layanan" },
+                      { key: "storefront", label: "Etalase dan Open PO" },
+                      { key: "testimonials", label: "Rekomendasi" },
                     ].map((sec) => {
                       const enabled = form.mosaic.sectionsVisibility?.[sec.key] ?? true;
                       return (
                         <label
                           key={sec.key}
-                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] cursor-pointer text-xs"
+                          className="flex min-h-11 items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] cursor-pointer text-xs"
                         >
                           <span className="font-medium">{sec.label}</span>
                           <input
@@ -1108,10 +1150,10 @@ export default function DashboardPortofolioBuilderPage() {
               <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-2xl p-5 space-y-4">
                 <div>
                   <h2 className="text-sm font-semibold">
-                    Grid Papan Catur 2x2 (Upload 4 Foto Unggulan)
+                    Kolase foto
                   </h2>
                   <p className="text-xs text-[var(--text-subtle)]">
-                    Klik pada masing-masing kotak untuk langsung mengunggah foto kegiatan, organisasi, atau kolase sertifikat dari HP/laptopmu.
+                    Tambahkan foto kegiatan, organisasi, atau sertifikat yang ingin kamu tampilkan.
                   </p>
                 </div>
 
@@ -1119,20 +1161,20 @@ export default function DashboardPortofolioBuilderPage() {
                   {/* Quadrant 1: Top-Left */}
                   <div className="rounded-xl border border-[var(--border-hairline)] p-4 space-y-3 bg-[var(--bg-surface-2)]/40">
                     <PhotoUploadCard
-                      label="Kuadran 1 (Kiri-Atas): Foto Kegiatan Utama"
+                      label="Foto kiri atas"
                       value={form.mosaic.photoTopLeft}
                       ownerWa={effectiveWa}
                       onChange={(url) => updateMosaic({ photoTopLeft: url })}
                     />
                     <div className="space-y-1">
                       <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                        Watermark Caption Kiri-Atas
+                        Keterangan foto kiri atas
                       </label>
                       <input
                         type="text"
                         value={form.mosaic.captionTopLeft || ""}
                         onChange={(e) => updateMosaic({ captionTopLeft: e.target.value })}
-                        placeholder="TIM INOVASI KAMPUS USU"
+                        placeholder="Nama kegiatan atau organisasi"
                         className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                       />
                     </div>
@@ -1141,7 +1183,7 @@ export default function DashboardPortofolioBuilderPage() {
                   {/* Quadrant 2: Top-Right */}
                   <div className="rounded-xl border border-[var(--border-hairline)] p-4 space-y-3 bg-[var(--bg-surface-2)]/40">
                     <PhotoUploadCard
-                      label="Kuadran 2 (Kanan-Atas): Foto Latar Tentang Saya"
+                      label="Foto latar tentang saya"
                       value={form.mosaic.collageTopRight}
                       ownerWa={effectiveWa}
                       onChange={(url) => updateMosaic({ collageTopRight: url })}
@@ -1149,25 +1191,25 @@ export default function DashboardPortofolioBuilderPage() {
                     <div className="grid grid-cols-2 gap-2">
                       <div className="space-y-1">
                         <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                          Sub-judul Kanan-Atas
+                          Keterangan
                         </label>
                         <input
                           type="text"
                           value={form.mosaic.eyebrowTopRight || ""}
                           onChange={(e) => updateMosaic({ eyebrowTopRight: e.target.value })}
-                          placeholder="Kenal lebih jauh"
+                          placeholder="Keterangan singkat"
                           className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                         />
                       </div>
                       <div className="space-y-1">
                         <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                          Judul Kanan-Atas
+                          Judul
                         </label>
                         <input
                           type="text"
                           value={form.mosaic.titleTopRight || ""}
                           onChange={(e) => updateMosaic({ titleTopRight: e.target.value })}
-                          placeholder="Tentang Saya"
+                          placeholder="Judul bagian"
                           className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                         />
                       </div>
@@ -1177,7 +1219,7 @@ export default function DashboardPortofolioBuilderPage() {
                   {/* Quadrant 3: Bottom-Left */}
                   <div className="rounded-xl border border-[var(--border-hairline)] p-4 space-y-3 bg-[var(--bg-surface-2)]/40">
                     <PhotoUploadCard
-                      label="Kuadran 3 (Kiri-Bawah): Foto Latar Sertifikat / Behind My Work"
+                      label="Foto untuk galeri"
                       value={form.mosaic.collageBottomLeft}
                       ownerWa={effectiveWa}
                       onChange={(url) => updateMosaic({ collageBottomLeft: url })}
@@ -1185,25 +1227,25 @@ export default function DashboardPortofolioBuilderPage() {
                     <div className="grid grid-cols-2 gap-2">
                       <div className="space-y-1">
                         <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                          Sub-judul Kiri-Bawah
+                          Keterangan
                         </label>
                         <input
                           type="text"
                           value={form.mosaic.eyebrowBottomLeft || ""}
                           onChange={(e) => updateMosaic({ eyebrowBottomLeft: e.target.value })}
-                          placeholder="Galeri Foto & Sertifikat"
+                          placeholder="Keterangan singkat"
                           className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                         />
                       </div>
                       <div className="space-y-1">
                         <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                          Judul Kiri-Bawah
+                          Judul
                         </label>
                         <input
                           type="text"
                           value={form.mosaic.titleBottomLeft || ""}
                           onChange={(e) => updateMosaic({ titleBottomLeft: e.target.value })}
-                          placeholder="Behind My Work"
+                          placeholder="Judul bagian"
                           className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                         />
                       </div>
@@ -1213,20 +1255,20 @@ export default function DashboardPortofolioBuilderPage() {
                   {/* Quadrant 4: Bottom-Right */}
                   <div className="rounded-xl border border-[var(--border-hairline)] p-4 space-y-3 bg-[var(--bg-surface-2)]/40">
                     <PhotoUploadCard
-                      label="Kuadran 4 (Kanan-Bawah): Foto Aktivitas & Kolaborasi"
+                      label="Foto kanan bawah"
                       value={form.mosaic.photoBottomRight}
                       ownerWa={effectiveWa}
                       onChange={(url) => updateMosaic({ photoBottomRight: url })}
                     />
                     <div className="space-y-1">
                       <label className="text-[11px] font-medium text-[var(--text-subtle)]">
-                        Watermark Caption Kanan-Bawah
+                        Keterangan foto kanan bawah
                       </label>
                       <input
                         type="text"
                         value={form.mosaic.captionBottomRight || ""}
                         onChange={(e) => updateMosaic({ captionBottomRight: e.target.value })}
-                        placeholder="KOLABORASI & RISET"
+                        placeholder="Aktivitas, tim, atau hasil karya"
                         className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                       />
                     </div>
@@ -1240,14 +1282,14 @@ export default function DashboardPortofolioBuilderPage() {
                   <div>
                     <h2 className="text-sm font-semibold">Bar Angka Pencapaian (Highlight Stats)</h2>
                     <p className="text-xs text-[var(--text-subtle)]">
-                      Tampilkan metrik singkat seperti IPK, jumlah proyek, sertifikat, atau pengalaman.
+                      Tampilkan angka yang benar dan dapat diverifikasi. Bagian kosong tidak muncul di halaman publik.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() =>
                       updateMosaic({
-                        stats: [...(form.mosaic.stats || []), { value: "10+", label: "Pencapaian Baru" }],
+                        stats: [...(form.mosaic.stats || []), { value: "", label: "" }],
                       })
                     }
                     className="px-3 py-1.5 rounded-lg bg-[#134e35]/10 text-[#134e35] dark:text-[#34d399] text-xs font-semibold"
@@ -1275,7 +1317,7 @@ export default function DashboardPortofolioBuilderPage() {
                         <span className="material-symbols-outlined text-[16px]">delete</span>
                       </button>
                       <div className="space-y-1">
-                        <label className="text-[10px] text-[var(--text-subtle)]">Angka / Nilai</label>
+                        <label className="text-[11px] text-[var(--text-subtle)]">Angka / nilai</label>
                         <input
                           type="text"
                           value={st.value}
@@ -1284,12 +1326,12 @@ export default function DashboardPortofolioBuilderPage() {
                             copy[idx] = { ...copy[idx], value: e.target.value };
                             updateMosaic({ stats: copy });
                           }}
-                          placeholder="3.92 / 20+"
+                          placeholder="Masukkan nilai terverifikasi"
                           className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs font-bold outline-none"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] text-[var(--text-subtle)]">Keterangan</label>
+                        <label className="text-[11px] text-[var(--text-subtle)]">Keterangan</label>
                         <input
                           type="text"
                           value={st.label}
@@ -1328,7 +1370,7 @@ export default function DashboardPortofolioBuilderPage() {
                         ...prev,
                         expertise: [
                           ...(prev.expertise || []),
-                          { category: "Kategori Keahlian Baru", skills: ["Skill 1", "Skill 2"] },
+                          { category: "", skills: [] },
                         ],
                       }))
                     }
@@ -1372,7 +1414,7 @@ export default function DashboardPortofolioBuilderPage() {
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-[10px] text-[var(--text-subtle)]">
+                        <label className="text-[11px] text-[var(--text-subtle)]">
                           Daftar Skill (pisahkan dengan koma)
                         </label>
                         <textarea
@@ -1414,11 +1456,11 @@ export default function DashboardPortofolioBuilderPage() {
                         ...prev,
                         experiences: [
                           {
-                            role: "Posisi / Jabatan Baru",
-                            org: "Nama Perusahaan / Organisasi",
-                            period: "2025 - Sekarang",
-                            location: "Medan",
-                            desc: "Jelaskan dampak, tanggung jawab, atau pencapaian utamamu di sini.",
+                            role: "",
+                            org: "",
+                            period: "",
+                            location: "",
+                            desc: "",
                             logo: "",
                           },
                           ...(prev.experiences || []),
@@ -1505,7 +1547,7 @@ export default function DashboardPortofolioBuilderPage() {
                               copy[idx] = { ...copy[idx], period: e.target.value };
                               setForm((f) => ({ ...f, experiences: copy }));
                             }}
-                            placeholder="Periode (misal: Agu 2025 - Sekarang)"
+                            placeholder="Contoh: 2024-2025"
                             className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                           />
                           <input
@@ -1554,11 +1596,11 @@ export default function DashboardPortofolioBuilderPage() {
                         education: [
                           ...(form.mosaic.education || []),
                           {
-                            school: "Universitas Sumatera Utara",
-                            degree: "Program Studi / Jurusan",
-                            period: "2022 - Sekarang",
-                            gpa: "IPK 3.85 / 4.00",
-                            notes: "Fokus studi & kegiatan akademik.",
+                            school: "",
+                            degree: "",
+                            period: "",
+                            gpa: "",
+                            notes: "",
                           },
                         ],
                       })
@@ -1676,13 +1718,13 @@ export default function DashboardPortofolioBuilderPage() {
                         ...prev,
                         projects: [
                           {
-                            title: "Judul Proyek Baru",
-                            category: "Web Development",
-                            summary: "Penjelasan singkat solusi yang dibuat dan hasil yang dicapai.",
-                            metrics: "100% Selesai",
-                            link: "#contact",
+                            title: "",
+                            category: "",
+                            summary: "",
+                            metrics: "",
+                            link: "",
                             image: "",
-                            tags: ["React", "UI/UX"],
+                            tags: [],
                           },
                           ...(prev.projects || []),
                         ],
@@ -1764,7 +1806,7 @@ export default function DashboardPortofolioBuilderPage() {
                             copy[idx] = { ...copy[idx], metrics: e.target.value };
                             setForm((f) => ({ ...f, projects: copy }));
                           }}
-                          placeholder="Impact / Hasil (misal: 800+ Pengguna)"
+                          placeholder="Dampak terverifikasi (opsional)"
                           className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
                         />
                         <input
@@ -1833,8 +1875,8 @@ export default function DashboardPortofolioBuilderPage() {
                           ...prev,
                           gallery: [
                             {
-                              title: "Sertifikat / Dokumentasi Baru",
-                              issuer: `${prev.university || "Kampus"} • ${new Date().getFullYear()}`,
+                              title: "",
+                              issuer: "",
                               image: "",
                             },
                             ...(prev.gallery || []),
@@ -1855,7 +1897,7 @@ export default function DashboardPortofolioBuilderPage() {
                       className="rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] p-3.5 space-y-2.5"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-subtle)]">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-subtle)]">
                           Sertifikat / Foto #{idx + 1}
                         </span>
                         <button
@@ -1934,10 +1976,10 @@ export default function DashboardPortofolioBuilderPage() {
                         services: [
                           ...(prev.services || []),
                           {
-                            title: "Nama Layanan Baru",
-                            price: "Mulai Rp 150.000",
-                            desc: "Deskripsi layanan yang kamu tawarkan.",
-                            features: ["Revisi Fleksibel", "Konsultasi Gratis"],
+                            title: "",
+                            price: "",
+                            desc: "",
+                            features: [],
                           },
                         ],
                       }))
@@ -2044,9 +2086,9 @@ export default function DashboardPortofolioBuilderPage() {
                         testimonials: [
                           ...(form.mosaic.testimonials || []),
                           {
-                            name: "Nama Pemberi Testimoni",
-                            role: "Jabatan / Instansi",
-                            quote: "Kesan dan rekomendasi terhadap hasil kerjamu.",
+                            name: "",
+                            role: "",
+                            quote: "",
                             avatar: "",
                           },
                         ],
@@ -2079,7 +2121,7 @@ export default function DashboardPortofolioBuilderPage() {
                       </div>
                       <div className="sm:col-span-8 space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-bold uppercase text-[var(--text-subtle)]">
+                          <span className="text-[11px] font-bold uppercase text-[var(--text-subtle)]">
                             Testimoni #{idx + 1}
                           </span>
                           <button
@@ -2138,7 +2180,7 @@ export default function DashboardPortofolioBuilderPage() {
                 <div>
                   <h2 className="text-sm font-semibold">3. Kontak &amp; Akun Media Sosial</h2>
                   <p className="text-xs text-[var(--text-subtle)]">
-                    Cukup ketik username akunmu (misal <code>@ridhopasii</code>) atau nomor/email.
+                    Masukkan username akun, nomor WhatsApp, atau email.
                   </p>
                 </div>
 
@@ -2292,55 +2334,60 @@ export default function DashboardPortofolioBuilderPage() {
           )}
 
           {/* Bottom Floating / Sticky Save Bar */}
-          <div className="sticky bottom-4 z-30 rounded-2xl bg-[var(--bg-surface-1)]/95 backdrop-blur-md border border-[var(--border-hairline)] shadow-xl p-4 space-y-2.5">
+          <div className="sticky bottom-20 sm:bottom-4 z-30 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] shadow-sm p-4 space-y-2.5">
             {notice && (
-              <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-3.5 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center justify-between gap-2">
+              <div role="status" aria-live="polite" className="rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-3.5 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[16px]">check_circle</span>
+                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
                   <span>{notice}</span>
                 </div>
-                <Link
-                  href={`/${cleanSlug}`}
-                  target="_blank"
-                  className="underline font-bold shrink-0"
-                >
-                  Lihat Halaman Live &rarr;
-                </Link>
               </div>
             )}
             {error && (
-              <div className="rounded-xl bg-rose-500/15 border border-rose-500/30 px-3.5 py-2 text-xs font-semibold text-rose-600 dark:text-rose-300 flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px]">error</span>
+              <div role="alert" className="rounded-xl bg-rose-500/15 border border-rose-500/30 px-3.5 py-2 text-xs font-semibold text-rose-600 dark:text-rose-300 flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">error</span>
                 <span>{error}</span>
               </div>
             )}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                <span
+                  className={`w-2.5 h-2.5 rounded-full ${
+                    savedVisibility ? "bg-[#185a3c]" : "bg-[#728779]"
+                  }`}
+                />
                 <span className="font-medium">
-                  Portofolio aktif di{" "}
-                  <strong className="font-mono">kampuskita.my.id/{cleanSlug || "username"}</strong>
+                  {savedVisibility
+                    ? <>Portofolio publik di <strong className="font-mono">kampuskita.my.id/{cleanSlug || "username"}</strong></>
+                    : "Portofolio saat ini privat"}
+                  {form.is_published !== savedVisibility && " · Perubahan belum disimpan"}
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <Link
-                  href={`/${cleanSlug || "budi"}`}
-                  target="_blank"
-                  className="px-4 py-2 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-semibold"
-                >
-                  Pratinjau Live
-                </Link>
+                {savedVisibility && (
+                  <Link
+                    href={`/${cleanSlug}`}
+                    target="_blank"
+                    className="px-4 py-2 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-semibold"
+                  >
+                    Lihat halaman publik
+                  </Link>
+                )}
                 <button
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold transition-colors disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center gap-1.5 px-6 py-2.5 rounded-xl bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold transition-colors disabled:opacity-50"
                 >
-                  <span className="material-symbols-outlined text-[16px]">
+                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                     {saving ? "sync" : "check_circle"}
                   </span>
                   <span>
-                    {saving ? "Menyimpan Perubahan..." : "Simpan & Publikasikan Sekarang"}
+                    {saving
+                      ? "Menyimpan..."
+                      : form.is_published
+                        ? "Simpan & publikasikan"
+                        : "Simpan sebagai Privat"}
                   </span>
                 </button>
               </div>

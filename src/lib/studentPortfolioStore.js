@@ -75,6 +75,7 @@ export function isReservedUsername(username) {
 
 const SEED_PORTFOLIOS = {
   budi: {
+    is_demo: true,
     username: "budi",
     owner_wa: "",
     theme: "ituaku-dark",
@@ -201,7 +202,7 @@ const SEED_PORTFOLIOS = {
       linkedin: "https://linkedin.com",
       email: "budi.pratama@students.usu.ac.id",
     },
-    is_published: true,
+    is_published: false,
     updated_at: new Date().toISOString(),
   },
   ridhopasii: {
@@ -307,9 +308,11 @@ const SEED_PORTFOLIOS = {
   },
 };
 
-const memoryPortfolios = new Map(Object.entries(SEED_PORTFOLIOS));
+const memoryPortfolios = new Map(
+  Object.entries(SEED_PORTFOLIOS).filter(([, portfolio]) => portfolio.is_demo !== true)
+);
 
-export async function getPortfolioByUsername(rawUsername) {
+export async function getPortfolioByUsername(rawUsername, { includeUnpublished = false } = {}) {
   const username = normalizeUsername(rawUsername);
   if (!username || RESERVED_USERNAMES.has(username)) return null;
 
@@ -327,7 +330,6 @@ export async function getPortfolioByUsername(rawUsername) {
         .from("student_portfolios")
         .select("*")
         .eq("username", username)
-        .eq("is_published", true)
         .maybeSingle();
 
       if (!settingErr && settingRow?.value && typeof settingRow.value === "object") {
@@ -342,6 +344,7 @@ export async function getPortfolioByUsername(rawUsername) {
             }
           : sVal;
         memoryPortfolios.set(username, merged);
+        if (!includeUnpublished && merged.is_published === false) return null;
         return merged;
       }
 
@@ -351,6 +354,7 @@ export async function getPortfolioByUsername(rawUsername) {
           theme: data.mosaic?.customTheme || data.theme || "ituaku-dark",
         };
         memoryPortfolios.set(username, merged);
+        if (!includeUnpublished && merged.is_published === false) return null;
         return merged;
       }
     }
@@ -358,7 +362,9 @@ export async function getPortfolioByUsername(rawUsername) {
     // fallback to memory store
   }
 
-  return memoryPortfolios.get(username) || null;
+  const mem = memoryPortfolios.get(username) || null;
+  if (mem && !includeUnpublished && mem.is_published === false) return null;
+  return mem;
 }
 
 export async function getPortfolioByOwnerWa(ownerWa) {
@@ -381,7 +387,7 @@ export async function getPortfolioByOwnerWa(ownerWa) {
             ? waIndexRow.value
             : waIndexRow?.value?.username;
         if (indexedUsername) {
-          const found = await getPortfolioByUsername(indexedUsername);
+          const found = await getPortfolioByUsername(indexedUsername, { includeUnpublished: true });
           if (found) return found;
         }
       }
@@ -395,7 +401,7 @@ export async function getPortfolioByOwnerWa(ownerWa) {
         .limit(1)
         .maybeSingle();
       if (!error && data?.username) {
-        const fullRecord = await getPortfolioByUsername(data.username);
+        const fullRecord = await getPortfolioByUsername(data.username, { includeUnpublished: true });
         if (fullRecord) return fullRecord;
         const merged = {
           ...data,
@@ -427,7 +433,7 @@ export async function upsertStudentPortfolio(payload) {
     throw new Error("Username tersebut tidak tersedia atau merupakan alamat sistem. Pilih username lain (min. 3 karakter).");
   }
 
-  const existing = (await getPortfolioByUsername(username)) || SEED_PORTFOLIOS.budi;
+  const existing = (await getPortfolioByUsername(username, { includeUnpublished: true })) || {};
   const normWa = normalizeWa(payload.owner_wa || payload.socials?.whatsapp || existing.owner_wa || "");
   const validThemes = [
     "ituaku-dark",
@@ -439,44 +445,47 @@ export async function upsertStudentPortfolio(payload) {
   ];
   const theme = validThemes.includes(payload.theme)
     ? payload.theme
-    : existing.theme || "ituaku-dark";
+    : existing.theme || "emerald-campus";
 
   const incomingMosaic =
     payload.mosaic && typeof payload.mosaic === "object"
-      ? { ...existing.mosaic, ...payload.mosaic }
+      ? { ...(existing.mosaic || {}), ...payload.mosaic }
       : { ...(existing.mosaic || {}) };
 
   const record = {
     username,
     owner_wa: normWa || String(payload.owner_wa || existing.owner_wa || "").trim(),
     theme,
-    full_name: String(payload.full_name || "").trim().slice(0, 80) || existing.full_name || username,
-    headline: String(payload.headline || "").trim().slice(0, 140) || existing.headline || "Mahasiswa & Profesional Muda",
-    university: String(payload.university || existing.university || "Universitas Sumatera Utara").trim().slice(0, 100),
-    faculty: String(payload.faculty || existing.faculty || "").trim().slice(0, 100),
-    bio: String(payload.bio || existing.bio || "").trim().slice(0, 1500),
-    avatar_url: String(payload.avatar_url || existing.avatar_url).trim(),
-    cv_url: String(payload.cv_url || existing.cv_url || "#contact").trim(),
+    full_name: String(payload.full_name ?? existing.full_name ?? username).trim().slice(0, 80),
+    headline: String(payload.headline ?? existing.headline ?? "").trim().slice(0, 140),
+    university: String(payload.university ?? existing.university ?? "").trim().slice(0, 100),
+    faculty: String(payload.faculty ?? existing.faculty ?? "").trim().slice(0, 100),
+    bio: String(payload.bio ?? existing.bio ?? "").trim().slice(0, 1500),
+    avatar_url: String(payload.avatar_url ?? existing.avatar_url ?? "").trim(),
+    cv_url: String(payload.cv_url ?? existing.cv_url ?? "").trim(),
     mosaic: incomingMosaic,
-    expertise: Array.isArray(payload.expertise) && payload.expertise.length > 0 ? payload.expertise : existing.expertise,
-    experiences: Array.isArray(payload.experiences) ? payload.experiences : existing.experiences,
-    projects: Array.isArray(payload.projects) ? payload.projects : existing.projects,
-    services: Array.isArray(payload.services) ? payload.services : existing.services,
-    gallery: Array.isArray(payload.gallery) ? payload.gallery : existing.gallery,
+    expertise: Array.isArray(payload.expertise) ? payload.expertise : existing.expertise || [],
+    experiences: Array.isArray(payload.experiences) ? payload.experiences : existing.experiences || [],
+    projects: Array.isArray(payload.projects) ? payload.projects : existing.projects || [],
+    services: Array.isArray(payload.services) ? payload.services : existing.services || [],
+    gallery: Array.isArray(payload.gallery) ? payload.gallery : existing.gallery || [],
     socials: payload.socials && typeof payload.socials === "object" ? { ...existing.socials, ...payload.socials } : existing.socials,
-    is_published: payload.is_published !== false,
+    is_published:
+      typeof payload.is_published === "boolean"
+        ? payload.is_published
+        : existing.is_published === true,
     updated_at: new Date().toISOString(),
   };
-
-  memoryPortfolios.set(username, record);
 
   try {
     const supabase = getAdminClient();
     if (supabase) {
       // Persist in settings table so it always survives across Cloudflare Worker isolates
-      await supabase
+      const { error: settingsError } = await supabase
         .from("settings")
         .upsert({ key: `student_portfolio:${username}`, value: record }, { onConflict: "key" });
+      if (settingsError) throw settingsError;
+
       if (normWa) {
         await supabase
           .from("settings")
@@ -485,6 +494,8 @@ export async function upsertStudentPortfolio(payload) {
             { onConflict: "key" }
           );
       }
+
+      memoryPortfolios.set(username, record);
 
       // Map only valid columns for student_portfolios table
       const dbRow = {
@@ -572,7 +583,11 @@ export async function listPublishedPortfolios({ limit = 60 } = {}) {
       if (Array.isArray(settingRows)) {
         for (const sRow of settingRows) {
           const val = sRow?.value;
-          if (val && typeof val === "object" && val.username && val.is_published !== false) {
+          if (val && typeof val === "object" && val.username) {
+            if (val.is_published === false || val.mosaic?.showInDirectory === false) {
+              byUsername.delete(val.username);
+              continue;
+            }
             const prev = byUsername.get(val.username) || {};
             byUsername.set(val.username, {
               ...prev,
@@ -594,11 +609,13 @@ export async function listPublishedPortfolios({ limit = 60 } = {}) {
     // fallback to memory entries
   }
 
-  return Array.from(byUsername.values()).sort((a, b) => {
-    const tA = new Date(a.updated_at || 0).getTime();
-    const tB = new Date(b.updated_at || 0).getTime();
-    return tB - tA;
-  });
+  return Array.from(byUsername.values())
+    .filter((item) => item && item.is_published !== false && item.mosaic?.showInDirectory !== false)
+    .sort((a, b) => {
+      const tA = new Date(a.updated_at || 0).getTime();
+      const tB = new Date(b.updated_at || 0).getTime();
+      return tB - tA;
+    });
 }
 
 export async function getPortfolioStorefrontByWa(rawOwnerWa) {
