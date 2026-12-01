@@ -46,6 +46,7 @@ export default function PusatBantuanPage() {
   const [openIdx, setOpenIdx] = useState(0);
   const [tickets, setTickets] = useState([]);
   const [loadingTickets, setLoadingTickets] = useState(false);
+  const [ticketsError, setTicketsError] = useState("");
 
   // Ticket Form State
   const [showTicketModal, setShowTicketModal] = useState(false);
@@ -62,14 +63,18 @@ export default function PusatBantuanPage() {
 
   const loadTickets = useCallback(async () => {
     setLoadingTickets(true);
+    setTicketsError("");
     try {
       const res = await fetch("/api/jelajahi/bantuan", { cache: "no-store" });
       const data = await res.json().catch(() => ({}));
-      if (res.ok && Array.isArray(data.tickets)) {
+      if (!res.ok) {
+        throw new Error(data.error || "Gagal memuat riwayat tiket bantuan.");
+      }
+      if (Array.isArray(data.tickets)) {
         setTickets(data.tickets);
       }
-    } catch {
-      // ignore
+    } catch (err) {
+      setTicketsError(err instanceof Error ? err.message : "Gagal memuat riwayat tiket bantuan.");
     } finally {
       setLoadingTickets(false);
     }
@@ -78,6 +83,15 @@ export default function PusatBantuanPage() {
   useEffect(() => {
     loadTickets();
   }, [loadTickets]);
+
+  useEffect(() => {
+    if (!showTicketModal) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setShowTicketModal(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showTicketModal]);
 
   const handleSubmitTicket = async (e) => {
     e.preventDefault();
@@ -125,9 +139,10 @@ export default function PusatBantuanPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/jelajahi"
-              className="w-9 h-9 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] flex items-center justify-center shrink-0 hover:bg-[var(--bg-surface-2)]"
+              aria-label="Kembali ke Jelajahi"
+              className="w-11 h-11 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] flex items-center justify-center shrink-0 hover:bg-[var(--bg-surface-2)]"
             >
-              <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
             </Link>
             <div>
               <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text-ink)] tracking-[-0.02em]">
@@ -142,9 +157,9 @@ export default function PusatBantuanPage() {
           <button
             type="button"
             onClick={() => setShowTicketModal(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold transition-colors shrink-0"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold transition-colors shrink-0"
           >
-            <span className="material-symbols-outlined text-[16px]">confirmation_number</span>
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">confirmation_number</span>
             <span>Kirim Tiket Aduan</span>
           </button>
         </div>
@@ -162,7 +177,7 @@ export default function PusatBantuanPage() {
               key={t}
               type="button"
               onClick={() => setTab(t)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition ${
+              className={`min-h-11 px-3.5 py-1.5 rounded-lg text-xs font-medium transition ${
                 tab === t
                   ? "bg-[#134e35] text-white"
                   : "bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-[var(--text-ink)]"
@@ -197,12 +212,13 @@ export default function PusatBantuanPage() {
                         <button
                           type="button"
                           onClick={() => setOpenIdx(isOpen ? -1 : idx)}
-                          className="w-full flex items-center justify-between text-left gap-3"
+                          aria-expanded={isOpen}
+                          className="w-full min-h-11 flex items-center justify-between text-left gap-3"
                         >
                           <span className="text-xs sm:text-sm font-semibold text-[var(--text-ink)]">
                             {item.q}
                           </span>
-                          <span className="material-symbols-outlined text-[#134e35] dark:text-[#34d399] text-[18px] shrink-0">
+                          <span className="material-symbols-outlined text-[#134e35] dark:text-[#34d399] text-[18px] shrink-0" aria-hidden="true">
                             {isOpen ? "expand_less" : "expand_more"}
                           </span>
                         </button>
@@ -240,7 +256,7 @@ export default function PusatBantuanPage() {
                   <button
                     type="button"
                     onClick={() => setShowTicketModal(true)}
-                    className="text-xs font-semibold text-[#134e35] dark:text-[#34d399] hover:underline"
+                    className="inline-flex min-h-11 items-center px-2 text-xs font-semibold text-[#134e35] dark:text-[#34d399] hover:underline"
                   >
                     + Buat Tiket Baru
                   </button>
@@ -249,9 +265,20 @@ export default function PusatBantuanPage() {
                   <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-8 text-center text-xs text-[var(--text-subtle)]">
                     Memuat tiket bantuan...
                   </div>
+                ) : ticketsError ? (
+                  <div role="alert" className="bg-[var(--bg-surface-1)] border border-rose-500/30 rounded-xl p-8 text-center space-y-3">
+                    <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">{ticketsError}</p>
+                    <button
+                      type="button"
+                      onClick={loadTickets}
+                      className="inline-flex min-h-11 items-center justify-center px-4 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold"
+                    >
+                      Coba Lagi
+                    </button>
+                  </div>
                 ) : tickets.length === 0 ? (
                   <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-8 text-center space-y-2">
-                    <span className="material-symbols-outlined text-[32px] text-[var(--text-subtle)]">
+                    <span className="material-symbols-outlined text-[32px] text-[var(--text-subtle)]" aria-hidden="true">
                       confirmation_number
                     </span>
                     <p className="text-sm font-semibold text-[var(--text-ink)]">Belum ada tiket aduan</p>
@@ -275,7 +302,7 @@ export default function PusatBantuanPage() {
                               {t.category}
                             </span>
                           </div>
-                          <span className="px-2 py-0.5 rounded bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-[10px] font-semibold uppercase text-[#27a644]">
+                          <span className="px-2 py-0.5 rounded bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-[10px] font-semibold uppercase text-[#15803d] dark:text-[#34d399]">
                             {t.status}
                           </span>
                         </div>
@@ -293,7 +320,7 @@ export default function PusatBantuanPage() {
           <aside className="lg:col-span-4 space-y-4">
             <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-4 space-y-3">
               <h2 className="text-xs font-semibold text-[var(--text-ink)] flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]">
+                <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]" aria-hidden="true">
                   shield
                 </span>
                 Keamanan &amp; Mediasi
@@ -303,10 +330,9 @@ export default function PusatBantuanPage() {
               </p>
               <Link
                 href="/panduan-aman"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#134e35] dark:text-[#34d399] hover:underline"
+                className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-[#134e35] dark:text-[#34d399] hover:underline"
               >
                 <span>Baca Panduan Transaksi Aman</span>
-                <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
               </Link>
             </div>
           </aside>
@@ -316,7 +342,10 @@ export default function PusatBantuanPage() {
       {/* Create Ticket Modal */}
       {showTicketModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Kirim Tiket Bantuan"
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
           onClick={() => setShowTicketModal(false)}
         >
           <form
@@ -329,19 +358,21 @@ export default function PusatBantuanPage() {
               <button
                 type="button"
                 onClick={() => setShowTicketModal(false)}
-                className="p-1 rounded-lg hover:bg-[var(--bg-surface-2)]"
+                aria-label="Tutup dialog tiket bantuan"
+                className="min-w-11 min-h-11 flex items-center justify-center rounded-lg hover:bg-[var(--bg-surface-2)]"
               >
-                <span className="material-symbols-outlined text-[18px]">close</span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
               </button>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[var(--text-subtle)]">Kategori</label>
+                <label htmlFor="ticket-category" className="text-[11px] font-medium text-[var(--text-subtle)]">Kategori</label>
                 <select
+                  id="ticket-category"
                   value={form.category}
                   onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
-                  className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-2.5 py-2 text-xs text-[var(--text-ink)] outline-none"
+                  className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-2.5 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
                 >
                   <option value="Transaksi & COD">Transaksi &amp; COD</option>
                   <option value="Open PO">Open PO</option>
@@ -351,69 +382,73 @@ export default function PusatBantuanPage() {
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[var(--text-subtle)]">Nama</label>
+                <label htmlFor="ticket-name" className="text-[11px] font-medium text-[var(--text-subtle)]">Nama</label>
                 <input
+                  id="ticket-name"
                   type="text"
                   value={form.reporter_name}
                   onChange={(e) => setForm((f) => ({ ...f, reporter_name: e.target.value }))}
                   placeholder="Nama lengkap"
-                  className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] outline-none"
+                  className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-[var(--text-subtle)]">Subjek Kendala</label>
+              <label htmlFor="ticket-subject" className="text-[11px] font-medium text-[var(--text-subtle)]">Subjek Kendala</label>
               <input
+                id="ticket-subject"
                 type="text"
                 required
                 value={form.subject}
                 onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}
                 placeholder="Contoh: Kendala verifikasi akun toko"
-                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] outline-none focus:border-[#134e35]"
+                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-[var(--text-subtle)]">Detail Pesan</label>
+              <label htmlFor="ticket-message" className="text-[11px] font-medium text-[var(--text-subtle)]">Detail Pesan</label>
               <textarea
+                id="ticket-message"
                 rows={3}
                 required
                 value={form.message}
                 onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
                 placeholder="Jelaskan kendala atau pertanyaan secara rinci..."
-                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] outline-none focus:border-[#134e35]"
+                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+              <label htmlFor="ticket-contact" className="text-[11px] font-medium text-[var(--text-subtle)]">
                 Kontak Balasan (WhatsApp / Email)
               </label>
               <input
+                id="ticket-contact"
                 type="text"
                 required
                 value={form.reporter_contact}
                 onChange={(e) => setForm((f) => ({ ...f, reporter_contact: e.target.value }))}
                 placeholder="0812xxxx atau email@students.usu.ac.id"
-                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] outline-none focus:border-[#134e35]"
+                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
               />
             </div>
 
-            {ticketError && <p className="text-xs text-rose-600">{ticketError}</p>}
+            {ticketError && <p className="text-xs text-rose-700 dark:text-rose-300">{ticketError}</p>}
 
             <div className="flex items-center justify-end gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => setShowTicketModal(false)}
-                className="px-3.5 py-2 rounded-lg bg-[var(--bg-surface-2)] text-xs font-medium text-[var(--text-subtle)]"
+                className="min-h-11 px-3.5 py-2 rounded-lg bg-[var(--bg-surface-2)] text-xs font-medium text-[var(--text-subtle)]"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-4 py-2 rounded-lg bg-[#134e35] text-white text-xs font-semibold disabled:opacity-50"
+                className="min-h-11 px-4 py-2 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold disabled:opacity-50"
               >
                 {submitting ? "Mengirim..." : "Buat Tiket"}
               </button>

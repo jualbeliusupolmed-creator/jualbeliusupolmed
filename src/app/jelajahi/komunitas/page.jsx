@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 
 const COMMUNITIES = [
@@ -55,6 +55,15 @@ export default function KomunitasPage() {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState(null);
 
+  useEffect(() => {
+    if (!selected) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setSelected(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selected]);
+
   const filtered = COMMUNITIES.filter((c) => {
     if (category !== "Semua" && c.category !== category) return false;
     if (faculty !== "Semua Fakultas" && c.faculty !== faculty) return false;
@@ -66,19 +75,19 @@ export default function KomunitasPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] pb-28 lg:pb-16 font-sans text-[var(--text-ink)]">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] pb-28 lg:pb-16 font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-[#134e35] text-white flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[26px]">groups</span>
+              <span className="material-symbols-outlined text-[26px]" aria-hidden="true">groups</span>
             </div>
             <div>
               <h1 className="text-2xl font-extrabold text-[var(--text-ink)] tracking-tight">
                 Komunitas & UKM
               </h1>
-              <p className="text-xs sm:text-sm text-[var(--text-muted)] dark:text-slate-400">
+              <p className="text-xs sm:text-sm text-[var(--text-subtle)]">
                 Jelajahi Unit Kegiatan Mahasiswa, himpunan, dan komunitas di lingkungan kampus.
               </p>
             </div>
@@ -86,9 +95,9 @@ export default function KomunitasPage() {
 
           <Link
             href="/organisasi"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-xs font-extrabold shadow-sm transition"
+            className="inline-flex min-h-11 items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-extrabold shadow-sm transition"
           >
-            <span className="material-symbols-outlined text-[18px]">add</span>
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
             Daftarkan Komunitas
           </Link>
         </div>
@@ -100,10 +109,10 @@ export default function KomunitasPage() {
               key={cat}
               type="button"
               onClick={() => setCategory(cat)}
-              className={`shrink-0 px-4 py-2 rounded-full text-xs font-bold transition ${
+              className={`shrink-0 min-h-11 px-4 py-2 rounded-full text-xs font-bold transition ${
                 category === cat
                   ? "bg-[#134e35] text-white"
-                  : "bg-white dark:bg-white/10 text-[var(--text-muted)] dark:text-slate-300 hover:bg-[var(--bg-surface-2)]"
+                  : "bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)]"
               }`}
             >
               {cat}
@@ -114,21 +123,23 @@ export default function KomunitasPage() {
         {/* Search + Faculty Filter */}
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
-            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[20px]">
+            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[20px]" aria-hidden="true">
               search
             </span>
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              aria-label="Cari UKM atau komunitas kampus"
               placeholder='Cari UKM atau komunitas (mis. "Paduan Suara", "HMIF")'
-              className="w-full pl-11 pr-4 py-3 rounded-2xl bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-sm text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] shadow-[0_2px_10px_-2px_rgba(19,78,53,0.06)] focus:outline-none focus:ring-2 focus:ring-[#134e35]"
+              className="w-full min-h-11 pl-11 pr-4 py-3 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-sm text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] shadow-[0_2px_10px_-2px_rgba(19,78,53,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
             />
           </div>
           <select
             value={faculty}
             onChange={(e) => setFaculty(e.target.value)}
-            className="sm:w-56 px-4 py-3 rounded-2xl bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-xs font-bold text-[var(--text-ink)] shadow-[0_2px_10px_-2px_rgba(19,78,53,0.06)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
+            aria-label="Filter berdasarkan fakultas atau lingkup"
+            className="sm:w-56 min-h-11 px-4 py-3 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-xs font-bold text-[var(--text-ink)] shadow-[0_2px_10px_-2px_rgba(19,78,53,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
           >
             {FACULTIES.map((f) => (
               <option key={f} value={f}>{f}</option>
@@ -137,24 +148,42 @@ export default function KomunitasPage() {
         </div>
 
         {/* 3-Col Grid */}
+        {filtered.length === 0 ? (
+          <div className="rounded-3xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-10 text-center space-y-3">
+            <p className="text-sm font-semibold text-[var(--text-ink)]">
+              Belum ada komunitas yang cocok dengan filter ini.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setCategory("Semua");
+                setFaculty("Semua Fakultas");
+                setSearch("");
+              }}
+              className="inline-flex min-h-11 items-center justify-center px-5 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold"
+            >
+              Reset Filter
+            </button>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((item) => (
             <article
               key={item.id}
-              className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl overflow-hidden shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] flex flex-col justify-between group"
+              className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-3xl overflow-hidden shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] flex flex-col justify-between group"
             >
               <div>
-                <div className="relative h-44 bg-gradient-to-br from-[#003622] to-[#1b6345] flex items-center justify-center overflow-hidden">
-                  <span className="material-symbols-outlined text-[64px] text-white/25 group-hover:scale-110 transition-transform">
+                <div className="relative h-44 bg-[#141516] flex items-center justify-center overflow-hidden">
+                  <span className="material-symbols-outlined text-[64px] text-white/25 group-hover:scale-110 transition-transform" aria-hidden="true">
                     {item.icon}
                   </span>
-                  <span className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-[#134e35] text-white dark:bg-[#10b981] text-[var(--text-ink)] text-[11px] font-extrabold">
+                  <span className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-[#134e35] text-white text-[11px] font-extrabold">
                     {item.category}
                   </span>
                 </div>
                 <div className="p-5 space-y-2">
                   <h3 className="text-base font-extrabold text-[var(--text-ink)]">{item.name}</h3>
-                  <p className="text-xs text-[var(--text-muted)] dark:text-slate-300 leading-relaxed line-clamp-2">
+                  <p className="text-xs text-[var(--text-subtle)] leading-relaxed line-clamp-2">
                     {item.description}
                   </p>
                 </div>
@@ -164,69 +193,79 @@ export default function KomunitasPage() {
                 <button
                   type="button"
                   onClick={() => setSelected(item)}
-                  className="inline-flex items-center gap-1 text-xs font-extrabold text-[#134e35] dark:text-[#34d399] hover:underline"
+                  className="inline-flex min-h-11 items-center gap-1 px-2 text-xs font-extrabold text-[#134e35] dark:text-[#34d399] hover:underline"
                 >
                   Lihat Profil
-                  <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
                 </button>
               </div>
             </article>
           ))}
 
           {/* Open Recruitment Promo Card */}
-          <div className="bg-[#134e35] text-white dark:bg-[#10b981] rounded-3xl p-6 flex flex-col justify-between text-[var(--text-ink)] shadow-[0_4px_20px_-4px_rgba(19,78,53,0.08)]">
+          <div className="bg-[#134e35] text-white rounded-3xl p-6 flex flex-col justify-between shadow-[0_4px_20px_-4px_rgba(19,78,53,0.08)]">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="px-3 py-1 rounded-full bg-white/70 text-[11px] font-extrabold">
+                <span className="px-3 py-1 rounded-full bg-white/15 text-white text-[11px] font-extrabold">
                   Informasi Terkini
                 </span>
-                <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center">
-                  <span className="material-symbols-outlined text-[18px] text-[var(--text-ink)]">campaign</span>
+                <div className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[18px] text-white" aria-hidden="true">campaign</span>
                 </div>
               </div>
-              <h3 className="text-xl font-extrabold leading-snug">Open Recruitment UKM & Komunitas</h3>
-              <p className="text-xs text-[#162b00] leading-relaxed">
+              <h3 className="text-xl font-extrabold leading-snug text-white">Open Recruitment UKM & Komunitas</h3>
+              <p className="text-xs text-white/90 leading-relaxed">
                 Lihat daftar UKM dan organisasi mahasiswa yang sedang membuka pendaftaran anggota baru untuk semester ini.
               </p>
             </div>
             <Link
               href="/organisasi"
-              className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#134e35] text-white text-xs font-extrabold w-fit hover:bg-[#134e35] transition"
+              className="mt-6 inline-flex min-h-11 items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#134e35] text-xs font-extrabold w-fit hover:bg-white/90 transition"
             >
               Lihat Sekarang
-              <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
             </Link>
           </div>
         </div>
+        )}
       </div>
 
       {/* Modal Detail */}
       {selected && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4" onClick={() => setSelected(null)}>
-          <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={selected.name}
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+          onClick={() => setSelected(null)}
+        >
+          <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
-              <span className="px-3 py-1 rounded-full bg-[#134e35] text-white dark:bg-[#10b981] text-[var(--text-ink)] text-xs font-extrabold">{selected.category}</span>
-              <button type="button" onClick={() => setSelected(null)} className="p-1 rounded-full hover:bg-slate-100 dark:hover:bg-white/10">
-                <span className="material-symbols-outlined text-[20px]">close</span>
+              <span className="px-3 py-1 rounded-full bg-[#134e35] text-white text-xs font-extrabold">{selected.category}</span>
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                aria-label="Tutup detail komunitas"
+                className="min-w-11 min-h-11 flex items-center justify-center rounded-full hover:bg-[var(--bg-surface-2)]"
+              >
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
               </button>
             </div>
             <h3 className="text-lg font-extrabold text-[var(--text-ink)]">{selected.name}</h3>
-            <p className="text-sm text-[var(--text-muted)] dark:text-slate-300 leading-relaxed">{selected.description}</p>
-            <div className="rounded-2xl bg-[var(--bg-canvas)] dark:bg-white/5 p-3.5 text-xs space-y-1">
+            <p className="text-sm text-[var(--text-subtle)] leading-relaxed">{selected.description}</p>
+            <div className="rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] p-3.5 text-xs space-y-1">
               <p><b>Fakultas / Lingkup:</b> {selected.faculty}</p>
               <p><b>Kategori:</b> {selected.category}</p>
             </div>
             <div className="flex gap-2">
               <Link
                 href="/organisasi"
-                className="flex-1 text-center py-2.5 rounded-full bg-[#134e35] text-white text-xs font-extrabold"
+                className="flex-1 min-h-11 flex items-center justify-center text-center py-2.5 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-extrabold"
               >
                 Portal Organisasi
               </Link>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="px-5 py-2.5 rounded-full border border-[var(--border-hairline)] text-xs font-bold"
+                className="min-h-11 px-5 py-2.5 rounded-full border border-[var(--border-hairline)] text-xs font-bold"
               >
                 Tutup
               </button>

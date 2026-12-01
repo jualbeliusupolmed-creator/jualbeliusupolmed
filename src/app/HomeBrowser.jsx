@@ -80,6 +80,9 @@ export default function HomeBrowser({
 
   // Wanted listings for homepage teaser
   const [wantedTeaser, setWantedTeaser] = useState([]);
+  const [wantedError, setWantedError] = useState("");
+  const [browseError, setBrowseError] = useState("");
+  const [marqueePaused, setMarqueePaused] = useState(false);
 
   // Recently viewed (localStorage)
   const [recentlyViewed, setRecentlyViewed] = useState([]);
@@ -175,10 +178,27 @@ export default function HomeBrowser({
   // Fetch wanted teaser on mount
   useEffect(() => {
     fetch("/api/wanted?limit=4")
-      .then((r) => r.json())
-      .then((d) => setWantedTeaser(d.listings?.slice(0, 4) || []))
-      .catch(() => {});
+      .then((r) => {
+        if (!r.ok) throw new Error("Gagal memuat WTB terbaru.");
+        return r.json();
+      })
+      .then((d) => {
+        setWantedTeaser(d.listings?.slice(0, 4) || []);
+        setWantedError("");
+      })
+      .catch(() => {
+        setWantedError("Daftar WTB sementara tidak dapat dimuat.");
+      });
   }, []);
+
+  useEffect(() => {
+    if (!showCatSubModal) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setShowCatSubModal(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [showCatSubModal]);
 
   async function handlePwaInstall(e) {
     e.preventDefault();
@@ -251,6 +271,7 @@ export default function HomeBrowser({
       newSpecs = selectedSpecFilters,
     } = {}) => {
       setSearching(true);
+      setBrowseError("");
       setPage(1);
       try {
         const params = new URLSearchParams({ page: 1, limit: PAGE_SIZE, sort: newSort });
@@ -268,11 +289,12 @@ export default function HomeBrowser({
         }
 
         const res = await fetch(`/api/listings/browse?${params}`);
+        if (!res.ok) throw new Error("Gagal memuat daftar barang. Silakan coba lagi.");
         const data = await res.json();
         setListings(data.listings || []);
         setTotal(data.total || 0);
-      } catch {
-        // silent
+      } catch (err) {
+        setBrowseError(err instanceof Error ? err.message : "Gagal memuat daftar barang. Silakan coba lagi.");
       } finally {
         setSearching(false);
       }
@@ -356,6 +378,7 @@ export default function HomeBrowser({
 
   async function loadMore() {
     setLoadingMore(true);
+    setBrowseError("");
     const nextPage = page + 1;
     try {
       const params = new URLSearchParams({ page: nextPage, limit: PAGE_SIZE, sort });
@@ -373,11 +396,12 @@ export default function HomeBrowser({
       }
 
       const res = await fetch(`/api/listings/browse?${params}`);
+      if (!res.ok) throw new Error("Gagal memuat barang tambahan.");
       const data = await res.json();
       setListings((prev) => [...prev, ...(data.listings || [])]);
       setPage(nextPage);
-    } catch {
-      // silent
+    } catch (err) {
+      setBrowseError(err instanceof Error ? err.message : "Gagal memuat barang tambahan.");
     } finally {
       setLoadingMore(false);
     }
@@ -426,7 +450,7 @@ export default function HomeBrowser({
           <section key="featured" className="mb-6">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-[13px] font-bold text-[#6e6e73] dark:text-slate-400 uppercase tracking-tight">Unggulan</h2>
-              <span className="text-[11px] font-semibold text-[#59645c] dark:text-slate-500">Dipromosikan</span>
+              <span className="text-[11px] font-semibold text-[var(--text-subtle)] dark:text-slate-300">Dipromosikan</span>
             </div>
             <div className="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden no-tap-highlight">
               {featured.map((f) => (
@@ -460,11 +484,12 @@ export default function HomeBrowser({
                 Baru Dilihat
               </h2>
               <button
+                type="button"
                 onClick={() => {
                   try { localStorage.removeItem("recently_viewed"); } catch {}
                   setRecentlyViewed([]);
                 }}
-                className="text-[12px] font-medium text-[#0071e3] hover:underline dark:text-[#2997ff]"
+                className="min-h-11 px-2 inline-flex items-center text-[12px] font-medium text-[#0071e3] hover:underline dark:text-[#2997ff]"
               >
                 Hapus
               </button>
@@ -480,7 +505,7 @@ export default function HomeBrowser({
                     {item.image_url ? (
                       <Image src={item.image_url} alt={item.title} width={144} height={144} loading="lazy" className="h-full w-full object-cover" />
                     ) : (
-                      <div className="grid h-full w-full place-items-center text-gray-300 dark:text-slate-700">
+                      <div className="grid h-full w-full place-items-center text-slate-600 dark:text-slate-300">
                         <Icon.Package className="h-8 w-8" />
                       </div>
                     )}
@@ -500,8 +525,7 @@ export default function HomeBrowser({
         return (
           <section key="wanted" className="mb-5">
             <div className="mb-2.5 flex items-center justify-between">
-              <h2 className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+              <h2 className="text-xs font-semibold text-gray-600 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
                 Ada yang Butuh Ini
               </h2>
               <Link href="/dicari" className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
@@ -542,80 +566,89 @@ export default function HomeBrowser({
         return (
           <div key="main" id="daftar-barang" className="scroll-mt-20">
             {/* Real-time WTB Announcement Ticker (from 118.html & 121.html) */}
-            <div className="w-full bg-slate-100/90 dark:bg-slate-800/60 rounded-2xl px-3.5 py-2.5 mb-3.5 flex items-center justify-between gap-3 shadow-2xs border border-slate-200/70 dark:border-slate-700/60">
+            <div className="w-full bg-[var(--bg-surface-1)] rounded-2xl px-3.5 py-2.5 mb-3.5 flex items-center justify-between gap-2.5 shadow-2xs border border-[var(--border-hairline)]">
               <div className="flex items-center gap-2 shrink-0">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-600 text-white font-bold text-[11px] shadow-2xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-200" aria-hidden="true" />
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#134e35] text-white font-bold text-[11px] shadow-2xs">
                   WTB Ticker
                 </span>
-                <span className="hidden md:inline text-[11px] text-slate-500 font-bold uppercase tracking-wider">
+                <span className="hidden md:inline text-[11px] text-[var(--text-subtle)] font-bold uppercase tracking-wider">
                   Cari Cepat:
                 </span>
               </div>
 
               {/* Marquee Viewport */}
-              <div className="wtb-marquee-container flex-1 overflow-hidden relative select-none">
-                <div className="wtb-marquee-track flex items-center gap-8 text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
+              <div className={`wtb-marquee-container flex-1 overflow-hidden relative select-none ${marqueePaused ? "wtb-marquee-paused" : ""}`}>
+                <div className="wtb-marquee-track flex items-center gap-8 text-xs font-medium text-[var(--text-ink)] whitespace-nowrap">
                   {wantedTeaser.length > 0 ? (
                     wantedTeaser.map((w) => (
-                      <Link key={w.id} href="/dicari" className="inline-flex items-center gap-1.5 hover:text-emerald-700 transition-colors">
+                      <Link key={w.id} href="/dicari" className="inline-flex items-center gap-1.5 hover:text-[#134e35] dark:hover:text-[#34d399] transition-colors">
                         <strong>{w.title}</strong>
-                        <span className="text-slate-600 dark:text-slate-300 text-[10px]">
+                        <span className="text-[var(--text-subtle)] text-[10px]">
                           [{w.campus || "Kampus"}]
                         </span>
                         {w.max_budget ? `Maks Rp${Number(w.max_budget).toLocaleString("id-ID")}` : ""}
                       </Link>
                     ))
                   ) : (
-                    <Link href="/dicari" className="inline-flex items-center gap-1.5 hover:text-emerald-700 transition-colors">
-                      <span>Cari barang atau tulis permintaan belimu di papan WTB mahasiswa.</span>
+                    <Link href="/dicari" className="inline-flex items-center gap-1.5 hover:text-[#134e35] dark:hover:text-[#34d399] transition-colors">
+                      <span>{wantedError || "Cari barang atau tulis permintaan belimu di papan WTB mahasiswa."}</span>
                     </Link>
                   )}
                 </div>
               </div>
 
+              <button
+                type="button"
+                onClick={() => setMarqueePaused((p) => !p)}
+                aria-label={marqueePaused ? "Putar ticker WTB" : "Jeda ticker WTB"}
+                aria-pressed={marqueePaused}
+                className="shrink-0 min-h-11 min-w-11 px-2.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface-2)] text-xs font-semibold text-[var(--text-ink)] hover:bg-[var(--bg-surface-3)] transition-colors flex items-center justify-center"
+              >
+                {marqueePaused ? "Putar" : "Jeda"}
+              </button>
+
               {/* Pasang WTB CTA Action Button */}
               <Link
                 href="/dicari"
-                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-50 text-emerald-800 dark:text-emerald-300 font-bold text-xs rounded-full shadow-2xs transition-colors border border-slate-200 dark:border-slate-700"
+                className="shrink-0 inline-flex items-center gap-1.5 min-h-11 px-3 py-1.5 bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] text-[#134e35] dark:text-[#34d399] font-bold text-xs rounded-full shadow-2xs transition-colors border border-[var(--border-hairline)]"
               >
-                <Icon.Plus className="w-3.5 h-3.5 text-emerald-600" />
+                <Icon.Plus className="w-3.5 h-3.5 text-[#134e35] dark:text-[#34d399]" />
                 <span className="hidden sm:inline">Pasang WTB</span>
               </Link>
             </div>
 
-            {/* Campus COD Trust Banner (from 118.html & 121.html) */}
-            <div className="w-full mb-4 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50/60 to-slate-50 dark:from-emerald-950/40 dark:via-slate-900/40 dark:to-slate-900/40 border border-emerald-100 dark:border-emerald-800/40 flex items-center justify-between gap-3 shadow-2xs">
+            {/* Campus COD Trust Banner */}
+            <div className="w-full mb-4 px-3.5 py-2.5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] flex items-center justify-between gap-3 shadow-2xs">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-[#047857] text-white flex items-center justify-center shrink-0 shadow-2xs">
-                  <Icon.ShieldCheck className="w-4 h-4 text-emerald-200" />
+                <div className="w-8 h-8 rounded-xl bg-[#134e35] text-white flex items-center justify-center shrink-0 shadow-2xs">
+                  <Icon.ShieldCheck className="w-4 h-4 text-[#34d399]" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <p className="text-xs font-black text-slate-900 dark:text-white truncate">
+                    <p className="text-xs font-black text-[var(--text-ink)] truncate">
                       Titik Temu COD Resmi Terverifikasi Kampus
                     </p>
-                    <span className="px-1.5 py-0.2 rounded-full bg-emerald-100 dark:bg-emerald-950 text-[#047857] dark:text-emerald-300 text-[9px] font-black uppercase tracking-wider">
+                    <span className="px-1.5 py-0.2 rounded-full bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-[#134e35] dark:text-[#34d399] text-[9px] font-black uppercase tracking-wider">
                       Aman
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                  <p className="text-[11px] text-[var(--text-subtle)] truncate">
                     Pilih tempat umum yang ramai dan sepakati titik temu bersama.
                   </p>
                 </div>
               </div>
               <Link
                 href="/panduan-aman"
-                className="text-xs font-bold text-[#047857] dark:text-emerald-400 hover:underline shrink-0 flex items-center gap-1"
+                className="min-h-11 inline-flex items-center text-xs font-bold text-[#134e35] dark:text-[#34d399] hover:underline shrink-0"
               >
                 <span>Panduan COD</span>
-                <Icon.ArrowRight className="w-3 h-3" />
               </Link>
             </div>
 
             <div className="relative mb-5">
               <svg
-                className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#59645c] dark:text-slate-400"
+                aria-hidden="true"
+                className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -627,23 +660,27 @@ export default function HomeBrowser({
               </svg>
               <input
                 type="text"
+                aria-label="Cari barang, jasa, atau kos"
                 placeholder="Cari barang, jasa, kos..."
                 value={q}
                 onChange={(e) => handleSearch(e.target.value)}
-                className="w-full rounded-full border border-black/[0.05] bg-black/[0.03] py-3.5 pl-11 pr-12 text-[15px] focus:border-black/[0.1] focus:bg-white focus:outline-none focus:ring-4 focus:ring-black/[0.02] dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-white dark:focus:border-white/[0.15] dark:focus:bg-[#1c1c1e] transition-all"
+                className="w-full rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] py-3.5 pl-11 pr-12 text-[15px] text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus:border-[#134e35] focus:bg-[var(--bg-canvas)] focus-visible:outline-2 focus-visible:outline-[#134e35] focus-visible:ring-2 focus-visible:ring-[#134e35]/40 transition-all"
               />
               {q && (
                 <button
+                  type="button"
                   onClick={() => {
                     setQ("");
                     setPage(1);
                     applyFilters({ newQ: "" });
                     syncToUrl({ q: "" });
                   }}
-                  className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-black/[0.08] text-white hover:bg-black/[0.12] dark:bg-white/[0.12] dark:hover:bg-white/[0.2] transition-colors"
+                  className="absolute right-1.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text-ink)]"
                   aria-label="Bersihkan pencarian"
                 >
-                  <Icon.X className="h-3.5 w-3.5" />
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/[0.08] text-[var(--text-ink)] hover:bg-black/[0.14] dark:bg-white/[0.12] dark:text-white dark:hover:bg-white/[0.2] transition-colors">
+                    <Icon.X className="h-3.5 w-3.5" />
+                  </span>
                 </button>
               )}
             </div>
@@ -655,7 +692,7 @@ export default function HomeBrowser({
                 value={sort}
                 onChange={(e) => handleSort(e.target.value)}
                 aria-label="Urutkan"
-                className="shrink-0 cursor-pointer appearance-none rounded-full border border-gray-200 bg-white px-3.5 py-1.5 min-h-[34px] text-xs font-semibold text-gray-700 outline-none transition active:scale-95 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                className="shrink-0 cursor-pointer appearance-none rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-3.5 py-1.5 min-h-11 text-xs font-semibold text-[var(--text-ink)] focus-visible:outline-2 focus-visible:outline-[#134e35] focus-visible:ring-2 focus-visible:ring-[#134e35] transition active:scale-95"
               >
                 {SORT_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>{o.label}</option>
@@ -666,9 +703,9 @@ export default function HomeBrowser({
               <button
                 type="button"
                 onClick={() => setShowPriceFilter((v) => !v)}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 min-h-[34px] text-xs font-semibold transition-all active:scale-95 ${showPriceFilter || minPrice || maxPrice
-                    ? "bg-[#047857] text-white shadow-sm shadow-[#047857]/20 dark:bg-emerald-600 dark:text-white"
-                    : "border border-slate-200 text-slate-600 hover:border-slate-300 dark:border-white/10 dark:text-slate-300"
+                className={`shrink-0 rounded-full px-3.5 py-1.5 min-h-11 text-xs font-semibold transition-all active:scale-95 inline-flex items-center gap-1 ${showPriceFilter || minPrice || maxPrice
+                    ? "bg-[#134e35] text-white shadow-sm"
+                    : "border border-[var(--border-hairline)] text-[var(--text-ink)] hover:border-[var(--border-strong)]"
                   }`}
               >
                 Harga{minPrice || maxPrice ? <Icon.Check className="h-3.5 w-3.5" /> : null}
@@ -680,9 +717,9 @@ export default function HomeBrowser({
                   key={c}
                   type="button"
                   onClick={() => handleCampus(c)}
-                  className={`shrink-0 rounded-full px-3.5 py-1.5 min-h-[34px] text-xs font-semibold transition-all active:scale-95 ${campusFilter === c
-                      ? "bg-[#047857] text-white shadow-sm shadow-[#047857]/20 dark:bg-emerald-600 dark:text-white"
-                      : "border border-slate-200 text-slate-600 hover:border-slate-300 dark:border-white/10 dark:text-slate-300"
+                  className={`shrink-0 rounded-full px-3.5 py-1.5 min-h-11 text-xs font-semibold transition-all active:scale-95 ${campusFilter === c
+                      ? "bg-[#134e35] text-white shadow-sm"
+                      : "border border-[var(--border-hairline)] text-[var(--text-ink)] hover:border-[var(--border-strong)]"
                     }`}
                 >
                   {c}
@@ -698,9 +735,9 @@ export default function HomeBrowser({
                   applyFilters({ newNego: next });
                   syncToUrl({ negoFilter: next });
                 }}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 min-h-[34px] text-xs font-semibold transition-all active:scale-95 ${negoFilter
-                    ? "bg-[#047857] text-white shadow-sm shadow-[#047857]/20 dark:bg-emerald-600 dark:text-white"
-                    : "border border-slate-200 text-slate-600 hover:border-slate-300 dark:border-white/10 dark:text-slate-300"
+                className={`shrink-0 rounded-full px-3.5 py-1.5 min-h-11 text-xs font-semibold transition-all active:scale-95 inline-flex items-center gap-1 ${negoFilter
+                    ? "bg-[#134e35] text-white shadow-sm"
+                    : "border border-[var(--border-hairline)] text-[var(--text-ink)] hover:border-[var(--border-strong)]"
                   }`}
               >
                 Nego{negoFilter ? <Icon.Check className="h-3.5 w-3.5" /> : null}
@@ -716,12 +753,12 @@ export default function HomeBrowser({
                     applyFilters({ newCondition: c });
                     syncToUrl({ conditionFilter: c });
                   }}
-                  className={`shrink-0 rounded-full px-3.5 py-1.5 min-h-[34px] text-xs font-semibold transition-all active:scale-95 ${conditionFilter === c
-                    ? "bg-[#047857] text-white shadow-sm shadow-[#047857]/20 dark:bg-emerald-600 dark:text-white"
-                    : "border border-slate-200 text-slate-600 hover:border-slate-300 dark:border-white/10 dark:text-slate-300"
+                  className={`shrink-0 rounded-full px-3.5 py-1.5 min-h-11 text-xs font-semibold transition-all active:scale-95 ${conditionFilter === c
+                    ? "bg-[#134e35] text-white shadow-sm"
+                    : "border border-[var(--border-hairline)] text-[var(--text-ink)] hover:border-[var(--border-strong)]"
                   }`}
                 >
-                  {c === "all" ? "Semua Kondisi" : c === "new" ? <><Icon.Sparkles className="h-3.5 w-3.5" /> Baru</> : "Bekas"}
+                  {c === "all" ? "Semua Kondisi" : c === "new" ? "Baru" : "Bekas"}
                 </button>
               ))}
 
@@ -740,10 +777,10 @@ export default function HomeBrowser({
                     applyFilters({ newType: next });
                     syncToUrl({ typeFilter: next });
                   }}
-                  className={`shrink-0 rounded-full px-3.5 py-1.5 min-h-[34px] text-xs font-semibold transition-all active:scale-95 flex items-center gap-1.5 ${
+                  className={`shrink-0 rounded-full px-3.5 py-1.5 min-h-11 text-xs font-semibold transition-all active:scale-95 flex items-center gap-1.5 ${
                     typeFilter === t.id
-                      ? "bg-[#047857] text-white shadow-sm shadow-[#047857]/20 dark:bg-emerald-600 dark:text-white"
-                      : "border border-slate-200 text-slate-600 hover:border-slate-300 dark:border-white/10 dark:text-slate-300"
+                      ? "bg-[#134e35] text-white shadow-sm"
+                      : "border border-[var(--border-hairline)] text-[var(--text-ink)] hover:border-[var(--border-strong)]"
                   }`}
                 >
                   {t.icon && <t.icon className="h-3.5 w-3.5" />}
@@ -771,7 +808,7 @@ export default function HomeBrowser({
                     applyFilters({ newCat: "all", newQ: "", newSort: "bumped", newMin: "", newMax: "", newCampus: "Semua", newNego: false, newCondition: "all", newType: "default" });
                     syncToUrl({ cat: "all", q: "", sort: "bumped", minPrice: "", maxPrice: "", campusFilter: "Semua", negoFilter: false });
                   }}
-                  className="shrink-0 px-3 py-1.5 min-h-[34px] text-xs font-bold text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 active:scale-95 transition-transform"
+                  className="shrink-0 px-3 py-1.5 min-h-11 text-xs font-bold text-rose-700 dark:text-rose-400 hover:underline active:scale-95 transition-transform"
                 >
                   × Reset
                 </button>
@@ -787,48 +824,52 @@ export default function HomeBrowser({
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Min (Rp)</label>
+                    <label htmlFor="price-min" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Min (Rp)</label>
                     <input
+                      id="price-min"
                       type="number"
                       inputMode="numeric"
                       min="0"
                       value={minPrice}
                       onChange={(e) => setMinPrice(e.target.value)}
                       placeholder="0"
-                      className="w-full rounded-2xl border border-slate-200 bg-slate-50 dark:bg-slate-800 dark:border-slate-700 px-3.5 py-2.5 text-base md:text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary"
+                      className="w-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-3.5 py-2.5 text-base md:text-sm text-[var(--text-ink)] focus-visible:outline-2 focus-visible:outline-[#134e35] focus-visible:ring-2 focus-visible:ring-[#134e35]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Max (Rp)</label>
+                    <label htmlFor="price-max" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Max (Rp)</label>
                     <input
+                      id="price-max"
                       type="number"
                       inputMode="numeric"
                       min="0"
                       value={maxPrice}
                       onChange={(e) => setMaxPrice(e.target.value)}
                       placeholder="Tanpa batas"
-                      className="w-full rounded-2xl border border-slate-200 bg-slate-50 dark:bg-slate-800 dark:border-slate-700 px-3.5 py-2.5 text-base md:text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary"
+                      className="w-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-3.5 py-2.5 text-base md:text-sm text-[var(--text-ink)] focus-visible:outline-2 focus-visible:outline-[#134e35] focus-visible:ring-2 focus-visible:ring-[#134e35]"
                     />
                   </div>
                 </div>
 
                 <div className="flex gap-2 pt-2">
                   <button
+                    type="button"
                     onClick={() => {
                       handlePriceApply();
                       setShowPriceFilter(false);
                     }}
-                    className="flex-1 py-3 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm shadow-md active:scale-95 transition-all"
+                    className="flex-1 min-h-11 py-3 rounded-full bg-[#134e35] text-white font-bold text-sm shadow-md active:scale-95 transition-all"
                   >
                     Terapkan Filter
                   </button>
                   {(minPrice || maxPrice) && (
                     <button
+                      type="button"
                       onClick={() => {
                         handlePriceClear();
                         setShowPriceFilter(false);
                       }}
-                      className="px-5 py-3 rounded-full border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-sm active:scale-95 transition-all"
+                      className="min-h-11 px-5 py-3 rounded-full border border-[var(--border-hairline)] text-[var(--text-ink)] font-semibold text-sm active:scale-95 transition-all"
                     >
                       Reset
                     </button>
@@ -843,13 +884,13 @@ export default function HomeBrowser({
             </div>
 
             {cat !== "all" && availableSpecFilters.length > 0 && (
-              <div className="mt-3 rounded-[28px] border border-black/[0.06] bg-white/80 p-3.5 backdrop-blur dark:border-white/[0.08] dark:bg-[#1c1c1e]/80">
+              <div className="mt-3 rounded-[28px] border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] p-3.5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#59645c] dark:text-slate-500">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[var(--text-subtle)] dark:text-slate-300">
                       Filter Spesifikasi
                     </p>
-                    <p className="mt-1 text-sm font-semibold text-[#1d1d1f] dark:text-white">
+                    <p className="mt-1 text-sm font-semibold text-[var(--text-ink)]">
                       Cari {catName(cat)} dengan atribut yang lebih spesifik
                     </p>
                   </div>
@@ -861,7 +902,7 @@ export default function HomeBrowser({
                         applyFilters({ newSpecs: [] });
                         syncToUrl({ selectedSpecFilters: [] });
                       }}
-                      className="rounded-full border border-rose-200 px-3 py-1 text-[11px] font-bold text-rose-500 transition hover:bg-rose-50 dark:border-rose-900/40 dark:hover:bg-rose-950/20"
+                      className="min-h-11 rounded-full border border-rose-200 px-3 py-1 text-[11px] font-bold text-rose-700 dark:text-rose-400 transition hover:bg-rose-50 dark:border-rose-900/40 dark:hover:bg-rose-950/20"
                     >
                       Reset chip
                     </button>
@@ -877,10 +918,10 @@ export default function HomeBrowser({
                         key={`${filter.key}:${filter.label}`}
                         type="button"
                         onClick={() => toggleSpecFilter(filter)}
-                        className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-all active:scale-95 ${
+                        className={`min-h-11 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-95 ${
                           active
-                            ? "bg-primary text-white shadow-sm"
-                            : "border border-black/[0.08] bg-black/[0.02] text-[#3a3a3c] hover:border-black/[0.16] dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-slate-300"
+                            ? "bg-[#134e35] text-white shadow-sm"
+                            : "border border-[var(--border-hairline)] bg-[var(--bg-surface-2)] text-[var(--text-ink)] hover:border-[var(--border-strong)]"
                         }`}
                       >
                         {filter.label}
@@ -889,7 +930,7 @@ export default function HomeBrowser({
                   })}
                 </div>
                 {selectedSpecFilters.length > 0 && (
-                  <p className="mt-3 text-xs text-[#6e6e73] dark:text-slate-400">
+                  <p className="mt-3 text-xs text-[var(--text-subtle)]">
                     Menyaring {selectedSpecFilters.length} atribut sekaligus. Semua chip harus cocok.
                   </p>
                 )}
@@ -902,7 +943,7 @@ export default function HomeBrowser({
                 <button
                   type="button"
                   onClick={() => setShowCatSubModal(true)}
-                  className="flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 dark:border-emerald-900/50 dark:bg-emerald-900/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/20 transition-colors"
+                  className="min-h-11 flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-3.5 py-1.5 text-xs font-semibold text-[#134e35] dark:text-[#34d399] hover:bg-[var(--bg-surface-2)] transition-colors"
                 >
                   <Icon.Bell className="h-4 w-4" /> Notif saya kalau ada barang baru di <strong>{catName(cat)}</strong>
                 </button>
@@ -911,14 +952,14 @@ export default function HomeBrowser({
 
             {/* Rekomendasi OpenPO saat memilih kategori Makanan atau mencari kata kunci kuliner */}
             {(cat === "makanan" || (q && /risol|kopi|brownies|dimsum|matcha|makanan|snack|cemilan|minuman|jus|catering|nasi|cake|kue|kuliner/i.test(q))) && (
-              <div className="mt-3 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-emerald-500/5 border border-emerald-500/20 flex items-center justify-between gap-3">
+              <div className="mt-3 p-3.5 sm:p-4 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="material-symbols-outlined text-[20px] text-emerald-700 dark:text-emerald-300 shrink-0" aria-hidden="true">local_cafe</span>
+                  <span className="material-symbols-outlined text-[20px] text-[#134e35] dark:text-[#34d399] shrink-0" aria-hidden="true">local_cafe</span>
                   <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-bold text-emerald-950 dark:text-emerald-200">
+                    <p className="text-xs sm:text-sm font-bold text-[var(--text-ink)]">
                       {q ? `Mencari jajanan/minuman "${q}"?` : "Mau Pesan Pre-Order Makanan & Minuman Kampus?"}
                     </p>
-                    <p className="text-[11px] sm:text-xs text-emerald-800/80 dark:text-emerald-300/80 truncate">
+                    <p className="text-[11px] sm:text-xs text-[var(--text-subtle)] truncate">
                       Pesan risol, brownies, kopi susu langsung dari sesama mahasiswa di OpenPO.
                     </p>
                   </div>
@@ -927,7 +968,7 @@ export default function HomeBrowser({
                   href={`/open-po?utm_source=kampuskita&ref=search${q ? `&q=${encodeURIComponent(q)}` : ""}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="shrink-0 px-3.5 py-1.5 rounded-lg bg-[#126B49] hover:bg-[#0e5238] text-white text-xs font-bold shadow-xs transition active:scale-98 flex items-center gap-1"
+                  className="shrink-0 min-h-11 px-3.5 py-1.5 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-bold shadow-xs transition active:scale-98 flex items-center gap-1"
                 >
                   <span>Cek OpenPO</span>
                   <Icon.ExternalLink className="w-3.5 h-3.5" />
@@ -938,21 +979,27 @@ export default function HomeBrowser({
             {/* Modal subscribe kategori */}
             {showCatSubModal && (
               <div
-                className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+                className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4"
                 onClick={(e) => e.target === e.currentTarget && setShowCatSubModal(false)}
               >
-                <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-slate-800">
-                    <p className="flex items-center gap-2 font-bold text-sm text-gray-900 dark:text-white"><Icon.Bell className="h-4 w-4" /> Notifikasi Kategori</p>
-                    <button onClick={() => setShowCatSubModal(false)} className="text-gray-600 dark:text-slate-300 hover:text-gray-600" aria-label="Tutup"><Icon.X className="h-5 w-5" /></button>
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="cat-sub-modal-title"
+                  className="w-full max-w-sm rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] shadow-2xl overflow-hidden"
+                >
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-hairline)]">
+                    <p id="cat-sub-modal-title" className="flex items-center gap-2 font-bold text-sm text-[var(--text-ink)]"><Icon.Bell className="h-4 w-4" /> Notifikasi Kategori</p>
+                    <button type="button" onClick={() => setShowCatSubModal(false)} className="min-h-11 min-w-11 flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--text-ink)]" aria-label="Tutup"><Icon.X className="h-5 w-5" /></button>
                   </div>
                   <div className="p-4 space-y-3">
-                    <p className="text-xs text-gray-500 dark:text-slate-400">
-                      Dapatkan notifikasi WA otomatis setiap ada barang baru di kategori <strong className="text-gray-700 dark:text-slate-200">{catName(cat)}</strong>
+                    <p className="text-xs text-[var(--text-subtle)]">
+                      Dapatkan notifikasi WA otomatis setiap ada barang baru di kategori <strong className="text-[var(--text-ink)]">{catName(cat)}</strong>
                     </p>
                     <div>
-                      <label className="label text-xs">Namamu</label>
+                      <label htmlFor="cat-sub-name" className="label text-xs">Namamu</label>
                       <input
+                        id="cat-sub-name"
                         type="text"
                         value={catSubForm.name}
                         onChange={(e) => setCatSubForm((f) => ({ ...f, name: e.target.value }))}
@@ -961,8 +1008,9 @@ export default function HomeBrowser({
                       />
                     </div>
                     <div>
-                      <label className="label text-xs">Nomor WhatsApp</label>
+                      <label htmlFor="cat-sub-wa" className="label text-xs">Nomor WhatsApp</label>
                       <input
+                        id="cat-sub-wa"
                         type="tel"
                         value={catSubForm.wa}
                         onChange={(e) => setCatSubForm((f) => ({ ...f, wa: e.target.value }))}
@@ -971,6 +1019,7 @@ export default function HomeBrowser({
                       />
                     </div>
                     <button
+                      type="button"
                       disabled={catSubBusy || !catSubForm.wa}
                       onClick={async () => {
                         if (!catSubForm.wa) return;
@@ -1002,16 +1051,29 @@ export default function HomeBrowser({
                     >
                       {catSubBusy ? "Menyimpan…" : <><Icon.Bell className="h-4 w-4" /> Aktifkan Notifikasi</>}
                     </button>
-                    <p className="text-[10px] text-center text-gray-600 dark:text-slate-300">Untuk berhenti langganan, hubungi admin WA.</p>
+                    <p className="text-[10px] text-center text-[var(--text-subtle)]">Untuk berhenti langganan, hubungi admin WA.</p>
                   </div>
                 </div>
               </div>
             )}
 
             {/* Count */}
-            <p className="mt-3 text-xs text-gray-500 dark:text-slate-400">
+            <p className="mt-3 text-xs text-[var(--text-subtle)]">
               {searching ? "Mencari…" : `${total} barang`}
             </p>
+
+            {browseError && (
+              <div role="alert" className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-xs text-rose-800 dark:text-rose-200">
+                <span>{browseError}</span>
+                <button
+                  type="button"
+                  onClick={() => applyFilters({})}
+                  className="min-h-11 px-3 rounded-lg bg-rose-700 text-white font-semibold hover:bg-rose-800 transition-colors shrink-0"
+                >
+                  Coba Lagi
+                </button>
+              </div>
+            )}
 
             {/* Grid */}
             {searching ? (
@@ -1019,21 +1081,20 @@ export default function HomeBrowser({
                 <ProductGridSkeleton count={8} />
               </div>
             ) : listings.length === 0 ? (
-              <div className="mt-8 mb-12 flex flex-col items-center justify-center py-16 px-4 text-center bg-gray-50/50 dark:bg-slate-900/20 rounded-3xl border border-gray-100 dark:border-slate-800/60">
+              <div className="mt-8 mb-12 flex flex-col items-center justify-center py-16 px-4 text-center bg-[var(--bg-surface-1)] rounded-3xl border border-[var(--border-hairline)]">
                 <div className="relative mb-6">
-                  <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full w-32 h-32 -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2"></div>
-                  <svg className="w-32 h-32 text-gray-300 dark:text-slate-700 relative z-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1">
+                  <svg aria-hidden="true" className="w-32 h-32 text-slate-600 dark:text-slate-300 relative z-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-extrabold text-gray-900 dark:text-white mb-2">Belum ada barang di kategori ini</h3>
-                <p className="max-w-md text-sm text-gray-500 dark:text-slate-400 mb-8 leading-relaxed">
+                <h3 className="text-xl font-extrabold text-[var(--text-ink)] mb-2">Belum ada barang di kategori ini</h3>
+                <p className="max-w-md text-sm text-[var(--text-subtle)] mb-8 leading-relaxed">
                   Belum ada yang jual di kategori ini, kamu duluan yuk!
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <Link
                     href="/jual"
-                    className="inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-bold text-white bg-[#126B49] hover:bg-[#0e5238] active:scale-98 shadow-xs transition-all"
+                    className="inline-flex items-center gap-2 min-h-11 rounded-lg px-5 py-2.5 text-sm font-bold text-white bg-[#134e35] hover:bg-[#0b3826] active:scale-98 shadow-xs transition-all"
                   >
                     <span>+ Jual Barang Sekarang</span>
                   </Link>
@@ -1041,9 +1102,9 @@ export default function HomeBrowser({
                     href={`/open-po?utm_source=kampuskita&ref=empty_state${q ? `&q=${encodeURIComponent(q)}` : ""}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-bold text-emerald-900 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-950 border border-emerald-200 dark:border-emerald-800/40 active:scale-98 transition-all"
+                    className="inline-flex items-center gap-2 min-h-11 rounded-lg px-5 py-2.5 text-sm font-bold text-[#134e35] dark:text-[#34d399] bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] active:scale-98 transition-all"
                   >
-                    <span>Cari PO di OpenPO ↗</span>
+                    <span>Cari PO di OpenPO</span>
                   </a>
                 </div>
               </div>
@@ -1058,9 +1119,10 @@ export default function HomeBrowser({
                 {hasMore && (
                   <div className="mt-8 flex justify-center">
                     <button
+                      type="button"
                       onClick={loadMore}
                       disabled={loadingMore}
-                      className="rounded-full border border-gray-200 px-8 py-2.5 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:opacity-50 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
+                      className="min-h-11 rounded-full border border-[var(--border-hairline)] px-8 py-2.5 text-sm font-medium text-[var(--text-ink)] transition hover:bg-[var(--bg-surface-2)] disabled:opacity-50"
                     >
                       {loadingMore ? (
                         <span className="flex items-center gap-2">
@@ -1078,33 +1140,33 @@ export default function HomeBrowser({
 
             {/* Paling Dilihat */}
             {!hasActiveFilter && trending.length > 0 && (
-              <section className="mt-8 border-t border-gray-100 pt-6 dark:border-slate-900/60">
-                <h2 className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400">
-                  <Icon.TrendingUp className="h-3.5 w-3.5 text-rose-400" /> Paling Dilihat
+              <section className="mt-8 border-t border-[var(--border-hairline)] pt-6">
+                <h2 className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
+                  <Icon.TrendingUp className="h-3.5 w-3.5 text-rose-500" /> Paling Dilihat
                 </h2>
                 <div className="flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {trending.map((t, i) => (
                     <Link
                       key={t.id}
                       href={`/produk/${buildSlug(t.title, t.id)}`}
-                      className="flex w-36 shrink-0 flex-col overflow-hidden rounded-2xl border border-gray-100 bg-gray-50/80 transition hover:border-gray-200 dark:border-slate-800/70 dark:bg-slate-900/40 dark:hover:border-slate-700"
+                      className="flex w-36 shrink-0 flex-col overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] transition hover:border-[var(--border-strong)]"
                     >
-                      <div className="relative aspect-square bg-gray-100 dark:bg-slate-950">
+                      <div className="relative aspect-square bg-[var(--bg-surface-2)]">
                         {t.image_url ? (
                           <Image src={t.image_url} alt={t.title} width={144} height={144} loading="lazy" className="h-full w-full object-cover" />
                         ) : (
-                          <div className="grid h-full w-full place-items-center text-gray-300 dark:text-slate-700">
+                          <div className="grid h-full w-full place-items-center text-slate-600 dark:text-slate-300">
                             <Icon.Package className="h-8 w-8" />
                           </div>
                         )}
-                        <span className="absolute left-1.5 top-1.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                        <span className="absolute left-1.5 top-1.5 rounded-full bg-black/70 px-1.5 py-0.5 text-[10px] font-bold text-white">
                           #{i + 1}
                         </span>
                       </div>
                       <div className="p-2.5">
-                        <p className="truncate text-xs font-semibold dark:text-slate-200">{t.title}</p>
-                        <p className="text-xs font-bold text-accent dark:text-accent-light">{rupiah(t.price)}</p>
-                        <p className="mt-0.5 flex items-center gap-0.5 text-[10px] text-gray-600 dark:text-slate-300 dark:text-slate-500">
+                        <p className="truncate text-xs font-semibold text-[var(--text-ink)]">{t.title}</p>
+                        <p className="text-xs font-bold text-[#134e35] dark:text-[#34d399]">{rupiah(t.price)}</p>
+                        <p className="mt-0.5 flex items-center gap-0.5 text-[10px] text-gray-600 dark:text-slate-300">
                           <Icon.Eye className="h-3 w-3" /> {t.views}×
                         </p>
                       </div>

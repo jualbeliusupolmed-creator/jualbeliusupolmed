@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import Link from "next/link";
 
 const SKILL_FILTERS = [
@@ -15,17 +15,33 @@ export default function PortofolioDirectoryClient({ initialPortfolios = [] }) {
   const [portfolios, setPortfolios] = useState(initialPortfolios);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
+  const [isLoading, setIsLoading] = useState(initialPortfolios.length === 0);
+  const [fetchError, setFetchError] = useState(null);
 
-  useEffect(() => {
+  const loadPortfolios = useCallback(() => {
+    setIsLoading(true);
+    setFetchError(null);
     fetch("/api/portofolio?list=1", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
       .then((data) => {
         if (Array.isArray(data?.portfolios) && data.portfolios.length > 0) {
           setPortfolios(data.portfolios);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        setFetchError("Gagal memuat daftar portofolio. Periksa koneksi lalu coba lagi.");
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
   }, []);
+
+  useEffect(() => {
+    loadPortfolios();
+  }, [loadPortfolios]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -57,10 +73,9 @@ export default function PortofolioDirectoryClient({ initialPortfolios = [] }) {
         {/* Hero Banner */}
         <header className="rounded-3xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-2xl space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#134e35]/10 border border-[#134e35]/25 text-xs font-semibold text-[#134e35] dark:text-[#34d399]">
-              <span className="w-2 h-2 rounded-full bg-[#27a644]" />
-              <span>Direktori Talenta &amp; Portofolio Mahasiswa</span>
-            </div>
+            <p className="text-xs font-semibold text-[#134e35] dark:text-[#34d399]">
+              Direktori Talenta &amp; Portofolio Mahasiswa
+            </p>
             <h1 className="text-2xl sm:text-4xl font-bold tracking-[-0.03em] leading-tight">
               Temukan Talenta, Proyek &amp; Freelancer Terbaik Kampus
             </h1>
@@ -76,16 +91,16 @@ export default function PortofolioDirectoryClient({ initialPortfolios = [] }) {
           <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
             <Link
               href="/dashboard/portofolio"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#134e35] hover:bg-[#0b3826] text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-5 min-h-11 py-3 rounded-xl bg-[#134e35] hover:bg-[#0b3826] text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
             >
-              <span className="material-symbols-outlined text-[18px]">badge</span>
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">badge</span>
               <span>Buat / Edit Web Portofolioku</span>
             </Link>
             <Link
               href="/jasa"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] text-xs font-semibold transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-5 min-h-11 py-2.5 rounded-xl bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] text-xs font-semibold transition-colors"
             >
-              <span className="material-symbols-outlined text-[16px]">work</span>
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">work</span>
               <span>Marketplace Jasa Mahasiswa</span>
             </Link>
           </div>
@@ -101,13 +116,13 @@ export default function PortofolioDirectoryClient({ initialPortfolios = [] }) {
                   key={cat.id}
                   type="button"
                   onClick={() => setCategory(cat.id)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition-colors ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 min-h-11 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition-colors ${
                     active
                       ? "bg-[#134e35] text-white border-[#134e35]"
                       : "bg-[var(--bg-surface-1)] text-[var(--text-ink)] border-[var(--border-hairline)] hover:bg-[var(--bg-surface-2)]"
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[15px]">{cat.icon}</span>
+                  <span className="material-symbols-outlined text-[15px]" aria-hidden="true">{cat.icon}</span>
                   <span>{cat.label}</span>
                 </button>
               );
@@ -115,21 +130,39 @@ export default function PortofolioDirectoryClient({ initialPortfolios = [] }) {
           </div>
 
           <div className="relative w-full md:w-80 shrink-0">
-            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[18px]">
+            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[18px]" aria-hidden="true">
               search
             </span>
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              aria-label="Cari portofolio mahasiswa berdasarkan nama, jurusan, skill, atau layanan"
               placeholder="Cari nama, jurusan, skill, layanan..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-xs outline-none focus:border-[#134e35]"
+              className="w-full pl-9 pr-3 min-h-11 py-2 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
             />
           </div>
         </div>
 
+        {fetchError && (
+          <div className="rounded-2xl bg-rose-500/10 border border-rose-500/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-xs font-medium text-rose-700 dark:text-rose-300">{fetchError}</p>
+            <button
+              type="button"
+              onClick={loadPortfolios}
+              className="inline-flex items-center justify-center px-4 min-h-11 rounded-xl bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold shrink-0"
+            >
+              Coba Lagi
+            </button>
+          </div>
+        )}
+
         {/* Portfolio Cards Grid */}
-        {filtered.length === 0 ? (
+        {isLoading && portfolios.length === 0 ? (
+          <div className="rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-10 text-center">
+            <p className="text-sm font-medium text-[var(--text-subtle)]">Memuat direktori portofolio...</p>
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-10 text-center space-y-3">
             <p className="text-sm font-semibold">Belum ada portofolio yang cocok dengan filter ini.</p>
             <button
@@ -138,7 +171,7 @@ export default function PortofolioDirectoryClient({ initialPortfolios = [] }) {
                 setSearch("");
                 setCategory("all");
               }}
-              className="px-4 py-2 rounded-xl bg-[#134e35] text-white text-xs font-semibold"
+              className="px-4 min-h-11 py-2 rounded-xl bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold"
             >
               Tampilkan Semua Talenta
             </button>
@@ -159,17 +192,19 @@ export default function PortofolioDirectoryClient({ initialPortfolios = [] }) {
                 >
                   <div>
                     {/* Mini Mosaic Cover Header */}
-                    <div className="h-24 relative bg-[#18181B] overflow-hidden">
+                    <div className="h-24 relative bg-[#141516] overflow-hidden">
                       {p.mosaic?.photoTopLeft && (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
                           src={p.mosaic.photoTopLeft}
                           alt={p.full_name}
+                          width={400}
+                          height={96}
                           className="w-full h-full object-cover opacity-65"
                         />
                       )}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-                      <div className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-xs text-white text-[10px] font-mono">
+                      <div className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-black/75 text-white text-[10px] font-mono">
                         /{p.username}
                       </div>
                       {p.mosaic?.availabilityBadge && (
@@ -185,20 +220,24 @@ export default function PortofolioDirectoryClient({ initialPortfolios = [] }) {
                     {/* Profile Avatar & Bio */}
                     <div className="px-5 pt-0 pb-5 -mt-8 relative z-10 space-y-3">
                       <div className="flex items-end justify-between gap-3">
-                        <div className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-[var(--bg-surface-1)] bg-[#212121] shadow-md shrink-0">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={
-                              p.avatar_url ||
-                              "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80"
-                            }
-                            alt={p.full_name}
-                            className="w-full h-full object-cover"
-                          />
+                        <div className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-[var(--bg-surface-1)] bg-[#141516] shadow-md shrink-0 flex items-center justify-center">
+                          {p.avatar_url ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={p.avatar_url}
+                              alt={p.full_name}
+                              width={64}
+                              height={64}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <span className="text-lg font-bold text-[#34d399]" aria-hidden="true">
+                              {(p.full_name || p.username || "?").charAt(0).toUpperCase()}
+                            </span>
+                          )}
                         </div>
                         <div className="text-right">
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--text-subtle)]">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#27a644]" />
                             {p.university || "USU"}
                           </span>
                           {p.faculty && (
@@ -241,7 +280,7 @@ export default function PortofolioDirectoryClient({ initialPortfolios = [] }) {
                             </span>
                             <p className="font-semibold truncate">{firstService.title}</p>
                           </div>
-                          <span className="font-bold text-[#27a644] shrink-0">
+                          <span className="font-bold text-[#134e35] dark:text-[#34d399] shrink-0">
                             {firstService.price}
                           </span>
                         </div>
@@ -256,10 +295,10 @@ export default function PortofolioDirectoryClient({ initialPortfolios = [] }) {
                     <Link
                       href={`/${p.username}`}
                       target="_blank"
-                      className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold shrink-0 transition-colors"
+                      className="inline-flex items-center gap-1 px-3.5 min-h-11 py-1.5 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold shrink-0 transition-colors"
                     >
                       <span>Buka Web</span>
-                      <span className="material-symbols-outlined text-[14px]">open_in_new</span>
+                      <span className="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
                     </Link>
                   </div>
                 </article>

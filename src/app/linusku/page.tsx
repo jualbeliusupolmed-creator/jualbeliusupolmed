@@ -57,7 +57,7 @@ function formatRelativeTime(iso: string): string {
 const CartoLinusMap = dynamic(() => import("./CartoLinusMap"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-[400px] sm:h-[580px] rounded-2xl bg-[#eaf4eb] flex items-center justify-center text-sm font-bold text-[var(--text-ink)]">
+    <div className="w-full h-[400px] sm:h-[580px] rounded-2xl bg-[var(--bg-surface-1)] flex items-center justify-center text-sm font-bold text-[var(--text-ink)]">
       Memuat peta Carto LINUSKU...
     </div>
   ),
@@ -119,6 +119,7 @@ export default function LinuskuPage() {
   const [feedPosts, setFeedPosts] = useState<FeedPostItem[]>([]);
   const [feedCursor, setFeedCursor] = useState<string | null>(null);
   const [feedLoading, setFeedLoading] = useState(true);
+  const [feedError, setFeedError] = useState("");
   const [feedSubmitting, setFeedSubmitting] = useState(false);
   const [feedNote, setFeedNote] = useState("");
   const [feedNotice, setFeedNotice] = useState("");
@@ -138,6 +139,7 @@ export default function LinuskuPage() {
 
   const loadFeed = useCallback(async (cursor?: string | null) => {
     try {
+      setFeedError("");
       const url = cursor
         ? `/linusku/api/feed?limit=10&cursor=${encodeURIComponent(cursor)}`
         : "/linusku/api/feed?limit=10";
@@ -146,9 +148,11 @@ export default function LinuskuPage() {
       if (res.ok && Array.isArray(data.posts)) {
         setFeedPosts((prev) => (cursor ? [...prev, ...data.posts] : data.posts));
         setFeedCursor(data.nextCursor || null);
+      } else if (!res.ok) {
+        setFeedError("Gagal memuat feed kampus.");
       }
     } catch {
-      // ignore transient feed load error
+      setFeedError("Gagal memuat feed kampus. Periksa koneksi internet Anda.");
     } finally {
       setFeedLoading(false);
     }
@@ -397,9 +401,20 @@ export default function LinuskuPage() {
       .catch(() => { });
   }, []);
 
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setFullscreen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [fullscreen]);
+
   const averageSpeed = useMemo(() => {
     const speeds = buses.map((b) => Number(b.speedKmh || 0)).filter((v) => v > 0);
-    if (!speeds.length) return 25;
+    if (!speeds.length) return null;
     return Math.round(speeds.reduce((a, b) => a + b, 0) / speeds.length);
   }, [buses]);
 
@@ -450,7 +465,7 @@ export default function LinuskuPage() {
           <button
             type="button"
             onClick={togglePassengerMode}
-            className={`px-3 py-1.5 rounded-lg text-[11.5px] font-bold transition-colors shrink-0 ${passengerSharing
+            className={`min-h-11 px-3 py-1.5 rounded-lg text-[11.5px] font-bold transition-colors shrink-0 ${passengerSharing
                 ? "bg-[#ba1a1a] text-white hover:opacity-90"
                 : "bg-[#134e35] text-white hover:bg-[#134e35]"
               }`}
@@ -475,7 +490,7 @@ export default function LinuskuPage() {
                 key={cap.id}
                 type="button"
                 onClick={() => setPassengerCapacity(cap.id)}
-                className={`px-2 py-0.5 rounded text-[10.5px] font-bold transition-colors ${passengerCapacity === cap.id
+                className={`min-h-11 min-w-11 px-3 py-1.5 rounded text-[10.5px] font-bold transition-colors inline-flex items-center justify-center ${passengerCapacity === cap.id
                     ? "bg-[#134e35] text-white"
                     : "bg-[var(--bg-surface-2)] text-[var(--text-subtle)]"
                   }`}
@@ -517,7 +532,7 @@ export default function LinuskuPage() {
               type="button"
               disabled={feedSubmitting}
               onClick={() => submitQuickReport(qt.label, "")}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] dark:bg-white/5 text-[var(--text-ink)] dark:text-[var(--text-ink)] text-[10.5px] font-bold border border-[var(--border-hairline)] transition-colors disabled:opacity-50"
+              className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] dark:bg-white/5 text-[var(--text-ink)] text-[10.5px] font-bold border border-[var(--border-hairline)] transition-colors disabled:opacity-50"
             >
               <span className="material-symbols-outlined text-[13px]">{qt.icon}</span>
               <span>{qt.label}</span>
@@ -535,16 +550,17 @@ export default function LinuskuPage() {
         >
           <input
             type="text"
+            aria-label="Catatan laporan kondisi bus"
             value={feedNote}
             onChange={(e) => setFeedNote(e.target.value)}
             placeholder="Tulis info singkat (misal: macet di depan Teknik)..."
             maxLength={240}
-            className="flex-1 bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-lg px-2.5 py-1.5 text-[11.5px] text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] outline-none focus:ring-1 focus:ring-[#003622]"
+            className="min-h-11 flex-1 bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-lg px-2.5 py-1.5 text-[11.5px] text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
           />
           <button
             type="submit"
             disabled={feedSubmitting || !feedNote.trim()}
-            className="px-3 py-1.5 rounded-lg bg-[#134e35] text-white text-[11px] font-bold disabled:opacity-40 hover:bg-[#134e35] transition-colors shrink-0"
+            className="min-h-11 px-3 py-1.5 rounded-lg bg-[#134e35] text-white text-[11px] font-bold disabled:opacity-40 hover:bg-[#134e35] transition-colors shrink-0"
           >
             Kirim
           </button>
@@ -558,6 +574,17 @@ export default function LinuskuPage() {
         <div className="space-y-2 pt-1 max-h-72 overflow-y-auto pr-0.5">
           {feedLoading ? (
             <p className="text-[11px] text-[var(--text-subtle)]">Memuat feed kampus...</p>
+          ) : feedError ? (
+            <div className="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-200 text-[11px] flex items-center justify-between gap-2">
+              <span>{feedError}</span>
+              <button
+                type="button"
+                onClick={() => loadFeed()}
+                className="min-h-11 px-2 font-bold underline shrink-0"
+              >
+                Coba lagi
+              </button>
+            </div>
           ) : feedPosts.length === 0 ? (
             <p className="text-[11px] text-[var(--text-subtle)]">Belum ada laporan terbaru.</p>
           ) : (
@@ -568,7 +595,7 @@ export default function LinuskuPage() {
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="px-1.5 py-0.5 rounded bg-[#134e35] text-[#34d399] text-[9.5px] font-bold shrink-0">
+                    <span className="px-1.5 py-0.5 rounded bg-[#134e35] text-white text-[9.5px] font-bold shrink-0">
                       {post.tag}
                     </span>
                     {post.stop_name && (
@@ -589,7 +616,7 @@ export default function LinuskuPage() {
                   <button
                     type="button"
                     onClick={() => likeFeedPost(post.id)}
-                    className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#134e35] dark:text-[#34d399] hover:underline"
+                    className="min-h-11 min-w-11 px-2 inline-flex items-center justify-center gap-1 text-[10.5px] font-bold text-[#134e35] dark:text-[#34d399] hover:underline"
                   >
                     <span className="material-symbols-outlined text-[13px]">thumb_up</span>
                     <span>{post.likes_count}</span>
@@ -604,7 +631,7 @@ export default function LinuskuPage() {
           <button
             type="button"
             onClick={() => loadFeed(feedCursor)}
-            className="w-full py-1.5 rounded-lg bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] text-[var(--text-ink)] text-[11px] font-bold transition-colors"
+            className="min-h-11 w-full py-1.5 rounded-lg bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] text-[var(--text-ink)] text-[11px] font-bold transition-colors"
           >
             Muat laporan lainnya
           </button>
@@ -614,13 +641,13 @@ export default function LinuskuPage() {
   );
 
   return (
-    <div className="w-full min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] text-[var(--text-ink)]">
+    <div className="w-full min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)]">
       {/* MOBILE VIEW (< lg) — 100% STITCH linusku_maps_layanan */}
       <div className="lg:hidden w-full max-w-md mx-auto px-3.5 pt-3 pb-28 flex flex-col gap-3.5">
         {/* Mobile Brand Header */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-full bg-[#134e35] flex items-center justify-center text-[#34d399] shadow-sm shrink-0">
+            <div className="w-10 h-10 rounded-full bg-[#134e35] flex items-center justify-center text-white shadow-sm shrink-0">
               <span className="material-symbols-outlined text-[20px]">directions_bus</span>
             </div>
             <div className="min-w-0">
@@ -637,7 +664,7 @@ export default function LinuskuPage() {
               type="button"
               onClick={handleShare}
               aria-label="Bagikan Rute"
-              className="w-10 h-10 rounded-full bg-[var(--bg-surface-1)] border-[var(--border-hairline)] border border-[var(--border-hairline)] text-[var(--text-ink)] flex items-center justify-center shadow-xs"
+              className="w-11 h-11 min-w-11 min-h-11 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] flex items-center justify-center shadow-xs"
             >
               <span className="material-symbols-outlined text-[18px]">share</span>
             </button>
@@ -645,7 +672,7 @@ export default function LinuskuPage() {
               type="button"
               onClick={() => setFullscreen((v) => !v)}
               aria-label="Layar Penuh Peta"
-              className="w-10 h-10 rounded-full bg-[var(--bg-surface-1)] border-[var(--border-hairline)] border border-[var(--border-hairline)] text-[var(--text-ink)] flex items-center justify-center shadow-xs"
+              className="w-11 h-11 min-w-11 min-h-11 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] flex items-center justify-center shadow-xs"
             >
               <span className="material-symbols-outlined text-[18px]">open_in_new</span>
             </button>
@@ -659,12 +686,12 @@ export default function LinuskuPage() {
             role="tab"
             aria-selected={activeNav === "map"}
             onClick={() => setActiveNav("map")}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] font-bold transition-all ${activeNav === "map"
+            className={`min-h-11 flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] font-bold transition-all ${activeNav === "map"
                 ? "bg-[#134e35] text-white shadow-xs"
-                : "bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-subtle)] border border-[var(--border-hairline)]"
+                : "bg-[var(--bg-surface-1)] text-[var(--text-subtle)] border border-[var(--border-hairline)]"
               }`}
           >
-            <span className={`material-symbols-outlined text-[15px] ${activeNav === "map" ? "text-[#34d399]" : "text-[var(--text-ink)]"}`}>
+            <span className={`material-symbols-outlined text-[15px] ${activeNav === "map" ? "text-emerald-100" : "text-[var(--text-ink)]"}`}>
               location_on
             </span>
             <span>Peta Live</span>
@@ -674,12 +701,12 @@ export default function LinuskuPage() {
             role="tab"
             aria-selected={activeNav === "routes"}
             onClick={() => setActiveNav("routes")}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] font-semibold transition-all ${activeNav === "routes"
+            className={`min-h-11 flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] font-semibold transition-all ${activeNav === "routes"
                 ? "bg-[#134e35] text-white shadow-xs"
-                : "bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-subtle)] border border-[var(--border-hairline)]"
+                : "bg-[var(--bg-surface-1)] text-[var(--text-subtle)] border border-[var(--border-hairline)]"
               }`}
           >
-            <span className={`material-symbols-outlined text-[15px] ${activeNav === "routes" ? "text-[#34d399]" : "text-[var(--text-ink)]"}`}>
+            <span className={`material-symbols-outlined text-[15px] ${activeNav === "routes" ? "text-emerald-100" : "text-[var(--text-ink)]"}`}>
               alt_route
             </span>
             <span>Rute</span>
@@ -689,12 +716,12 @@ export default function LinuskuPage() {
             role="tab"
             aria-selected={activeNav === "stops"}
             onClick={() => setActiveNav("stops")}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] font-semibold transition-all ${activeNav === "stops"
+            className={`min-h-11 flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] font-semibold transition-all ${activeNav === "stops"
                 ? "bg-[#134e35] text-white shadow-xs"
-                : "bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-subtle)] border border-[var(--border-hairline)]"
+                : "bg-[var(--bg-surface-1)] text-[var(--text-subtle)] border border-[var(--border-hairline)]"
               }`}
           >
-            <span className={`material-symbols-outlined text-[15px] ${activeNav === "stops" ? "text-[#34d399]" : "text-[var(--text-ink)]"}`}>
+            <span className={`material-symbols-outlined text-[15px] ${activeNav === "stops" ? "text-emerald-100" : "text-[var(--text-ink)]"}`}>
               departure_board
             </span>
             <span>Halte</span>
@@ -714,9 +741,9 @@ export default function LinuskuPage() {
             onToggleFullscreen={() => setFullscreen((v) => !v)}
             onSelectStop={(stop) => setSelectedStop(stop)}
           />
-          <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] px-3.5 py-2.5 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2.5">
+          <div className="bg-[var(--bg-surface-1)] px-3.5 py-2.5 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2.5">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="w-6 h-6 rounded-full bg-[#134e35] text-white dark:bg-[#10b981] text-[var(--text-ink)] flex items-center justify-center shrink-0">
+              <div className="w-6 h-6 rounded-full bg-[#134e35] text-white flex items-center justify-center shrink-0">
                 <span className="material-symbols-outlined text-[15px]">campaign</span>
               </div>
               <div className="min-w-0">
@@ -727,7 +754,9 @@ export default function LinuskuPage() {
                       ? nearestBusEstimate
                         ? `${selectedStop.name}: ${nearestBusEstimate.bus.name || nearestBusEstimate.bus.busId} ± ${nearestBusEstimate.estStops} halte (~${nearestBusEstimate.estMin} mnt)`
                         : `${selectedStop.name}: Belum ada bus aktif`
-                      : `Lalu lintas kampus: Lancar (${averageSpeed} km/jam)`}
+                      : averageSpeed !== null
+                        ? `Lalu lintas kampus: Lancar (${averageSpeed} km/jam)`
+                        : "Menunggu armada aktif"}
                 </p>
                 <p className="text-[10px] text-[var(--text-subtle)] truncate leading-tight">
                   Pembaruan {liveClock} • {stops.length} Halte aktif
@@ -807,7 +836,7 @@ export default function LinuskuPage() {
             <button
               type="button"
               onClick={() => setActiveNav(activeNav === "stops" ? "map" : "stops")}
-              className="text-[11px] font-semibold text-[#134e35] dark:text-[#34d399] hover:underline flex items-center gap-0.5"
+              className="min-h-11 px-2 text-[11px] font-semibold text-[#134e35] dark:text-[#34d399] hover:underline flex items-center gap-0.5"
             >
               <span>{activeNav === "stops" ? "Ringkas" : "Semua Halte"}</span>
               <span className="material-symbols-outlined text-[13px]">chevron_right</span>
@@ -850,9 +879,8 @@ export default function LinuskuPage() {
       {/* DESKTOP VIEW (lg+) — 100% STITCH linusku/code.html */}
       <div className="hidden lg:block max-w-[1440px] mx-auto w-full px-3 sm:px-6 py-4 sm:py-6 pb-24">
         {/* Top Micro Bar / Quick Metric */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-5 bg-[var(--bg-surface-1)] border-[var(--border-hairline)] px-4 sm:px-5 py-3 rounded-2xl shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-4 sm:px-5 py-3 rounded-2xl shadow-sm">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="inline-flex w-2.5 h-2.5 rounded-full bg-[#506600] shrink-0" aria-hidden="true" />
             <span className="text-[12px] sm:text-[13px] font-bold text-[var(--text-ink)] uppercase tracking-wider truncate">
               LINUSKU • Layanan Bus Internal Kampus
             </span>
@@ -879,9 +907,9 @@ export default function LinuskuPage() {
           {/* LEFT COLUMN: NAVIGATION & HOURS (Col 3) */}
           <aside className="lg:col-span-3 flex flex-col gap-5">
             {/* Header Brand Card */}
-            <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] p-5 rounded-2xl shadow-sm flex flex-col gap-3">
+            <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-5 rounded-2xl shadow-sm flex flex-col gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-[#134e35] flex items-center justify-center text-[#34d399] shadow-sm shrink-0">
+                <div className="w-12 h-12 rounded-xl bg-[#134e35] flex items-center justify-center text-white shadow-sm shrink-0">
                   <span className="material-symbols-outlined text-[28px]">directions_bus</span>
                 </div>
                 <div className="flex flex-col">
@@ -899,12 +927,14 @@ export default function LinuskuPage() {
             </div>
 
             {/* Service Navigation Menu */}
-            <nav aria-label="Menu LINUSKU" className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] p-2 rounded-2xl shadow-sm flex flex-col gap-1.5">
+            <nav aria-label="Menu LINUSKU" className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-2 rounded-2xl shadow-sm flex flex-col gap-1.5">
               <button
                 type="button"
+                aria-current={activeNav === "map" ? "page" : undefined}
+                aria-pressed={activeNav === "map"}
                 onClick={() => setActiveNav("map")}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] transition-all text-left ${activeNav === "map"
-                    ? "bg-[#134e35] text-white dark:bg-[#10b981] text-white font-bold shadow-sm"
+                className={`min-h-11 w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] transition-all text-left ${activeNav === "map"
+                    ? "bg-[#134e35] text-white font-bold shadow-sm"
                     : "hover:bg-[var(--bg-surface-2)] dark:hover:bg-white/5 text-[var(--text-subtle)]"
                   }`}
               >
@@ -913,9 +943,11 @@ export default function LinuskuPage() {
               </button>
               <button
                 type="button"
+                aria-current={activeNav === "routes" ? "page" : undefined}
+                aria-pressed={activeNav === "routes"}
                 onClick={() => setActiveNav("routes")}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] transition-all text-left ${activeNav === "routes"
-                    ? "bg-[#134e35] text-white dark:bg-[#10b981] text-white font-bold shadow-sm"
+                className={`min-h-11 w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] transition-all text-left ${activeNav === "routes"
+                    ? "bg-[#134e35] text-white font-bold shadow-sm"
                     : "hover:bg-[var(--bg-surface-2)] dark:hover:bg-white/5 text-[var(--text-subtle)]"
                   }`}
               >
@@ -924,9 +956,11 @@ export default function LinuskuPage() {
               </button>
               <button
                 type="button"
+                aria-current={activeNav === "stops" ? "page" : undefined}
+                aria-pressed={activeNav === "stops"}
                 onClick={() => setActiveNav("stops")}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] transition-all text-left ${activeNav === "stops"
-                    ? "bg-[#134e35] text-white dark:bg-[#10b981] text-white font-bold shadow-sm"
+                className={`min-h-11 w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] transition-all text-left ${activeNav === "stops"
+                    ? "bg-[#134e35] text-white font-bold shadow-sm"
                     : "hover:bg-[var(--bg-surface-2)] dark:hover:bg-white/5 text-[var(--text-subtle)]"
                   }`}
               >
@@ -938,9 +972,11 @@ export default function LinuskuPage() {
               </button>
               <button
                 type="button"
+                aria-current={activeNav === "info" ? "page" : undefined}
+                aria-pressed={activeNav === "info"}
                 onClick={() => setActiveNav("info")}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] transition-all text-left ${activeNav === "info"
-                    ? "bg-[#134e35] text-white dark:bg-[#10b981] text-white font-bold shadow-sm"
+                className={`min-h-11 w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] transition-all text-left ${activeNav === "info"
+                    ? "bg-[#134e35] text-white font-bold shadow-sm"
                     : "hover:bg-[var(--bg-surface-2)] dark:hover:bg-white/5 text-[var(--text-subtle)]"
                   }`}
               >
@@ -950,7 +986,7 @@ export default function LinuskuPage() {
             </nav>
 
             {/* Jam Operasional Card */}
-            <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] p-5 rounded-2xl shadow-sm flex flex-col gap-4">
+            <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-5 rounded-2xl shadow-sm flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="material-symbols-outlined text-[#134e35] dark:text-[#34d399] text-[20px]">timelapse</span>
@@ -971,17 +1007,29 @@ export default function LinuskuPage() {
                   </div>
                 </div>
                 <div className="flex items-start gap-3 p-2.5 rounded-xl bg-[var(--bg-surface-2)]">
-                  <span className="material-symbols-outlined text-[#134e35] dark:text-[#34d399] text-[20px] mt-0.5">schedule</span>
+                  <span className={`material-symbols-outlined text-[20px] mt-0.5 ${settings.service.serviceDays.includes(6) ? "text-[#134e35] dark:text-[#34d399]" : "text-[#ba1a1a] dark:text-rose-300"}`}>
+                    {settings.service.serviceDays.includes(6) ? "schedule" : "block"}
+                  </span>
                   <div className="flex flex-col">
                     <span className="text-[14px] font-semibold text-[var(--text-ink)]">Sabtu</span>
-                    <span className="text-[11px] font-semibold text-[var(--text-subtle)]">07.00 - 13.00 WIB</span>
+                    <span className={`text-[11px] font-semibold ${settings.service.serviceDays.includes(6) ? "text-[var(--text-subtle)]" : "text-[#ba1a1a] dark:text-rose-300"}`}>
+                      {settings.service.serviceDays.includes(6)
+                        ? `${settings.service.openingTime} - ${settings.service.closingTime} WIB`
+                        : "Tidak beroperasi"}
+                    </span>
                   </div>
                 </div>
                 <div className="flex items-start gap-3 p-2.5 rounded-xl bg-[var(--bg-surface-2)]">
-                  <span className="material-symbols-outlined text-[#ba1a1a] text-[20px] mt-0.5">block</span>
+                  <span className={`material-symbols-outlined text-[20px] mt-0.5 ${settings.service.serviceDays.includes(0) ? "text-[#134e35] dark:text-[#34d399]" : "text-[#ba1a1a] dark:text-rose-300"}`}>
+                    {settings.service.serviceDays.includes(0) ? "schedule" : "block"}
+                  </span>
                   <div className="flex flex-col">
                     <span className="text-[14px] font-semibold text-[var(--text-ink)]">Minggu / Libur Nasional</span>
-                    <span className="text-[11px] font-semibold text-[#ba1a1a]">Tidak beroperasi</span>
+                    <span className={`text-[11px] font-semibold ${settings.service.serviceDays.includes(0) ? "text-[var(--text-subtle)]" : "text-[#ba1a1a] dark:text-rose-300"}`}>
+                      {settings.service.serviceDays.includes(0)
+                        ? `${settings.service.openingTime} - ${settings.service.closingTime} WIB`
+                        : "Tidak beroperasi"}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -993,7 +1041,7 @@ export default function LinuskuPage() {
 
             {/* Tips Card */}
             <div className="bg-[#134e35] text-white p-5 rounded-2xl shadow-sm flex flex-col gap-2 relative overflow-hidden">
-              <div className="flex items-center gap-2 text-[#34d399]">
+              <div className="flex items-center gap-2 text-emerald-100">
                 <span className="material-symbols-outlined text-[18px]">electric_bolt</span>
                 <span className="text-[12px] font-bold tracking-wider uppercase">Tips LINUSKU</span>
               </div>
@@ -1006,7 +1054,10 @@ export default function LinuskuPage() {
           {/* CENTER COLUMN: INTERACTIVE CARTO LIVE MAP (Col 6) */}
           <section className="lg:col-span-6 flex flex-col gap-4">
             <div
-              className={`bg-[var(--bg-surface-1)] border-[var(--border-hairline)] p-3 rounded-3xl shadow-md flex flex-col relative overflow-hidden ${fullscreen ? "fixed inset-3 z-50" : ""
+              role={fullscreen ? "dialog" : undefined}
+              aria-modal={fullscreen ? true : undefined}
+              aria-label={fullscreen ? "Peta LINUSKU layar penuh" : undefined}
+              className={`bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-3 rounded-3xl shadow-md flex flex-col relative overflow-hidden ${fullscreen ? "fixed inset-3 z-50" : ""
                 }`}
             >
               <CartoLinusMap
@@ -1029,13 +1080,15 @@ export default function LinuskuPage() {
                       ? nearestBusEstimate
                         ? `${selectedStop.name}: ${nearestBusEstimate.bus.name || nearestBusEstimate.bus.busId} ± ${nearestBusEstimate.estStops} halte (~${nearestBusEstimate.estMin} mnt)`
                         : `${selectedStop.name}: Belum ada bus aktif`
-                      : `Lalu lintas kampus: Lancar (Kecepatan rata-rata ${averageSpeed} km/jam)`}
+                      : averageSpeed !== null
+                        ? `Lalu lintas kampus: Lancar (Kecepatan rata-rata ${averageSpeed} km/jam)`
+                        : "Menunggu armada aktif"}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setFullscreen((v) => !v)}
-                  className="text-[11px] text-[var(--text-ink)] dark:text-[#34d399] font-bold hover:underline flex items-center gap-1"
+                  className="min-h-11 px-2 text-[11px] text-[var(--text-ink)] dark:text-[#34d399] font-bold hover:underline flex items-center gap-1"
                 >
                   <span>{fullscreen ? "Tutup layar penuh" : "Buka tampilan layar penuh"}</span>
                   <span className="material-symbols-outlined text-[14px]">
@@ -1060,7 +1113,7 @@ export default function LinuskuPage() {
                       onClick={() => handleFocusStop(stop)}
                       className="p-3 rounded-xl bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] text-left flex items-center gap-2.5 transition-colors"
                     >
-                      <span className="w-7 h-7 rounded-lg bg-[#134e35] text-[#34d399] text-[11px] font-extrabold flex items-center justify-center shrink-0">
+                      <span className="w-7 h-7 rounded-lg bg-[#134e35] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">
                         {stop.sequenceOrder}
                       </span>
                       <div className="min-w-0">
@@ -1101,7 +1154,7 @@ export default function LinuskuPage() {
               <button
                 type="button"
                 onClick={() => setActiveNav("info")}
-                className="hidden sm:flex items-center justify-center px-4 py-2.5 rounded-full bg-[var(--bg-surface-2)] hover:bg-[#134e35] hover:text-white text-[var(--text-ink)] text-[11px] font-bold transition-colors shrink-0"
+                className="hidden sm:flex min-h-11 items-center justify-center px-4 py-2.5 rounded-full bg-[var(--bg-surface-2)] hover:bg-[#134e35] hover:text-white text-[var(--text-ink)] text-[11px] font-bold transition-colors shrink-0"
               >
                 Detail Armada
               </button>
@@ -1111,18 +1164,18 @@ export default function LinuskuPage() {
           {/* RIGHT COLUMN: BUS STATUS & ROUTES (Col 3) */}
           <aside className="lg:col-span-3 flex flex-col gap-5">
             {/* Bus Aktif Panel */}
-            <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] p-5 rounded-2xl shadow-sm flex flex-col gap-4">
+            <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-5 rounded-2xl shadow-sm flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <h2 className="text-[18px] font-bold text-[var(--text-ink)] tracking-tight">Bus Aktif</h2>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#134e35] text-white dark:bg-[#10b981] text-white text-[13px] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#134e35] text-white text-[13px] font-bold">
                     {buses.length}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={loadPositions}
-                  className="text-[#134e35] dark:text-[#34d399] hover:underline text-[11px] font-bold"
+                  className="min-h-11 px-2 text-[#134e35] dark:text-[#34d399] hover:underline text-[11px] font-bold"
                 >
                   Refresh
                 </button>
@@ -1133,7 +1186,7 @@ export default function LinuskuPage() {
               ) : busesError ? (
                 <div className="p-3 rounded-xl bg-rose-50 text-rose-700 text-xs space-y-2">
                   <p>{busesError}</p>
-                  <button type="button" onClick={loadPositions} className="font-bold underline">
+                  <button type="button" onClick={loadPositions} className="min-h-11 px-2 font-bold underline">
                     Coba lagi
                   </button>
                 </div>
@@ -1150,7 +1203,7 @@ export default function LinuskuPage() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-[#134e35] flex items-center justify-center text-[#34d399] shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-[#134e35] flex items-center justify-center text-white shrink-0">
                             <span className="material-symbols-outlined text-[20px]">directions_bus</span>
                           </div>
                           <div className="flex flex-col min-w-0">
@@ -1179,7 +1232,11 @@ export default function LinuskuPage() {
                           {bus.nextStopName ? `Menuju: ${bus.nextStopName}` : "Koridor Kampus USU"}
                         </span>
                         <span className="font-semibold text-[var(--text-ink)] shrink-0">
-                          {bus.etaMinutes ? `Eta ${bus.etaMinutes}m` : `${Math.round(bus.speedKmh || 20)} km/j`}
+                          {bus.etaMinutes
+                            ? `Eta ${bus.etaMinutes}m`
+                            : Number(bus.speedKmh) > 0
+                              ? `${Math.round(Number(bus.speedKmh))} km/j`
+                              : "--"}
                         </span>
                       </div>
                     </button>
@@ -1189,7 +1246,7 @@ export default function LinuskuPage() {
             </div>
 
             {/* Rute Populer Panel */}
-            <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] p-5 rounded-2xl shadow-sm flex flex-col gap-4">
+            <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-5 rounded-2xl shadow-sm flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-[18px] font-bold text-[var(--text-ink)] tracking-tight">Rute Populer</h2>
                 <span className="material-symbols-outlined text-[var(--text-subtle)] text-[18px]">trending_up</span>
@@ -1203,7 +1260,7 @@ export default function LinuskuPage() {
                     className="w-full text-left p-3.5 rounded-2xl bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] transition-all group flex items-center justify-between gap-3"
                   >
                     <div className="flex items-start gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-full bg-[var(--bg-surface-3)] flex items-center justify-center text-[var(--text-ink)] group-hover:bg-[#134e35] group-hover:text-[#34d399] transition-colors shrink-0 mt-0.5">
+                      <div className="w-8 h-8 rounded-full bg-[var(--bg-surface-3)] flex items-center justify-center text-[var(--text-ink)] group-hover:bg-[#134e35] group-hover:text-white transition-colors shrink-0 mt-0.5">
                         <span className="material-symbols-outlined text-[18px]">route</span>
                       </div>
                       <div className="flex flex-col min-w-0">
@@ -1223,7 +1280,7 @@ export default function LinuskuPage() {
                 onClick={() => {
                   if (typeof window !== "undefined") window.print();
                 }}
-                className="w-full py-2.5 rounded-full bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-[11px] font-bold transition-colors flex items-center justify-center gap-2"
+                className="min-h-11 w-full py-2.5 rounded-full bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-[11px] font-bold transition-colors flex items-center justify-center gap-2"
               >
                 <span className="material-symbols-outlined text-[16px]">map</span>
                 <span>Cetak Panduan Rute</span>

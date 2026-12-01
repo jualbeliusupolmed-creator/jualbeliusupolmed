@@ -57,18 +57,19 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
   }, []);
 
   useEffect(() => {
-    if (!selected) return undefined;
+    if (!selected && !success) return undefined;
 
     function handleKeyDown(event) {
       if (event.key === "Escape") {
         event.preventDefault();
-        closeReservation();
+        if (success) setSuccess(null);
+        else closeReservation();
       }
     }
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [selected, closeReservation]);
+  }, [selected, success, closeReservation]);
 
   useEffect(() => {
     try {
@@ -147,7 +148,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
   const nextPath = isAuthenticated ? "/dashboard/open-po" : "/dashboard/login?next=%2Fdashboard%2Fopen-po";
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] text-[var(--text-ink)]">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)]">
       {/* ==================== MOBILE VIEW (< lg) — 100% STITCH open_po_1 ==================== */}
       <div className="lg:hidden max-w-lg mx-auto px-2.5 pt-2.5 pb-28">
         <div className="mb-3.5">
@@ -161,22 +162,23 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
 
         {/* Search Bar */}
         <div className="relative w-full mb-3">
-          <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] text-[20px]">
+          <span aria-hidden="true" className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] text-[20px]">
             search
           </span>
           <input
             type="text"
+            aria-label="Cari Open PO"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari makanan, minuman, merch kampus..."
-            className="w-full bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/70 text-[13px] rounded-2xl pl-10 pr-10 py-2.5 border border-[var(--border-hairline)] focus:outline-none focus:ring-2 focus:ring-[#134e35] shadow-xs transition"
+            className="w-full bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/70 text-[13px] rounded-2xl pl-10 pr-12 py-3 border border-[var(--border-hairline)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] shadow-xs transition"
           />
           <Link
             href="/keranjang?tab=po"
             aria-label="Pesanan PO Saya"
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-[var(--bg-canvas)] flex items-center justify-center text-[var(--text-ink)] hover:bg-[#134e35] text-white dark:bg-[#10b981] transition"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-xl bg-[#134e35] text-white hover:bg-[#0b3826] dark:hover:bg-[#059669] flex items-center justify-center transition"
           >
-            <span className="material-symbols-outlined text-[17px]">shopping_bag</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[17px]">shopping_bag</span>
           </Link>
         </div>
 
@@ -195,7 +197,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                 onClick={() => setCategory(cat.id)}
                 aria-label={cat.label}
                 className={cn(
-                  "px-3.5 py-1.5 rounded-full text-[12px] whitespace-nowrap flex items-center gap-1.5 transition active:scale-95",
+                  "min-h-11 px-3.5 py-2 rounded-full text-[12px] whitespace-nowrap flex items-center gap-1.5 transition active:scale-95",
                   active
                     ? "font-semibold bg-[#134e35] text-white shadow-xs"
                     : "font-medium bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-ink)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-2)]"
@@ -218,7 +220,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
         <div className="flex flex-col gap-3 mb-5">
           {filtered.length === 0 ? (
             <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-8 text-center border border-[var(--border-hairline)]">
-              <span className="material-symbols-outlined text-[36px] text-[var(--text-subtle)]">inventory_2</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[36px] text-[var(--text-subtle)]">inventory_2</span>
               <p className="mt-2 text-sm font-bold text-[var(--text-ink)]">
                 {initialError
                   ? "Open PO belum dapat dimuat"
@@ -241,17 +243,17 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
               return (
                 <article
                   key={batch.id}
-                  className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-3 border border-[var(--border-hairline)] shadow-sm flex gap-3 relative transition hover:shadow-md cursor-pointer"
+                  className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-3 border border-[var(--border-hairline)] shadow-sm flex gap-3 relative transition hover:shadow-md"
                 >
                   <div className="relative w-[104px] h-[104px] shrink-0 rounded-xl overflow-hidden bg-[var(--bg-surface-2)]">
                     {photo ? (
-                      <img src={photo} alt={title} className="w-full h-full object-cover" />
+                      <img src={photo} alt={title} width={104} height={104} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-[var(--text-ink)]">
-                        <span className="material-symbols-outlined text-[32px]">local_mall</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-[32px]">local_mall</span>
                       </div>
                     )}
-                    <span className="absolute top-1.5 left-1.5 bg-[#134e35] text-white dark:bg-[#10b981] text-[var(--text-ink)] text-[10px] font-bold px-2 py-0.5 rounded-md shadow-xs">
+                    <span className="absolute top-1.5 left-1.5 bg-[#134e35] text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-xs">
                       {batch.category || "PO"}
                     </span>
                   </div>
@@ -266,10 +268,10 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                             e.stopPropagation();
                             setFavorites((p) => ({ ...p, [batch.id]: !p[batch.id] }));
                           }}
-                          aria-label="Favorit"
-                          className={cn("p-0.5 transition-colors", isFav ? "text-[#ba1a1a]" : "text-[var(--text-subtle)] hover:text-[#ba1a1a]")}
+                          aria-label={isFav ? "Hapus dari favorit" : "Tambah ke favorit"}
+                          className={cn("min-w-11 min-h-11 inline-flex items-center justify-center -mr-2 -mt-2 transition-colors", isFav ? "text-[#ba1a1a]" : "text-[var(--text-subtle)] hover:text-[#ba1a1a]")}
                         >
-                          <span className="material-symbols-outlined text-[19px]">favorite</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-[19px]">favorite</span>
                         </button>
                       </div>
                       <p className="text-[11px] text-[var(--text-subtle)] truncate mt-0.5">
@@ -286,7 +288,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                           {ordered} dari {quota} slot dipesan
                         </span>
                         <span className="text-[var(--text-subtle)] text-[10.5px] flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[13px] text-[#ba1a1a]">schedule</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-[13px] text-[#ba1a1a]">schedule</span>
                           {countdownLabel(closesAt)}
                         </span>
                       </div>
@@ -298,13 +300,13 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                         aria-valuenow={Math.min(ordered, quota > 0 ? quota : 1)}
                         className="w-full h-1.5 bg-[var(--bg-surface-2)] rounded-full overflow-hidden"
                       >
-                        <div className="h-full bg-[#134e35] dark:bg-[#134e35] text-white dark:bg-[#10b981] rounded-full" style={{ width: `${pct}%` }} />
+                        <div className="h-full bg-[#134e35] dark:bg-[#34d399] rounded-full" style={{ width: `${pct}%` }} />
                       </div>
                       <div className="mt-2 flex justify-end">
                         <button
                           type="button"
                           onClick={(event) => openReservation(batch, event)}
-                          className="rounded-full bg-[#134e35] px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-[#134e35] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#134e35]"
+                          className="min-h-11 inline-flex items-center justify-center rounded-full bg-[#134e35] px-4 py-2 text-[11px] font-bold text-white transition hover:bg-[#0b3826] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         >
                           Pesan slot
                         </button>
@@ -322,17 +324,17 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
           <div className="flex items-center justify-between gap-3">
             <div className="flex-1 pr-1">
               <div className="flex items-center gap-1.5 text-[#34d399] text-[10px] font-bold uppercase tracking-wider mb-1">
-                <span className="material-symbols-outlined text-[14px]">storefront</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[14px]">storefront</span>
                 PUNYA USAHA SENDIRI?
               </div>
               <h2 className="text-[15px] font-extrabold leading-snug">Mau buka Preorder sendiri?</h2>
-              <p className="text-[11px] text-[#b4f0cd] mt-1 leading-relaxed">
+              <p className="text-[11px] text-emerald-200 mt-1 leading-relaxed">
                 Ajak teman satu kampus barengan, kuota kumpul lebih cepat &amp; hemat ongkir!
               </p>
             </div>
             <Link
               href={nextPath}
-              className="shrink-0 px-3.5 py-2 rounded-full bg-[#134e35] text-white dark:bg-[#10b981] text-[var(--text-ink)] text-xs font-extrabold shadow-sm active:scale-95 transition-transform"
+              className="shrink-0 min-h-11 inline-flex items-center justify-center px-4 py-2 rounded-full bg-white text-[#134e35] hover:bg-emerald-50 text-xs font-extrabold shadow-sm active:scale-95 transition-transform"
             >
               + Buka PO
             </Link>
@@ -346,7 +348,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
         <div className="w-full bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-xl p-4 shadow-xs border border-[var(--border-hairline)] flex items-center justify-between gap-4 relative overflow-hidden">
           <div className="flex items-center gap-3.5 z-10">
             <div className="w-11 h-11 rounded-xl bg-[var(--bg-surface-2)] flex items-center justify-center text-[var(--text-ink)] flex-shrink-0">
-              <span className="material-symbols-outlined text-[24px]">storefront</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[24px]">storefront</span>
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
@@ -363,8 +365,8 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
 
           <div className="flex items-center gap-3 z-10 justify-end">
             <div className="flex items-center gap-2.5 px-3 py-1.5 bg-[var(--bg-surface-2)] rounded-lg">
-              <div className="w-8 h-8 rounded-md bg-[#134e35] text-white dark:bg-[#10b981] flex items-center justify-center text-white">
-                <span className="material-symbols-outlined text-[18px]">inventory_2</span>
+              <div className="w-8 h-8 rounded-md bg-[#134e35] text-white flex items-center justify-center">
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">inventory_2</span>
               </div>
               <div className="flex flex-col">
                 <span className="text-[9.5px] text-[var(--text-subtle)] font-bold">BATCH AKTIF</span>
@@ -375,9 +377,9 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
             </div>
             <Link
               href={nextPath}
-              className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-[12px] font-bold transition-all shadow-xs active:scale-95 flex-shrink-0"
+              className="min-h-11 flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-[12px] font-bold transition-all shadow-xs active:scale-95 flex-shrink-0"
             >
-              <span className="material-symbols-outlined text-[17px]">add_circle</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[17px]">add_circle</span>
               <span>Buat Open PO</span>
             </Link>
           </div>
@@ -390,7 +392,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
             <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-xl p-3 shadow-xs border border-[var(--border-hairline)] flex flex-col gap-1.5">
               <div className="flex items-center justify-between px-2 pb-1">
                 <h2 className="text-[13px] text-[var(--text-ink)] font-bold">Kategori PO</h2>
-                <span className="material-symbols-outlined text-[var(--text-subtle)] text-[16px]">category</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[var(--text-subtle)] text-[16px]">category</span>
               </div>
               <nav className="flex flex-col gap-0.5">
                 {CATEGORIES.map((cat) => {
@@ -401,14 +403,14 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                       type="button"
                       onClick={() => setCategory(cat.id)}
                       className={cn(
-                        "flex items-center justify-between w-full px-2.5 py-1.5 rounded-lg text-left transition-all",
+                        "flex items-center justify-between w-full min-h-11 px-2.5 py-2 rounded-lg text-left transition-all",
                         active
                           ? "bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-[12px] font-bold"
                           : "hover:bg-[var(--bg-surface-2)] text-[var(--text-subtle)] text-[12px]"
                       )}
                     >
                       <div className="flex items-center gap-2">
-                        <span className={cn("material-symbols-outlined text-[16px]", active ? "text-[var(--text-ink)]" : "text-[var(--text-subtle)]")}>
+                        <span aria-hidden="true" className={cn("material-symbols-outlined text-[16px]", active ? "text-[var(--text-ink)]" : "text-[var(--text-subtle)]")}>
                           {cat.icon}
                         </span>
                         <span>{cat.desktopLabel}</span>
@@ -421,10 +423,10 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
 
             <div className="bg-[#134e35] text-white rounded-2xl p-5 shadow-sm flex flex-col gap-3 relative overflow-hidden">
               <div className="w-8 h-8 rounded-full bg-[#134e35] text-white flex items-center justify-center font-bold">
-                <span className="material-symbols-outlined text-[18px]">verified_user</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">verified_user</span>
               </div>
               <span className="text-[14px] font-bold">Titik Pickup Terverifikasi</span>
-              <p className="text-[11px] text-[#85be9e]">
+              <p className="text-[11px] text-emerald-200">
                 Semua batch Open PO menyepakati titik temu atau pickup jelas di lingkungan kampus.
               </p>
             </div>
@@ -434,30 +436,33 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
           <div className="flex-1 min-w-0 flex flex-col gap-5">
             <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-4 shadow-sm flex items-center gap-3">
               <div className="relative flex-1">
-                <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[20px]">
+                <span aria-hidden="true" className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[20px]">
                   search
                 </span>
                 <input
                   type="text"
+                  aria-label="Cari Open PO"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder='Cari Open PO, misalnya "makanan", "merch USU", "buku"...'
-                  className="w-full pl-11 pr-4 py-2.5 bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-[13px] rounded-xl outline-none placeholder:text-[var(--text-subtle)]"
+                  className="w-full pl-11 pr-4 py-2.5 bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-[13px] rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] placeholder:text-[var(--text-subtle)]"
                 />
               </div>
               <select
+                aria-label="Filter kampus"
                 value={campusFilter}
                 onChange={(e) => setCampusFilter(e.target.value)}
-                className="bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-[12px] py-2.5 px-3.5 rounded-xl outline-none cursor-pointer"
+                className="min-h-11 bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-[12px] py-2.5 px-3.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] cursor-pointer"
               >
                 {campuses.map((c) => (
                   <option key={c} value={c}>{c === "Semua" ? "Semua Kampus" : c}</option>
                 ))}
               </select>
               <select
+                aria-label="Urutkan Open PO"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-[12px] py-2.5 px-3.5 rounded-xl outline-none cursor-pointer"
+                className="min-h-11 bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-[12px] py-2.5 px-3.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] cursor-pointer"
               >
                 <option value="newest">Urutkan: Terbaru</option>
                 <option value="quota">Kuota Terbanyak</option>
@@ -476,7 +481,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                   type="button"
                   onClick={() => setStatusTab(t.id)}
                   className={cn(
-                    "px-5 py-2 rounded-full text-[13px] font-bold whitespace-nowrap transition-colors shadow-sm",
+                    "min-h-11 px-5 py-2 rounded-full text-[13px] font-bold whitespace-nowrap transition-colors shadow-sm",
                     statusTab === t.id
                       ? "bg-[#134e35] text-white"
                       : "bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-subtle)] hover:bg-[var(--bg-surface-2)]"
@@ -487,7 +492,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
               ))}
               <Link
                 href="/keranjang?tab=po"
-                className="px-5 py-2 rounded-full bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-subtle)] hover:bg-[var(--bg-surface-2)] text-[13px] font-bold whitespace-nowrap shadow-sm ml-auto"
+                className="min-h-11 inline-flex items-center px-5 py-2 rounded-full bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-subtle)] hover:bg-[var(--bg-surface-2)] text-[13px] font-bold whitespace-nowrap shadow-sm ml-auto"
               >
                 Pesanan Saya
               </Link>
@@ -495,7 +500,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
 
             {filtered.length === 0 ? (
               <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-12 text-center shadow-sm">
-                <span className="material-symbols-outlined text-[42px] text-[var(--text-subtle)]">inventory_2</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[42px] text-[var(--text-subtle)]">inventory_2</span>
                 <p className="mt-2 text-base font-bold text-[var(--text-ink)]">
                   {initialError
                     ? "Open PO belum dapat dimuat"
@@ -522,11 +527,13 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                             <img
                               src={photo}
                               alt={title}
+                              width={400}
+                              height={400}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-[var(--text-ink)]">
-                              <span className="material-symbols-outlined text-[44px]">local_mall</span>
+                              <span aria-hidden="true" className="material-symbols-outlined text-[44px]">local_mall</span>
                             </div>
                           )}
                           <button
@@ -538,7 +545,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                               isFav ? "text-[#ba1a1a]" : "text-[var(--text-muted)] hover:text-[#ba1a1a]"
                             )}
                           >
-                            <span className="material-symbols-outlined text-[18px]">favorite</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">favorite</span>
                           </button>
                           <div className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-md bg-[#134e35] text-white text-[10px] font-bold shadow-sm">
                             Sisa {sisa} kuota
@@ -550,7 +557,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                             <span className="text-[10px] text-[var(--text-subtle)] font-medium">
                               {batch.category || "Open PO"} • {batch.seller_name || "Mahasiswa"}
                             </span>
-                            <span className="material-symbols-outlined text-[var(--text-subtle)] text-[16px]">verified</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-[var(--text-subtle)] text-[16px]">verified</span>
                           </div>
                           <h3 className="text-[14px] text-[var(--text-ink)] font-bold mt-0.5 line-clamp-1">
                             {title}
@@ -569,7 +576,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                             aria-valuenow={Math.min(ordered, quota > 0 ? quota : 1)}
                             className="w-full bg-[var(--bg-surface-2)] rounded-full h-2 overflow-hidden"
                           >
-                            <div className="bg-[#134e35] dark:bg-[#134e35] text-white dark:bg-[#10b981] h-full rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
+                            <div className="bg-[#134e35] dark:bg-[#34d399] h-full rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
                           </div>
                           <div className="flex items-center justify-between text-[10px] text-[var(--text-subtle)]">
                             <span>Progres pesanan</span>
@@ -578,7 +585,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                         </div>
 
                         <div className="flex items-center gap-1.5 text-[#ba1a1a] text-[10px] font-semibold">
-                          <span className="material-symbols-outlined text-[16px]">schedule</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-[16px]">schedule</span>
                           <span>{countdownLabel(closesAt)}</span>
                         </div>
                       </div>
@@ -594,10 +601,9 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                           type="button"
                           onClick={(event) => openReservation(batch, event)}
                           aria-label={`Pesan slot untuk ${title}`}
-                          className="w-full py-2.5 rounded-xl bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-[13px] font-bold transition-colors flex items-center justify-center gap-1.5"
+                          className="w-full min-h-11 py-2.5 rounded-xl bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-[13px] font-bold transition-colors flex items-center justify-center"
                         >
                           <span>Pesan slot</span>
-                          <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
                         </button>
                       </div>
                     </div>
@@ -641,31 +647,33 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                 aria-label="Tutup reservasi"
                 className="w-11 h-11 rounded-full bg-[var(--bg-surface-2)] flex items-center justify-center text-[var(--text-ink)]"
               >
-                <span className="material-symbols-outlined text-[18px]">close</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">close</span>
               </button>
             </div>
 
             <form onSubmit={reserve} className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-[var(--text-ink)] mb-1">Nama Pemesan</label>
+                <label htmlFor="open-po-buyer-name" className="block text-xs font-bold text-[var(--text-ink)] mb-1">Nama Pemesan</label>
                 <input
+                  id="open-po-buyer-name"
                   type="text"
                   required
                   value={buyerName}
                   onChange={(e) => setBuyerName(e.target.value)}
                   placeholder="Nama lengkap kamu"
-                  className="w-full rounded-xl bg-[var(--bg-surface-2)] px-3.5 py-2.5 text-sm text-[var(--text-ink)] outline-none focus:ring-2 focus:ring-[#134e35]"
+                  className="w-full rounded-xl bg-[var(--bg-surface-2)] px-3.5 py-2.5 text-sm text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[var(--text-ink)] mb-1">Jumlah Pesanan</label>
+                <label htmlFor="open-po-quantity" className="block text-xs font-bold text-[var(--text-ink)] mb-1">Jumlah Pesanan</label>
                 <input
+                  id="open-po-quantity"
                   type="number"
                   min={1}
                   max={20}
                   value={quantity}
                   onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
-                  className="w-full rounded-xl bg-[var(--bg-surface-2)] px-3.5 py-2.5 text-sm text-[var(--text-ink)] outline-none focus:ring-2 focus:ring-[#134e35]"
+                  className="w-full rounded-xl bg-[var(--bg-surface-2)] px-3.5 py-2.5 text-sm text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                 />
               </div>
               <label className="flex items-start gap-2.5 text-xs text-[var(--text-subtle)] cursor-pointer">
@@ -700,20 +708,22 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
           <div
             role="dialog"
             aria-modal="true"
+            aria-labelledby="open-po-success-title"
+            tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
             className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-3 text-center"
           >
-            <div className="w-12 h-12 rounded-full bg-[#134e35] text-white dark:bg-[#10b981] text-[var(--text-ink)] flex items-center justify-center mx-auto">
-              <span className="material-symbols-outlined text-[28px]">check_circle</span>
+            <div className="w-12 h-12 rounded-full bg-[#134e35] text-white flex items-center justify-center mx-auto">
+              <span aria-hidden="true" className="material-symbols-outlined text-[28px]">check_circle</span>
             </div>
-            <h3 className="text-lg font-extrabold text-[var(--text-ink)]">Reservasi Berhasil!</h3>
+            <h3 id="open-po-success-title" className="text-lg font-extrabold text-[var(--text-ink)]">Reservasi Berhasil!</h3>
             <p className="text-xs text-[var(--text-subtle)]">
               Pesanan untuk <strong>{success.productName}</strong> telah dicatat.
             </p>
             <button
               type="button"
               onClick={() => setSuccess(null)}
-              className="w-full py-2.5 rounded-xl bg-[#134e35] text-white text-sm font-bold"
+              className="w-full min-h-11 py-2.5 rounded-xl bg-[#134e35] hover:bg-[#0b3826] text-white text-sm font-bold"
             >
               Tutup
             </button>

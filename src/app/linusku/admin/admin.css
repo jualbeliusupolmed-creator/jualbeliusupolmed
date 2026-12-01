@@ -22,6 +22,18 @@
   --color-focus: var(--color-admin-focus);
 }
 
+@media (prefers-color-scheme: dark) {
+  .linusku-root:not([data-theme='light']) .admin-shell,
+  .linusku-root:not([data-theme='light']) .admin-login-shell {
+    --color-error: #fca5a5;
+  }
+}
+
+.linusku-root[data-theme='dark'] .admin-shell,
+.linusku-root[data-theme='dark'] .admin-login-shell {
+  --color-error: #fca5a5;
+}
+
 .admin-topbar {
   position: sticky;
   top: 0;
@@ -185,7 +197,7 @@
 }
 
 .admin-account-switch button {
-  min-height: 40px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
@@ -277,6 +289,7 @@
 .admin-table-wrap {
   width: 100%;
   min-width: 0;
+  overflow-x: auto;
 }
 
 .admin-skeleton-table {
@@ -442,7 +455,9 @@
 .admin-field input:focus-visible,
 .admin-field select:focus-visible,
 .admin-check input:focus-visible,
-.admin-day input:focus-visible {
+.admin-day input:focus-visible,
+.admin-modal-close-btn:focus-visible,
+.admin-detail summary:focus-visible {
   outline: 2px solid var(--color-admin-focus);
   outline-offset: 3px;
 }
@@ -1719,6 +1734,11 @@
 }
 
 .admin-modal-close-btn {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: transparent;
   border: none;
   font-size: 1.25rem;

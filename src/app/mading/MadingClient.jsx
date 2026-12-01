@@ -151,7 +151,7 @@ export default function MadingClient({
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] text-[var(--text-ink)]">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)]">
       {initialError && (
         <p role="alert" className="mx-auto max-w-7xl px-4 sm:px-6 pt-3 text-xs text-rose-700">
           {initialError}
@@ -171,29 +171,30 @@ export default function MadingClient({
               <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight leading-tight">
                 Berita <span className="text-[#134e35] dark:text-[#34d399]">Kampus Kita</span>
               </h1>
-              <p className="text-xs text-gray-500 dark:text-[var(--text-subtle)] mt-1.5 leading-relaxed">
+              <p className="text-xs text-gray-600 dark:text-[var(--text-subtle)] mt-1.5 leading-relaxed">
                 Informasi, kegiatan, prestasi, dan kabar terbaru seputar kampus.
               </p>
             </div>
             <Link
               href="/dashboard?tab=blog"
-              className="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-full bg-[#134e35] text-[#34d399] text-xs font-bold shadow-sm"
+              className="shrink-0 min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-bold shadow-sm"
             >
-              <span className="material-symbols-outlined text-[16px]">edit_square</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">edit_square</span>
               <span>Tulis</span>
             </Link>
           </div>
 
           <div className="mt-3 relative">
-            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">
+            <span aria-hidden="true" className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-300 text-[18px]">
               search
             </span>
             <input
               type="search"
+              aria-label="Cari berita, menfess, atau topik"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari berita, menfess, atau topik..."
-              className="w-full rounded-2xl bg-[var(--bg-surface-1)] border-[var(--border-hairline)] pl-10 pr-4 py-2.5 text-xs border border-[var(--border-hairline)] outline-none focus:ring-2 focus:ring-[#134e35]"
+              className="w-full min-h-11 rounded-2xl bg-[var(--bg-surface-1)] border-[var(--border-hairline)] pl-10 pr-4 py-2.5 text-xs border border-[var(--border-hairline)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
             />
           </div>
         </section>
@@ -209,7 +210,7 @@ export default function MadingClient({
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
                   className={cn(
-                    "px-4 py-1.5 rounded-full text-xs flex-shrink-0 active:scale-95 transition-all",
+                    "min-h-11 px-4 py-2 rounded-full text-xs flex-shrink-0 active:scale-95 transition-all",
                     active
                       ? "font-semibold bg-[#134e35] text-white shadow-sm"
                       : "font-medium text-gray-700 dark:text-[var(--text-subtle)] bg-[var(--bg-surface-1)] border-[var(--border-hairline)] border border-gray-200 dark:border-white/10"
@@ -222,6 +223,22 @@ export default function MadingClient({
           </div>
         </section>
 
+        {allPosts.length > 0 && filtered.length === 0 && (
+          <section className="px-5 mt-4">
+            <div className="rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-6 text-center">
+              <p className="text-sm font-bold text-[var(--text-ink)]">Tidak ada berita yang cocok</p>
+              <p className="mt-1 text-xs text-[var(--text-subtle)]">Coba ubah kata kunci atau pilih kategori lain.</p>
+              <button
+                type="button"
+                onClick={() => { setSearchQuery(""); setSelectedCategory("Semua"); }}
+                className="mt-3 min-h-11 inline-flex items-center justify-center rounded-full bg-[#134e35] px-4 py-2 text-xs font-bold text-white"
+              >
+                Reset Filter
+              </button>
+            </div>
+          </section>
+        )}
+
         {/* Hero Featured News Card */}
         {featuredPost && (
           <section className="px-5 mt-3">
@@ -230,14 +247,16 @@ export default function MadingClient({
                 <img
                   src={featuredPost.image_url}
                   alt={featuredPost.title || "Berita Kampus"}
+                  width={640}
+                  height={360}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               ) : (
-                <div className="w-full h-full bg-gradient-to-br from-[#134e35] to-[#003622]" />
+                <div className="w-full h-full bg-[#134e35]" />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
               <div className="absolute top-3.5 left-3.5">
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#134e35] text-white dark:bg-[#10b981] text-[var(--text-ink)]">
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#134e35] text-white">
                   {getPostBadge(featuredPost)}
                 </span>
               </div>
@@ -261,12 +280,12 @@ export default function MadingClient({
             <button
               type="button"
               onClick={() => setSortBy((s) => (s === "newest" ? "popular" : "newest"))}
-              className="flex items-center space-x-1 text-xs text-gray-500 font-medium hover:text-[var(--text-ink)]"
+              className="min-h-11 px-2 flex items-center space-x-1 text-xs text-gray-600 dark:text-slate-300 font-medium hover:text-[var(--text-ink)]"
             >
               <span>
                 Urutkan: <strong className="text-gray-800 dark:text-white font-semibold">{sortBy === "newest" ? "Terbaru" : "Populer"}</strong>
               </span>
-              <span className="material-symbols-outlined text-[16px]">expand_more</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">expand_more</span>
             </button>
           </div>
 
@@ -279,13 +298,13 @@ export default function MadingClient({
               >
                 <div className="relative w-28 h-20 rounded-xl overflow-hidden flex-shrink-0 bg-[var(--bg-surface-2)]">
                   {post.image_url ? (
-                    <img src={post.image_url} alt={post.title || "Berita"} className="w-full h-full object-cover" />
+                    <img src={post.image_url} alt={post.title || "Berita"} width={112} height={80} className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-[var(--text-ink)]">
-                      <span className="material-symbols-outlined text-[24px]">article</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[24px]">article</span>
                     </div>
                   )}
-                  <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-[#134e35] text-white dark:bg-[#10b981] text-[var(--text-ink)] text-[9px] font-bold">
+                  <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-[#134e35] text-white text-[9px] font-bold">
                     {getPostBadge(post)}
                   </span>
                 </div>
@@ -293,7 +312,7 @@ export default function MadingClient({
                   <h3 className="text-[13px] font-bold text-gray-900 dark:text-white line-clamp-2 leading-snug">
                     {post.title || post.content?.slice(0, 70)}
                   </h3>
-                  <div className="flex items-center gap-3 mt-1.5 text-[10.5px] text-gray-500 dark:text-[var(--text-subtle)]">
+                  <div className="flex items-center gap-3 mt-1.5 text-[10.5px] text-gray-600 dark:text-[var(--text-subtle)]">
                     <span>{formatDate(post.created_at)}</span>
                     <span>• {post.views_count || post.views || 0}</span>
                   </div>
@@ -309,10 +328,9 @@ export default function MadingClient({
                 type="button"
                 onClick={showMore}
                 disabled={loadingMore}
-                className="w-full py-2.5 rounded-full bg-white border border-gray-200 text-xs font-bold text-[var(--text-ink)] flex items-center justify-center gap-1 disabled:opacity-60"
+                className="w-full min-h-11 py-2.5 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-xs font-bold text-[var(--text-ink)] flex items-center justify-center disabled:opacity-60"
               >
                 <span>{loadingMore ? "Memuat..." : "Lihat Berita Lainnya"}</span>
-                {!loadingMore && <span className="material-symbols-outlined text-[15px]">arrow_forward</span>}
               </button>
             </div>
           )}
@@ -322,7 +340,7 @@ export default function MadingClient({
         <section className="px-5 mt-6">
           <div className="bg-[var(--bg-surface-2)] rounded-2xl p-4 space-y-3">
             <div className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-orange-500 text-[18px]">local_fire_department</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-orange-500 text-[18px]">local_fire_department</span>
               <h3 className="text-sm font-bold text-[var(--text-ink)]">Berita Populer</h3>
             </div>
             <div className="space-y-2.5">
@@ -332,14 +350,14 @@ export default function MadingClient({
                   href={getPostHref(post)}
                   className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-xl p-2.5 flex items-center gap-3 shadow-xs"
                 >
-                  <span className="w-6 h-6 rounded-full bg-[#134e35] text-white dark:bg-[#10b981] text-[var(--text-ink)] text-xs font-extrabold flex items-center justify-center shrink-0">
+                  <span className="w-6 h-6 rounded-full bg-[#134e35] text-white text-xs font-extrabold flex items-center justify-center shrink-0">
                     {i + 1}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-bold text-[var(--text-ink)] truncate">
                       {post.title || post.content?.slice(0, 60)}
                     </p>
-                    <p className="text-[10px] text-slate-500">{post.views_count || post.views || 0} dibaca</p>
+                    <p className="text-[10px] text-slate-600 dark:text-slate-300">{post.views_count || post.views || 0} dibaca</p>
                   </div>
                 </Link>
               ))}
@@ -354,7 +372,7 @@ export default function MadingClient({
         <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-xl p-4 shadow-xs border border-[var(--border-hairline)] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[var(--bg-surface-2)] text-[var(--text-ink)] flex items-center justify-center">
-              <span className="material-symbols-outlined text-[22px]">newspaper</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[22px]">newspaper</span>
             </div>
             <div>
               <h1 className="text-lg font-extrabold text-[var(--text-ink)] tracking-tight">Berita Kampus</h1>
@@ -366,22 +384,23 @@ export default function MadingClient({
 
           <div className="flex items-center gap-2.5">
             <div className="relative w-64">
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[16px]">
+              <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[16px]">
                 search
               </span>
               <input
                 type="search"
+                aria-label="Cari berita atau artikel"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari berita atau artikel..."
-                className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs text-[var(--text-ink)] outline-none"
+                className="w-full min-h-11 pl-9 pr-3 py-2 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
               />
             </div>
             <Link
               href="/dashboard?tab=blog"
-              className="px-3.5 py-1.5 rounded-lg bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs"
+              className="min-h-11 px-3.5 py-2 rounded-lg bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs"
             >
-              <span className="material-symbols-outlined text-[15px]">edit_square</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[15px]">edit_square</span>
               <span>Tulis Berita</span>
             </Link>
           </div>
@@ -397,7 +416,7 @@ export default function MadingClient({
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
                 className={cn(
-                  "px-3 py-1.5 rounded-lg text-[11.5px] font-bold transition-colors whitespace-nowrap",
+                  "min-h-11 px-3.5 py-2 rounded-lg text-[11.5px] font-bold transition-colors whitespace-nowrap",
                   active
                     ? "bg-[#134e35] text-white"
                     : "bg-[var(--bg-surface-1)] border-[var(--border-hairline)] text-[var(--text-subtle)] hover:bg-[var(--bg-surface-2)]"
@@ -408,6 +427,20 @@ export default function MadingClient({
             );
           })}
         </div>
+
+        {allPosts.length > 0 && filtered.length === 0 && (
+          <div className="rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-8 text-center">
+            <p className="text-sm font-bold text-[var(--text-ink)]">Tidak ada berita yang cocok dengan pencarian atau kategori ini</p>
+            <p className="mt-1 text-xs text-[var(--text-subtle)]">Coba kata kunci lain atau tampilkan semua kategori.</p>
+            <button
+              type="button"
+              onClick={() => { setSearchQuery(""); setSelectedCategory("Semua"); }}
+              className="mt-4 min-h-11 inline-flex items-center justify-center rounded-full bg-[#134e35] px-5 py-2 text-xs font-bold text-white"
+            >
+              Reset Filter
+            </button>
+          </div>
+        )}
 
         {/* Main 12-Col Grid */}
         <div className="grid grid-cols-12 gap-4 items-start">
@@ -423,10 +456,12 @@ export default function MadingClient({
                     <img
                       src={featuredPost.image_url}
                       alt={featuredPost.title || "Featured"}
+                      width={640}
+                      height={360}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-[#134e35] to-[#003622]" />
+                    <div className="w-full h-full bg-[#134e35]" />
                   )}
                   <span className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-[#134e35] text-white text-xs font-bold">
                     {getPostBadge(featuredPost)}
@@ -458,10 +493,10 @@ export default function MadingClient({
               >
                 <div className="w-24 h-20 rounded-xl overflow-hidden bg-[var(--bg-surface-2)] shrink-0">
                   {post.image_url ? (
-                    <img src={post.image_url} alt={post.title || "Berita"} className="w-full h-full object-cover" />
+                    <img src={post.image_url} alt={post.title || "Berita"} width={96} height={80} className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-[var(--text-ink)]">
-                      <span className="material-symbols-outlined text-[24px]">article</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[24px]">article</span>
                     </div>
                   )}
                 </div>
@@ -489,7 +524,7 @@ export default function MadingClient({
                 <Link
                   key={`dpop-${post.id}`}
                   href={getPostHref(post)}
-                  className="flex items-start gap-2.5 pb-3 border-b border-[#e6f8e8] last:border-0 last:pb-0 group"
+                  className="flex items-start gap-2.5 pb-3 border-b border-[var(--border-hairline)] last:border-0 last:pb-0 group"
                 >
                   <span className="w-5 h-5 rounded-full bg-[#134e35] text-white text-[10px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">
                     {idx + 1}
@@ -534,7 +569,7 @@ export default function MadingClient({
               type="button"
               onClick={showMore}
               disabled={loadingMore}
-              className="w-full px-5 py-3 rounded-full bg-[var(--bg-surface-1)] border-[var(--border-hairline)] border border-[var(--border-hairline)] text-[var(--text-ink)] text-xs font-bold disabled:opacity-60"
+              className="w-full min-h-11 px-5 py-3 rounded-full bg-[var(--bg-surface-1)] border-[var(--border-hairline)] border border-[var(--border-hairline)] text-[var(--text-ink)] text-xs font-bold disabled:opacity-60"
             >
               {loadingMore ? "Memuat..." : "Muat berita lainnya"}
             </button>

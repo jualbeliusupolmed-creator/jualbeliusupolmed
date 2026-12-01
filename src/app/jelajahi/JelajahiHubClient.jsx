@@ -148,12 +148,6 @@ export default function JelajahiHubClient() {
         {/* Hero Header (Linear Craft: #010102 canvas, tight tracking, single #134e35 accent) */}
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[var(--border-hairline)]">
           <div className="max-w-2xl space-y-2.5">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[12px] font-medium text-[var(--text-muted)]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#27a644]" aria-hidden="true" />
-              <span>USU Central</span>
-              <span className="text-[var(--text-subtle)]">/</span>
-              <span className="text-[var(--text-subtle)]">6 Modul Terpadu</span>
-            </div>
             <h1 className="text-[28px] sm:text-[40px] font-semibold text-[var(--text-ink)] leading-[1.12] tracking-[-0.03em]">
               Jelajahi Ekosistem Kampus
             </h1>
@@ -164,7 +158,7 @@ export default function JelajahiHubClient() {
 
           <div className="w-full md:w-80 shrink-0">
             <div className="relative flex items-center">
-              <span className="material-symbols-outlined absolute left-3 text-[var(--text-subtle)] text-[18px] pointer-events-none">
+              <span className="material-symbols-outlined absolute left-3 text-[var(--text-subtle)] text-[18px] pointer-events-none" aria-hidden="true">
                 search
               </span>
               <input
@@ -173,7 +167,7 @@ export default function JelajahiHubClient() {
                 onChange={(e) => setSearch(e.target.value)}
                 aria-label="Cari layanan atau fasilitas kampus"
                 placeholder="Cari layanan, gedung, UKM..."
-                className="w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] focus:border-[#134e35] focus:ring-1 focus:ring-[#134e35] text-[13px] text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] outline-none transition-colors"
+                className="w-full min-h-11 pl-9 pr-3 py-2 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] focus:border-[#134e35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] text-[13px] text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] transition-colors"
               />
             </div>
           </div>
@@ -196,7 +190,7 @@ export default function JelajahiHubClient() {
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                className="mt-2.5 text-[12px] font-medium text-[#34d399] hover:underline"
+                className="mt-2.5 inline-flex min-h-11 items-center px-3 text-[12px] font-medium text-[#134e35] dark:text-[#34d399] hover:underline"
               >
                 Reset pencarian
               </button>
@@ -211,15 +205,15 @@ export default function JelajahiHubClient() {
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="w-8 h-8 rounded-md bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--text-muted)] group-hover:text-[#34d399] group-hover:border-[var(--border-strong)] transition-colors">
-                        <span className="material-symbols-outlined text-[18px]">{item.icon}</span>
+                      <div className="w-8 h-8 rounded-md bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--text-muted)] group-hover:text-[#134e35] dark:group-hover:text-[#34d399] group-hover:border-[var(--border-strong)] transition-colors">
+                        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{item.icon}</span>
                       </div>
                       <span className="px-2 py-0.5 rounded bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] text-[11px] font-medium text-[var(--text-subtle)]">
                         {item.badge}
                       </span>
                     </div>
                     <div>
-                      <h3 className="text-[15px] font-medium text-[var(--text-ink)] tracking-[-0.01em] group-hover:text-white">
+                      <h3 className="text-[15px] font-medium text-[var(--text-ink)] tracking-[-0.01em] group-hover:text-[#134e35] dark:group-hover:text-white">
                         {item.title}
                       </h3>
                       <p className="text-[13px] text-[var(--text-subtle)] mt-1 leading-[1.45] line-clamp-2">
@@ -230,9 +224,8 @@ export default function JelajahiHubClient() {
 
                   <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between text-[12px]">
                     <span className="text-[var(--text-subtle)]">{item.meta}</span>
-                    <span className="font-medium text-[var(--text-muted)] group-hover:text-[#34d399] inline-flex items-center gap-1 transition-colors">
+                    <span className="font-medium text-[var(--text-muted)] group-hover:text-[#134e35] dark:group-hover:text-[#34d399] inline-flex items-center gap-1 transition-colors">
                       <span>{item.cta}</span>
-                      <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
                     </span>
                   </div>
                 </Link>
@@ -248,7 +241,6 @@ export default function JelajahiHubClient() {
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] text-[11px] font-medium text-[var(--text-muted)]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#27a644]" aria-hidden="true" />
                   Siaga 24/7
                 </span>
                 <span className="text-[11px] font-mono text-[var(--text-subtle)]">Keamanan &amp; Bantuan</span>
@@ -263,38 +255,38 @@ export default function JelajahiHubClient() {
               <div className="space-y-2 pt-1">
                 <Link
                   href="/panduan-aman"
-                  className="flex items-center justify-between p-3 rounded-lg bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] transition-colors"
+                  className="flex min-h-11 items-center justify-between p-3 rounded-lg bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="material-symbols-outlined text-[#34d399] text-[18px]">shield</span>
+                    <span className="material-symbols-outlined text-[#134e35] dark:text-[#34d399] text-[18px]" aria-hidden="true">shield</span>
                     <div>
                       <div className="text-[11px] text-[var(--text-subtle)]">Titik COD Aman</div>
                       <div className="text-[13px] font-medium text-[var(--text-ink)]">Panduan Keamanan</div>
                     </div>
                   </div>
-                  <span className="material-symbols-outlined text-[var(--text-subtle)] text-[16px]">chevron_right</span>
+                  <span className="material-symbols-outlined text-[var(--text-subtle)] text-[16px]" aria-hidden="true">chevron_right</span>
                 </Link>
 
                 <Link
                   href="/jelajahi/bantuan"
-                  className="flex items-center justify-between p-3 rounded-lg bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] transition-colors"
+                  className="flex min-h-11 items-center justify-between p-3 rounded-lg bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="material-symbols-outlined text-[#34d399] text-[18px]">support_agent</span>
+                    <span className="material-symbols-outlined text-[#134e35] dark:text-[#34d399] text-[18px]" aria-hidden="true">support_agent</span>
                     <div>
                       <div className="text-[11px] text-[var(--text-subtle)]">Helpdesk &amp; FAQ</div>
                       <div className="text-[13px] font-medium text-[var(--text-ink)]">Pusat Bantuan</div>
                     </div>
                   </div>
-                  <span className="material-symbols-outlined text-[var(--text-subtle)] text-[16px]">chevron_right</span>
+                  <span className="material-symbols-outlined text-[var(--text-subtle)] text-[16px]" aria-hidden="true">chevron_right</span>
                 </Link>
               </div>
             </div>
 
             <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between text-[12px]">
               <span className="text-[var(--text-subtle)]">Kanal informasi terpadu</span>
-              <Link href="/faq" className="text-[var(--text-muted)] hover:text-[#34d399] font-medium transition-colors">
-                Lihat FAQ &rarr;
+              <Link href="/faq" className="inline-flex min-h-11 items-center text-[var(--text-muted)] hover:text-[#134e35] dark:hover:text-[#34d399] font-medium transition-colors">
+                Lihat FAQ
               </Link>
             </div>
           </div>
@@ -312,10 +304,10 @@ export default function JelajahiHubClient() {
               </div>
               <Link
                 href="/jelajahi/direktori"
-                className="text-[12px] font-medium text-[var(--text-muted)] hover:text-[#34d399] inline-flex items-center gap-0.5 shrink-0 transition-colors"
+                className="min-h-11 text-[12px] font-medium text-[var(--text-muted)] hover:text-[#134e35] dark:hover:text-[#34d399] inline-flex items-center gap-0.5 shrink-0 transition-colors"
               >
                 <span>Semua Denah</span>
-                <span className="material-symbols-outlined text-[15px]">chevron_right</span>
+                <span className="material-symbols-outlined text-[15px]" aria-hidden="true">chevron_right</span>
               </Link>
             </div>
 
@@ -329,9 +321,9 @@ export default function JelajahiHubClient() {
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <div className="w-7 h-7 rounded-md bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] text-[var(--text-muted)] flex items-center justify-center shrink-0">
-                        <span className="material-symbols-outlined text-[16px]">{fac.icon}</span>
+                        <span className="material-symbols-outlined text-[16px]" aria-hidden="true">{fac.icon}</span>
                       </div>
-                      <span className="text-[11px] font-mono text-[#27a644]">{fac.status}</span>
+                      <span className="text-[11px] font-mono text-[#15803d] dark:text-[#34d399]">{fac.status}</span>
                     </div>
                     <div>
                       <h3 className="text-[13.5px] font-medium text-[var(--text-ink)]">{fac.name}</h3>
@@ -343,7 +335,7 @@ export default function JelajahiHubClient() {
                   <div className="flex items-center gap-3 text-[11px] text-[var(--text-subtle)] pt-2 border-t border-[var(--border-hairline)]">
                     {fac.tags.map((tag) => (
                       <span key={tag.label} className="inline-flex items-center gap-1">
-                        <span className="material-symbols-outlined text-[13px]">{tag.icon}</span>
+                        <span className="material-symbols-outlined text-[13px]" aria-hidden="true">{tag.icon}</span>
                         {tag.label}
                       </span>
                     ))}
@@ -361,28 +353,28 @@ export default function JelajahiHubClient() {
               <h2 className="text-[15px] font-medium text-[var(--text-ink)] tracking-[-0.01em]">
                 Tanya Jawab Singkat
               </h2>
-              <Link href="/faq" className="text-[12px] text-[var(--text-subtle)] hover:text-[var(--text-ink)] transition-colors">
-                Panduan Lengkap &rarr;
+              <Link href="/faq" className="inline-flex min-h-11 items-center text-[12px] text-[var(--text-subtle)] hover:text-[var(--text-ink)] transition-colors">
+                Panduan Lengkap
               </Link>
             </div>
             <div className="divide-y divide-[var(--border-hairline)] rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] overflow-hidden">
               {QUICK_FAQS.map((item, idx) => {
                 const open = openFaq === idx;
                 return (
-                  <div key={item.q} className="px-4 py-3">
+                  <div key={item.q} className="px-4 py-1.5">
                     <button
                       type="button"
                       onClick={() => setOpenFaq(open ? -1 : idx)}
                       aria-expanded={open}
-                      className="w-full flex items-center justify-between gap-3 text-left"
+                      className="w-full min-h-11 py-2 flex items-center justify-between gap-3 text-left"
                     >
                       <span className="text-[13px] font-medium text-[var(--text-ink)]">{item.q}</span>
-                      <span className="material-symbols-outlined text-[18px] text-[var(--text-subtle)] shrink-0">
+                      <span className="material-symbols-outlined text-[18px] text-[var(--text-subtle)] shrink-0" aria-hidden="true">
                         {open ? "expand_less" : "expand_more"}
                       </span>
                     </button>
                     {open && (
-                      <p className="mt-2 text-[12.5px] leading-[1.5] text-[var(--text-subtle)] pr-6">
+                      <p className="pb-2.5 text-[12.5px] leading-[1.5] text-[var(--text-subtle)] pr-6">
                         {item.a}
                       </p>
                     )}
@@ -394,7 +386,7 @@ export default function JelajahiHubClient() {
 
           <div className="lg:col-span-5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] p-5 flex flex-col justify-between gap-4">
             <div className="space-y-1.5">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[#34d399]">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-[#134e35] dark:text-[#34d399]">
                 Portal Organisasi
               </span>
               <h2 className="text-[18px] font-medium text-[var(--text-ink)] tracking-[-0.02em] leading-snug">
@@ -407,14 +399,13 @@ export default function JelajahiHubClient() {
             <div className="flex items-center gap-2.5 pt-1">
               <Link
                 href="/organisasi/daftar"
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#134e35] hover:bg-[#10b981] text-white text-[13px] font-medium transition-colors"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-[13px] font-medium transition-colors"
               >
                 <span>Ajukan Pendaftaran</span>
-                <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
               </Link>
               <Link
                 href="/organisasi"
-                className="inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-[var(--bg-surface-1)] hover:bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] text-[var(--text-muted)] text-[13px] font-medium transition-colors"
+                className="inline-flex min-h-11 items-center justify-center px-3.5 py-2 rounded-lg bg-[var(--bg-surface-1)] hover:bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] text-[var(--text-muted)] text-[13px] font-medium transition-colors"
               >
                 Lihat Daftar
               </Link>

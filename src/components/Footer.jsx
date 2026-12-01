@@ -5,7 +5,7 @@ import { KampusKitaMark } from "@/components/KampusKitaLogo";
 
 export default function Footer() {
   return (
-    <footer className="hidden lg:block w-full bg-white/90 dark:bg-[var(--bg-surface-1)] border-t border-[var(--border-hairline)] mt-auto">
+    <footer className="hidden lg:block w-full bg-[var(--bg-canvas)] dark:bg-[var(--bg-surface-1)] border-t border-[var(--border-hairline)] mt-auto">
       <div className="max-w-[1640px] mx-auto px-3 xl:px-5 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
           <KampusKitaMark size={34} variant="dark-badge" className="shrink-0" />
@@ -40,7 +40,7 @@ export default function Footer() {
           </Link>
         </nav>
 
-        <p className="text-xs text-[var(--text-subtle)] dark:text-[#85be9e]">
+        <p className="text-xs text-[var(--text-subtle)]">
           © {new Date().getFullYear()} Kampus Kita. All rights reserved.
         </p>
       </div>

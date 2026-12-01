@@ -461,6 +461,17 @@ export default function AdminPage() {
   const [qrModalStop, setQrModalStop] = useState<AdminStop | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const qrCacheRef = useRef<Map<string, string>>(new Map());
+
+  useEffect(() => {
+    if (!qrModalStop) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setQrModalStop(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [qrModalStop]);
   const [serviceDays, setServiceDays] = useState<number[]>([1, 2, 3, 4, 5]);
   const [openingTime, setOpeningTime] = useState('07:00');
   const [closingTime, setClosingTime] = useState('17:00');
@@ -2762,7 +2773,7 @@ export default function AdminPage() {
                             onClick={() => void handleShowQr(stop)}
                             title={`QR Code ${stop.name}`}
                           >
-                            <QrCode size={15} style={{ marginRight: 4, display: 'inline-block', verticalAlign: 'middle' }} />
+                            <QrCode size={15} aria-hidden="true" style={{ marginRight: 4, display: 'inline-block', verticalAlign: 'middle' }} />
                             QR
                           </button>
                           <button
@@ -2902,6 +2913,7 @@ export default function AdminPage() {
                       >
                         <Download
                           size={16}
+                          aria-hidden="true"
                           style={{
                             marginRight: 6,
                             display: 'inline-block',
@@ -2996,7 +3008,7 @@ export default function AdminPage() {
                     onChange={(e) => setAuditFilters({ ...auditFilters, since: e.target.value })}
                   />
                 </label>
-                <label className="admin-field">
+                <div className="admin-field">
                   <button
                     type="button"
                     className="admin-button admin-button--primary"
@@ -3005,7 +3017,7 @@ export default function AdminPage() {
                   >
                     Filter
                   </button>
-                </label>
+                </div>
               </div>
             </div>
             {auditLoading ? (
@@ -3166,7 +3178,7 @@ export default function AdminPage() {
                     onChange={(e) => setHistoryFilters({ ...historyFilters, until: e.target.value })}
                   />
                 </label>
-                <label className="admin-field">
+                <div className="admin-field">
                   <button
                     type="button"
                     className="admin-button admin-button--primary"
@@ -3175,7 +3187,7 @@ export default function AdminPage() {
                   >
                     Filter
                   </button>
-                </label>
+                </div>
               </div>
             </div>
             <PositionReplay

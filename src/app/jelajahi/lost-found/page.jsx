@@ -27,6 +27,7 @@ function formatTimeAgo(iso) {
 export default function LostFoundPage() {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [tab, setTab] = useState("Semua");
   const [search, setSearch] = useState("");
   const [locationFilter, setLocationFilter] = useState("Semua Lokasi Kampus");
@@ -46,14 +47,19 @@ export default function LostFoundPage() {
   });
 
   const loadReports = useCallback(async () => {
+    setLoading(true);
+    setLoadError("");
     try {
       const res = await fetch("/api/jelajahi/lost-found", { cache: "no-store" });
       const data = await res.json().catch(() => ({}));
-      if (res.ok && Array.isArray(data.reports)) {
+      if (!res.ok) {
+        throw new Error(data.error || "Gagal memuat daftar laporan Lost & Found.");
+      }
+      if (Array.isArray(data.reports)) {
         setReports(data.reports);
       }
-    } catch {
-      // ignore transient error
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : "Gagal memuat daftar laporan Lost & Found.");
     } finally {
       setLoading(false);
     }
@@ -62,6 +68,18 @@ export default function LostFoundPage() {
   useEffect(() => {
     loadReports();
   }, [loadReports]);
+
+  useEffect(() => {
+    if (!showCreateModal && !selectedReport) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setShowCreateModal(false);
+        setSelectedReport(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showCreateModal, selectedReport]);
 
   const handleSubmitReport = async (e) => {
     e.preventDefault();
@@ -134,9 +152,10 @@ export default function LostFoundPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/jelajahi"
-              className="w-9 h-9 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] flex items-center justify-center shrink-0 hover:bg-[var(--bg-surface-2)]"
+              aria-label="Kembali ke Jelajahi"
+              className="w-11 h-11 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] flex items-center justify-center shrink-0 hover:bg-[var(--bg-surface-2)]"
             >
-              <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
             </Link>
             <div>
               <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text-ink)] tracking-[-0.02em]">
@@ -150,9 +169,9 @@ export default function LostFoundPage() {
           <button
             type="button"
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold transition-colors shrink-0"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold transition-colors shrink-0"
           >
-            <span className="material-symbols-outlined text-[16px]">add</span>
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
             <span>Buat Laporan</span>
           </button>
         </div>
@@ -165,7 +184,7 @@ export default function LostFoundPage() {
                 key={t}
                 type="button"
                 onClick={() => setTab(t)}
-                className={`shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-medium transition ${
+                className={`shrink-0 min-h-11 px-3.5 py-1.5 rounded-lg text-xs font-medium transition ${
                   tab === t
                     ? "bg-[#134e35] text-white"
                     : "bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-[var(--text-ink)]"
@@ -176,22 +195,19 @@ export default function LostFoundPage() {
             ))}
           </div>
           <div className="flex items-center gap-4 text-xs text-[var(--text-subtle)]">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-rose-500" />
+            <span>
               <b className="text-[var(--text-ink)]">
                 {reports.filter((r) => r.type === "HILANG" && r.status === "aktif").length}
               </b>{" "}
               Hilang Aktif
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#27a644]" />
+            <span>
               <b className="text-[var(--text-ink)]">
                 {reports.filter((r) => r.type === "DITEMUKAN" && r.status === "aktif").length}
               </b>{" "}
               Siap Diambil
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#134e35]" />
+            <span>
               <b className="text-[var(--text-ink)]">
                 {reports.filter((r) => r.status === "selesai").length}
               </b>{" "}
@@ -207,7 +223,7 @@ export default function LostFoundPage() {
             <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-4 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs font-semibold text-[var(--text-ink)] flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[16px]">tune</span>
+                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
                   Filter Laporan
                 </h2>
                 <button
@@ -217,20 +233,21 @@ export default function LostFoundPage() {
                     setLocationFilter("Semua Lokasi Kampus");
                     setSearch("");
                   }}
-                  className="text-[11px] font-medium text-[#134e35] dark:text-[#34d399] hover:underline"
+                  className="inline-flex min-h-11 items-center px-2 text-[11px] font-medium text-[#134e35] dark:text-[#34d399] hover:underline"
                 >
                   Reset
                 </button>
               </div>
 
               <div className="space-y-1.5">
-                <p className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
+                <label htmlFor="lf-filter-location" className="block text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
                   Lokasi Kampus
-                </p>
+                </label>
                 <select
+                  id="lf-filter-location"
                   value={locationFilter}
                   onChange={(e) => setLocationFilter(e.target.value)}
-                  className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-2.5 py-2 text-xs text-[var(--text-ink)] outline-none focus:border-[#134e35]"
+                  className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-2.5 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
                 >
                   {LOCATIONS.map((loc) => (
                     <option key={loc} value={loc}>
@@ -242,7 +259,7 @@ export default function LostFoundPage() {
 
               <div className="rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] p-3 space-y-1">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-[#134e35] dark:text-[#34d399]">
-                  <span className="material-symbols-outlined text-[15px]">verified_user</span>
+                  <span className="material-symbols-outlined text-[15px]" aria-hidden="true">verified_user</span>
                   Verifikasi Kepemilikan
                 </div>
                 <p className="text-[11px] leading-relaxed text-[var(--text-subtle)]">
@@ -255,15 +272,16 @@ export default function LostFoundPage() {
           {/* Right List */}
           <div className="lg:col-span-9 space-y-3.5">
             <div className="relative">
-              <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[18px]">
+              <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[18px]" aria-hidden="true">
                 search
               </span>
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                aria-label="Cari laporan barang hilang atau temuan"
                 placeholder="Cari nama barang, ciri khusus, atau lokasi..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-xs text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:border-[#134e35]"
+                className="w-full min-h-11 pl-10 pr-4 py-2.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-xs text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
               />
             </div>
 
@@ -271,9 +289,20 @@ export default function LostFoundPage() {
               <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-8 text-center text-xs text-[var(--text-subtle)]">
                 Memuat daftar laporan Lost &amp; Found...
               </div>
+            ) : loadError ? (
+              <div role="alert" className="bg-[var(--bg-surface-1)] border border-rose-500/30 rounded-xl p-8 text-center space-y-3">
+                <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">{loadError}</p>
+                <button
+                  type="button"
+                  onClick={loadReports}
+                  className="inline-flex min-h-11 items-center justify-center px-4 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold"
+                >
+                  Coba Lagi
+                </button>
+              </div>
             ) : filtered.length === 0 ? (
               <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-8 text-center space-y-2">
-                <span className="material-symbols-outlined text-[32px] text-[var(--text-subtle)]">
+                <span className="material-symbols-outlined text-[32px] text-[var(--text-subtle)]" aria-hidden="true">
                   search_off
                 </span>
                 <p className="text-sm font-semibold text-[var(--text-ink)]">Belum ada laporan yang cocok</p>
@@ -320,7 +349,7 @@ export default function LostFoundPage() {
                     <button
                       type="button"
                       onClick={() => setSelectedReport(item)}
-                      className="px-3.5 py-1.5 rounded-lg bg-[var(--bg-surface-2)] hover:bg-[#134e35] hover:text-white border border-[var(--border-hairline)] text-[var(--text-ink)] text-xs font-medium transition-colors shrink-0"
+                      className="min-h-11 px-3.5 py-1.5 rounded-lg bg-[var(--bg-surface-2)] hover:bg-[#134e35] hover:text-white border border-[var(--border-hairline)] text-[var(--text-ink)] text-xs font-medium transition-colors shrink-0"
                     >
                       Lihat Detail
                     </button>
@@ -335,7 +364,10 @@ export default function LostFoundPage() {
       {/* Create Report Modal */}
       {showCreateModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Buat Laporan Lost & Found"
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
           onClick={() => setShowCreateModal(false)}
         >
           <form
@@ -348,9 +380,10 @@ export default function LostFoundPage() {
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
-                className="p-1 rounded-lg hover:bg-[var(--bg-surface-2)]"
+                aria-label="Tutup dialog buat laporan"
+                className="min-w-11 min-h-11 flex items-center justify-center rounded-lg hover:bg-[var(--bg-surface-2)]"
               >
-                <span className="material-symbols-outlined text-[18px]">close</span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
               </button>
             </div>
 
@@ -360,7 +393,7 @@ export default function LostFoundPage() {
                   key={t}
                   type="button"
                   onClick={() => setForm((f) => ({ ...f, type: t }))}
-                  className={`py-2 rounded-lg text-xs font-semibold border transition-colors ${
+                  className={`min-h-11 py-2 rounded-lg text-xs font-semibold border transition-colors ${
                     form.type === t
                       ? "bg-[#134e35] text-white border-[#134e35]"
                       : "bg-[var(--bg-surface-2)] text-[var(--text-subtle)] border-[var(--border-hairline)]"
@@ -372,24 +405,26 @@ export default function LostFoundPage() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-[var(--text-subtle)]">Nama Barang</label>
+              <label htmlFor="lf-title" className="text-[11px] font-medium text-[var(--text-subtle)]">Nama Barang</label>
               <input
+                id="lf-title"
                 type="text"
                 required
                 value={form.title}
                 onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
                 placeholder="Contoh: Dompet Hitam Berisi KTM"
-                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] outline-none focus:border-[#134e35]"
+                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[var(--text-subtle)]">Lokasi</label>
+                <label htmlFor="lf-location" className="text-[11px] font-medium text-[var(--text-subtle)]">Lokasi</label>
                 <select
+                  id="lf-location"
                   value={form.location}
                   onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
-                  className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-2.5 py-2 text-xs text-[var(--text-ink)] outline-none"
+                  className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-2.5 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
                 >
                   {LOCATIONS.filter((l) => l !== "Semua Lokasi Kampus").map((loc) => (
                     <option key={loc} value={loc}>
@@ -399,57 +434,60 @@ export default function LostFoundPage() {
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[var(--text-subtle)]">Nama Pelapor</label>
+                <label htmlFor="lf-reporter" className="text-[11px] font-medium text-[var(--text-subtle)]">Nama Pelapor</label>
                 <input
+                  id="lf-reporter"
                   type="text"
                   value={form.reporter_name}
                   onChange={(e) => setForm((f) => ({ ...f, reporter_name: e.target.value }))}
                   placeholder="Mahasiswa USU"
-                  className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] outline-none"
+                  className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-[var(--text-subtle)]">Ciri-ciri &amp; Keterangan</label>
+              <label htmlFor="lf-desc" className="text-[11px] font-medium text-[var(--text-subtle)]">Ciri-ciri &amp; Keterangan</label>
               <textarea
+                id="lf-desc"
                 rows={3}
                 required
                 value={form.description}
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
                 placeholder="Jelaskan ciri barang dan perkiraan waktu..."
-                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] outline-none focus:border-[#134e35]"
+                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+              <label htmlFor="lf-contact" className="text-[11px] font-medium text-[var(--text-subtle)]">
                 Kontak / Titik Klaim (WA / Pos Satpam)
               </label>
               <input
+                id="lf-contact"
                 type="text"
                 required
                 value={form.contact_info}
                 onChange={(e) => setForm((f) => ({ ...f, contact_info: e.target.value }))}
                 placeholder="Contoh: WA 0812xxxx atau Pos Satpam FISIP"
-                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] outline-none focus:border-[#134e35]"
+                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
               />
             </div>
 
-            {formError && <p className="text-xs text-rose-600">{formError}</p>}
+            {formError && <p className="text-xs text-rose-700 dark:text-rose-300">{formError}</p>}
 
             <div className="flex items-center justify-end gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
-                className="px-3.5 py-2 rounded-lg bg-[var(--bg-surface-2)] text-xs font-medium text-[var(--text-subtle)]"
+                className="min-h-11 px-3.5 py-2 rounded-lg bg-[var(--bg-surface-2)] text-xs font-medium text-[var(--text-subtle)]"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-4 py-2 rounded-lg bg-[#134e35] text-white text-xs font-semibold disabled:opacity-50"
+                className="min-h-11 px-4 py-2 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold disabled:opacity-50"
               >
                 {submitting ? "Menyimpan..." : "Kirim Laporan"}
               </button>
@@ -461,7 +499,10 @@ export default function LostFoundPage() {
       {/* Detail Modal */}
       {selectedReport && (
         <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedReport.title || "Detail Laporan"}
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
           onClick={() => setSelectedReport(null)}
         >
           <div
@@ -472,7 +513,7 @@ export default function LostFoundPage() {
               <span
                 className={`px-2.5 py-0.5 rounded text-xs font-bold ${
                   selectedReport.type === "HILANG"
-                    ? "bg-rose-100 text-rose-700"
+                    ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
                     : "bg-[#134e35] text-white"
                 }`}
               >
@@ -481,9 +522,10 @@ export default function LostFoundPage() {
               <button
                 type="button"
                 onClick={() => setSelectedReport(null)}
-                className="p-1 rounded-lg hover:bg-[var(--bg-surface-2)]"
+                aria-label="Tutup detail laporan"
+                className="min-w-11 min-h-11 flex items-center justify-center rounded-lg hover:bg-[var(--bg-surface-2)]"
               >
-                <span className="material-symbols-outlined text-[18px]">close</span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
               </button>
             </div>
             <h3 className="text-base font-semibold text-[var(--text-ink)]">{selectedReport.title}</h3>
@@ -508,14 +550,14 @@ export default function LostFoundPage() {
               <button
                 type="button"
                 onClick={() => handleToggleResolved(selectedReport)}
-                className="flex-1 py-2 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-medium text-[var(--text-ink)] hover:bg-[var(--bg-surface-3)]"
+                className="flex-1 min-h-11 py-2 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-medium text-[var(--text-ink)] hover:bg-[var(--bg-surface-3)]"
               >
                 {selectedReport.status === "selesai" ? "Tandai Masih Aktif" : "Tandai Sudah Selesai"}
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedReport(null)}
-                className="px-4 py-2 rounded-lg bg-[#134e35] text-white text-xs font-semibold"
+                className="min-h-11 px-4 py-2 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold"
               >
                 Tutup
               </button>

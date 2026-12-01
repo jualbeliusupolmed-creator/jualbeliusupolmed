@@ -66,6 +66,15 @@ export default function AgendaKampusPage() {
     return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    if (!rsvpEvent) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setRsvpEvent(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [rsvpEvent]);
+
   async function loadMoreEvents() {
     if (loadingMore || !hasMore) return;
     setLoadingMore(true);
@@ -145,9 +154,10 @@ export default function AgendaKampusPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/jelajahi"
-              className="w-9 h-9 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] flex items-center justify-center shrink-0 hover:bg-[var(--bg-surface-2)]"
+              aria-label="Kembali ke Jelajahi"
+              className="w-11 h-11 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] flex items-center justify-center shrink-0 hover:bg-[var(--bg-surface-2)]"
             >
-              <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
             </Link>
             <div>
               <h1 className="text-xl lg:text-2xl font-semibold text-[var(--text-ink)] tracking-[-0.02em]">
@@ -161,9 +171,9 @@ export default function AgendaKampusPage() {
 
           <Link
             href="/mading"
-            className="px-4 py-2 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0 transition-colors"
+            className="min-h-11 px-4 py-2 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0 transition-colors"
           >
-            <span className="material-symbols-outlined text-[16px]">campaign</span>
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">campaign</span>
             <span>Publikasikan Kegiatan di Mading</span>
           </Link>
         </div>
@@ -182,7 +192,7 @@ export default function AgendaKampusPage() {
               type="button"
               onClick={() => setSelectedCat(c)}
               className={cn(
-                "px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors",
+                "min-h-11 px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors",
                 selectedCat === c
                   ? "bg-[#134e35] text-white"
                   : "bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-[var(--text-ink)]"
@@ -213,7 +223,7 @@ export default function AgendaKampusPage() {
                 <span>Kam</span>
                 <span>Jum</span>
                 <span>Sab</span>
-                <span className="text-rose-500">Min</span>
+                <span className="text-rose-700 dark:text-rose-300">Min</span>
               </div>
               <div className="grid grid-cols-7 gap-1 text-center text-xs">
                 {(() => {
@@ -242,7 +252,7 @@ export default function AgendaKampusPage() {
                           isToday
                             ? "bg-[#134e35] text-white font-bold"
                             : isSun
-                            ? "text-rose-500"
+                            ? "text-rose-700 dark:text-rose-300"
                             : "text-[var(--text-ink)]"
                         )}
                       >
@@ -268,13 +278,13 @@ export default function AgendaKampusPage() {
             ) : error ? (
               <div
                 role="alert"
-                className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-8 text-center text-xs text-rose-700"
+                className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-8 text-center text-xs text-rose-700 dark:text-rose-300"
               >
                 {error}
               </div>
             ) : filtered.length === 0 ? (
               <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-8 text-center">
-                <span className="material-symbols-outlined text-3xl text-[var(--text-subtle)]">
+                <span className="material-symbols-outlined text-3xl text-[var(--text-subtle)]" aria-hidden="true">
                   event_busy
                 </span>
                 <p className="mt-2 text-sm font-semibold text-[var(--text-ink)]">
@@ -305,7 +315,7 @@ export default function AgendaKampusPage() {
                         {event.content || "Buka detail pengumuman untuk informasi selengkapnya."}
                       </p>
                       <span className="flex items-center gap-1 text-[11px] text-[var(--text-subtle)]">
-                        <span className="material-symbols-outlined text-[14px]">schedule</span>
+                        <span className="material-symbols-outlined text-[14px]" aria-hidden="true">schedule</span>
                         {formatPublishedDate(event.created_at)}
                       </span>
                     </div>
@@ -314,17 +324,17 @@ export default function AgendaKampusPage() {
                         type="button"
                         onClick={() => setRsvpEvent(event)}
                         disabled={isRegistered}
-                        className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                        className={`min-h-11 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
                           isRegistered
-                            ? "bg-[var(--bg-surface-2)] text-[#27a644] border border-[var(--border-hairline)]"
+                            ? "bg-[var(--bg-surface-2)] text-[#15803d] dark:text-[#34d399] border border-[var(--border-hairline)]"
                             : "bg-[#134e35] hover:bg-[#0b3826] text-white"
                         }`}
                       >
-                        {isRegistered ? "Terdaftar ✓" : "Daftar Hadir"}
+                        {isRegistered ? "Terdaftar" : "Daftar Hadir"}
                       </button>
                       <Link
                         href={`/mading/${encodeURIComponent(String(event.id))}`}
-                        className="px-3.5 py-2 rounded-lg bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] text-[var(--text-ink)] text-xs font-medium text-center"
+                        className="inline-flex min-h-11 items-center justify-center px-3.5 py-2 rounded-lg bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] text-[var(--text-ink)] text-xs font-medium text-center"
                       >
                         Detail
                       </Link>
@@ -336,7 +346,7 @@ export default function AgendaKampusPage() {
             {hasMore && !loading && !error && (
               <div className="space-y-2 pt-2">
                 {loadMoreError && (
-                  <p role="alert" className="text-center text-xs text-rose-700">
+                  <p role="alert" className="text-center text-xs text-rose-700 dark:text-rose-300">
                     {loadMoreError}
                   </p>
                 )}
@@ -344,7 +354,7 @@ export default function AgendaKampusPage() {
                   type="button"
                   onClick={loadMoreEvents}
                   disabled={loadingMore}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] text-xs font-semibold disabled:opacity-60"
+                  className="w-full min-h-11 px-4 py-2.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] text-xs font-semibold disabled:opacity-60"
                 >
                   {loadingMore ? "Memuat..." : "Muat kegiatan lainnya"}
                 </button>
@@ -357,7 +367,10 @@ export default function AgendaKampusPage() {
       {/* RSVP Modal */}
       {rsvpEvent && (
         <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Daftar Kehadiran Kegiatan"
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
           onClick={() => setRsvpEvent(null)}
         >
           <form
@@ -370,9 +383,10 @@ export default function AgendaKampusPage() {
               <button
                 type="button"
                 onClick={() => setRsvpEvent(null)}
-                className="p-1 rounded-lg hover:bg-[var(--bg-surface-2)]"
+                aria-label="Tutup dialog pendaftaran"
+                className="min-w-11 min-h-11 flex items-center justify-center rounded-lg hover:bg-[var(--bg-surface-2)]"
               >
-                <span className="material-symbols-outlined text-[18px]">close</span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
               </button>
             </div>
             <p className="text-xs text-[var(--text-subtle)] line-clamp-2">
@@ -380,58 +394,61 @@ export default function AgendaKampusPage() {
             </p>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-[var(--text-subtle)]">Nama Peserta</label>
+              <label htmlFor="rsvp-name" className="text-[11px] font-medium text-[var(--text-subtle)]">Nama Peserta</label>
               <input
+                id="rsvp-name"
                 type="text"
                 required
                 value={rsvpForm.participant_name}
                 onChange={(e) => setRsvpForm((f) => ({ ...f, participant_name: e.target.value }))}
                 placeholder="Nama lengkap mahasiswa"
-                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] outline-none focus:border-[#134e35]"
+                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+              <label htmlFor="rsvp-faculty" className="text-[11px] font-medium text-[var(--text-subtle)]">
                 Fakultas / Jurusan (Opsional)
               </label>
               <input
+                id="rsvp-faculty"
                 type="text"
                 value={rsvpForm.faculty_or_unit}
                 onChange={(e) => setRsvpForm((f) => ({ ...f, faculty_or_unit: e.target.value }))}
                 placeholder="Contoh: Fasilkom-TI USU"
-                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] outline-none"
+                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+              <label htmlFor="rsvp-contact" className="text-[11px] font-medium text-[var(--text-subtle)]">
                 Kontak WhatsApp / Email
               </label>
               <input
+                id="rsvp-contact"
                 type="text"
                 required
                 value={rsvpForm.participant_contact}
                 onChange={(e) => setRsvpForm((f) => ({ ...f, participant_contact: e.target.value }))}
                 placeholder="0812xxxx atau email@students.usu.ac.id"
-                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] outline-none focus:border-[#134e35]"
+                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
               />
             </div>
 
-            {rsvpError && <p className="text-xs text-rose-600">{rsvpError}</p>}
+            {rsvpError && <p className="text-xs text-rose-700 dark:text-rose-300">{rsvpError}</p>}
 
             <div className="flex items-center justify-end gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => setRsvpEvent(null)}
-                className="px-3.5 py-2 rounded-lg bg-[var(--bg-surface-2)] text-xs font-medium text-[var(--text-subtle)]"
+                className="min-h-11 px-3.5 py-2 rounded-lg bg-[var(--bg-surface-2)] text-xs font-medium text-[var(--text-subtle)]"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={rsvpSubmitting}
-                className="px-4 py-2 rounded-lg bg-[#134e35] text-white text-xs font-semibold disabled:opacity-50"
+                className="min-h-11 px-4 py-2 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold disabled:opacity-50"
               >
                 {rsvpSubmitting ? "Mendaftarkan..." : "Konfirmasi Daftar"}
               </button>

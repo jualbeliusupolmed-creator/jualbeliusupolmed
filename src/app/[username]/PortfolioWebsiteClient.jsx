@@ -89,6 +89,23 @@ export default function PortfolioWebsiteClient({
     }
   }, [initialPortfolio?.username]);
 
+  useEffect(() => {
+    const anyModalOpen =
+      Boolean(lightboxItem) || aboutModalOpen || cardModalOpen || cvModalOpen || mobileMenuOpen;
+    if (!anyModalOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setLightboxItem(null);
+        setAboutModalOpen(false);
+        setCardModalOpen(false);
+        setCvModalOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [lightboxItem, aboutModalOpen, cardModalOpen, cvModalOpen, mobileMenuOpen]);
+
   const mosaic = portfolio.mosaic || {};
   const socials = portfolio.socials || {};
   const vis = {
@@ -104,6 +121,51 @@ export default function PortfolioWebsiteClient({
     testimonials: true,
     ...(mosaic.sectionsVisibility || {}),
   };
+  const experiences = Array.isArray(portfolio.experiences) ? portfolio.experiences : [];
+  const projects = Array.isArray(portfolio.projects) ? portfolio.projects : [];
+  const services = Array.isArray(portfolio.services) ? portfolio.services : [];
+  const gallery = Array.isArray(portfolio.gallery) ? portfolio.gallery : [];
+  const hasExperienceSection =
+    (vis.experience && experiences.length > 0) ||
+    (vis.education && Array.isArray(mosaic.education) && mosaic.education.length > 0);
+  const hasMosaicTopLeft = Boolean(mosaic.photoTopLeft || mosaic.captionTopLeft);
+  const hasMosaicTopRight = Boolean(
+    mosaic.collageTopRight || mosaic.eyebrowTopRight || mosaic.titleTopRight || portfolio.bio
+  );
+  const hasMosaicBottomLeft = Boolean(
+    mosaic.collageBottomLeft ||
+      mosaic.eyebrowBottomLeft ||
+      mosaic.titleBottomLeft ||
+      (vis.gallery && gallery.length > 0)
+  );
+  const hasMosaicBottomRight = Boolean(mosaic.photoBottomRight || mosaic.captionBottomRight);
+  const hasMosaicContent =
+    hasMosaicTopLeft || hasMosaicTopRight || hasMosaicBottomLeft || hasMosaicBottomRight;
+  const visibleNavLinks = NAV_LINKS.filter((item) => {
+    switch (item.href) {
+      case "#about":
+        return vis.mosaic && hasMosaicContent;
+      case "#expertise":
+        return vis.expertise && (portfolio.expertise || []).length > 0;
+      case "#experience":
+        return hasExperienceSection;
+      case "#portofolio":
+        return vis.projects && projects.length > 0;
+      case "#services":
+        return vis.services && services.length > 0;
+      case "#galery":
+        return vis.gallery && gallery.length > 0;
+      default:
+        return true;
+    }
+  });
+  const avatarInitials = String(portfolio.full_name || "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 
   const waNum = String(socials.whatsapp || portfolio.owner_wa || "").replace(/\D+/g, "");
   const normalizedWa = waNum.startsWith("0") ? `62${waNum.slice(1)}` : waNum;
@@ -114,7 +176,10 @@ export default function PortfolioWebsiteClient({
     : "#contact";
 
   const isLightTheme = activeTheme === "linear-clean";
-  const customAccent = mosaic.accentColor || "#E63946";
+  const customAccent = mosaic.accentColor || "#134e35";
+  const accentTextDark = customAccent === "#134e35" ? "#34d399" : customAccent;
+  const accentText = isLightTheme ? customAccent : accentTextDark;
+  const semanticGreenText = isLightTheme ? "text-[#15803d]" : "text-[#34d399]";
 
   const themeSurface = {
     "ituaku-dark": {
@@ -168,8 +233,8 @@ export default function PortfolioWebsiteClient({
       : "font-sans";
 
   const heroLayout = mosaic.heroLayout || "split-right";
-  const brandPrefix = mosaic.brandPrefix ?? "itu";
-  const brandName = mosaic.brandName || portfolio.full_name?.split(" ")[0] || "Aku";
+  const brandPrefix = mosaic.brandPrefix || "";
+  const brandName = mosaic.brandName || portfolio.full_name?.split(" ")[0] || "";
 
   const igUrl = formatSocialUrl("instagram", socials.instagram);
   const liUrl = formatSocialUrl("linkedin", socials.linkedin);
@@ -194,7 +259,7 @@ export default function PortfolioWebsiteClient({
             </span>
             <span
               className="text-[22px] font-extrabold tracking-tight"
-              style={{ color: customAccent }}
+              style={{ color: accentTextDark }}
             >
               {brandName}
             </span>
@@ -208,7 +273,7 @@ export default function PortfolioWebsiteClient({
             aria-label="Navigasi Portofolio"
             className="hidden lg:flex items-center gap-6 xl:gap-7 text-[14px] font-normal text-white/90"
           >
-            {NAV_LINKS.map((item) => (
+            {visibleNavLinks.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
@@ -220,15 +285,15 @@ export default function PortfolioWebsiteClient({
           </nav>
 
           {/* Right Quick Socials + Digital Card + CV Generator + Theme Switcher */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => setCardModalOpen(true)}
               title="Kartu Nama Digital & QR Code"
               aria-label="Kartu Nama Digital & QR Code"
-              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/90 transition-colors"
+              className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/90 transition-colors"
             >
-              <span className="material-symbols-outlined text-[16px]">qr_code_2</span>
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_2</span>
             </button>
 
             <button
@@ -236,9 +301,9 @@ export default function PortfolioWebsiteClient({
               onClick={() => setCvModalOpen(true)}
               title="Cetak / Unduh CV ATS-Friendly (PDF)"
               aria-label="Cetak / Unduh CV ATS-Friendly (PDF)"
-              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/90 transition-colors"
+              className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/90 transition-colors"
             >
-              <span className="material-symbols-outlined text-[16px]">description</span>
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>
             </button>
 
             <button
@@ -251,9 +316,9 @@ export default function PortfolioWebsiteClient({
               }
               title="Ganti Nuansa Tema Portofolio"
               aria-label="Ganti Nuansa Tema Portofolio"
-              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/85 transition-colors"
+              className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/85 transition-colors"
             >
-              <span className="material-symbols-outlined text-[16px]">palette</span>
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">palette</span>
             </button>
 
             {igUrl && (
@@ -262,9 +327,9 @@ export default function PortfolioWebsiteClient({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/85 transition-colors"
+                className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/85 transition-colors"
               >
-                <span className="material-symbols-outlined text-[16px]">photo_camera</span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">photo_camera</span>
               </a>
             )}
             {liUrl && (
@@ -273,9 +338,9 @@ export default function PortfolioWebsiteClient({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/85 transition-colors"
+                className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/85 transition-colors"
               >
-                <span className="material-symbols-outlined text-[16px]">work</span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">work</span>
               </a>
             )}
             {ghUrl && (
@@ -284,9 +349,9 @@ export default function PortfolioWebsiteClient({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/85 transition-colors"
+                className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/85 transition-colors"
               >
-                <span className="material-symbols-outlined text-[16px]">code</span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">code</span>
               </a>
             )}
             <a
@@ -294,18 +359,19 @@ export default function PortfolioWebsiteClient({
               target={normalizedWa ? "_blank" : undefined}
               rel={normalizedWa ? "noopener noreferrer" : undefined}
               aria-label="Hubungi"
-              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/85 transition-colors"
+              className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/85 transition-colors"
             >
-              <span className="material-symbols-outlined text-[16px]">mail</span>
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">mail</span>
             </a>
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label="Buka Menu"
-              className="lg:hidden w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-white"
+              aria-label={mobileMenuOpen ? "Tutup Menu" : "Buka Menu"}
+              aria-expanded={mobileMenuOpen}
+              className="lg:hidden w-11 h-11 rounded-lg bg-white/10 flex items-center justify-center text-white"
             >
-              <span className="material-symbols-outlined text-[20px]">
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                 {mobileMenuOpen ? "close" : "menu"}
               </span>
             </button>
@@ -316,12 +382,12 @@ export default function PortfolioWebsiteClient({
         {mobileMenuOpen && (
           <div className="lg:hidden bg-[#1C1C1E] border-t border-white/10 px-6 py-4 space-y-2">
             <div className="grid grid-cols-2 gap-2">
-              {NAV_LINKS.map((item) => (
+              {visibleNavLinks.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2 rounded-lg text-xs font-medium text-white/90 hover:bg-white/10"
+                  className="px-3 min-h-11 py-2.5 flex items-center rounded-lg text-xs font-medium text-white/90 hover:bg-white/10"
                 >
                   {item.label}
                 </a>
@@ -349,45 +415,40 @@ export default function PortfolioWebsiteClient({
                 : "lg:col-span-7 space-y-5"
             }`}
           >
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-current/15 text-xs font-medium">
-                <span className="w-2 h-2 rounded-full bg-[#27a644]" />
-                <span>{portfolio.university}</span>
-                {portfolio.faculty && (
-                  <>
-                    <span className="opacity-40">•</span>
-                    <span className="opacity-80">{portfolio.faculty}</span>
-                  </>
-                )}
-              </div>
-              {mosaic.availabilityBadge && (
-                <span
-                  className="px-3 py-1 rounded-full text-xs font-semibold text-white shadow-xs"
-                  style={{ backgroundColor: customAccent }}
-                >
-                  {mosaic.availabilityBadge}
-                </span>
-              )}
-            </div>
-
             <div className="space-y-2">
-              <p
-                className="text-sm font-semibold uppercase tracking-widest"
-                style={{ color: customAccent }}
-              >
-                {mosaic.heroGreeting || "Halo, Itu Aku —"}
-              </p>
+              {mosaic.heroGreeting && (
+                <p className="text-sm font-medium leading-5 opacity-85">
+                  {mosaic.heroGreeting}
+                </p>
+              )}
               <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.12]">
                 {portfolio.full_name}
               </h1>
               <p className="text-lg sm:text-2xl font-medium opacity-85">
                 {portfolio.headline}
               </p>
+              {(portfolio.university || portfolio.faculty || mosaic.availabilityBadge) && (
+                <div className="flex flex-wrap items-center gap-2 pt-1 text-xs font-medium opacity-80">
+                  {portfolio.university && <span>{portfolio.university}</span>}
+                  {portfolio.university && portfolio.faculty && <span aria-hidden="true">-</span>}
+                  {portfolio.faculty && <span>{portfolio.faculty}</span>}
+                  {mosaic.availabilityBadge && (
+                    <span
+                      className="px-3 py-1 rounded-full text-xs font-semibold text-white shadow-xs"
+                      style={{ backgroundColor: customAccent }}
+                    >
+                      {mosaic.availabilityBadge}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
 
-            <p className="text-sm sm:text-base leading-relaxed opacity-75 max-w-2xl">
-              {portfolio.bio}
-            </p>
+            {portfolio.bio && (
+              <p className="text-sm sm:text-base leading-relaxed opacity-75 max-w-2xl">
+                {portfolio.bio}
+              </p>
+            )}
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <a
@@ -399,12 +460,14 @@ export default function PortfolioWebsiteClient({
               >
                 {mosaic.primaryCtaText || "Hubungi & Kolaborasi"}
               </a>
-              <a
-                href="#portofolio"
-                className="px-7 py-3 rounded-full border border-current/25 hover:border-current text-xs sm:text-sm font-semibold transition-colors"
-              >
-                Lihat Portofolio
-              </a>
+              {vis.projects && projects.length > 0 && (
+                <a
+                  href="#portofolio"
+                  className="px-7 py-3 rounded-full border border-current/25 hover:border-current text-xs sm:text-sm font-semibold transition-colors"
+                >
+                  Lihat Portofolio
+                </a>
+              )}
               <button
                 type="button"
                 onClick={() => setCvModalOpen(true)}
@@ -445,14 +508,24 @@ export default function PortfolioWebsiteClient({
           >
             <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-3xl overflow-hidden border-2 border-white/15 shadow-2xl bg-[#212121]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={
-                  portfolio.avatar_url ||
-                  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80"
-                }
-                alt={portfolio.full_name}
-                className="w-full h-full object-cover"
-              />
+              {portfolio.avatar_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={portfolio.avatar_url}
+                  alt={portfolio.full_name}
+                  width={320}
+                  height={320}
+                  fetchPriority="high"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="w-full h-full flex items-center justify-center text-5xl font-semibold text-white/70"
+                >
+                  {avatarInitials}
+                </div>
+              )}
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-4 text-white text-left">
                 <p className="text-xs font-semibold">{portfolio.full_name}</p>
                 <p className="text-[11px] text-white/75 truncate">{portfolio.headline}</p>
@@ -469,7 +542,7 @@ export default function PortfolioWebsiteClient({
                 <div key={idx} className="space-y-0.5">
                   <div
                     className="text-2xl sm:text-3xl font-extrabold tracking-tight"
-                    style={{ color: customAccent }}
+                    style={{ color: accentText }}
                   >
                     {st.value}
                   </div>
@@ -482,112 +555,137 @@ export default function PortfolioWebsiteClient({
       </section>
 
       {/* 3. SIGNATURE 2x2 MOSAIC CHECKERBOARD GRID */}
-      {vis.mosaic && (
+      {vis.mosaic && hasMosaicContent && (
         <section id="about" className="w-full grid grid-cols-1 md:grid-cols-2 gap-0">
           {/* Quadrant 1 (Top-Left): Pure Full-Bleed Visual Tile */}
-          <div className="relative min-h-[340px] lg:min-h-[430px] bg-[#18181B] overflow-hidden group">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={
-                mosaic.photoTopLeft ||
-                "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80"
-              }
-              alt={mosaic.captionTopLeft || portfolio.full_name}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-            />
-            <div className="absolute inset-x-0 bottom-4 text-center pointer-events-none">
-              <span className="px-3 py-1 rounded bg-black/45 text-[11px] font-semibold tracking-widest uppercase text-white/85">
-                {mosaic.captionTopLeft || `${portfolio.full_name} • ALL RIGHTS RESERVED`}
-              </span>
+          {hasMosaicTopLeft && (
+            <div className="relative min-h-[340px] lg:min-h-[430px] bg-[#18181B] overflow-hidden group">
+              {mosaic.photoTopLeft && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={mosaic.photoTopLeft}
+                  alt={mosaic.captionTopLeft || portfolio.full_name}
+                  width={800}
+                  height={600}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+              )}
+              {mosaic.captionTopLeft && (
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-4 pb-4 pt-10 pointer-events-none">
+                  <p className="text-sm font-medium leading-5 text-white">
+                    {mosaic.captionTopLeft}
+                  </p>
+                </div>
+              )}
             </div>
-          </div>
+          )}
 
           {/* Quadrant 2 (Top-Right): Interactive Scrimmed CTA Tile */}
-          <div className="relative min-h-[340px] lg:min-h-[430px] bg-[#18181B] overflow-hidden flex items-center justify-center text-center p-8">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={
-                mosaic.collageTopRight ||
-                "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1000&q=80"
-              }
-              alt="Tentang Saya"
-              className="absolute inset-0 w-full h-full object-cover scale-105 blur-[1px]"
-            />
-            <div className="absolute inset-0 bg-black/65 hover:bg-black/55 transition-colors" />
-            <div className="relative z-10 max-w-md space-y-3 text-white">
-              <p className="text-[14px] font-bold tracking-wide text-white/90">
-                {mosaic.eyebrowTopRight || "Kenal lebih jauh"}
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-                {mosaic.titleTopRight || "Tentang Saya"}
-              </h2>
-              <p className="text-xs sm:text-sm text-white/80 line-clamp-2">
-                {portfolio.bio}
-              </p>
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => setAboutModalOpen(true)}
-                  className="px-8 py-2.5 rounded-full border-[1.5px] border-white text-white text-xs sm:text-sm font-semibold hover:bg-white hover:text-[#18181B] transition-colors"
-                >
-                  Tentang Saya
-                </button>
+          {hasMosaicTopRight && (
+            <div className="relative min-h-[340px] lg:min-h-[430px] bg-[#18181B] overflow-hidden flex items-center justify-center text-center p-8">
+              {mosaic.collageTopRight && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={mosaic.collageTopRight}
+                  alt=""
+                  width={800}
+                  height={600}
+                  className="absolute inset-0 w-full h-full object-cover scale-105 blur-[1px]"
+                />
+              )}
+              <div className="absolute inset-0 bg-black/65 hover:bg-black/55 transition-colors" />
+              <div className="relative z-10 max-w-md space-y-3 text-white">
+                {mosaic.eyebrowTopRight && (
+                  <p className="text-sm font-medium leading-5 text-white/90">
+                    {mosaic.eyebrowTopRight}
+                  </p>
+                )}
+                {mosaic.titleTopRight && (
+                  <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
+                    {mosaic.titleTopRight}
+                  </h2>
+                )}
+                {portfolio.bio && (
+                  <p className="text-xs sm:text-sm text-white/80 line-clamp-2">
+                    {portfolio.bio}
+                  </p>
+                )}
+                {portfolio.bio && (
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setAboutModalOpen(true)}
+                      className="px-8 py-2.5 rounded-full border-[1.5px] border-white text-white text-xs sm:text-sm font-semibold hover:bg-white hover:text-[#18181B] transition-colors"
+                    >
+                      Tentang Saya
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
-          </div>
+          )}
 
           {/* Quadrant 3 (Bottom-Left): Interactive Scrimmed Certificate Collage */}
-          <div className="relative min-h-[340px] lg:min-h-[430px] bg-[#18181B] overflow-hidden flex items-center justify-center text-center p-8">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={
-                mosaic.collageBottomLeft ||
-                "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1000&q=80"
-              }
-              alt="Behind My Work"
-              className="absolute inset-0 w-full h-full object-cover scale-105 blur-[1px]"
-            />
-            <div className="absolute inset-0 bg-black/65 hover:bg-black/55 transition-colors" />
-            <div className="relative z-10 max-w-md space-y-3 text-white">
-              <p className="text-[14px] font-bold tracking-wide text-white/90">
-                {mosaic.eyebrowBottomLeft || "Galeri Foto"}
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-                {mosaic.titleBottomLeft || "Behind My Work"}
-              </h2>
-              <p className="text-xs sm:text-sm text-white/80">
-                Koleksi sertifikat kompetensi, penghargaan lomba, dan dokumentasi kegiatan.
-              </p>
-              <div className="pt-2">
-                <a
-                  href="#galery"
-                  className="inline-block px-8 py-2.5 rounded-full border-[1.5px] border-white text-white text-xs sm:text-sm font-semibold hover:bg-white hover:text-[#18181B] transition-colors"
-                >
-                  Buka Galeri
-                </a>
+          {hasMosaicBottomLeft && (
+            <div className="relative min-h-[340px] lg:min-h-[430px] bg-[#18181B] overflow-hidden flex items-center justify-center text-center p-8">
+              {mosaic.collageBottomLeft && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={mosaic.collageBottomLeft}
+                  alt=""
+                  width={800}
+                  height={600}
+                  className="absolute inset-0 w-full h-full object-cover scale-105 blur-[1px]"
+                />
+              )}
+              <div className="absolute inset-0 bg-black/65 hover:bg-black/55 transition-colors" />
+              <div className="relative z-10 max-w-md space-y-3 text-white">
+                {mosaic.eyebrowBottomLeft && (
+                  <p className="text-sm font-medium leading-5 text-white/90">
+                    {mosaic.eyebrowBottomLeft}
+                  </p>
+                )}
+                {mosaic.titleBottomLeft && (
+                  <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
+                    {mosaic.titleBottomLeft}
+                  </h2>
+                )}
+                {vis.gallery && gallery.length > 0 && (
+                  <div className="pt-2">
+                    <a
+                      href="#galery"
+                      className="inline-block px-8 py-2.5 rounded-full border-[1.5px] border-white text-white text-xs sm:text-sm font-semibold hover:bg-white hover:text-[#18181B] transition-colors"
+                    >
+                      Buka Galeri
+                    </a>
+                  </div>
+                )}
               </div>
             </div>
-          </div>
+          )}
 
           {/* Quadrant 4 (Bottom-Right): Pure Full-Bleed Visual Tile */}
-          <div className="relative min-h-[340px] lg:min-h-[430px] bg-[#18181B] overflow-hidden group">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={
-                mosaic.photoBottomRight ||
-                "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1000&q=80"
-              }
-              alt="Aktivitas & Kolaborasi"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-            />
-            {mosaic.captionBottomRight && (
-              <div className="absolute inset-x-0 bottom-4 text-center pointer-events-none">
-                <span className="px-3 py-1 rounded bg-black/45 text-[11px] font-semibold tracking-widest uppercase text-white/85">
-                  {mosaic.captionBottomRight}
-                </span>
-              </div>
-            )}
-          </div>
+          {hasMosaicBottomRight && (
+            <div className="relative min-h-[340px] lg:min-h-[430px] bg-[#18181B] overflow-hidden group">
+              {mosaic.photoBottomRight && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={mosaic.photoBottomRight}
+                  alt={mosaic.captionBottomRight || ""}
+                  width={800}
+                  height={600}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+              )}
+              {mosaic.captionBottomRight && (
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-4 pb-4 pt-10 pointer-events-none">
+                  <p className="text-sm font-medium leading-5 text-white">
+                    {mosaic.captionBottomRight}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
         </section>
       )}
 
@@ -598,7 +696,7 @@ export default function PortfolioWebsiteClient({
             <div className="space-y-1">
               <p
                 className="text-xs font-bold uppercase tracking-widest"
-                style={{ color: customAccent }}
+                style={{ color: accentText }}
               >
                 Keahlian Utama
               </p>
@@ -615,7 +713,7 @@ export default function PortfolioWebsiteClient({
                 >
                   <div className="flex items-center justify-between">
                     <h3 className="text-base font-bold">{group.category}</h3>
-                    <span className="material-symbols-outlined text-[20px] opacity-60">
+                    <span className="material-symbols-outlined text-[20px] opacity-60" aria-hidden="true">
                       verified
                     </span>
                   </div>
@@ -641,7 +739,7 @@ export default function PortfolioWebsiteClient({
       )}
 
       {/* 5. EXPERIENCE, ORGANIZATION & EDUCATION SECTION (#experience) */}
-      {(vis.experience || vis.education) && (
+      {hasExperienceSection && (
         <section id="experience" className="py-16 lg:py-20 border-b border-current/10">
           <div className="max-w-[1200px] mx-auto px-6 lg:px-12 space-y-12">
             {vis.experience && (portfolio.experiences || []).length > 0 && (
@@ -649,7 +747,7 @@ export default function PortfolioWebsiteClient({
                 <div className="space-y-1">
                   <p
                     className="text-xs font-bold uppercase tracking-widest"
-                    style={{ color: customAccent }}
+                    style={{ color: accentText }}
                   >
                     Rekam Jejak
                   </p>
@@ -671,6 +769,8 @@ export default function PortfolioWebsiteClient({
                             <img
                               src={exp.logo}
                               alt={exp.org}
+                              width={56}
+                              height={56}
                               className="w-full h-full object-cover"
                             />
                           </div>
@@ -705,7 +805,7 @@ export default function PortfolioWebsiteClient({
                 <div className="space-y-1">
                   <p
                     className="text-xs font-bold uppercase tracking-widest"
-                    style={{ color: customAccent }}
+                    style={{ color: accentText }}
                   >
                     Latar Belakang Akademik
                   </p>
@@ -723,13 +823,13 @@ export default function PortfolioWebsiteClient({
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-bold opacity-75">{ed.period}</span>
                         {ed.gpa && (
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#27a644]/20 text-[#27a644] text-xs font-bold">
+                          <span className={`px-2.5 py-0.5 rounded-full bg-[#27a644]/20 ${semanticGreenText} text-xs font-bold`}>
                             {ed.gpa}
                           </span>
                         )}
                       </div>
                       <h3 className="text-lg font-bold">{ed.school}</h3>
-                      <p className="text-sm font-semibold" style={{ color: customAccent }}>
+                      <p className="text-sm font-semibold" style={{ color: accentText }}>
                         {ed.degree}
                       </p>
                       {ed.notes && (
@@ -753,7 +853,7 @@ export default function PortfolioWebsiteClient({
             <div className="space-y-1">
               <p
                 className="text-xs font-bold uppercase tracking-widest"
-                style={{ color: customAccent }}
+                style={{ color: accentText }}
               >
                 Karya &amp; Proyek
               </p>
@@ -775,6 +875,8 @@ export default function PortfolioWebsiteClient({
                         <img
                           src={proj.image}
                           alt={proj.title}
+                          width={640}
+                          height={360}
                           className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                         />
                       </div>
@@ -785,7 +887,7 @@ export default function PortfolioWebsiteClient({
                           {proj.category}
                         </span>
                         {proj.metrics && (
-                          <span className="text-xs font-bold text-[#27a644]">{proj.metrics}</span>
+                          <span className={`text-xs font-bold ${semanticGreenText}`}>{proj.metrics}</span>
                         )}
                       </div>
                       <h3 className="text-base font-bold leading-snug">{proj.title}</h3>
@@ -809,11 +911,10 @@ export default function PortfolioWebsiteClient({
                   <div className="px-6 pb-5">
                     <a
                       href={proj.link || waHref}
-                      style={{ color: customAccent }}
-                      className="inline-flex items-center gap-1 text-xs font-bold hover:underline"
+                      style={{ color: accentText }}
+                      className="inline-flex items-center min-h-11 text-xs font-bold hover:underline"
                     >
                       <span>Diskusikan Proyek Ini</span>
-                      <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
                     </a>
                   </div>
                 </article>
@@ -830,7 +931,7 @@ export default function PortfolioWebsiteClient({
             <div className="space-y-1">
               <p
                 className="text-xs font-bold uppercase tracking-widest"
-                style={{ color: customAccent }}
+                style={{ color: accentText }}
               >
                 Sertifikat &amp; Dokumentasi
               </p>
@@ -853,13 +954,15 @@ export default function PortfolioWebsiteClient({
                     <img
                       src={item.image}
                       alt={item.title}
+                      width={480}
+                      height={360}
                       className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
                     <div className="relative z-10 p-4 text-white space-y-0.5">
                       <p
                         className="text-[10px] font-semibold uppercase tracking-wider"
-                        style={{ color: customAccent }}
+                        style={{ color: accentTextDark }}
                       >
                         {item.issuer}
                       </p>
@@ -881,7 +984,7 @@ export default function PortfolioWebsiteClient({
             <div className="space-y-1">
               <p
                 className="text-xs font-bold uppercase tracking-widest"
-                style={{ color: customAccent }}
+                style={{ color: accentText }}
               >
                 Layanan &amp; Kolaborasi
               </p>
@@ -897,14 +1000,14 @@ export default function PortfolioWebsiteClient({
                   className={`rounded-2xl p-6 border flex flex-col justify-between gap-5 ${themeSurface.card}`}
                 >
                   <div className="space-y-3">
-                    <span className="text-xs font-bold text-[#27a644]">{svc.price}</span>
+                    <span className={`text-xs font-bold ${semanticGreenText}`}>{svc.price}</span>
                     <h3 className="text-base font-bold">{svc.title}</h3>
                     <p className="text-xs sm:text-sm opacity-75 leading-relaxed">{svc.desc}</p>
                     {Array.isArray(svc.features) && svc.features.length > 0 && (
                       <ul className="space-y-1.5 pt-1">
                         {svc.features.map((ft) => (
                           <li key={ft} className="flex items-center gap-2 text-xs opacity-85">
-                            <span className="material-symbols-outlined text-[15px] text-[#27a644]">
+                            <span className={`material-symbols-outlined text-[15px] ${semanticGreenText}`} aria-hidden="true">
                               check_circle
                             </span>
                             <span>{ft}</span>
@@ -917,7 +1020,7 @@ export default function PortfolioWebsiteClient({
                     href={waHref}
                     target={normalizedWa ? "_blank" : undefined}
                     rel={normalizedWa ? "noopener noreferrer" : undefined}
-                    className="w-full py-2.5 rounded-full border border-current/25 hover:bg-white hover:text-[#18181B] text-center text-xs font-semibold transition-colors"
+                    className="w-full min-h-11 py-2.5 flex items-center justify-center rounded-full border border-current/25 hover:bg-white hover:text-[#18181B] text-center text-xs font-semibold transition-colors"
                   >
                     Diskusikan Layanan Ini
                   </a>
@@ -937,7 +1040,7 @@ export default function PortfolioWebsiteClient({
                 <div className="space-y-1">
                   <p
                     className="text-xs font-bold uppercase tracking-widest"
-                    style={{ color: customAccent }}
+                    style={{ color: accentText }}
                   >
                     Etalase Kampus Kita
                   </p>
@@ -947,9 +1050,9 @@ export default function PortfolioWebsiteClient({
                 </div>
                 <Link
                   href="/"
-                  className="text-xs font-semibold opacity-75 hover:opacity-100 underline underline-offset-4"
+                  className="inline-flex items-center min-h-11 text-xs font-semibold opacity-75 hover:opacity-100 underline underline-offset-4"
                 >
-                  Lihat Semua di Marketplace &rarr;
+                  Lihat Semua di Marketplace
                 </Link>
               </div>
 
@@ -971,6 +1074,8 @@ export default function PortfolioWebsiteClient({
                               <img
                                 src={po.image_url}
                                 alt={po.title}
+                                width={640}
+                                height={360}
                                 className="w-full h-full object-cover"
                               />
                             </div>
@@ -983,12 +1088,12 @@ export default function PortfolioWebsiteClient({
                               >
                                 OPEN PO • {po.category}
                               </span>
-                              <span className="text-xs font-bold text-[#27a644]">
+                              <span className={`text-xs font-bold ${semanticGreenText}`}>
                                 {po.reserved_count}/{po.quota} Slot
                               </span>
                             </div>
                             <h4 className="text-base font-bold leading-snug">{po.title}</h4>
-                            <p className="text-sm font-extrabold text-[#27a644]">
+                            <p className={`text-sm font-extrabold ${semanticGreenText}`}>
                               Rp {Number(po.price_idr || 0).toLocaleString("id-ID")} / {po.unit}
                             </p>
                             <p className="text-xs opacity-70">
@@ -1000,7 +1105,7 @@ export default function PortfolioWebsiteClient({
                           <Link
                             href={`/open-po?batch=${encodeURIComponent(po.id)}`}
                             style={{ backgroundColor: customAccent }}
-                            className="block w-full py-2.5 rounded-full text-white text-center text-xs font-semibold hover:opacity-90"
+                            className="flex items-center justify-center w-full min-h-11 py-2.5 rounded-full text-white text-center text-xs font-semibold hover:opacity-90"
                           >
                             Ikut Pre-Order Sekarang
                           </Link>
@@ -1029,11 +1134,13 @@ export default function PortfolioWebsiteClient({
                               <img
                                 src={item.image_url}
                                 alt={item.title}
+                                width={400}
+                                height={400}
                                 className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                               />
                             ) : (
                               <div className="w-full h-full flex items-center justify-center opacity-40">
-                                <span className="material-symbols-outlined text-3xl">
+                                <span className="material-symbols-outlined text-3xl" aria-hidden="true">
                                   shopping_bag
                                 </span>
                               </div>
@@ -1046,7 +1153,7 @@ export default function PortfolioWebsiteClient({
                             <h4 className="text-xs sm:text-sm font-bold line-clamp-2 leading-snug">
                               {item.title}
                             </h4>
-                            <p className="text-sm font-extrabold text-[#27a644]">
+                            <p className={`text-sm font-extrabold ${semanticGreenText}`}>
                               Rp {Number(item.price || 0).toLocaleString("id-ID")}
                             </p>
                           </div>
@@ -1064,7 +1171,7 @@ export default function PortfolioWebsiteClient({
                             }
                             target={normalizedWa ? "_blank" : undefined}
                             rel={normalizedWa ? "noopener noreferrer" : undefined}
-                            className="block w-full py-2 rounded-full border border-current/25 hover:bg-white hover:text-[#18181B] text-center text-xs font-semibold transition-colors"
+                            className="flex items-center justify-center w-full min-h-11 py-2 rounded-full border border-current/25 hover:bg-white hover:text-[#18181B] text-center text-xs font-semibold transition-colors"
                           >
                             Pesan / Tanya Produk
                           </a>
@@ -1085,7 +1192,7 @@ export default function PortfolioWebsiteClient({
             <div className="space-y-1">
               <p
                 className="text-xs font-bold uppercase tracking-widest"
-                style={{ color: customAccent }}
+                style={{ color: accentText }}
               >
                 Rekomendasi &amp; Ulasan
               </p>
@@ -1110,6 +1217,8 @@ export default function PortfolioWebsiteClient({
                         <img
                           src={tm.avatar}
                           alt={tm.name}
+                          width={40}
+                          height={40}
                           className="w-10 h-10 rounded-full object-cover border border-white/15"
                         />
                       </>
@@ -1140,7 +1249,7 @@ export default function PortfolioWebsiteClient({
             <div className="space-y-3 max-w-xl">
               <p
                 className="text-xs font-bold uppercase tracking-widest"
-                style={{ color: customAccent }}
+                style={{ color: accentTextDark }}
               >
                 Get In Touch
               </p>
@@ -1156,7 +1265,7 @@ export default function PortfolioWebsiteClient({
                     href={igUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium"
+                    className="inline-flex items-center px-3.5 min-h-11 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium"
                   >
                     Instagram
                   </a>
@@ -1166,7 +1275,7 @@ export default function PortfolioWebsiteClient({
                     href={liUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium"
+                    className="inline-flex items-center px-3.5 min-h-11 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium"
                   >
                     LinkedIn
                   </a>
@@ -1176,7 +1285,7 @@ export default function PortfolioWebsiteClient({
                     href={ghUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium"
+                    className="inline-flex items-center px-3.5 min-h-11 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium"
                   >
                     GitHub
                   </a>
@@ -1186,7 +1295,7 @@ export default function PortfolioWebsiteClient({
                     href={ttUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium"
+                    className="inline-flex items-center px-3.5 min-h-11 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium"
                   >
                     TikTok
                   </a>
@@ -1196,7 +1305,7 @@ export default function PortfolioWebsiteClient({
                     href={ytUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium"
+                    className="inline-flex items-center px-3.5 min-h-11 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium"
                   >
                     YouTube
                   </a>
@@ -1206,7 +1315,7 @@ export default function PortfolioWebsiteClient({
                     href={beUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium"
+                    className="inline-flex items-center px-3.5 min-h-11 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium"
                   >
                     Behance
                   </a>
@@ -1219,14 +1328,14 @@ export default function PortfolioWebsiteClient({
                 target={normalizedWa ? "_blank" : undefined}
                 rel={normalizedWa ? "noopener noreferrer" : undefined}
                 style={{ backgroundColor: customAccent }}
-                className="px-7 py-3 rounded-full text-white text-xs sm:text-sm font-semibold shadow-md hover:opacity-90"
+                className="inline-flex items-center justify-center min-h-11 px-7 py-3 rounded-full text-white text-xs sm:text-sm font-semibold shadow-md hover:opacity-90"
               >
                 Chat via WhatsApp
               </a>
               {socials.email && (
                 <a
                   href={`mailto:${socials.email}`}
-                  className="px-6 py-3 rounded-full border border-white/30 hover:bg-white hover:text-[#18181B] text-xs sm:text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full border border-white/30 hover:bg-white hover:text-[#18181B] text-xs sm:text-sm font-semibold transition-colors"
                 >
                   Kirim Email
                 </a>
@@ -1234,19 +1343,19 @@ export default function PortfolioWebsiteClient({
             </div>
           </div>
 
-          <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/50">
+          <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/75">
             <p>
               &copy; {new Date().getFullYear()} {portfolio.full_name}. All rights reserved.
             </p>
             <div className="flex items-center gap-3">
               <Link
-                href={`/dashboard/portofolio?username=${encodeURIComponent(portfolio.username || "budi")}`}
-                className="hover:text-white transition-colors"
+                href={`/dashboard/portofolio?username=${encodeURIComponent(portfolio.username)}`}
+                className="inline-flex items-center min-h-11 hover:text-white transition-colors"
               >
                 Edit Portofolio
               </Link>
-              <span>•</span>
-              <Link href="/" className="hover:text-white transition-colors">
+              <span aria-hidden="true">•</span>
+              <Link href="/" className="inline-flex items-center min-h-11 hover:text-white transition-colors">
                 Buat Web Portofolio Mahasiswa di Kampus Kita
               </Link>
             </div>
@@ -1257,7 +1366,10 @@ export default function PortfolioWebsiteClient({
       {/* Lightbox Modal for Certificates / Gallery */}
       {lightboxItem && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxItem.title || "Detail Galeri"}
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
           onClick={() => setLightboxItem(null)}
         >
           <div
@@ -1268,11 +1380,13 @@ export default function PortfolioWebsiteClient({
             <img
               src={lightboxItem.image}
               alt={lightboxItem.title}
+              width={800}
+              height={600}
               className="w-full max-h-[65vh] object-cover"
             />
             <div className="p-5 flex items-center justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold" style={{ color: customAccent }}>
+                <p className="text-xs font-semibold" style={{ color: accentTextDark }}>
                   {lightboxItem.issuer}
                 </p>
                 <h3 className="text-base font-bold mt-0.5">{lightboxItem.title}</h3>
@@ -1280,7 +1394,7 @@ export default function PortfolioWebsiteClient({
               <button
                 type="button"
                 onClick={() => setLightboxItem(null)}
-                className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold"
+                className="px-4 min-h-11 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold"
               >
                 Tutup
               </button>
@@ -1292,7 +1406,10 @@ export default function PortfolioWebsiteClient({
       {/* About Story Modal */}
       {aboutModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Tentang ${portfolio.full_name}`}
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
           onClick={() => setAboutModalOpen(false)}
         >
           <div
@@ -1304,12 +1421,13 @@ export default function PortfolioWebsiteClient({
               <button
                 type="button"
                 onClick={() => setAboutModalOpen(false)}
-                className="p-1 rounded-lg hover:bg-white/10"
+                aria-label="Tutup dialog Tentang"
+                className="min-w-11 min-h-11 rounded-lg hover:bg-white/10 flex items-center justify-center"
               >
-                <span className="material-symbols-outlined text-[18px]">close</span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
               </button>
             </div>
-            <p className="text-xs font-semibold" style={{ color: customAccent }}>
+            <p className="text-xs font-semibold" style={{ color: accentTextDark }}>
               {portfolio.headline} • {portfolio.university}
             </p>
             <p className="text-sm text-white/80 leading-relaxed whitespace-pre-line">
@@ -1319,7 +1437,7 @@ export default function PortfolioWebsiteClient({
               <button
                 type="button"
                 onClick={() => setAboutModalOpen(false)}
-                className="px-5 py-2 rounded-full bg-white text-[#18181B] text-xs font-bold"
+                className="px-5 min-h-11 py-2 rounded-full bg-white text-[#18181B] text-xs font-bold"
               >
                 Tutup
               </button>
@@ -1331,45 +1449,52 @@ export default function PortfolioWebsiteClient({
       {/* DIGITAL BUSINESS CARD & QR CODE MODAL */}
       {cardModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Kartu Nama Digital dan QR Code"
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
           onClick={() => setCardModalOpen(false)}
         >
           <div
-            className="bg-[#18181B] border border-white/15 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl text-white"
+            className="bg-[#141516] border border-white/15 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl text-white"
             onClick={(e) => e.stopPropagation()}
           >
-            <div
-              className="p-6 text-center space-y-3 relative"
-              style={{
-                background: `linear-gradient(135deg, ${customAccent}33 0%, #18181B 100%)`,
-              }}
-            >
+            <div className="p-6 text-center space-y-3 relative bg-[#141516]">
               <button
                 type="button"
                 onClick={() => setCardModalOpen(false)}
-                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"
+                aria-label="Tutup kartu nama digital"
+                className="absolute top-3 right-3 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"
               >
-                <span className="material-symbols-outlined text-[18px]">close</span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
               </button>
 
               <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-white/30 mx-auto shadow-lg bg-[#212121]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={
-                    portfolio.avatar_url ||
-                    "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80"
-                  }
-                  alt={portfolio.full_name}
-                  className="w-full h-full object-cover"
-                />
+                {portfolio.avatar_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={portfolio.avatar_url}
+                    alt={portfolio.full_name}
+                    width={80}
+                    height={80}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="w-full h-full flex items-center justify-center text-xl font-semibold text-white/70"
+                  >
+                    {avatarInitials}
+                  </div>
+                )}
               </div>
 
               <div>
                 <h3 className="text-lg font-bold">{portfolio.full_name}</h3>
-                <p className="text-xs font-semibold" style={{ color: customAccent }}>
+                <p className="text-xs font-semibold" style={{ color: accentTextDark }}>
                   {portfolio.headline}
                 </p>
-                <p className="text-[11px] text-white/65 mt-0.5">
+                <p className="text-[11px] text-white/75 mt-0.5">
                   {portfolio.university} {portfolio.faculty ? `• ${portfolio.faculty}` : ""}
                 </p>
               </div>
@@ -1382,6 +1507,8 @@ export default function PortfolioWebsiteClient({
                     `https://kampuskita.my.id/${portfolio.username}`
                   )}`}
                   alt={`QR Code kampuskita.my.id/${portfolio.username}`}
+                  width={176}
+                  height={176}
                   className="w-44 h-44"
                 />
               </div>
@@ -1401,7 +1528,7 @@ export default function PortfolioWebsiteClient({
                     setCopiedLink(true);
                     setTimeout(() => setCopiedLink(false), 2500);
                   }}
-                  className="py-2.5 px-4 rounded-xl bg-white text-[#18181B] text-xs font-bold hover:bg-slate-100 transition-colors"
+                  className="min-h-11 py-2.5 px-4 rounded-xl bg-white text-[#18181B] text-xs font-bold hover:bg-slate-100 transition-colors"
                 >
                   {copiedLink ? "Link Tersalin!" : "Salin Link Portofolio"}
                 </button>
@@ -1412,7 +1539,7 @@ export default function PortfolioWebsiteClient({
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{ backgroundColor: customAccent }}
-                  className="py-2.5 px-4 rounded-xl text-white text-xs font-bold text-center hover:opacity-90 transition-opacity"
+                  className="min-h-11 py-2.5 px-4 rounded-xl text-white text-xs font-bold text-center flex items-center justify-center hover:opacity-90 transition-opacity"
                 >
                   Bagikan ke WA
                 </a>
@@ -1423,7 +1550,7 @@ export default function PortfolioWebsiteClient({
                   setCardModalOpen(false);
                   setCvModalOpen(true);
                 }}
-                className="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold"
+                className="w-full min-h-11 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold"
               >
                 Buka &amp; Cetak Resume ATS-Friendly (PDF)
               </button>
@@ -1435,7 +1562,10 @@ export default function PortfolioWebsiteClient({
       {/* ATS-FRIENDLY CV / RESUME PRINTABLE MODAL */}
       {cvModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Resume atau CV ATS-Friendly Otomatis"
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
           onClick={() => setCvModalOpen(false)}
         >
           <div
@@ -1455,15 +1585,15 @@ export default function PortfolioWebsiteClient({
                   type="button"
                   onClick={() => window.print()}
                   style={{ backgroundColor: customAccent }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-4 min-h-11 py-2 rounded-xl text-white text-xs font-bold shadow-sm"
                 >
-                  <span className="material-symbols-outlined text-[16px]">print</span>
+                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">print</span>
                   <span>Cetak / Simpan PDF</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setCvModalOpen(false)}
-                  className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold"
+                  className="px-3 min-h-11 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold"
                 >
                   Tutup
                 </button>
@@ -1513,7 +1643,7 @@ export default function PortfolioWebsiteClient({
                       <div key={idx}>
                         <div className="flex items-center justify-between text-xs font-bold">
                           <span>
-                            {ed.school} — {ed.degree}
+                            {ed.school} - {ed.degree}
                           </span>
                           <span>{ed.period}</span>
                         </div>

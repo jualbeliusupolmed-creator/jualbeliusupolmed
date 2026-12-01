@@ -231,6 +231,8 @@ function PhotoUploadCard({
             <img
               src={value}
               alt={label || "Preview Foto"}
+              width={400}
+              height={300}
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-x-0 bottom-0 flex justify-end p-2 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
@@ -285,7 +287,7 @@ function PhotoUploadCard({
         />
       </div>
 
-      {uploadErr && <p className="text-[11px] font-medium text-rose-500">{uploadErr}</p>}
+      {uploadErr && <p className="text-[11px] font-medium text-rose-700 dark:text-rose-300">{uploadErr}</p>}
     </div>
   );
 }
@@ -304,6 +306,8 @@ export default function DashboardPortofolioBuilderPage() {
   const [form, setForm] = useState(DEFAULT_FORM);
   const [savedVisibility, setSavedVisibility] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [loadingInitial, setLoadingInitial] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [bulkUploadingGallery, setBulkUploadingGallery] = useState(false);
@@ -426,8 +430,13 @@ export default function DashboardPortofolioBuilderPage() {
       return;
     }
 
+    setLoadingInitial(true);
+    setLoadError("");
     fetch(`/api/portofolio${query}`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
       .then(async (data) => {
         if (data?.portfolio && data.portfolio.is_demo !== true) {
           applyPortfolio(data.portfolio);
@@ -467,7 +476,12 @@ export default function DashboardPortofolioBuilderPage() {
           }));
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        setLoadError("Gagal memuat data portofolio dari server. Perubahan lokal tetap aman.");
+      })
+      .finally(() => {
+        setLoadingInitial(false);
+      });
   }, [sesiWa, sesiNama]);
 
   const handleBulkGalleryUpload = async (e) => {
@@ -688,6 +702,17 @@ export default function DashboardPortofolioBuilderPage() {
           })}
         </div>
 
+        {loadingInitial && (
+          <div className="rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-4 py-3 text-xs font-medium text-[var(--text-subtle)]">
+            Memuat data portofolio...
+          </div>
+        )}
+        {loadError && (
+          <div role="alert" className="rounded-xl bg-rose-500/15 border border-rose-500/30 px-4 py-3 text-xs font-semibold text-rose-700 dark:text-rose-300">
+            {loadError}
+          </div>
+        )}
+
         <form onSubmit={handleSave} noValidate className="space-y-6">
           {/* TAB 1: IDENTITY, THEME, DESIGN & VISIBILITY */}
           {activeTab === "identity" && (
@@ -711,7 +736,7 @@ export default function DashboardPortofolioBuilderPage() {
                           value={form.username}
                           onChange={(e) => setForm((f) => ({ ...f, username: e.target.value }))}
                           placeholder="nama-pengguna"
-                          className="w-full bg-transparent text-[var(--text-ink)] font-mono font-semibold outline-none pl-0.5"
+                          className="w-full bg-transparent text-[var(--text-ink)] font-mono font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] pl-0.5"
                         />
                       </div>
                     </div>
@@ -726,7 +751,7 @@ export default function DashboardPortofolioBuilderPage() {
                         value={form.mosaic.brandPrefix || ""}
                         onChange={(e) => updateMosaic({ brandPrefix: e.target.value })}
                         placeholder="Nama atau inisial"
-                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       />
                     </div>
 
@@ -740,7 +765,7 @@ export default function DashboardPortofolioBuilderPage() {
                         value={form.mosaic.brandName || ""}
                         onChange={(e) => updateMosaic({ brandName: e.target.value })}
                         placeholder={form.full_name?.split(" ")[0] || "Nama panggilan"}
-                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       />
                     </div>
                   </div>
@@ -852,10 +877,10 @@ export default function DashboardPortofolioBuilderPage() {
 
                   {/* Theme Grid */}
                   <div className="space-y-2 pt-1">
-                    <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+                    <span id="portfolio-theme-label" className="block text-[11px] font-medium text-[var(--text-subtle)]">
                       Tema portofolio
-                    </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    </span>
+                    <div role="group" aria-labelledby="portfolio-theme-label" className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {THEME_OPTIONS.map((t) => {
                         const selected = form.theme === t.id;
                         return (
@@ -885,10 +910,10 @@ export default function DashboardPortofolioBuilderPage() {
                   {/* Custom Accent Color, Font & Hero Layout */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+                      <span id="portfolio-accent-label" className="block text-[11px] font-medium text-[var(--text-subtle)]">
                         Warna aksen
-                      </label>
-                      <div className="flex items-center gap-1.5 flex-wrap">
+                      </span>
+                      <div role="group" aria-labelledby="portfolio-accent-label" className="flex items-center gap-1.5 flex-wrap">
                         {ACCENT_PRESETS.map((ac) => {
                           const selected = form.mosaic.accentColor === ac.hex;
                           return (
@@ -932,7 +957,7 @@ export default function DashboardPortofolioBuilderPage() {
                         id="portfolio-theme-font"
                         value={form.mosaic.fontStyle || "sans"}
                         onChange={(e) => updateMosaic({ fontStyle: e.target.value })}
-                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       >
                         <option value="sans">Sans serif</option>
                         <option value="serif">Serif editorial</option>
@@ -948,7 +973,7 @@ export default function DashboardPortofolioBuilderPage() {
                         id="portfolio-hero-layout"
                         value={form.mosaic.heroLayout || "split-right"}
                         onChange={(e) => updateMosaic({ heroLayout: e.target.value })}
-                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       >
                         <option value="split-right">Foto di Kanan, Teks di Kiri</option>
                         <option value="split-left">Foto di Kiri, Teks di Kanan</option>
@@ -973,7 +998,7 @@ export default function DashboardPortofolioBuilderPage() {
                         value={form.mosaic.heroGreeting || ""}
                         onChange={(e) => updateMosaic({ heroGreeting: e.target.value })}
                         placeholder="Fokus atau peranmu"
-                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       />
                     </div>
                     <div className="space-y-1">
@@ -986,7 +1011,7 @@ export default function DashboardPortofolioBuilderPage() {
                         value={form.mosaic.availabilityBadge || ""}
                         onChange={(e) => updateMosaic({ availabilityBadge: e.target.value })}
                         placeholder="Misalnya, siap menerima proyek"
-                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       />
                     </div>
                     <div className="space-y-1">
@@ -999,7 +1024,7 @@ export default function DashboardPortofolioBuilderPage() {
                         value={form.mosaic.primaryCtaText || ""}
                         onChange={(e) => updateMosaic({ primaryCtaText: e.target.value })}
                         placeholder="Contoh: Hubungi saya"
-                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       />
                     </div>
                   </div>
@@ -1016,7 +1041,7 @@ export default function DashboardPortofolioBuilderPage() {
                         value={form.full_name}
                         onChange={(e) => setForm((f) => ({ ...f, full_name: e.target.value }))}
                         placeholder="Nama sesuai profil"
-                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       />
                     </div>
                     <div className="space-y-1">
@@ -1030,7 +1055,7 @@ export default function DashboardPortofolioBuilderPage() {
                         value={form.headline}
                         onChange={(e) => setForm((f) => ({ ...f, headline: e.target.value }))}
                         placeholder="Bidang atau peran yang kamu tekuni"
-                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       />
                     </div>
                   </div>
@@ -1046,7 +1071,7 @@ export default function DashboardPortofolioBuilderPage() {
                         value={form.university}
                         onChange={(e) => setForm((f) => ({ ...f, university: e.target.value }))}
                         placeholder="Nama kampus"
-                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       />
                     </div>
                     <div className="space-y-1">
@@ -1059,7 +1084,7 @@ export default function DashboardPortofolioBuilderPage() {
                         value={form.faculty}
                         onChange={(e) => setForm((f) => ({ ...f, faculty: e.target.value }))}
                         placeholder="Fakultas dan program studi"
-                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       />
                     </div>
                   </div>
@@ -1074,7 +1099,7 @@ export default function DashboardPortofolioBuilderPage() {
                       value={form.bio}
                       onChange={(e) => setForm((f) => ({ ...f, bio: e.target.value }))}
                       placeholder="Ceritakan minat, fokus, atau pengalamanmu secara singkat"
-                      className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                      className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                     />
                   </div>
                 </div>
@@ -1167,15 +1192,16 @@ export default function DashboardPortofolioBuilderPage() {
                       onChange={(url) => updateMosaic({ photoTopLeft: url })}
                     />
                     <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+                      <label htmlFor="mosaic-caption-top-left" className="text-[11px] font-medium text-[var(--text-subtle)]">
                         Keterangan foto kiri atas
                       </label>
                       <input
+                        id="mosaic-caption-top-left"
                         type="text"
                         value={form.mosaic.captionTopLeft || ""}
                         onChange={(e) => updateMosaic({ captionTopLeft: e.target.value })}
                         placeholder="Nama kegiatan atau organisasi"
-                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       />
                     </div>
                   </div>
@@ -1190,27 +1216,29 @@ export default function DashboardPortofolioBuilderPage() {
                     />
                     <div className="grid grid-cols-2 gap-2">
                       <div className="space-y-1">
-                        <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+                        <label htmlFor="mosaic-eyebrow-top-right" className="text-[11px] font-medium text-[var(--text-subtle)]">
                           Keterangan
                         </label>
                         <input
+                          id="mosaic-eyebrow-top-right"
                           type="text"
                           value={form.mosaic.eyebrowTopRight || ""}
                           onChange={(e) => updateMosaic({ eyebrowTopRight: e.target.value })}
                           placeholder="Keterangan singkat"
-                          className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+                        <label htmlFor="mosaic-title-top-right" className="text-[11px] font-medium text-[var(--text-subtle)]">
                           Judul
                         </label>
                         <input
+                          id="mosaic-title-top-right"
                           type="text"
                           value={form.mosaic.titleTopRight || ""}
                           onChange={(e) => updateMosaic({ titleTopRight: e.target.value })}
                           placeholder="Judul bagian"
-                          className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                       </div>
                     </div>
@@ -1226,27 +1254,29 @@ export default function DashboardPortofolioBuilderPage() {
                     />
                     <div className="grid grid-cols-2 gap-2">
                       <div className="space-y-1">
-                        <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+                        <label htmlFor="mosaic-eyebrow-bottom-left" className="text-[11px] font-medium text-[var(--text-subtle)]">
                           Keterangan
                         </label>
                         <input
+                          id="mosaic-eyebrow-bottom-left"
                           type="text"
                           value={form.mosaic.eyebrowBottomLeft || ""}
                           onChange={(e) => updateMosaic({ eyebrowBottomLeft: e.target.value })}
                           placeholder="Keterangan singkat"
-                          className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+                        <label htmlFor="mosaic-title-bottom-left" className="text-[11px] font-medium text-[var(--text-subtle)]">
                           Judul
                         </label>
                         <input
+                          id="mosaic-title-bottom-left"
                           type="text"
                           value={form.mosaic.titleBottomLeft || ""}
                           onChange={(e) => updateMosaic({ titleBottomLeft: e.target.value })}
                           placeholder="Judul bagian"
-                          className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                       </div>
                     </div>
@@ -1261,15 +1291,16 @@ export default function DashboardPortofolioBuilderPage() {
                       onChange={(url) => updateMosaic({ photoBottomRight: url })}
                     />
                     <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+                      <label htmlFor="mosaic-caption-bottom-right" className="text-[11px] font-medium text-[var(--text-subtle)]">
                         Keterangan foto kanan bawah
                       </label>
                       <input
+                        id="mosaic-caption-bottom-right"
                         type="text"
                         value={form.mosaic.captionBottomRight || ""}
                         onChange={(e) => updateMosaic({ captionBottomRight: e.target.value })}
                         placeholder="Aktivitas, tim, atau hasil karya"
-                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       />
                     </div>
                   </div>
@@ -1292,7 +1323,7 @@ export default function DashboardPortofolioBuilderPage() {
                         stats: [...(form.mosaic.stats || []), { value: "", label: "" }],
                       })
                     }
-                    className="px-3 py-1.5 rounded-lg bg-[#134e35]/10 text-[#134e35] dark:text-[#34d399] text-xs font-semibold"
+                    className="inline-flex min-h-11 items-center px-3.5 py-2 rounded-lg bg-[#134e35]/10 text-[#134e35] dark:text-[#34d399] text-xs font-semibold shrink-0"
                   >
                     + Tambah Angka
                   </button>
@@ -1311,14 +1342,16 @@ export default function DashboardPortofolioBuilderPage() {
                             stats: form.mosaic.stats.filter((_, i) => i !== idx),
                           })
                         }
-                        className="absolute top-2 right-2 text-rose-500 hover:text-rose-600 text-xs"
+                        aria-label={`Hapus angka ${idx + 1}`}
+                        className="absolute top-1 right-1 min-w-11 min-h-11 flex items-center justify-center rounded-lg text-rose-700 dark:text-rose-300 hover:text-rose-800 dark:hover:text-rose-200 text-xs"
                         title="Hapus"
                       >
-                        <span className="material-symbols-outlined text-[16px]">delete</span>
+                        <span className="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
                       </button>
                       <div className="space-y-1">
-                        <label className="text-[11px] text-[var(--text-subtle)]">Angka / nilai</label>
+                        <label htmlFor={`stat-value-${idx}`} className="text-[11px] text-[var(--text-subtle)]">Angka / nilai</label>
                         <input
+                          id={`stat-value-${idx}`}
                           type="text"
                           value={st.value}
                           onChange={(e) => {
@@ -1327,12 +1360,13 @@ export default function DashboardPortofolioBuilderPage() {
                             updateMosaic({ stats: copy });
                           }}
                           placeholder="Masukkan nilai terverifikasi"
-                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs font-bold outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[11px] text-[var(--text-subtle)]">Keterangan</label>
+                        <label htmlFor={`stat-label-${idx}`} className="text-[11px] text-[var(--text-subtle)]">Keterangan</label>
                         <input
+                          id={`stat-label-${idx}`}
                           type="text"
                           value={st.label}
                           onChange={(e) => {
@@ -1341,7 +1375,7 @@ export default function DashboardPortofolioBuilderPage() {
                             updateMosaic({ stats: copy });
                           }}
                           placeholder="IPK / Proyek Selesai"
-                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                       </div>
                     </div>
@@ -1374,7 +1408,7 @@ export default function DashboardPortofolioBuilderPage() {
                         ],
                       }))
                     }
-                    className="px-3.5 py-2 rounded-xl bg-[#134e35] text-white text-xs font-semibold"
+                    className="inline-flex min-h-11 items-center px-3.5 py-2 rounded-xl bg-[#134e35] text-white text-xs font-semibold shrink-0"
                   >
                     + Tambah Kategori Skill
                   </button>
@@ -1395,8 +1429,9 @@ export default function DashboardPortofolioBuilderPage() {
                             copy[idx] = { ...copy[idx], category: e.target.value };
                             setForm((f) => ({ ...f, expertise: copy }));
                           }}
+                          aria-label={`Nama kategori keahlian ${idx + 1}`}
                           placeholder="Nama Kategori"
-                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-1.5 text-xs font-bold outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                         <button
                           type="button"
@@ -1406,18 +1441,20 @@ export default function DashboardPortofolioBuilderPage() {
                               expertise: f.expertise.filter((_, i) => i !== idx),
                             }))
                           }
-                          className="text-rose-500 hover:text-rose-600 p-1"
+                          aria-label={`Hapus kategori skill ${idx + 1}`}
+                          className="min-w-11 min-h-11 flex items-center justify-center rounded-lg text-rose-700 dark:text-rose-300 hover:text-rose-800 dark:hover:text-rose-200 shrink-0"
                           title="Hapus Kategori"
                         >
-                          <span className="material-symbols-outlined text-[18px]">delete</span>
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
                         </button>
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-[11px] text-[var(--text-subtle)]">
+                        <label htmlFor={`expertise-skills-${idx}`} className="text-[11px] text-[var(--text-subtle)]">
                           Daftar Skill (pisahkan dengan koma)
                         </label>
                         <textarea
+                          id={`expertise-skills-${idx}`}
                           rows={3}
                           value={(group.skills || []).join(", ")}
                           onChange={(e) => {
@@ -1430,7 +1467,7 @@ export default function DashboardPortofolioBuilderPage() {
                             setForm((f) => ({ ...f, expertise: copy }));
                           }}
                           placeholder="React, Next.js, Python, Figma"
-                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                       </div>
                     </div>
@@ -1467,7 +1504,7 @@ export default function DashboardPortofolioBuilderPage() {
                         ],
                       }))
                     }
-                    className="px-3.5 py-2 rounded-xl bg-[#134e35] text-white text-xs font-semibold"
+                    className="inline-flex min-h-11 items-center px-3.5 py-2 rounded-xl bg-[#134e35] text-white text-xs font-semibold shrink-0"
                   >
                     + Tambah Pengalaman
                   </button>
@@ -1506,9 +1543,10 @@ export default function DashboardPortofolioBuilderPage() {
                                 experiences: f.experiences.filter((_, i) => i !== idx),
                               }))
                             }
-                            className="inline-flex items-center gap-1 text-xs text-rose-500 hover:text-rose-600 font-semibold"
+                            aria-label={`Hapus pengalaman ${idx + 1}`}
+                            className="inline-flex min-h-11 items-center gap-1 px-2 text-xs text-rose-700 dark:text-rose-300 hover:text-rose-800 dark:hover:text-rose-200 font-semibold"
                           >
-                            <span className="material-symbols-outlined text-[16px]">delete</span>
+                            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
                             <span>Hapus</span>
                           </button>
                         </div>
@@ -1516,6 +1554,7 @@ export default function DashboardPortofolioBuilderPage() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <input
                             type="text"
+                            aria-label={`Jabatan atau peran pengalaman ${idx + 1}`}
                             value={exp.role}
                             onChange={(e) => {
                               const copy = [...form.experiences];
@@ -1523,7 +1562,7 @@ export default function DashboardPortofolioBuilderPage() {
                               setForm((f) => ({ ...f, experiences: copy }));
                             }}
                             placeholder="Jabatan / Peran (misal: Lead Frontend Intern)"
-                            className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs font-semibold outline-none"
+                            className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                           />
                           <input
                             type="text"
@@ -1534,7 +1573,7 @@ export default function DashboardPortofolioBuilderPage() {
                               setForm((f) => ({ ...f, experiences: copy }));
                             }}
                             placeholder="Perusahaan / Himpunan / Penyelenggara"
-                            className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                            className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                           />
                         </div>
 
@@ -1548,7 +1587,7 @@ export default function DashboardPortofolioBuilderPage() {
                               setForm((f) => ({ ...f, experiences: copy }));
                             }}
                             placeholder="Contoh: 2024-2025"
-                            className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                            className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                           />
                           <input
                             type="text"
@@ -1559,7 +1598,7 @@ export default function DashboardPortofolioBuilderPage() {
                               setForm((f) => ({ ...f, experiences: copy }));
                             }}
                             placeholder="Lokasi (misal: Medan, Sumatera Utara)"
-                            className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                            className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                           />
                         </div>
 
@@ -1572,7 +1611,7 @@ export default function DashboardPortofolioBuilderPage() {
                             setForm((f) => ({ ...f, experiences: copy }));
                           }}
                           placeholder="Deskripsi singkat tanggung jawab & pencapaian..."
-                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                       </div>
                     </div>
@@ -1605,7 +1644,7 @@ export default function DashboardPortofolioBuilderPage() {
                         ],
                       })
                     }
-                    className="px-3.5 py-2 rounded-xl bg-[#134e35] text-white text-xs font-semibold"
+                    className="inline-flex min-h-11 items-center px-3.5 py-2 rounded-xl bg-[#134e35] text-white text-xs font-semibold shrink-0"
                   >
                     + Tambah Pendidikan
                   </button>
@@ -1628,7 +1667,8 @@ export default function DashboardPortofolioBuilderPage() {
                               education: form.mosaic.education.filter((_, i) => i !== idx),
                             })
                           }
-                          className="text-xs text-rose-500 font-semibold"
+                          aria-label={`Hapus pendidikan ${idx + 1}`}
+                          className="inline-flex min-h-11 items-center px-2 text-xs text-rose-700 dark:text-rose-300 font-semibold"
                         >
                           Hapus
                         </button>
@@ -1643,7 +1683,7 @@ export default function DashboardPortofolioBuilderPage() {
                             updateMosaic({ education: copy });
                           }}
                           placeholder="Nama Universitas / Sekolah"
-                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs font-semibold outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                         <input
                           type="text"
@@ -1654,7 +1694,7 @@ export default function DashboardPortofolioBuilderPage() {
                             updateMosaic({ education: copy });
                           }}
                           placeholder="Gelar & Jurusan (misal: S1 Ilmu Komputer)"
-                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                         <input
                           type="text"
@@ -1665,7 +1705,7 @@ export default function DashboardPortofolioBuilderPage() {
                             updateMosaic({ education: copy });
                           }}
                           placeholder="Tahun (misal: 2022 - 2026)"
-                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                         <input
                           type="text"
@@ -1676,7 +1716,7 @@ export default function DashboardPortofolioBuilderPage() {
                             updateMosaic({ education: copy });
                           }}
                           placeholder="IPK / Predikat"
-                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                       </div>
                       <textarea
@@ -1688,7 +1728,7 @@ export default function DashboardPortofolioBuilderPage() {
                           updateMosaic({ education: copy });
                         }}
                         placeholder="Catatan aktivitas kampus, beasiswa, atau topik riset..."
-                        className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       />
                     </div>
                   ))}
@@ -1730,7 +1770,7 @@ export default function DashboardPortofolioBuilderPage() {
                         ],
                       }))
                     }
-                    className="px-3.5 py-2 rounded-xl bg-[#134e35] text-white text-xs font-semibold"
+                    className="inline-flex min-h-11 items-center px-3.5 py-2 rounded-xl bg-[#134e35] text-white text-xs font-semibold shrink-0"
                   >
                     + Tambah Proyek
                   </button>
@@ -1754,9 +1794,10 @@ export default function DashboardPortofolioBuilderPage() {
                               projects: f.projects.filter((_, i) => i !== idx),
                             }))
                           }
-                          className="inline-flex items-center gap-1 text-xs text-rose-500 font-semibold"
+                          aria-label={`Hapus proyek ${idx + 1}`}
+                          className="inline-flex min-h-11 items-center gap-1 px-2 text-xs text-rose-700 dark:text-rose-300 font-semibold"
                         >
-                          <span className="material-symbols-outlined text-[16px]">delete</span>
+                          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
                           <span>Hapus</span>
                         </button>
                       </div>
@@ -1775,6 +1816,7 @@ export default function DashboardPortofolioBuilderPage() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <input
                           type="text"
+                          aria-label={`Nama proyek ${idx + 1}`}
                           value={proj.title}
                           onChange={(e) => {
                             const copy = [...form.projects];
@@ -1782,7 +1824,7 @@ export default function DashboardPortofolioBuilderPage() {
                             setForm((f) => ({ ...f, projects: copy }));
                           }}
                           placeholder="Nama Proyek"
-                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs font-semibold outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                         <input
                           type="text"
@@ -1793,7 +1835,7 @@ export default function DashboardPortofolioBuilderPage() {
                             setForm((f) => ({ ...f, projects: copy }));
                           }}
                           placeholder="Kategori (misal: Web App / Riset)"
-                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                       </div>
 
@@ -1807,7 +1849,7 @@ export default function DashboardPortofolioBuilderPage() {
                             setForm((f) => ({ ...f, projects: copy }));
                           }}
                           placeholder="Dampak terverifikasi (opsional)"
-                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                         <input
                           type="text"
@@ -1822,7 +1864,7 @@ export default function DashboardPortofolioBuilderPage() {
                             setForm((f) => ({ ...f, projects: copy }));
                           }}
                           placeholder="Tech / Tag (pisahkan koma)"
-                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                       </div>
 
@@ -1835,7 +1877,7 @@ export default function DashboardPortofolioBuilderPage() {
                           setForm((f) => ({ ...f, projects: copy }));
                         }}
                         placeholder="Ringkasan studi kasus proyek..."
-                        className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       />
                     </div>
                   ))}
@@ -1854,12 +1896,13 @@ export default function DashboardPortofolioBuilderPage() {
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold cursor-pointer">
-                      <span className="material-symbols-outlined text-[16px]">upload_file</span>
+                    <label htmlFor="bulk-gallery-upload" className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold cursor-pointer">
+                      <span className="material-symbols-outlined text-[16px]" aria-hidden="true">upload_file</span>
                       <span>
                         {bulkUploadingGallery ? "Mengunggah Foto..." : "+ Upload Banyak Foto Sekaligus"}
                       </span>
                       <input
+                        id="bulk-gallery-upload"
                         type="file"
                         accept="image/*"
                         multiple
@@ -1883,7 +1926,7 @@ export default function DashboardPortofolioBuilderPage() {
                           ],
                         }))
                       }
-                      className="px-3 py-2 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-semibold"
+                      className="inline-flex min-h-11 items-center px-3 py-2 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-semibold"
                     >
                       + Tambah Slot
                     </button>
@@ -1908,7 +1951,8 @@ export default function DashboardPortofolioBuilderPage() {
                               gallery: f.gallery.filter((_, i) => i !== idx),
                             }))
                           }
-                          className="text-rose-500 hover:text-rose-600 text-xs font-semibold"
+                          aria-label={`Hapus foto galeri ${idx + 1}`}
+                          className="inline-flex min-h-11 items-center px-2 text-rose-700 dark:text-rose-300 hover:text-rose-800 dark:hover:text-rose-200 text-xs font-semibold"
                         >
                           Hapus
                         </button>
@@ -1928,6 +1972,7 @@ export default function DashboardPortofolioBuilderPage() {
 
                       <input
                         type="text"
+                        aria-label={`Judul sertifikat atau kegiatan ${idx + 1}`}
                         value={item.title}
                         onChange={(e) => {
                           const copy = [...form.gallery];
@@ -1935,7 +1980,7 @@ export default function DashboardPortofolioBuilderPage() {
                           setForm((f) => ({ ...f, gallery: copy }));
                         }}
                         placeholder="Judul Sertifikat / Kegiatan"
-                        className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs font-semibold outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       />
 
                       <input
@@ -1947,7 +1992,7 @@ export default function DashboardPortofolioBuilderPage() {
                           setForm((f) => ({ ...f, gallery: copy }));
                         }}
                         placeholder="Penerbit & Tahun (misal: Dicoding • 2025)"
-                        className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-[11px] outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       />
                     </div>
                   ))}
@@ -1984,7 +2029,7 @@ export default function DashboardPortofolioBuilderPage() {
                         ],
                       }))
                     }
-                    className="px-3.5 py-2 rounded-xl bg-[#134e35] text-white text-xs font-semibold"
+                    className="inline-flex min-h-11 items-center px-3.5 py-2 rounded-xl bg-[#134e35] text-white text-xs font-semibold shrink-0"
                   >
                     + Tambah Layanan
                   </button>
@@ -2008,7 +2053,8 @@ export default function DashboardPortofolioBuilderPage() {
                               services: f.services.filter((_, i) => i !== idx),
                             }))
                           }
-                          className="text-xs text-rose-500 font-semibold"
+                          aria-label={`Hapus layanan ${idx + 1}`}
+                          className="inline-flex min-h-11 items-center px-2 text-xs text-rose-700 dark:text-rose-300 font-semibold"
                         >
                           Hapus
                         </button>
@@ -2016,6 +2062,7 @@ export default function DashboardPortofolioBuilderPage() {
 
                       <input
                         type="text"
+                        aria-label={`Judul layanan ${idx + 1}`}
                         value={svc.title}
                         onChange={(e) => {
                           const copy = [...form.services];
@@ -2023,7 +2070,7 @@ export default function DashboardPortofolioBuilderPage() {
                           setForm((f) => ({ ...f, services: copy }));
                         }}
                         placeholder="Judul Layanan"
-                        className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs font-semibold outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       />
 
                       <input
@@ -2035,7 +2082,7 @@ export default function DashboardPortofolioBuilderPage() {
                           setForm((f) => ({ ...f, services: copy }));
                         }}
                         placeholder="Harga / Tarif (misal: Mulai Rp 250.000)"
-                        className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       />
 
                       <textarea
@@ -2047,7 +2094,7 @@ export default function DashboardPortofolioBuilderPage() {
                           setForm((f) => ({ ...f, services: copy }));
                         }}
                         placeholder="Deskripsi layanan..."
-                        className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       />
 
                       <input
@@ -2063,7 +2110,7 @@ export default function DashboardPortofolioBuilderPage() {
                           setForm((f) => ({ ...f, services: copy }));
                         }}
                         placeholder="Keunggulan paket (pisahkan dengan koma)"
-                        className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-1.5 text-[11px] outline-none"
+                        className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-1.5 text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                       />
                     </div>
                   ))}
@@ -2094,7 +2141,7 @@ export default function DashboardPortofolioBuilderPage() {
                         ],
                       })
                     }
-                    className="px-3.5 py-2 rounded-xl bg-[#134e35] text-white text-xs font-semibold"
+                    className="inline-flex min-h-11 items-center px-3.5 py-2 rounded-xl bg-[#134e35] text-white text-xs font-semibold shrink-0"
                   >
                     + Tambah Testimoni
                   </button>
@@ -2131,13 +2178,15 @@ export default function DashboardPortofolioBuilderPage() {
                                 testimonials: (form.mosaic.testimonials || []).filter((_, i) => i !== idx),
                               })
                             }
-                            className="text-xs text-rose-500 font-semibold"
+                            aria-label={`Hapus testimoni ${idx + 1}`}
+                            className="inline-flex min-h-11 items-center px-2 text-xs text-rose-700 dark:text-rose-300 font-semibold"
                           >
                             Hapus
                           </button>
                         </div>
                         <input
                           type="text"
+                          aria-label={`Nama pemberi testimoni ${idx + 1}`}
                           value={tm.name}
                           onChange={(e) => {
                             const copy = [...(form.mosaic.testimonials || [])];
@@ -2145,7 +2194,7 @@ export default function DashboardPortofolioBuilderPage() {
                             updateMosaic({ testimonials: copy });
                           }}
                           placeholder="Nama Lengkap"
-                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-1.5 text-xs font-semibold outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                         <input
                           type="text"
@@ -2156,7 +2205,7 @@ export default function DashboardPortofolioBuilderPage() {
                             updateMosaic({ testimonials: copy });
                           }}
                           placeholder="Jabatan / Dosen / Klien"
-                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-1.5 text-xs outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                         <textarea
                           rows={2}
@@ -2167,7 +2216,7 @@ export default function DashboardPortofolioBuilderPage() {
                             updateMosaic({ testimonials: copy });
                           }}
                           placeholder="Kutipan testimoni..."
-                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-1.5 text-xs outline-none"
+                          className="w-full rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                         />
                       </div>
                     </div>
@@ -2186,10 +2235,11 @@ export default function DashboardPortofolioBuilderPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+                    <label htmlFor="social-whatsapp" className="text-[11px] font-medium text-[var(--text-subtle)]">
                       Nomor WhatsApp
                     </label>
                     <input
+                      id="social-whatsapp"
                       type="text"
                       value={form.socials.whatsapp || ""}
                       onChange={(e) =>
@@ -2198,16 +2248,17 @@ export default function DashboardPortofolioBuilderPage() {
                           socials: { ...f.socials, whatsapp: e.target.value },
                         }))
                       }
-                      placeholder="082381118520"
-                      className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                      placeholder="08xxxxxxxxxx"
+                      className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+                    <label htmlFor="social-email" className="text-[11px] font-medium text-[var(--text-subtle)]">
                       Email Akademik / Bisnis
                     </label>
                     <input
+                      id="social-email"
                       type="email"
                       value={form.socials.email || ""}
                       onChange={(e) =>
@@ -2217,15 +2268,16 @@ export default function DashboardPortofolioBuilderPage() {
                         }))
                       }
                       placeholder="nama@students.usu.ac.id"
-                      className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                      className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+                    <label htmlFor="social-instagram" className="text-[11px] font-medium text-[var(--text-subtle)]">
                       Username Instagram
                     </label>
                     <input
+                      id="social-instagram"
                       type="text"
                       value={form.socials.instagram || ""}
                       onChange={(e) =>
@@ -2235,15 +2287,16 @@ export default function DashboardPortofolioBuilderPage() {
                         }))
                       }
                       placeholder="@username"
-                      className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                      className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+                    <label htmlFor="social-linkedin" className="text-[11px] font-medium text-[var(--text-subtle)]">
                       Username LinkedIn
                     </label>
                     <input
+                      id="social-linkedin"
                       type="text"
                       value={form.socials.linkedin || ""}
                       onChange={(e) =>
@@ -2253,15 +2306,16 @@ export default function DashboardPortofolioBuilderPage() {
                         }))
                       }
                       placeholder="username-linkedin"
-                      className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                      className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+                    <label htmlFor="social-github" className="text-[11px] font-medium text-[var(--text-subtle)]">
                       Username GitHub
                     </label>
                     <input
+                      id="social-github"
                       type="text"
                       value={form.socials.github || ""}
                       onChange={(e) =>
@@ -2271,15 +2325,16 @@ export default function DashboardPortofolioBuilderPage() {
                         }))
                       }
                       placeholder="username-github"
-                      className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                      className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+                    <label htmlFor="social-tiktok" className="text-[11px] font-medium text-[var(--text-subtle)]">
                       Username TikTok
                     </label>
                     <input
+                      id="social-tiktok"
                       type="text"
                       value={form.socials.tiktok || ""}
                       onChange={(e) =>
@@ -2289,15 +2344,16 @@ export default function DashboardPortofolioBuilderPage() {
                         }))
                       }
                       placeholder="@username"
-                      className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                      className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+                    <label htmlFor="social-youtube" className="text-[11px] font-medium text-[var(--text-subtle)]">
                       Channel YouTube
                     </label>
                     <input
+                      id="social-youtube"
                       type="text"
                       value={form.socials.youtube || ""}
                       onChange={(e) =>
@@ -2307,15 +2363,16 @@ export default function DashboardPortofolioBuilderPage() {
                         }))
                       }
                       placeholder="@channel"
-                      className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                      className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[var(--text-subtle)]">
+                    <label htmlFor="social-behance" className="text-[11px] font-medium text-[var(--text-subtle)]">
                       Behance / Dribbble
                     </label>
                     <input
+                      id="social-behance"
                       type="text"
                       value={form.socials.behance || ""}
                       onChange={(e) =>
@@ -2325,7 +2382,7 @@ export default function DashboardPortofolioBuilderPage() {
                         }))
                       }
                       placeholder="username"
-                      className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs outline-none"
+                      className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
                     />
                   </div>
                 </div>
@@ -2344,7 +2401,7 @@ export default function DashboardPortofolioBuilderPage() {
               </div>
             )}
             {error && (
-              <div role="alert" className="rounded-xl bg-rose-500/15 border border-rose-500/30 px-3.5 py-2 text-xs font-semibold text-rose-600 dark:text-rose-300 flex items-center gap-1.5">
+              <div role="alert" className="rounded-xl bg-rose-500/15 border border-rose-500/30 px-3.5 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">error</span>
                 <span>{error}</span>
               </div>
@@ -2368,7 +2425,7 @@ export default function DashboardPortofolioBuilderPage() {
                   <Link
                     href={`/${cleanSlug}`}
                     target="_blank"
-                    className="px-4 py-2 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-semibold"
+                    className="inline-flex min-h-11 items-center px-4 py-2 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-semibold"
                   >
                     Lihat halaman publik
                   </Link>

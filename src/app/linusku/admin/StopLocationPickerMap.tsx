@@ -80,7 +80,7 @@ export default function StopLocationPickerMap({
     const activeIcon = L.divIcon({
       className: "linus-picker-pin",
       html: `<div style="position:relative;width:34px;height:34px;display:flex;align-items:center;justify-content:center;">
-        <span style="position:absolute;inset:0;border-radius:9999px;background:rgba(19,78,53,0.22);animation:pulse 1.8s infinite;"></span>
+        <span style="position:absolute;inset:0;border-radius:9999px;background:rgba(19,78,53,0.22);"></span>
         <span style="width:22px;height:22px;border-radius:9999px;background:#134e35;border:3px solid #ffffff;box-shadow:0 4px 12px rgba(0,0,0,0.35);display:block;"></span>
       </div>`,
       iconSize: [34, 34],
@@ -242,13 +242,15 @@ export default function StopLocationPickerMap({
 
       <div
         ref={containerRef}
+        role="region"
+        aria-label="Peta interaktif pemilih lokasi halte Kampus USU"
         style={{
           width: "100%",
           height: 360,
           borderRadius: 14,
           overflow: "hidden",
           border: "1px solid rgba(15, 23, 42, 0.14)",
-          background: "#e2e8f0",
+          background: "var(--bg-surface-2, #f6f7f7)",
           zIndex: 1,
         }}
       />
