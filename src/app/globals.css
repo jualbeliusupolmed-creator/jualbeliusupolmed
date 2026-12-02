@@ -4,94 +4,94 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Linear DESIGN.md Dual-Mode System (Light Inverse + Dark Canvas) */
+/* Apple DESIGN.md Dual-Mode System (Pure White + Parchment Light / Near-Black Tile Dark) */
 :root {
   --bg-canvas: #ffffff;
-  --bg-surface-1: #f5f6f6;
-  --bg-surface-2: #f6f7f7;
-  --bg-surface-3: #ededef;
-  --border-hairline: #e4e5e8;
-  --border-strong: #d0d2d7;
-  --text-ink: #000000;
-  --text-muted: #3f434a;
-  --text-subtle: #62666d;
-  --accent-linear: #134e35;
-  --accent-linear-hover: #0b3826;
+  --bg-surface-1: #f5f5f7;
+  --bg-surface-2: #fafafc;
+  --bg-surface-3: #e8e8ed;
+  --border-hairline: #e0e0e0;
+  --border-strong: #d2d2d7;
+  --text-ink: #1d1d1f;
+  --text-muted: #333333;
+  --text-subtle: #6e6e73;
+  --accent-linear: #0066cc;
+  --accent-linear-hover: #0055b3;
 
-  --usu: #134e35;
-  --usu-light: #34d399;
-  --usu-dark: #0b3826;
-  --polmed: #134e35;
-  --polmed-light: #34d399;
-  --polmed-dark: #0b3826;
+  --usu: #0066cc;
+  --usu-light: #2997ff;
+  --usu-dark: #004999;
+  --polmed: #0066cc;
+  --polmed-light: #2997ff;
+  --polmed-dark: #004999;
 
-  --primary: #134e35;
-  --primary-container: #134e35;
-  --primary-hover: #0b3826;
-  --primary-light: #f5f6f6;
+  --primary: #0066cc;
+  --primary-container: #0066cc;
+  --primary-hover: #0055b3;
+  --primary-light: #f5f5f7;
   --primary-foreground: #ffffff;
-  --secondary: #3f434a;
-  --secondary-container: #ededef;
-  --secondary-fixed: #ededef;
-  --lime-accent: #134e35;
-  --secondary-foreground: #000000;
-  --accent: #134e35;
-  --accent-secondary: #34d399;
+  --secondary: #333333;
+  --secondary-container: #f5f5f7;
+  --secondary-fixed: #f5f5f7;
+  --lime-accent: #0066cc;
+  --secondary-foreground: #1d1d1f;
+  --accent: #0066cc;
+  --accent-secondary: #2997ff;
   --accent-foreground: #ffffff;
   --wa: #27a644;
   --page: #ffffff;
   --background: #ffffff;
-  --foreground: #000000;
-  --surface: #f5f6f6;
-  --surface-muted: #f6f7f7;
-  --card: #f5f6f6;
-  --card-foreground: #000000;
+  --foreground: #1d1d1f;
+  --surface: #f5f5f7;
+  --surface-muted: #fafafc;
+  --card: #ffffff;
+  --card-foreground: #1d1d1f;
   --popover: #ffffff;
-  --popover-foreground: #000000;
-  --muted: #ededef;
-  --muted-foreground: #62666d;
-  --border: #e4e5e8;
-  --input: #f5f6f6;
-  --ring: #134e35;
+  --popover-foreground: #1d1d1f;
+  --muted: #f5f5f7;
+  --muted-foreground: #6e6e73;
+  --border: #e0e0e0;
+  --input: #f5f5f7;
+  --ring: #0071e3;
   --destructive: #ba1a1a;
   --destructive-foreground: #ffffff;
-  --line: #e4e5e8;
-  --line-strong: #d0d2d7;
-  --text: #000000;
-  --text-muted: #62666d;
-  --radius-card: 0.75rem;
+  --line: #e0e0e0;
+  --line-strong: #d2d2d7;
+  --text: #1d1d1f;
+  --text-muted: #333333;
+  --radius-card: 1.125rem;
   --radius-control: 0.5rem;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-card: 0 5px 30px rgba(0, 0, 0, 0.08);
 
-  /* Dark mode token definitions (Linear Native) */
-  --dark-primary: #134e35;
-  --dark-primary-hover: #34d399;
-  --dark-primary-light: #18191a;
+  /* Dark mode token definitions (Apple Dark Tiles) */
+  --dark-primary: #0066cc;
+  --dark-primary-hover: #2997ff;
+  --dark-primary-light: #272729;
   --dark-primary-foreground: #ffffff;
-  --dark-accent: #134e35;
-  --dark-accent-secondary: #34d399;
+  --dark-accent: #2997ff;
+  --dark-accent-secondary: #2997ff;
   --dark-accent-foreground: #ffffff;
-  --dark-page: #010102;
-  --dark-surface: #0f1011;
-  --dark-surface-muted: #141516;
-  --dark-line: #23252a;
-  --dark-line-strong: #34343a;
-  --dark-text: #f7f8f8;
-  --dark-text-muted: #8a8f98;
+  --dark-page: #000000;
+  --dark-surface: #1d1d1f;
+  --dark-surface-muted: #272729;
+  --dark-line: #38383d;
+  --dark-line-strong: #48484e;
+  --dark-text: #ffffff;
+  --dark-text-muted: #a1a1a6;
 }
 
 .dark {
-  --bg-canvas: #010102;
-  --bg-surface-1: #0f1011;
-  --bg-surface-2: #141516;
-  --bg-surface-3: #18191a;
-  --border-hairline: #23252a;
-  --border-strong: #34343a;
-  --text-ink: #f7f8f8;
-  --text-muted: #d0d6e0;
-  --text-subtle: #8a8f98;
-  --accent-linear: #134e35;
-  --accent-linear-hover: #34d399;
+  --bg-canvas: #000000;
+  --bg-surface-1: #1d1d1f;
+  --bg-surface-2: #272729;
+  --bg-surface-3: #2a2a2c;
+  --border-hairline: #38383d;
+  --border-strong: #48484e;
+  --text-ink: #ffffff;
+  --text-muted: #d2d2d7;
+  --text-subtle: #a1a1a6;
+  --accent-linear: #2997ff;
+  --accent-linear-hover: #0071e3;
 
   --primary: var(--dark-primary);
   --primary-hover: var(--dark-primary-hover);
@@ -249,9 +249,9 @@ body:has([data-mobile-overlay="sponsor"]) [data-mobile-overlay="notification"] {
 }
 
 body {
-  @apply bg-slate-50 text-slate-800 antialiased transition-colors duration-300 dark:bg-slate-950 dark:text-slate-200;
-  font-family: var(--font-jakarta), "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  letter-spacing: -0.01em;
+  @apply bg-white text-[#1d1d1f] antialiased transition-colors duration-300 dark:bg-black dark:text-white;
+  font-family: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, var(--font-jakarta), system-ui, sans-serif;
+  letter-spacing: -0.022em;
   background-color: var(--page) !important;
   color: var(--text) !important;
 }
@@ -307,53 +307,53 @@ body::before {
 
 @layer components {
 
-  /* Surface & Card Materials (DESIGN.md aligned) */
+  /* Surface & Card Materials (Apple DESIGN.md aligned) */
   .apple-glass {
-    @apply bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] shadow-[0_4px_24px_-4px_rgba(0,0,0,0.05)] dark:bg-[var(--bg-surface-2)] dark:border-[var(--border-hairline)] dark:shadow-[0_4px_24px_-4px_rgba(0,0,0,0.4)];
+    @apply bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] dark:bg-[var(--bg-surface-2)] dark:border-[var(--border-hairline)];
   }
 
   .apple-glass-card {
-    @apply rounded-[24px] bg-white border border-black/[0.06] shadow-[0_2px_12px_rgba(0,0,0,0.04)] transition-all duration-300 hover:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.08)] hover:-translate-y-0.5 dark:bg-[var(--bg-surface-1)] dark:border-white/10 dark:hover:border-white/20 dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)];
+    @apply rounded-[18px] bg-white border border-[#e0e0e0] transition-colors duration-200 hover:border-[#d2d2d7] dark:bg-[var(--bg-surface-1)] dark:border-[var(--border-hairline)] dark:hover:border-[var(--border-strong)];
   }
 
   .apple-card {
-    @apply rounded-[24px] bg-white border border-black/[0.04] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.04)] transition-all duration-300 hover:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.08)] hover:border-black/[0.08] dark:bg-[var(--bg-surface-1)] dark:border-white/[0.06] dark:hover:border-white/[0.12];
+    @apply rounded-[18px] bg-white border border-[#e0e0e0] transition-colors duration-200 hover:border-[#d2d2d7] dark:bg-[var(--bg-surface-1)] dark:border-[var(--border-hairline)] dark:hover:border-[var(--border-strong)];
   }
 
   .apple-pill-btn {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold tracking-tight transition-all duration-200 active:scale-[0.96] disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2 text-xs font-medium tracking-tight transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .apple-segmented {
-    @apply inline-flex p-1 rounded-full bg-black/[0.04] dark:bg-white/[0.08] border border-black/[0.04] dark:border-white/[0.04];
+    @apply inline-flex p-1 rounded-full bg-[#f5f5f7] dark:bg-[#272729] border border-[#e0e0e0] dark:border-[#38383d];
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold tracking-tight transition-all duration-200 active:scale-[0.96] disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium tracking-tight transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium tracking-tight transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none bg-[#134e35] text-white shadow-[0_2px_8px_rgba(19,78,53,0.22)] hover:bg-[#0b3826] dark:hover:bg-[#059669];
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium tracking-tight transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none bg-[#0066cc] text-white hover:bg-[#0055b3];
   }
 
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium tracking-tight transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none bg-[var(--bg-surface-2)] text-[var(--text-ink)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)];
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium tracking-tight transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none bg-[#f5f5f7] text-[#1d1d1f] border border-[#e0e0e0] hover:border-[#d2d2d7] dark:bg-[#272729] dark:text-white dark:border-[#38383d];
   }
 
   .btn-wa {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium tracking-tight transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none bg-[#27a644] text-white shadow-[0_2px_8px_rgba(39,166,68,0.25)] hover:brightness-105 active:brightness-95;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium tracking-tight transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none bg-[#166534] text-white hover:bg-[#14532d];
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold tracking-tight transition-all duration-200 active:scale-[0.96] disabled:opacity-50 disabled:pointer-events-none border border-black/[0.08] bg-white text-[#1d1d1f] hover:bg-black/[0.04] active:bg-black/[0.08] dark:border-white/[0.1] dark:bg-[var(--bg-surface-2)] dark:text-white dark:hover:bg-white/[0.08];
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium tracking-tight transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none border border-[#d2d2d7] bg-white text-[#1d1d1f] hover:bg-[#f5f5f7] dark:border-[#38383d] dark:bg-[#1d1d1f] dark:text-white dark:hover:bg-[#272729];
   }
 
   .card {
-    @apply rounded-[22px] border border-black/[0.06] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.03)] transition-all duration-200 dark:border-white/[0.08] dark:bg-[var(--bg-surface-2)];
+    @apply rounded-[18px] border border-[#e0e0e0] bg-white transition-colors duration-200 dark:border-[#38383d] dark:bg-[#1d1d1f];
   }
 
   .input {
-    @apply w-full rounded-full border border-black/[0.08] bg-black/[0.03] px-4 py-2.5 text-[15px] text-[#1d1d1f] placeholder:text-slate-600 dark:placeholder:text-slate-400 transition-all focus:border-[#134e35] focus:bg-white focus-visible:outline-2 focus-visible:outline-[#134e35] focus-visible:ring-2 focus-visible:ring-[#134e35]/40 dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#f5f5f7] dark:focus:bg-[var(--bg-surface-3)];
+    @apply w-full rounded-full border border-[#d2d2d7] bg-[#f5f5f7] px-4 py-2.5 text-[15px] text-[#1d1d1f] placeholder:text-[#6e6e73] dark:placeholder:text-[#a1a1a6] transition-colors focus:border-[#0071e3] focus:bg-white focus-visible:outline-2 focus-visible:outline-[#0071e3] focus-visible:ring-2 focus-visible:ring-[#0071e3]/35 dark:border-[#38383d] dark:bg-[#272729] dark:text-white dark:focus:bg-[#1d1d1f];
   }
 
   /* Floating Input & Labels untuk Form Jual & Pasang Iklan */
@@ -362,11 +362,11 @@ body::before {
   }
 
   .floating-input {
-    @apply block w-full rounded-[18px] border border-black/[0.08] bg-black/[0.03] px-4 pt-5 pb-2 text-sm text-[#1d1d1f] placeholder-transparent transition-all focus:border-[#134e35] focus:bg-white focus-visible:outline-2 focus-visible:outline-[#134e35] focus-visible:ring-2 focus-visible:ring-[#134e35]/40 dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#f5f5f7] dark:focus:border-[#34d399] dark:focus:bg-[var(--bg-surface-3)];
+    @apply block w-full rounded-[11px] border border-[#d2d2d7] bg-[#f5f5f7] px-4 pt-5 pb-2 text-sm text-[#1d1d1f] placeholder-transparent transition-colors focus:border-[#0071e3] focus:bg-white focus-visible:outline-2 focus-visible:outline-[#0071e3] focus-visible:ring-2 focus-visible:ring-[#0071e3]/35 dark:border-[#38383d] dark:bg-[#272729] dark:text-white dark:focus:border-[#2997ff] dark:focus:bg-[#1d1d1f];
   }
 
   .floating-label {
-    @apply pointer-events-none absolute left-4 top-2 text-[11px] font-semibold text-[#59645c] transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-placeholder-shown:font-normal peer-placeholder-shown:text-gray-600 peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-semibold peer-focus:text-emerald-700 dark:text-slate-300 dark:peer-placeholder-shown:text-slate-400 dark:peer-focus:text-emerald-400;
+    @apply pointer-events-none absolute left-4 top-2 text-[11px] font-semibold text-[#6e6e73] transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-placeholder-shown:font-normal peer-placeholder-shown:text-[#6e6e73] peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-semibold peer-focus:text-[#0066cc] dark:text-[#a1a1a6] dark:peer-placeholder-shown:text-[#a1a1a6] dark:peer-focus:text-[#2997ff];
   }
 
   .section-title {
@@ -428,7 +428,7 @@ body::before {
 
   .page-eyebrow,
   .section-eyebrow {
-    @apply mb-1 text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700 dark:text-emerald-400;
+    @apply mb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0066cc] dark:text-[#2997ff];
   }
 
   .page-title {
@@ -476,15 +476,15 @@ body::before {
   }
 
   .filter-pill {
-    @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-emerald-700 dark:hover:text-emerald-300;
+    @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#d2d2d7] bg-white px-4 text-xs font-medium text-[#1d1d1f] transition hover:border-[#0066cc] hover:text-[#0066cc] dark:border-[#38383d] dark:bg-[#1d1d1f] dark:text-[#d2d2d7] dark:hover:border-[#2997ff] dark:hover:text-[#2997ff];
   }
 
   .filter-pill-active {
-    @apply border-emerald-700 bg-emerald-800 text-white hover:border-emerald-800 hover:text-white dark:border-emerald-500 dark:bg-emerald-600;
+    @apply border-[#0066cc] bg-[#0066cc] text-white hover:border-[#0055b3] hover:bg-[#0055b3] hover:text-white dark:border-[#0066cc] dark:bg-[#0066cc] dark:text-white;
   }
 
   .search-input {
-    @apply h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 transition placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-[#134e35] focus:bg-white focus-visible:outline-2 focus-visible:outline-[#134e35] focus-visible:ring-2 focus-visible:ring-[#134e35]/40 dark:border-white/10 dark:bg-slate-800 dark:text-white dark:focus:bg-slate-900;
+    @apply h-11 w-full rounded-full border border-[#d2d2d7] bg-[#f5f5f7] px-4 text-sm text-[#1d1d1f] transition placeholder:text-[#6e6e73] dark:placeholder:text-[#a1a1a6] focus:border-[#0071e3] focus:bg-white focus-visible:outline-2 focus-visible:outline-[#0071e3] focus-visible:ring-2 focus-visible:ring-[#0071e3]/35 dark:border-[#38383d] dark:bg-[#272729] dark:text-white dark:focus:bg-[#1d1d1f];
   }
 }
 

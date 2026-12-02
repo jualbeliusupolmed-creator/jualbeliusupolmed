@@ -232,7 +232,7 @@ export default function SuperAppHome({
         {/* 1. Compact Search Bar + Jual & WTB */}
         <section className="flex flex-col gap-1.5">
           <div className="flex items-center gap-1.5">
-            <div className="flex-1 min-h-11 flex items-center bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-lg px-2.5 py-1.5 shadow-xs">
+            <div className="flex-1 min-h-11 flex items-center bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-full px-3 py-1.5">
               <span className="material-symbols-outlined text-[var(--text-subtle)] text-[16px] mr-1.5" aria-hidden="true">search</span>
               <input
                 type="search"
@@ -240,21 +240,21 @@ export default function SuperAppHome({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari barang di Kampus Kita..."
-                className="w-full bg-transparent text-[var(--text-ink)] text-[12px] rounded focus-visible:outline-2 focus-visible:outline-[#134e35] focus-visible:ring-2 focus-visible:ring-[#134e35]/40 placeholder:text-[var(--text-subtle)]"
+                className="w-full bg-transparent text-[var(--text-ink)] text-[12px] rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] placeholder:text-[var(--text-subtle)]"
               />
             </div>
             <Link
               href="/jual"
-              className="flex items-center gap-1 min-h-11 px-3 py-1.5 bg-[#134e35] text-white rounded-lg shadow-xs hover:opacity-95 transition-opacity shrink-0"
+              className="flex items-center gap-1 min-h-11 px-3.5 py-1.5 bg-[#0066cc] hover:bg-[#0071e3] text-white rounded-full transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
             >
-              <span className="material-symbols-outlined text-[14px] text-[#34d399]" aria-hidden="true">add</span>
-              <span className="text-[11px] font-bold">Jual</span>
+              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>
+              <span className="text-[11px] font-semibold">Jual</span>
             </Link>
             <Link
               href="/dicari"
-              className="flex items-center gap-1 min-h-11 px-3 py-1.5 bg-[#134e35] text-white rounded-lg shadow-xs hover:opacity-95 transition-opacity shrink-0"
+              className="flex items-center gap-1 min-h-11 px-3.5 py-1.5 rounded-full border border-[#0066cc] text-[#0066cc] dark:border-[#2997ff] dark:text-[#2997ff] hover:bg-[#0066cc]/5 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
             >
-              <span className="text-[11px] font-bold">WTB</span>
+              <span className="text-[11px] font-semibold">WTB</span>
             </Link>
           </div>
         </section>
@@ -266,8 +266,8 @@ export default function SuperAppHome({
               href={currentSlide.href}
               className={
                 currentSlide.imageUrl
-                  ? "block w-full overflow-hidden rounded-xl shadow-xs border border-[var(--border-hairline)]"
-                  : `flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl ${currentSlide.bg} text-[var(--text-ink)] shadow-xs`
+                  ? "block w-full overflow-hidden rounded-[18px] border border-[var(--border-hairline)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                  : `flex items-center justify-between gap-3 px-4 py-3.5 rounded-[18px] ${currentSlide.bg} text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]`
               }
             >
               {currentSlide.imageUrl ? (
@@ -275,7 +275,7 @@ export default function SuperAppHome({
                 <img src={currentSlide.imageUrl} alt={currentSlide.title} width={960} height={224} className="w-full h-28 object-cover block" />
               ) : (
                 <div className="flex flex-col gap-1 min-w-0">
-                  <span className="px-1.5 py-0.5 rounded bg-[#134e35] text-white text-[9px] font-semibold uppercase w-fit">
+                  <span className="px-2 py-0.5 rounded-full bg-[#0066cc] text-white text-[9px] font-semibold uppercase w-fit">
                     {currentSlide.badge}
                   </span>
                   <span className="text-[12.5px] font-semibold leading-snug line-clamp-1">
@@ -294,12 +294,12 @@ export default function SuperAppHome({
                   type="button"
                   onClick={() => setActiveSlide(idx)}
                   aria-label={`Slide ${idx + 1}: ${slide.title}`}
-                  className="min-h-11 min-w-11 flex items-center justify-center"
+                  className="min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] rounded-full"
                 >
                   <span
                     className={cn(
                       "h-1.5 rounded-full transition-all block",
-                      idx === activeSlide ? "w-4 bg-[#134e35] dark:bg-[#34d399]" : "w-1.5 bg-[#134e35]/30 dark:bg-white/30"
+                      idx === activeSlide ? "w-4 bg-[#0066cc] dark:bg-[#2997ff]" : "w-1.5 bg-[#d2d2d7] dark:bg-white/30"
                     )}
                   />
                 </button>
@@ -319,9 +319,9 @@ export default function SuperAppHome({
                   type="button"
                   onClick={() => setSelectedCategory(cat.label)}
                   className={cn(
-                    "min-h-11 flex items-center text-[11.5px] shrink-0 transition-colors border-b-2 whitespace-nowrap px-1",
+                    "min-h-11 flex items-center text-[11.5px] shrink-0 transition-colors border-b-2 whitespace-nowrap px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]",
                     active
-                      ? "border-[#134e35] text-[#134e35] dark:text-[#34d399] dark:border-[#34d399] font-bold"
+                      ? "border-[#0066cc] text-[#0066cc] dark:text-[#2997ff] dark:border-[#2997ff] font-semibold"
                       : "border-transparent text-[var(--text-subtle)] font-medium hover:text-[var(--text-ink)]"
                   )}
                 >
@@ -338,16 +338,16 @@ export default function SuperAppHome({
             <button
               type="button"
               onClick={() => setShowMobileFilter((v) => !v)}
-              className="inline-flex items-center gap-1 min-h-11 px-3 py-1 rounded-md bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[11px] font-semibold text-[var(--text-ink)]"
+              className="inline-flex items-center gap-1 min-h-11 px-3 py-1 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[11px] font-semibold text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
             >
-              <span className="material-symbols-outlined text-[14px] text-[#134e35] dark:text-[#34d399]" aria-hidden="true">tune</span>
+              <span className="material-symbols-outlined text-[14px] text-[#0066cc] dark:text-[#2997ff]" aria-hidden="true">tune</span>
               <span>Filter</span>
             </button>
             <select
               aria-label="Urutkan produk"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="min-h-11 font-semibold text-[#134e35] dark:text-[#34d399] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-2.5 py-1 rounded-md text-[11px] focus-visible:outline-2 focus-visible:outline-[#134e35] focus-visible:ring-2 focus-visible:ring-[#134e35] cursor-pointer"
+              className="min-h-11 font-semibold text-[#0066cc] dark:text-[#2997ff] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-1 rounded-full text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] cursor-pointer"
             >
               <option value="terkait">Terkait</option>
               <option value="terbaru">Terbaru</option>
@@ -356,14 +356,14 @@ export default function SuperAppHome({
               <option value="price_desc">Termahal</option>
             </select>
           </div>
-          <div className="flex items-center gap-0.5 bg-[var(--bg-surface-1)] p-0.5 rounded-md border border-[var(--border-hairline)]">
+          <div className="flex items-center gap-0.5 bg-[var(--bg-surface-1)] p-0.5 rounded-full border border-[var(--border-hairline)]">
             <button
               type="button"
               onClick={() => setMobileCols(2)}
               aria-label="Tampilan 2 Kolom"
               className={cn(
-                "w-11 h-11 flex items-center justify-center rounded transition-colors",
-                mobileCols === 2 ? "bg-[#134e35] text-white" : "text-[var(--text-subtle)]"
+                "w-11 h-11 flex items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]",
+                mobileCols === 2 ? "bg-[#0066cc] text-white" : "text-[var(--text-subtle)]"
               )}
             >
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">grid_view</span>
@@ -373,8 +373,8 @@ export default function SuperAppHome({
               onClick={() => setMobileCols(3)}
               aria-label="Tampilan 3 Kolom"
               className={cn(
-                "w-11 h-11 flex items-center justify-center rounded transition-colors",
-                mobileCols === 3 ? "bg-[#134e35] text-white" : "text-[var(--text-subtle)]"
+                "w-11 h-11 flex items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]",
+                mobileCols === 3 ? "bg-[#0066cc] text-white" : "text-[var(--text-subtle)]"
               )}
             >
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">view_comfy</span>
@@ -383,10 +383,10 @@ export default function SuperAppHome({
         </div>
 
         {showMobileFilter && (
-          <div className="bg-[var(--bg-surface-1)] rounded-xl p-2.5 border border-[var(--border-hairline)] shadow-xs space-y-2">
+          <div className="bg-[var(--bg-surface-1)] rounded-[18px] p-3 border border-[var(--border-hairline)] space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-[#134e35] dark:text-[#34d399]">Filter Kampus &amp; Kondisi</span>
-              <button type="button" onClick={resetFilters} className="min-h-11 px-2 text-[11px] font-semibold text-[#134e35] dark:text-[#34d399] hover:underline">
+              <span className="text-[11px] font-semibold text-[#0066cc] dark:text-[#2997ff]">Filter Kampus &amp; Kondisi</span>
+              <button type="button" onClick={resetFilters} className="min-h-11 px-2 text-[11px] font-semibold text-[#0066cc] dark:text-[#2997ff] hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]">
                 Reset
               </button>
             </div>
@@ -395,7 +395,7 @@ export default function SuperAppHome({
                 aria-label="Pilih lokasi kampus"
                 value={selectedCampus}
                 onChange={(e) => setSelectedCampus(e.target.value)}
-                className="min-h-11 bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-[11px] rounded-lg px-2 py-1 border border-[var(--border-hairline)] focus-visible:outline-2 focus-visible:outline-[#134e35] focus-visible:ring-2 focus-visible:ring-[#134e35]"
+                className="min-h-11 bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-[11px] rounded-full px-3 py-1 border border-[var(--border-hairline)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               >
                 {campusOptions.map((c) => (
                   <option key={c} value={c}>{c === "Semua" ? "Semua Kampus" : c}</option>
@@ -406,8 +406,8 @@ export default function SuperAppHome({
                   type="button"
                   onClick={() => setCondNew((v) => !v)}
                   className={cn(
-                    "flex-1 min-h-11 py-1 rounded-lg text-[11px] font-semibold border transition-colors",
-                    condNew ? "bg-[#134e35] text-white border-[#134e35]" : "bg-[var(--bg-surface-2)] text-[var(--text-ink)] border-[var(--border-hairline)]"
+                    "flex-1 min-h-11 py-1 rounded-full text-[11px] font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]",
+                    condNew ? "bg-[#0066cc] text-white border-[#0066cc]" : "bg-[var(--bg-surface-2)] text-[var(--text-ink)] border-[var(--border-hairline)]"
                   )}
                 >
                   Baru
@@ -416,8 +416,8 @@ export default function SuperAppHome({
                   type="button"
                   onClick={() => setCondUsed((v) => !v)}
                   className={cn(
-                    "flex-1 min-h-11 py-1 rounded-lg text-[11px] font-semibold border transition-colors",
-                    condUsed ? "bg-[#134e35] text-white border-[#134e35]" : "bg-[var(--bg-surface-2)] text-[var(--text-ink)] border-[var(--border-hairline)]"
+                    "flex-1 min-h-11 py-1 rounded-full text-[11px] font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]",
+                    condUsed ? "bg-[#0066cc] text-white border-[#0066cc]" : "bg-[var(--bg-surface-2)] text-[var(--text-ink)] border-[var(--border-hairline)]"
                   )}
                 >
                   Preloved
@@ -427,17 +427,17 @@ export default function SuperAppHome({
           </div>
         )}
 
-        {/* 5. Product Catalog Grid (Compact E-Commerce Cards) */}
+        {/* 5. Product Catalog Grid (Apple Gallery Cards) */}
         {displayedListings.length === 0 ? (
-          <div className="bg-[var(--bg-surface-1)] rounded-xl p-6 text-center border border-[var(--border-hairline)] space-y-1.5">
+          <div className="bg-[var(--bg-surface-1)] rounded-[18px] p-6 text-center border border-[var(--border-hairline)] space-y-1.5">
             <span className="material-symbols-outlined text-[30px] text-[var(--text-subtle)]" aria-hidden="true">inventory_2</span>
-            <p className="text-xs font-bold text-[var(--text-ink)]">Belum ada produk yang cocok</p>
-            <button type="button" onClick={resetFilters} className="min-h-11 px-3 inline-flex items-center justify-center text-[11px] font-bold text-[#134e35] dark:text-[#34d399] underline">
+            <p className="text-xs font-semibold text-[var(--text-ink)]">Belum ada produk yang cocok</p>
+            <button type="button" onClick={resetFilters} className="min-h-11 px-3 inline-flex items-center justify-center text-[11px] font-semibold text-[#0066cc] dark:text-[#2997ff] underline rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]">
               Reset Pencarian
             </button>
           </div>
         ) : (
-          <section className={cn("grid w-full", mobileCols === 3 ? "grid-cols-3 gap-1.5" : "grid-cols-2 gap-2")}>
+          <section className={cn("grid w-full", mobileCols === 3 ? "grid-cols-3 gap-1.5" : "grid-cols-2 gap-2.5")}>
             {displayedListings.map((item) => {
               const img = getListingImage(item);
               const cond = formatCondition(item.condition);
@@ -448,8 +448,8 @@ export default function SuperAppHome({
                 <article
                   key={item.id}
                   className={cn(
-                    "bg-[var(--bg-surface-1)] flex flex-col justify-between shadow-xs border border-[var(--border-hairline)] overflow-hidden transition-shadow hover:shadow-md",
-                    isThreeCol ? "rounded-md" : "rounded-lg"
+                    "bg-[var(--bg-surface-1)] flex flex-col justify-between border border-[var(--border-hairline)] overflow-hidden transition-colors hover:border-[var(--border-strong)]",
+                    isThreeCol ? "rounded-xl" : "rounded-[18px]"
                   )}
                 >
                   <div>
@@ -473,9 +473,9 @@ export default function SuperAppHome({
                       </Link>
                       <span
                         className={cn(
-                          "pointer-events-none absolute top-1 left-1 text-white font-bold shadow-xs",
-                          isThreeCol ? "text-[8px] px-1 py-0.5 rounded" : "text-[9px] px-1.5 py-0.5 rounded",
-                          cond.isNew ? "bg-[#134e35]" : "bg-[#18191a]/90"
+                          "pointer-events-none absolute top-1.5 left-1.5 text-white font-semibold",
+                          isThreeCol ? "text-[8px] px-1.5 py-0.5 rounded-full" : "text-[9px] px-2 py-0.5 rounded-full",
+                          cond.isNew ? "bg-[#0066cc]" : "bg-[#1d1d1f]/90"
                         )}
                       >
                         {cond.label}
@@ -486,12 +486,12 @@ export default function SuperAppHome({
                             type="button"
                             onClick={(e) => toggleFav(e, item.id)}
                             aria-label="Favorit"
-                            className="min-h-11 min-w-11 flex items-center justify-center"
+                            className="min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] rounded-full"
                           >
                             <span
                               className={cn(
-                                "w-6 h-6 rounded-full bg-white/95 flex items-center justify-center shadow-xs transition-colors",
-                                favorites[item.id] ? "text-[#ba1a1a]" : "text-slate-700 hover:text-[#ba1a1a]"
+                                "w-6 h-6 rounded-full bg-white/95 flex items-center justify-center transition-colors",
+                                favorites[item.id] ? "text-[#ba1a1a]" : "text-[#1d1d1f] hover:text-[#ba1a1a]"
                               )}
                             >
                               <span className={cn("material-symbols-outlined text-[13px]", favorites[item.id] && "material-symbols-fill")} aria-hidden="true">
@@ -504,11 +504,11 @@ export default function SuperAppHome({
                           type="button"
                           onClick={(e) => handleAddCart(e, item)}
                           aria-label="Tambah ke keranjang"
-                          className="min-h-11 min-w-11 flex items-center justify-center"
+                          className="min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] rounded-full"
                         >
                           <span
                             className={cn(
-                              "rounded-full bg-white/95 text-slate-900 flex items-center justify-center shadow-xs",
+                              "rounded-full bg-white/95 text-[#1d1d1f] flex items-center justify-center",
                               isThreeCol ? "w-5 h-5" : "w-6 h-6"
                             )}
                           >
@@ -520,13 +520,13 @@ export default function SuperAppHome({
                       </div>
                     </div>
 
-                    <div className={cn(isThreeCol ? "p-1.5 space-y-0.5" : "p-2 pb-1 space-y-0.5")}>
+                    <div className={cn(isThreeCol ? "p-1.5 space-y-0.5" : "p-2.5 pb-1.5 space-y-0.5")}>
                       <Link href={href} className="block hover:underline">
                         <h3 className={cn("text-[var(--text-ink)] leading-snug font-medium", isThreeCol ? "text-[10px] line-clamp-1" : "text-[11.5px] line-clamp-2 min-h-[30px]")}>
                           {item.title}
                         </h3>
                       </Link>
-                      <div className={cn("text-[#134e35] dark:text-[#34d399] font-extrabold leading-tight", isThreeCol ? "text-[11px]" : "text-[13.5px]")}>
+                      <div className={cn("text-[#0066cc] dark:text-[#2997ff] font-bold leading-tight", isThreeCol ? "text-[11px]" : "text-[13.5px]")}>
                         {rupiah(item.price)}
                       </div>
                       {!isThreeCol && (
@@ -542,7 +542,7 @@ export default function SuperAppHome({
                     <Link
                       href={href}
                       className={cn(
-                        "flex items-center justify-center min-h-11 rounded bg-[var(--bg-surface-2)] text-[var(--text-ink)] font-bold hover:bg-[var(--bg-surface-3)] transition-colors",
+                        "flex items-center justify-center min-h-11 rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)] font-semibold hover:bg-[var(--bg-surface-3)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]",
                         isThreeCol ? "text-[9px]" : "text-[10px]"
                       )}
                     >
@@ -552,7 +552,7 @@ export default function SuperAppHome({
                       type="button"
                       onClick={(e) => handleWaClick(e, item)}
                       className={cn(
-                        "flex items-center justify-center gap-1 min-h-11 rounded bg-[#134e35] text-white font-bold hover:opacity-95 transition-opacity",
+                        "flex items-center justify-center gap-1 min-h-11 rounded-full bg-[#15803d] hover:bg-[#166534] text-white font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]",
                         isThreeCol ? "text-[9px]" : "text-[10px]"
                       )}
                     >
@@ -571,7 +571,7 @@ export default function SuperAppHome({
             <button
               type="button"
               onClick={() => setVisibleCount((c) => c + 16)}
-              className="min-h-11 px-5 py-2 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[11px] font-bold text-[#134e35] dark:text-[#34d399] shadow-xs hover:bg-[var(--bg-surface-2)] transition-colors"
+              className="min-h-11 px-5 py-2 rounded-full bg-[var(--bg-canvas)] border border-[#0066cc] dark:border-[#2997ff] text-[11px] font-semibold text-[#0066cc] dark:text-[#2997ff] hover:bg-[#0066cc]/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
             >
               Muat Lebih Banyak
             </button>
@@ -579,19 +579,19 @@ export default function SuperAppHome({
         )}
       </div>
 
-      {/* ==================== DESKTOP VIEW (lg+) — COMPACT E-COMMERCE LAYOUT ==================== */}
+      {/* ==================== DESKTOP VIEW (lg+) — APPLE GALLERY LAYOUT ==================== */}
       <div className="hidden lg:block max-w-[1440px] mx-auto px-3 xl:px-5 w-full pt-3 pb-12">
         <div className="flex items-start gap-3.5">
           {/* SIDEBAR KIRI SLIM (Greeting, Kategori & Filter) */}
-          <aside className="w-[190px] xl:w-[205px] shrink-0 flex flex-col gap-2.5 sticky top-16">
-            <div className="bg-[var(--bg-surface-1)] rounded-xl p-2.5 shadow-[0_2px_10px_-3px_rgba(19,78,53,0.06)] flex items-center gap-2.5 relative overflow-hidden border border-[var(--border-hairline)]">
+          <aside className="w-[190px] xl:w-[205px] shrink-0 flex flex-col gap-2.5 sticky top-14">
+            <div className="bg-[var(--bg-surface-1)] rounded-[18px] p-3 flex items-center gap-2.5 relative overflow-hidden border border-[var(--border-hairline)]">
               <div className="relative flex-shrink-0">
-                <div className="w-8 h-8 rounded-full bg-[#134e35] text-white flex items-center justify-center text-xs font-extrabold">
+                <div className="w-8 h-8 rounded-full bg-[#0066cc] text-white flex items-center justify-center text-xs font-bold">
                   {greetingName.charAt(0).toUpperCase()}
                 </div>
               </div>
               <div className="flex flex-col min-w-0">
-                <h1 className="text-[13px] font-bold text-[var(--text-ink)] leading-tight truncate">
+                <h1 className="text-[13px] font-semibold text-[var(--text-ink)] leading-tight truncate">
                   Halo, {greetingName}!
                 </h1>
                 <p className="text-[10px] text-[var(--text-subtle)] truncate">
@@ -600,10 +600,10 @@ export default function SuperAppHome({
               </div>
             </div>
 
-            <div className="bg-[var(--bg-surface-1)] rounded-xl p-3 shadow-[0_2px_10px_-3px_rgba(19,78,53,0.06)] border border-[var(--border-hairline)]">
+            <div className="bg-[var(--bg-surface-1)] rounded-[18px] p-3 border border-[var(--border-hairline)]">
               <div className="flex items-center gap-1.5 mb-2">
-                <span className="material-symbols-outlined text-[#134e35] dark:text-[#34d399] text-[16px]" aria-hidden="true">grid_view</span>
-                <h2 className="text-[13px] font-bold text-[var(--text-ink)] tracking-tight">Kategori</h2>
+                <span className="material-symbols-outlined text-[#0066cc] dark:text-[#2997ff] text-[16px]" aria-hidden="true">grid_view</span>
+                <h2 className="text-[13px] font-semibold text-[var(--text-ink)] tracking-tight">Kategori</h2>
               </div>
               <nav aria-label="Kategori Produk" className="flex flex-col gap-0.5">
                 {CATEGORIES.map((cat) => {
@@ -614,17 +614,17 @@ export default function SuperAppHome({
                       type="button"
                       onClick={() => setSelectedCategory(cat.label)}
                       className={cn(
-                        "group flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left transition-all",
+                        "group flex items-center justify-between px-2.5 py-1.5 rounded-xl text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]",
                         active
-                          ? "bg-[var(--bg-surface-2)] text-[var(--text-ink)] font-semibold text-[12px]"
-                          : "text-[var(--text-subtle)] text-[12px] hover:bg-[var(--bg-surface-2)]/60 hover:text-[var(--text-ink)]"
+                          ? "bg-[#0066cc] text-white font-semibold text-[12px]"
+                          : "text-[var(--text-subtle)] text-[12px] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-ink)]"
                       )}
                     >
                       <span className="flex items-center gap-2 min-w-0">
                         <span
                           className={cn(
                             "material-symbols-outlined text-[16px] shrink-0",
-                            active ? "text-[var(--text-ink)]" : "text-[var(--text-subtle)] group-hover:text-[var(--text-ink)]"
+                            active ? "text-white" : "text-[var(--text-subtle)] group-hover:text-[var(--text-ink)]"
                           )}
                           aria-hidden="true"
                         >
@@ -638,13 +638,13 @@ export default function SuperAppHome({
               </nav>
             </div>
 
-            <div className="bg-[var(--bg-surface-1)] rounded-xl p-3 shadow-[0_2px_10px_-3px_rgba(19,78,53,0.06)] border border-[var(--border-hairline)]">
+            <div className="bg-[var(--bg-surface-1)] rounded-[18px] p-3 border border-[var(--border-hairline)]">
               <div className="flex items-center justify-between mb-2.5">
                 <div className="flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[#134e35] dark:text-[#34d399] text-[16px]" aria-hidden="true">tune</span>
-                  <h2 className="text-[13px] font-bold text-[var(--text-ink)] tracking-tight">Filter</h2>
+                  <span className="material-symbols-outlined text-[#0066cc] dark:text-[#2997ff] text-[16px]" aria-hidden="true">tune</span>
+                  <h2 className="text-[13px] font-semibold text-[var(--text-ink)] tracking-tight">Filter</h2>
                 </div>
-                <button type="button" onClick={resetFilters} className="text-[10.5px] font-bold text-[#134e35] dark:text-[#34d399] hover:underline">
+                <button type="button" onClick={resetFilters} className="text-[10.5px] font-semibold text-[#0066cc] dark:text-[#2997ff] hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]">
                   Reset
                 </button>
               </div>
@@ -658,7 +658,7 @@ export default function SuperAppHome({
                     id="desktop-campus-filter"
                     value={selectedCampus}
                     onChange={(e) => setSelectedCampus(e.target.value)}
-                    className="w-full appearance-none bg-[var(--bg-surface-2)] py-1.5 pl-2.5 pr-7 rounded-lg text-[11.5px] text-[var(--text-ink)] border border-[var(--border-hairline)] focus-visible:outline-2 focus-visible:outline-[#134e35] focus-visible:ring-2 focus-visible:ring-[#134e35] cursor-pointer"
+                    className="w-full appearance-none bg-[var(--bg-surface-2)] py-1.5 pl-2.5 pr-7 rounded-lg text-[11.5px] text-[var(--text-ink)] border border-[var(--border-hairline)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] cursor-pointer"
                   >
                     {campusOptions.map((c) => (
                       <option key={c} value={c}>{c === "Semua" ? "Semua Kampus" : c}</option>
@@ -678,7 +678,7 @@ export default function SuperAppHome({
                       type="checkbox"
                       checked={condNew}
                       onChange={(e) => setCondNew(e.target.checked)}
-                      className="w-3.5 h-3.5 rounded text-[var(--text-ink)] focus-visible:ring-[#134e35] accent-[#134e35]"
+                      className="w-3.5 h-3.5 rounded text-[var(--text-ink)] focus-visible:ring-[#0071e3] accent-[#0066cc]"
                     />
                     <span className="text-[11.5px] text-[var(--text-ink)]">Baru</span>
                   </label>
@@ -687,7 +687,7 @@ export default function SuperAppHome({
                       type="checkbox"
                       checked={condUsed}
                       onChange={(e) => setCondUsed(e.target.checked)}
-                      className="w-3.5 h-3.5 rounded text-[var(--text-ink)] focus-visible:ring-[#134e35] accent-[#134e35]"
+                      className="w-3.5 h-3.5 rounded text-[var(--text-ink)] focus-visible:ring-[#0071e3] accent-[#0066cc]"
                     />
                     <span className="text-[11.5px] text-[var(--text-ink)]">Bekas (Preloved)</span>
                   </label>
@@ -697,7 +697,7 @@ export default function SuperAppHome({
               <div className="mb-3">
                 <div className="flex items-center justify-between mb-1">
                   <label htmlFor="desktop-max-price" className="text-[10.5px] font-semibold text-[var(--text-subtle)]">Maks. Harga</label>
-                  <span className="text-[10px] text-[#134e35] dark:text-[#34d399] font-bold">
+                  <span className="text-[10px] text-[#0066cc] dark:text-[#2997ff] font-semibold">
                     {maxPrice >= 5000000 ? "5 Juta+" : rupiah(maxPrice)}
                   </span>
                 </div>
@@ -709,14 +709,14 @@ export default function SuperAppHome({
                   step="50000"
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(Number(e.target.value))}
-                  className="w-full accent-[#134e35] bg-[var(--bg-surface-3)] h-1 rounded-lg cursor-pointer"
+                  className="w-full accent-[#0066cc] bg-[var(--bg-surface-3)] h-1 rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                 />
               </div>
 
               <button
                 type="button"
                 onClick={resetFilters}
-                className="w-full py-1.5 bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-[11.5px] font-bold rounded-lg transition-all flex items-center justify-center gap-1"
+                className="w-full py-2 bg-[#0066cc] hover:bg-[#0071e3] text-white text-[11.5px] font-semibold rounded-full transition-colors flex items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               >
                 <span className="material-symbols-outlined text-[14px]" aria-hidden="true">refresh</span>
                 Reset Filter
@@ -732,15 +732,15 @@ export default function SuperAppHome({
                 {currentSlide.imageUrl ? (
                   <Link
                     href={currentSlide.href}
-                    className="w-full block overflow-hidden rounded-xl shadow-sm border border-[var(--border-hairline)]/60 hover:opacity-95 transition"
+                    className="w-full block overflow-hidden rounded-[18px] border border-[var(--border-hairline)] hover:opacity-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={currentSlide.imageUrl} alt={currentSlide.title} width={1200} height={144} className="w-full h-36 object-cover block" />
                   </Link>
                 ) : (
-                  <div className={`w-full relative overflow-hidden ${currentSlide.bg} rounded-xl px-5 py-4 text-[var(--text-ink)] shadow-xs flex items-center justify-between gap-4`}>
+                  <div className={`w-full relative overflow-hidden ${currentSlide.bg} rounded-[18px] px-5 py-4 text-[var(--text-ink)] flex items-center justify-between gap-4`}>
                     <div className="flex flex-col gap-1.5 z-10 max-w-md">
-                      <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#134e35] text-white text-[10px] font-semibold w-fit">
+                      <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0066cc] text-white text-[10px] font-semibold w-fit">
                         <span className="material-symbols-outlined text-[12px]" aria-hidden="true">{currentSlide.icon}</span>
                         {currentSlide.badge}
                       </div>
@@ -751,14 +751,14 @@ export default function SuperAppHome({
                       <div className="pt-1">
                         <Link
                           href={currentSlide.href}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#134e35] text-white text-[11px] font-medium hover:bg-[#0b3826] dark:hover:bg-[#059669] transition-colors"
+                          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                         >
                           <span>{currentSlide.cta}</span>
                         </Link>
                       </div>
                     </div>
                     <div className="hidden sm:flex items-center justify-center z-10 shrink-0 pr-6">
-                      <div className="w-14 h-14 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] flex items-center justify-center text-[#134e35] dark:text-[#34d399]">
+                      <div className="w-14 h-14 rounded-[14px] bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] flex items-center justify-center text-[#0066cc] dark:text-[#2997ff]">
                         <span className="material-symbols-outlined text-[28px]" aria-hidden="true">{currentSlide.icon}</span>
                       </div>
                     </div>
@@ -768,7 +768,7 @@ export default function SuperAppHome({
                   type="button"
                   onClick={() => setActiveSlide((prev) => (prev - 1 + promoSlides.length) % promoSlides.length)}
                   aria-label="Banner sebelumnya"
-                  className="absolute left-2 top-1/2 -translate-y-1/2 min-h-11 min-w-11 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-slate-900 flex items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-[#134e35] focus-visible:ring-2 focus-visible:ring-[#134e35] transition-opacity z-20"
+                  className="absolute left-2 top-1/2 -translate-y-1/2 min-h-11 min-w-11 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-[#1d1d1f] border border-[#e0e0e0] flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] transition-opacity z-20"
                 >
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
                 </button>
@@ -776,7 +776,7 @@ export default function SuperAppHome({
                   type="button"
                   onClick={() => setActiveSlide((prev) => (prev + 1) % promoSlides.length)}
                   aria-label="Banner berikutnya"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 min-h-11 min-w-11 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-slate-900 flex items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-[#134e35] focus-visible:ring-2 focus-visible:ring-[#134e35] transition-opacity z-20"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 min-h-11 min-w-11 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-[#1d1d1f] border border-[#e0e0e0] flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] transition-opacity z-20"
                 >
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
                 </button>
@@ -787,12 +787,12 @@ export default function SuperAppHome({
                       type="button"
                       onClick={() => setActiveSlide(idx)}
                       aria-label={`Slide ${idx + 1}: ${slide.title}`}
-                      className="min-h-11 min-w-11 flex items-center justify-center"
+                      className="min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] rounded-full"
                     >
                       <span
                         className={cn(
                           "h-1.5 rounded-full transition-all block",
-                          idx === activeSlide ? "w-4 bg-[#134e35] dark:bg-[#34d399]" : "w-1.5 bg-slate-400/60 hover:bg-slate-400"
+                          idx === activeSlide ? "w-4 bg-[#0066cc] dark:bg-[#2997ff]" : "w-1.5 bg-[#d2d2d7] hover:bg-[#a1a1a6]"
                         )}
                       />
                     </button>
@@ -803,9 +803,9 @@ export default function SuperAppHome({
 
             {/* Section: Produk Terbaru (Dense E-Commerce Sort Bar + 5-6 Col Grid) */}
             <div className="flex flex-col gap-2.5">
-              <div className="bg-[var(--bg-surface-1)] px-3 py-2 rounded-xl shadow-[0_2px_10px_-3px_rgba(19,78,53,0.06)] border border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
+              <div className="bg-[var(--bg-surface-1)] px-3 py-2 rounded-[18px] border border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--text-subtle)]">
-                  <span className="font-bold text-[var(--text-ink)] mr-1">Urutkan:</span>
+                  <span className="font-semibold text-[var(--text-ink)] mr-1">Urutkan:</span>
                   {[
                     { key: "terkait", label: "Terkait" },
                     { key: "terbaru", label: "Terbaru" },
@@ -816,9 +816,9 @@ export default function SuperAppHome({
                       type="button"
                       onClick={() => setSortBy(tab.key)}
                       className={cn(
-                        "px-2.5 py-1 rounded-md text-[11px] transition-all",
+                        "px-3 py-1 rounded-full text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]",
                         sortBy === tab.key
-                          ? "bg-[#134e35] text-white font-bold"
+                          ? "bg-[#0066cc] text-white font-semibold"
                           : "bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] text-[var(--text-ink)] font-medium"
                       )}
                     >
@@ -830,7 +830,7 @@ export default function SuperAppHome({
                       aria-label="Urutkan harga"
                       value={sortBy.startsWith("price_") ? sortBy : "default"}
                       onChange={(e) => setSortBy(e.target.value === "default" ? "terkait" : e.target.value)}
-                      className="appearance-none bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] text-[var(--text-ink)] px-2.5 py-1 pr-6 rounded-md text-[11px] font-medium cursor-pointer focus-visible:outline-2 focus-visible:outline-[#134e35] focus-visible:ring-2 focus-visible:ring-[#134e35]"
+                      className="appearance-none bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] text-[var(--text-ink)] px-3 py-1 pr-6 rounded-full text-[11px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                     >
                       <option value="default">Harga: Rekomendasi</option>
                       <option value="price_asc">Harga: Rendah ke Tinggi</option>
@@ -842,23 +842,23 @@ export default function SuperAppHome({
                   </div>
                 </div>
                 <div className="flex items-center gap-2 text-[11px]">
-                  <span className="px-2 py-0.5 rounded-md bg-[var(--bg-surface-2)] text-[var(--text-ink)] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)] font-semibold">
                     {filteredListings.length} Barang
                   </span>
                   <Link
                     href="/jual"
-                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white rounded-md font-bold transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1 bg-[#0066cc] hover:bg-[#0071e3] text-white rounded-full font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                   >
-                    <span className="material-symbols-outlined text-[14px] text-[#34d399]" aria-hidden="true">add</span>
+                    <span className="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>
                     <span>Jual</span>
                   </Link>
                   <Link
                     href="/dicari"
-                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#134e35] hover:bg-[#0b3826] text-white rounded-md font-bold transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-[#0066cc] text-[#0066cc] dark:border-[#2997ff] dark:text-[#2997ff] hover:bg-[#0066cc]/5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                   >
                     <span>WTB</span>
                   </Link>
-                  <Link href="/jual-beli" className="font-bold text-[#134e35] dark:text-[#34d399] hover:underline flex items-center gap-0.5 pl-1">
+                  <Link href="/jual-beli" className="font-semibold text-[#0066cc] dark:text-[#2997ff] hover:underline flex items-center gap-0.5 pl-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]">
                     <span>Semua</span>
                     <span className="material-symbols-outlined text-[14px]" aria-hidden="true">chevron_right</span>
                   </Link>
@@ -866,9 +866,9 @@ export default function SuperAppHome({
               </div>
 
               {displayedListings.length === 0 ? (
-                <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-10 text-center shadow-sm">
-                  <p className="text-sm font-bold text-[var(--text-ink)]">Tidak ada barang yang cocok dengan filter.</p>
-                  <button type="button" onClick={resetFilters} className="mt-2 text-xs font-bold text-[#134e35] dark:text-[#34d399] underline">
+                <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-[18px] p-10 text-center">
+                  <p className="text-sm font-semibold text-[var(--text-ink)]">Tidak ada barang yang cocok dengan filter.</p>
+                  <button type="button" onClick={resetFilters} className="mt-2 text-xs font-semibold text-[#0066cc] dark:text-[#2997ff] underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]">
                     Reset Filter
                   </button>
                 </div>
@@ -883,7 +883,7 @@ export default function SuperAppHome({
                     return (
                       <article
                         key={item.id}
-                        className="bg-[var(--bg-surface-1)] rounded-xl overflow-hidden flex flex-col justify-between shadow-[0_2px_10px_-3px_rgba(19,78,53,0.08)] border border-[var(--border-hairline)] hover:shadow-md hover:border-[#134e35]/40 transition-all group"
+                        className="bg-[var(--bg-surface-1)] rounded-[18px] overflow-hidden flex flex-col justify-between border border-[var(--border-hairline)] hover:border-[var(--border-strong)] transition-colors group"
                       >
                         <div>
                           <div className="relative aspect-square w-full overflow-hidden bg-[var(--bg-surface-2)]">
@@ -906,10 +906,10 @@ export default function SuperAppHome({
                             </Link>
                             <span
                               className={cn(
-                                "pointer-events-none absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[9.5px] font-bold",
+                                "pointer-events-none absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-semibold",
                                 cond.isNew
-                                  ? "bg-[#134e35] text-white"
-                                  : "bg-white/95 text-slate-900"
+                                  ? "bg-[#0066cc] text-white"
+                                  : "bg-white/95 text-[#1d1d1f]"
                               )}
                             >
                               {cond.label}
@@ -920,8 +920,8 @@ export default function SuperAppHome({
                                 onClick={(e) => toggleFav(e, item.id)}
                                 aria-label="Favorit"
                                 className={cn(
-                                  "w-7 h-7 rounded-full bg-white/95 flex items-center justify-center transition-colors shadow-xs",
-                                  isFav ? "text-[#ba1a1a]" : "text-slate-700 hover:text-[#ba1a1a]"
+                                  "w-7 h-7 rounded-full bg-white/95 flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]",
+                                  isFav ? "text-[#ba1a1a]" : "text-[#1d1d1f] hover:text-[#ba1a1a]"
                                 )}
                               >
                                 <span className={cn("material-symbols-outlined text-[14px]", isFav && "material-symbols-fill")} aria-hidden="true">
@@ -932,7 +932,7 @@ export default function SuperAppHome({
                                 type="button"
                                 onClick={(e) => handleAddCart(e, item)}
                                 aria-label="Tambah ke keranjang"
-                                className="w-7 h-7 rounded-full bg-white/95 text-slate-900 hover:bg-[#134e35] hover:text-white flex items-center justify-center transition-colors shadow-xs"
+                                className="w-7 h-7 rounded-full bg-white/95 text-[#1d1d1f] hover:bg-[#0066cc] hover:text-white flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                               >
                                 <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
                                   shopping_cart
@@ -946,7 +946,7 @@ export default function SuperAppHome({
                                 {item.title}
                               </h3>
                             </Link>
-                            <p className="text-[14px] text-[#134e35] dark:text-[#34d399] font-extrabold mt-0.5">
+                            <p className="text-[14px] text-[#0066cc] dark:text-[#2997ff] font-bold mt-0.5">
                               {rupiah(item.price)}
                             </p>
                           </div>
@@ -964,14 +964,14 @@ export default function SuperAppHome({
                           <div className="grid grid-cols-2 gap-1 pt-1 border-t border-[var(--border-hairline)]">
                             <Link
                               href={href}
-                              className="py-1 px-1.5 rounded-md bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] text-[var(--text-ink)] text-[10.5px] font-bold flex items-center justify-center transition-colors"
+                              className="py-1.5 px-2 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] text-[var(--text-ink)] text-[10.5px] font-semibold flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                             >
                               <span>Detail</span>
                             </Link>
                             <button
                               type="button"
                               onClick={(e) => handleWaClick(e, item)}
-                              className="py-1 px-1.5 rounded-md bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-[10.5px] font-bold flex items-center justify-center gap-1 transition-colors"
+                              className="py-1.5 px-2 rounded-full bg-[#15803d] hover:bg-[#166534] text-white text-[10.5px] font-semibold flex items-center justify-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                             >
                               <Icon.WhatsApp className="w-3 h-3 shrink-0" />
                               <span>WA</span>
@@ -989,7 +989,7 @@ export default function SuperAppHome({
                   <button
                     type="button"
                     onClick={() => setVisibleCount((c) => c + 12)}
-                    className="px-5 py-2 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-xs font-bold text-[var(--text-ink)] shadow-xs hover:bg-[var(--bg-surface-2)] transition-colors"
+                    className="px-6 py-2 rounded-full bg-[var(--bg-canvas)] border border-[#0066cc] dark:border-[#2997ff] text-xs font-semibold text-[#0066cc] dark:text-[#2997ff] hover:bg-[#0066cc]/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                   >
                     Muat Lebih Banyak Barang
                   </button>

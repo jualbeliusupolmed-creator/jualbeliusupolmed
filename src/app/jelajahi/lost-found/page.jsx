@@ -169,7 +169,7 @@ export default function LostFoundPage() {
           <button
             type="button"
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold transition-colors shrink-0"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-5 py-2 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
           >
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
             <span>Buat Laporan</span>
@@ -184,9 +184,9 @@ export default function LostFoundPage() {
                 key={t}
                 type="button"
                 onClick={() => setTab(t)}
-                className={`shrink-0 min-h-11 px-3.5 py-1.5 rounded-lg text-xs font-medium transition ${
+                className={`shrink-0 min-h-11 px-4 py-1.5 rounded-full text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] ${
                   tab === t
-                    ? "bg-[#134e35] text-white"
+                    ? "bg-[#0066cc] text-white"
                     : "bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-[var(--text-ink)]"
                 }`}
               >
@@ -220,7 +220,7 @@ export default function LostFoundPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Sidebar Filter */}
           <aside className="hidden lg:block lg:col-span-3 space-y-4">
-            <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-4 space-y-4">
+            <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-[18px] p-4 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs font-semibold text-[var(--text-ink)] flex items-center gap-1.5">
                   <span className="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
@@ -233,7 +233,7 @@ export default function LostFoundPage() {
                     setLocationFilter("Semua Lokasi Kampus");
                     setSearch("");
                   }}
-                  className="inline-flex min-h-11 items-center px-2 text-[11px] font-medium text-[#134e35] dark:text-[#34d399] hover:underline"
+                  className="inline-flex min-h-11 items-center px-2 text-[11px] font-medium text-[#0066cc] dark:text-[#2997ff] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] rounded-lg"
                 >
                   Reset
                 </button>
@@ -247,7 +247,7 @@ export default function LostFoundPage() {
                   id="lf-filter-location"
                   value={locationFilter}
                   onChange={(e) => setLocationFilter(e.target.value)}
-                  className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-2.5 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
+                  className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-2.5 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
                 >
                   {LOCATIONS.map((loc) => (
                     <option key={loc} value={loc}>
@@ -258,7 +258,7 @@ export default function LostFoundPage() {
               </div>
 
               <div className="rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] p-3 space-y-1">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#134e35] dark:text-[#34d399]">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0066cc] dark:text-[#2997ff]">
                   <span className="material-symbols-outlined text-[15px]" aria-hidden="true">verified_user</span>
                   Verifikasi Kepemilikan
                 </div>
@@ -281,27 +281,27 @@ export default function LostFoundPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 aria-label="Cari laporan barang hilang atau temuan"
                 placeholder="Cari nama barang, ciri khusus, atau lokasi..."
-                className="w-full min-h-11 pl-10 pr-4 py-2.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-xs text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
+                className="w-full min-h-11 pl-10 pr-4 py-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-xs text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
               />
             </div>
 
             {loading ? (
-              <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-8 text-center text-xs text-[var(--text-subtle)]">
+              <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-[18px] p-8 text-center text-xs text-[var(--text-subtle)]">
                 Memuat daftar laporan Lost &amp; Found...
               </div>
             ) : loadError ? (
-              <div role="alert" className="bg-[var(--bg-surface-1)] border border-rose-500/30 rounded-xl p-8 text-center space-y-3">
+              <div role="alert" className="bg-[var(--bg-surface-1)] border border-rose-500/30 rounded-[18px] p-8 text-center space-y-3">
                 <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">{loadError}</p>
                 <button
                   type="button"
                   onClick={loadReports}
-                  className="inline-flex min-h-11 items-center justify-center px-4 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold"
+                  className="inline-flex min-h-11 items-center justify-center px-5 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                 >
                   Coba Lagi
                 </button>
               </div>
             ) : filtered.length === 0 ? (
-              <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-8 text-center space-y-2">
+              <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-[18px] p-8 text-center space-y-2">
                 <span className="material-symbols-outlined text-[32px] text-[var(--text-subtle)]" aria-hidden="true">
                   search_off
                 </span>
@@ -315,21 +315,21 @@ export default function LostFoundPage() {
                 {filtered.map((item) => (
                   <article
                     key={item.id}
-                    className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl p-4 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between"
+                    className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-[18px] p-4 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between"
                   >
                     <div className="space-y-1.5 min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                             item.type === "HILANG"
                               ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
-                              : "bg-[#134e35] text-white"
+                              : "bg-[#0066cc] text-white"
                           }`}
                         >
                           {item.type}
                         </span>
                         {item.status === "selesai" && (
-                          <span className="px-2 py-0.5 rounded bg-[var(--bg-surface-3)] text-[10px] font-semibold text-[var(--text-subtle)]">
+                          <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-surface-3)] text-[10px] font-semibold text-[var(--text-subtle)]">
                             Selesai
                           </span>
                         )}
@@ -349,7 +349,7 @@ export default function LostFoundPage() {
                     <button
                       type="button"
                       onClick={() => setSelectedReport(item)}
-                      className="min-h-11 px-3.5 py-1.5 rounded-lg bg-[var(--bg-surface-2)] hover:bg-[#134e35] hover:text-white border border-[var(--border-hairline)] text-[var(--text-ink)] text-xs font-medium transition-colors shrink-0"
+                      className="min-h-11 px-4 py-1.5 rounded-full bg-[var(--bg-surface-2)] hover:bg-[#0066cc] hover:text-white border border-[var(--border-hairline)] text-[var(--text-ink)] text-xs font-medium transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                     >
                       Lihat Detail
                     </button>
@@ -373,7 +373,7 @@ export default function LostFoundPage() {
           <form
             onSubmit={handleSubmitReport}
             onClick={(e) => e.stopPropagation()}
-            className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl max-w-md w-full p-5 space-y-3.5 shadow-2xl"
+            className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-[18px] max-w-md w-full p-5 space-y-3.5"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-semibold text-[var(--text-ink)]">Buat Laporan Lost &amp; Found</h3>
@@ -381,7 +381,7 @@ export default function LostFoundPage() {
                 type="button"
                 onClick={() => setShowCreateModal(false)}
                 aria-label="Tutup dialog buat laporan"
-                className="min-w-11 min-h-11 flex items-center justify-center rounded-lg hover:bg-[var(--bg-surface-2)]"
+                className="min-w-11 min-h-11 flex items-center justify-center rounded-lg hover:bg-[var(--bg-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               >
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
               </button>
@@ -393,9 +393,9 @@ export default function LostFoundPage() {
                   key={t}
                   type="button"
                   onClick={() => setForm((f) => ({ ...f, type: t }))}
-                  className={`min-h-11 py-2 rounded-lg text-xs font-semibold border transition-colors ${
+                  className={`min-h-11 py-2 rounded-full text-xs font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] ${
                     form.type === t
-                      ? "bg-[#134e35] text-white border-[#134e35]"
+                      ? "bg-[#0066cc] text-white border-[#0066cc]"
                       : "bg-[var(--bg-surface-2)] text-[var(--text-subtle)] border-[var(--border-hairline)]"
                   }`}
                 >
@@ -413,7 +413,7 @@ export default function LostFoundPage() {
                 value={form.title}
                 onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
                 placeholder="Contoh: Dompet Hitam Berisi KTM"
-                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
+                className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
               />
             </div>
 
@@ -424,7 +424,7 @@ export default function LostFoundPage() {
                   id="lf-location"
                   value={form.location}
                   onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
-                  className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-2.5 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
+                  className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-2.5 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
                 >
                   {LOCATIONS.filter((l) => l !== "Semua Lokasi Kampus").map((loc) => (
                     <option key={loc} value={loc}>
@@ -441,7 +441,7 @@ export default function LostFoundPage() {
                   value={form.reporter_name}
                   onChange={(e) => setForm((f) => ({ ...f, reporter_name: e.target.value }))}
                   placeholder="Mahasiswa USU"
-                  className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
+                  className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
                 />
               </div>
             </div>
@@ -455,7 +455,7 @@ export default function LostFoundPage() {
                 value={form.description}
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
                 placeholder="Jelaskan ciri barang dan perkiraan waktu..."
-                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
+                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
               />
             </div>
 
@@ -470,7 +470,7 @@ export default function LostFoundPage() {
                 value={form.contact_info}
                 onChange={(e) => setForm((f) => ({ ...f, contact_info: e.target.value }))}
                 placeholder="Contoh: WA 0812xxxx atau Pos Satpam FISIP"
-                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] focus:border-[#134e35]"
+                className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
               />
             </div>
 
@@ -480,14 +480,14 @@ export default function LostFoundPage() {
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
-                className="min-h-11 px-3.5 py-2 rounded-lg bg-[var(--bg-surface-2)] text-xs font-medium text-[var(--text-subtle)]"
+                className="min-h-11 px-4 py-2 rounded-full bg-[var(--bg-surface-2)] text-xs font-medium text-[var(--text-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="min-h-11 px-4 py-2 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold disabled:opacity-50"
+                className="min-h-11 px-5 py-2 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               >
                 {submitting ? "Menyimpan..." : "Kirim Laporan"}
               </button>
@@ -506,15 +506,15 @@ export default function LostFoundPage() {
           onClick={() => setSelectedReport(null)}
         >
           <div
-            className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-xl max-w-md w-full p-5 space-y-3.5 shadow-2xl"
+            className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-[18px] max-w-md w-full p-5 space-y-3.5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <span
-                className={`px-2.5 py-0.5 rounded text-xs font-bold ${
+                className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                   selectedReport.type === "HILANG"
                     ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
-                    : "bg-[#134e35] text-white"
+                    : "bg-[#0066cc] text-white"
                 }`}
               >
                 {selectedReport.type}
@@ -523,7 +523,7 @@ export default function LostFoundPage() {
                 type="button"
                 onClick={() => setSelectedReport(null)}
                 aria-label="Tutup detail laporan"
-                className="min-w-11 min-h-11 flex items-center justify-center rounded-lg hover:bg-[var(--bg-surface-2)]"
+                className="min-w-11 min-h-11 flex items-center justify-center rounded-lg hover:bg-[var(--bg-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               >
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
               </button>
@@ -550,14 +550,14 @@ export default function LostFoundPage() {
               <button
                 type="button"
                 onClick={() => handleToggleResolved(selectedReport)}
-                className="flex-1 min-h-11 py-2 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-medium text-[var(--text-ink)] hover:bg-[var(--bg-surface-3)]"
+                className="flex-1 min-h-11 py-2 rounded-full bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-medium text-[var(--text-ink)] hover:bg-[var(--bg-surface-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               >
                 {selectedReport.status === "selesai" ? "Tandai Masih Aktif" : "Tandai Sudah Selesai"}
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedReport(null)}
-                className="min-h-11 px-4 py-2 rounded-lg bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold"
+                className="min-h-11 px-5 py-2 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               >
                 Tutup
               </button>

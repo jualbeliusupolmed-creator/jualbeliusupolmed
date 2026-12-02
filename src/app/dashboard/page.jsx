@@ -590,8 +590,8 @@ function DashboardInner() {
                 Featured <strong>{featuredConfirm.item.title}</strong> selama{" "}
                 <strong>{featuredConfirm.days} hari</strong>?
               </p>
-              <p className="mt-2 text-gray-600 dark:text-slate-300">
-                Total: <strong className="text-[#134e35] dark:text-[#34d399]">{rupiah(featuredConfirm.total)}</strong>
+              <p className="mt-2 text-[var(--text-subtle)]">
+                Total: <strong className="text-[#0066cc] dark:text-[#2997ff]">{rupiah(featuredConfirm.total)}</strong>
               </p>
             </div>
           )
@@ -627,7 +627,7 @@ function DashboardInner() {
           sponsoredConfirm && (
             <div>
               <p>Promosikan barang <strong>{sponsoredConfirm.item.title}</strong> selama <strong>{sponsoredConfirm.days} hari</strong>?</p>
-              <p className="mt-2 text-gray-600 dark:text-slate-300">Total: <strong className="text-[#134e35] dark:text-[#34d399]">{rupiah(sponsoredConfirm.total)}</strong></p>
+              <p className="mt-2 text-[var(--text-subtle)]">Total: <strong className="text-[#0066cc] dark:text-[#2997ff]">{rupiah(sponsoredConfirm.total)}</strong></p>
             </div>
           )
         }
@@ -650,12 +650,12 @@ function DashboardInner() {
               <p>
                 Aktifkan Auto-Bump untuk <strong>{autobumpConfirm.item.title}</strong>?
               </p>
-              <ul className="mt-2 list-inside list-disc text-sm text-gray-600 dark:text-slate-300 space-y-1">
+              <ul className="mt-2 list-inside list-disc text-sm text-[var(--text-subtle)] space-y-1">
                 <li>Barang otomatis naik ke atas setiap jam 8 pagi.</li>
                 <li>Berlaku selama 7 hari berturut-turut.</li>
               </ul>
-              <p className="mt-3 text-gray-600 dark:text-slate-300">
-                Total: <strong className="text-[#134e35] dark:text-[#34d399]">{rupiah(15000)}</strong>
+              <p className="mt-3 text-[var(--text-subtle)]">
+                Total: <strong className="text-[#0066cc] dark:text-[#2997ff]">{rupiah(15000)}</strong>
               </p>
             </div>
           )
@@ -725,7 +725,7 @@ function DashboardInner() {
       {/* ===== DASHBOARD SHELL (Stitch Desktop Sidebar + Mobile-First Main) ===== */}
       <div className="lg:grid lg:grid-cols-12 lg:gap-7 lg:items-start">
         {/* Desktop Left Sidebar */}
-        <aside className="hidden lg:block lg:col-span-3 bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-3xl p-4 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] border border-[var(--border-hairline)] sticky top-24 space-y-1">
+        <aside className="hidden lg:block lg:col-span-3 bg-[var(--bg-surface-1)] rounded-[18px] p-4 border border-[var(--border-hairline)] sticky top-24 space-y-1">
           {[
             { id: "jual", label: isUkmAccount ? "Danus & Barang" : "Barang Jualan", icon: "shopping_bag", count: active.length, anchor: "dashboard-workspace-panel" },
             { id: "open-po", label: "Open PO", icon: "calendar_today", anchor: "dashboard-workspace-panel" },
@@ -740,10 +740,10 @@ function DashboardInner() {
                 key={nav.id}
                 type="button"
                 onClick={() => selectTab(targetTab, nav.anchor)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition ${
+                className={`w-full min-h-11 flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] ${
                   isActive
-                    ? "bg-[#134e35] text-white shadow-xs"
-                    : "text-[var(--text-muted)] dark:text-slate-300 hover:bg-[var(--bg-surface-2)]/70 dark:hover:bg-white/5"
+                    ? "bg-[#0066cc] text-white"
+                    : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-ink)]"
                 }`}
               >
                 <span className="flex items-center gap-2.5">
@@ -751,7 +751,7 @@ function DashboardInner() {
                   {nav.label}
                 </span>
                 {typeof nav.count === "number" && nav.count > 0 && (
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isActive ? "bg-white/20 text-white" : "bg-[var(--bg-surface-2)] text-[var(--text-ink)]"}`}>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive ? "bg-white/20 text-white" : "bg-[var(--bg-surface-2)] text-[var(--text-ink)]"}`}>
                     {nav.count}
                   </span>
                 )}
@@ -763,7 +763,7 @@ function DashboardInner() {
 
           <Link
             href="/dashboard/portofolio"
-            className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-[#134e35]/10 text-[#134e35] dark:text-[#34d399] hover:bg-[#134e35] hover:text-white transition"
+            className="w-full min-h-11 flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-[#0066cc]/10 dark:bg-[#2997ff]/15 text-[#0066cc] dark:text-[#2997ff] hover:bg-[#0066cc] hover:text-white dark:hover:bg-[#0066cc] dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
           >
             <span className="flex items-center gap-2.5">
               <span aria-hidden="true" className="material-symbols-outlined text-[18px]">badge</span>
@@ -785,12 +785,12 @@ function DashboardInner() {
                 key={nav.id}
                 type="button"
                 onClick={() => selectTab(nav.id)}
-                className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition ${
+                className={`w-full min-h-11 flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] ${
                   isActive
-                    ? "bg-[#134e35] text-white shadow-xs"
+                    ? "bg-[#0066cc] text-white"
                     : nav.highlight
                       ? "text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30"
-                      : "text-[var(--text-muted)] dark:text-slate-300 hover:bg-[var(--bg-surface-2)]/70 dark:hover:bg-white/5"
+                      : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-ink)]"
                 }`}
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-[18px]">{nav.icon}</span>
@@ -805,10 +805,10 @@ function DashboardInner() {
           {/* Header */}
           <header className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--text-ink)] tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-ink)] tracking-tight">
                 Dashboard Saya
               </h1>
-              <p className="text-xs sm:text-sm text-[var(--text-muted)] dark:text-slate-400">
+              <p className="text-xs sm:text-sm text-[var(--text-subtle)]">
                 Kelola jual beli, Open PO, dan aktivitas toko kamu.
               </p>
             </div>
@@ -816,15 +816,15 @@ function DashboardInner() {
               {wa && <PushNotificationButton wa={wa} />}
               <Link
                 href="/dashboard/portofolio"
-                className="inline-flex items-center justify-center gap-1.5 min-h-11 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] hover:border-[#134e35] text-[var(--text-ink)] px-4 py-2 text-xs font-bold shadow-xs transition"
+                className="inline-flex items-center justify-center gap-1.5 min-h-11 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] hover:border-[#0066cc] dark:hover:border-[#2997ff] text-[var(--text-ink)] px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]">badge</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-[#0066cc] dark:text-[#2997ff]">badge</span>
                 <span>Buat / Edit Portofolio</span>
               </Link>
               {loaded && (
                 <Link
                   href={isUkmAccount ? "/jual?type=danus" : "/jual"}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-11 rounded-full bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white px-4 py-2 text-xs font-extrabold shadow-sm transition"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-11 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-[16px]">add</span>
                   <span>{isUkmAccount ? "Tambah Danus / Merch" : "Jual Barang"}</span>
@@ -834,10 +834,10 @@ function DashboardInner() {
           </header>
 
           {/* Store Profile Card */}
-          <section className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] border border-[var(--border-hairline)] mb-5 rounded-3xl p-4 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] sm:p-5">
+          <section className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] mb-5 rounded-[18px] p-4 sm:p-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-center gap-3.5">
-                <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-2)] text-lg font-black text-[var(--text-ink)] dark:border-white/10 dark:bg-[#134e35]/40 dark:text-[#34d399]">
+                <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-2)] text-lg font-bold text-[#0066cc] dark:text-[#2997ff]">
                   {sellerProfile?.photo_url ? (
                     <Image
                       src={sellerProfile.photo_url}
@@ -853,30 +853,30 @@ function DashboardInner() {
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-base font-extrabold tracking-tight text-[var(--text-ink)]">
+                    <h2 className="text-base font-bold tracking-tight text-[var(--text-ink)]">
                       {sellerProfile?.ukm_name || sellerProfile?.name || "Toko Kampus"}
                     </h2>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 px-2.5 py-0.5 text-[10px] font-extrabold text-[#134e35] dark:text-[#34d399]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
                       <span aria-hidden="true" className="material-symbols-outlined text-[12px]">check_circle</span>
                       Aktif
                     </span>
                     {isUkmAccount && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 px-2.5 py-0.5 text-[10px] font-black text-emerald-700 dark:text-emerald-400">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#0066cc]/10 dark:bg-[#2997ff]/20 px-2.5 py-0.5 text-[10px] font-bold text-[#0066cc] dark:text-[#2997ff]">
                         UKM / BEM
                       </span>
                     )}
                     {sellerProfile?.subscription_tier === "pro" && new Date(sellerProfile?.subscription_expires_at) > new Date() && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-950/60 px-2.5 py-0.5 text-[10px] font-black text-amber-700 dark:text-amber-400">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-950/60 px-2.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-400">
                         PRO
                       </span>
                     )}
                     {sellerProfile?.distributor && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 dark:bg-orange-950/60 px-2.5 py-0.5 text-[10px] font-black text-orange-700 dark:text-orange-400">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 dark:bg-orange-950/60 px-2.5 py-0.5 text-[10px] font-bold text-orange-700 dark:text-orange-400">
                         DISTRIBUTOR
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-subtle)] dark:text-slate-400">
+                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-subtle)]">
                     <span>Akun Penjual • {wa || "Nomor terhubung"}</span>
                     {sellerProfile?.free_bumps > 0 && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-surface-2)] px-2 py-0.5 text-[10px] font-bold text-[var(--text-ink)]">
@@ -891,7 +891,7 @@ function DashboardInner() {
                 <button
                   type="button"
                   onClick={() => selectTab("profil")}
-                  className="inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-full border border-[var(--border-hairline)] dark:border-white/15 bg-white dark:bg-white/5 hover:bg-[var(--bg-surface-2)] text-xs font-bold text-[var(--text-ink)] transition"
+                  className="inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-2)] text-xs font-semibold text-[var(--text-ink)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                 >
                   Edit Profil Toko
                 </button>
@@ -900,7 +900,7 @@ function DashboardInner() {
                     href={isUkmAccount ? "/organisasi" : `/toko/${sellerProfile.slug}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center justify-center min-h-11 px-3.5 py-2 rounded-full bg-[var(--bg-surface-2)] dark:bg-white/10 text-xs font-bold text-[var(--text-ink)] hover:bg-[#134e35] hover:text-white transition"
+                    className="inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-full bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-ink)] hover:bg-[#0066cc] hover:text-white hover:border-[#0066cc] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                   >
                     {isUkmAccount ? "Direktori" : "Lihat Toko"}
                   </a>
@@ -912,37 +912,37 @@ function DashboardInner() {
           {/* 4 KPI Cards (Stitch Grid) — hanya tampil di tab Barang Jualan agar tab lain langsung naik ke atas */}
           {loaded && activeTab === "jual" && (
             <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-              <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-4 border border-[var(--border-hairline)] shadow-xs">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-subtle)] dark:text-slate-400">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]">inventory_2</span>
+              <div className="bg-[var(--bg-surface-1)] rounded-[18px] p-4 border border-[var(--border-hairline)]">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-subtle)]">
+                  <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-[#0066cc] dark:text-[#2997ff]">inventory_2</span>
                   Barang aktif
                 </div>
-                <p className="mt-1.5 text-2xl font-extrabold text-[var(--text-ink)]">{active.length}</p>
+                <p className="mt-1.5 text-2xl font-bold text-[var(--text-ink)]">{active.length}</p>
               </div>
-              <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-4 border border-[var(--border-hairline)] shadow-xs">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-subtle)] dark:text-slate-400">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]">chat_bubble_outline</span>
+              <div className="bg-[var(--bg-surface-1)] rounded-[18px] p-4 border border-[var(--border-hairline)]">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-subtle)]">
+                  <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-[#0066cc] dark:text-[#2997ff]">chat_bubble_outline</span>
                   Tawaran masuk
                 </div>
-                <p className="mt-1.5 text-2xl font-extrabold text-[var(--text-ink)]">
+                <p className="mt-1.5 text-2xl font-bold text-[var(--text-ink)]">
                   {offers.filter((o) => o.status === "pending").length}
                 </p>
               </div>
-              <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-4 border border-[var(--border-hairline)] shadow-xs">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-subtle)] dark:text-slate-400">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]">visibility</span>
+              <div className="bg-[var(--bg-surface-1)] rounded-[18px] p-4 border border-[var(--border-hairline)]">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-subtle)]">
+                  <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-[#0066cc] dark:text-[#2997ff]">visibility</span>
                   Total dilihat
                 </div>
-                <p className="mt-1.5 text-2xl font-extrabold text-[var(--text-ink)]">
+                <p className="mt-1.5 text-2xl font-bold text-[var(--text-ink)]">
                   {totalViews.toLocaleString("id-ID")}
                 </p>
               </div>
-              <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-4 border border-[var(--border-hairline)] shadow-xs">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-subtle)] dark:text-slate-400">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]">shopping_cart</span>
+              <div className="bg-[var(--bg-surface-1)] rounded-[18px] p-4 border border-[var(--border-hairline)]">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-subtle)]">
+                  <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-[#0066cc] dark:text-[#2997ff]">shopping_cart</span>
                   Barang terjual
                 </div>
-                <p className="mt-1.5 text-2xl font-extrabold text-[var(--text-ink)]">{soldItems.length}</p>
+                <p className="mt-1.5 text-2xl font-bold text-[var(--text-ink)]">{soldItems.length}</p>
               </div>
             </section>
           )}
@@ -952,15 +952,15 @@ function DashboardInner() {
             <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
               <Link
                 href="/dashboard/portofolio"
-                className="w-full text-left bg-[var(--bg-surface-1)] rounded-2xl p-3.5 border border-[var(--border-hairline)] shadow-xs flex items-center justify-between"
+                className="w-full text-left bg-[var(--bg-surface-1)] rounded-[18px] p-3.5 border border-[var(--border-hairline)] flex items-center justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-[#134e35] text-white flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#0066cc] text-white flex items-center justify-center shrink-0">
                     <span aria-hidden="true" className="material-symbols-outlined text-[20px]">badge</span>
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-extrabold text-[var(--text-ink)]">Web Portofolio Saya</span>
+                      <span className="text-xs font-bold text-[var(--text-ink)]">Web Portofolio Saya</span>
                     </div>
                     <p className="text-[10px] text-[var(--text-subtle)]">Buat web CV pribadi kampuskita.my.id/username</p>
                   </div>
@@ -971,7 +971,7 @@ function DashboardInner() {
               <button
                 type="button"
                 onClick={() => selectTab("pro")}
-                className="w-full text-left bg-[var(--bg-surface-1)] rounded-2xl p-3.5 border border-[var(--border-hairline)] shadow-xs flex items-center justify-between"
+                className="w-full text-left bg-[var(--bg-surface-1)] rounded-[18px] p-3.5 border border-[var(--border-hairline)] flex items-center justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 flex items-center justify-center shrink-0">
@@ -979,8 +979,8 @@ function DashboardInner() {
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-extrabold text-[var(--text-ink)]">Kampus Kita PRO</span>
-                      <span className="px-1.5 py-0.5 rounded bg-amber-400 text-[#451a03] text-[9px] font-extrabold">PRO</span>
+                      <span className="text-xs font-bold text-[var(--text-ink)]">Kampus Kita PRO</span>
+                      <span className="px-1.5 py-0.5 rounded bg-amber-400 text-[#451a03] text-[9px] font-bold">PRO</span>
                     </div>
                     <p className="text-[10px] text-[var(--text-subtle)]">Tingkatkan visibilitas dan fitur toko</p>
                   </div>
@@ -991,15 +991,15 @@ function DashboardInner() {
           )}
 
       {note && (
-        <div className="mb-6 rounded-2xl bg-[#134e35]/10 border border-[#134e35]/20 px-4 py-3 text-xs font-semibold text-[#134e35] dark:text-[#34d399]">
+        <div className="mb-6 rounded-[18px] bg-[#0066cc]/10 dark:bg-[#2997ff]/15 border border-[#0066cc]/20 dark:border-[#2997ff]/30 px-4 py-3 text-xs font-semibold text-[#0066cc] dark:text-[#2997ff]">
           {note}
         </div>
       )}
 
       {/* Bug #2 Fix: Tampilkan UI error yang jelas + tombol retry kalau load() gagal */}
       {loadError && !busy && (
-        <div className="mb-6 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
-          <Icon.AlertCircle className="h-5 w-5 text-rose-600 dark:text-rose-300 shrink-0 mt-0.5 sm:mt-0" />
+        <div className="mb-6 rounded-[18px] bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+          <Icon.AlertCircle className="h-5 w-5 text-rose-600 dark:text-rose-300 shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
           <div className="flex-1">
             <p className="text-sm font-bold text-rose-800 dark:text-rose-200">Gagal memuat data dashboard</p>
             <p className="text-xs text-rose-700 dark:text-rose-300 mt-0.5">Periksa koneksi internet lalu coba lagi. Jika masalah berlanjut, coba muat ulang halaman.</p>
@@ -1007,9 +1007,9 @@ function DashboardInner() {
           <button
             type="button"
             onClick={() => load(wa)}
-            className="min-h-11 px-4 py-2 rounded-xl text-xs font-black bg-rose-600 hover:bg-rose-500 text-white active:scale-95 transition-all shrink-0 flex items-center gap-1.5"
+            className="min-h-11 px-4 py-2 rounded-full text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white active:scale-95 transition-all shrink-0 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
           >
-            <Icon.RefreshCcw className="h-3.5 w-3.5" />
+            <Icon.RefreshCcw className="h-3.5 w-3.5" aria-hidden="true" />
             Coba Lagi
           </button>
         </div>
@@ -1018,13 +1018,13 @@ function DashboardInner() {
       {busy && !loaded && (
 
         <div className="mt-6 space-y-6">
-          <div className="flex gap-2 border-b dark:border-slate-800">
-            <div className="h-8 w-32 animate-pulse motion-reduce:animate-none bg-gray-200 dark:bg-slate-800 rounded-t-md"></div>
-            <div className="h-8 w-32 animate-pulse motion-reduce:animate-none bg-gray-100 dark:bg-slate-900 rounded-t-md"></div>
+          <div className="flex gap-2 border-b border-[var(--border-hairline)]">
+            <div className="h-8 w-32 animate-pulse motion-reduce:animate-none bg-[var(--bg-surface-2)] rounded-t-md"></div>
+            <div className="h-8 w-32 animate-pulse motion-reduce:animate-none bg-[var(--bg-surface-1)] rounded-t-md"></div>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-24 rounded-2xl animate-pulse motion-reduce:animate-none bg-white dark:bg-slate-900/30 border border-gray-100 dark:border-slate-800"></div>
+              <div key={i} className="h-24 rounded-[18px] animate-pulse motion-reduce:animate-none bg-[var(--bg-surface-1)] border border-[var(--border-hairline)]"></div>
             ))}
           </div>
         </div>
@@ -1036,7 +1036,7 @@ function DashboardInner() {
           {/* Mobile navigation layer for dashboard workspace (desktop uses left sidebar). */}
           <nav
             aria-label="Bagian dashboard"
-            className="lg:hidden sticky top-12 z-30 mb-5 flex min-w-0 gap-1 overflow-x-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] p-1.5 shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="lg:hidden sticky top-12 z-30 mb-5 flex min-w-0 gap-1 overflow-x-auto rounded-[18px] border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {(isUkmAccount ? [
               {
@@ -1092,16 +1092,16 @@ function DashboardInner() {
                 onClick={hub.onClick}
                 type="button"
                 aria-pressed={hub.active}
-                className={`relative flex min-h-12 min-w-[68px] flex-1 shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-center text-[10px] font-bold transition-colors sm:min-w-0 sm:py-2.5 ${
+                className={`relative flex min-h-12 min-w-[68px] flex-1 shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-center text-[10px] font-semibold transition-colors sm:min-w-0 sm:py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] ${
                   hub.active
-                    ? "bg-white text-emerald-800 shadow-sm dark:bg-slate-800 dark:text-emerald-300"
-                    : "text-slate-600 hover:bg-white/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-white"
+                    ? "bg-[#0066cc] text-white"
+                    : "text-[var(--text-subtle)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-ink)]"
                 }`}
               >
-                <hub.IconComponent className="h-4 w-4 shrink-0" />
+                <hub.IconComponent className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="max-w-full truncate">{hub.label}</span>
                 {typeof hub.count === "number" && hub.count > 0 && (
-                  <span className={`absolute right-1 top-1 rounded-full px-1 py-0.5 text-[8px] font-bold ${hub.badgeColor || "bg-[#134e35]/10 text-[#134e35] dark:bg-emerald-950 dark:text-[#34d399]"}`}>
+                  <span className={`absolute right-1 top-1 rounded-full px-1 py-0.5 text-[8px] font-bold ${hub.badgeColor || (hub.active ? "bg-white/25 text-white" : "bg-[#0066cc]/10 text-[#0066cc] dark:bg-[#2997ff]/20 dark:text-[#2997ff]")}`}>
                     {hub.count}
                   </span>
                 )}
@@ -1112,19 +1112,19 @@ function DashboardInner() {
           {/* SUB-TABS ROW (Contextual inside active category) */}
           <div id="dashboard-workspace-panel" />
           {(activeTab === "jual" || activeTab === "dicari") && (
-            <div role="group" aria-label="Barang dan kebutuhan" className="mb-5 flex min-w-0 items-center gap-1 overflow-x-auto rounded-2xl bg-slate-100 p-1.5 dark:bg-slate-900 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div role="group" aria-label="Barang dan kebutuhan" className="mb-5 flex min-w-0 items-center gap-1 overflow-x-auto rounded-[18px] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <button
                 type="button"
                 onClick={() => selectTab("jual")}
                 aria-pressed={activeTab === "jual"}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-all ${
+                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] ${
                   activeTab === "jual"
-                    ? "bg-white text-emerald-800 shadow-sm dark:bg-slate-800 dark:text-emerald-300"
-                    : "text-slate-600 hover:bg-white/70 dark:text-slate-300 dark:hover:bg-slate-800/70"
+                    ? "bg-[#0066cc] text-white"
+                    : "text-[var(--text-subtle)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-ink)]"
                 }`}
               >
                 <span className="inline-flex items-center gap-1.5">
-                  <Icon.Package className="h-3.5 w-3.5" />
+                  <Icon.Package className="h-3.5 w-3.5" aria-hidden="true" />
                   Barang Dijual ({items.length})
                 </span>
               </button>
@@ -1132,14 +1132,14 @@ function DashboardInner() {
                 type="button"
                 onClick={() => selectTab("dicari")}
                 aria-pressed={activeTab === "dicari"}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-all ${
+                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] ${
                   activeTab === "dicari"
-                    ? "bg-white text-emerald-800 shadow-sm dark:bg-slate-800 dark:text-emerald-300"
-                    : "text-slate-600 hover:bg-white/70 dark:text-slate-300 dark:hover:bg-slate-800/70"
+                    ? "bg-[#0066cc] text-white"
+                    : "text-[var(--text-subtle)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-ink)]"
                 }`}
               >
                 <span className="inline-flex items-center gap-1.5">
-                  <Icon.Search className="h-3.5 w-3.5" />
+                  <Icon.Search className="h-3.5 w-3.5" aria-hidden="true" />
                   Kebutuhan Dicari ({wantedItems.length})
                 </span>
               </button>
@@ -1147,19 +1147,19 @@ function DashboardInner() {
           )}
 
           {(activeTab === "statistik" || activeTab === "pro" || activeTab === "referral") && (
-            <div role="group" aria-label="Performa akun" className="mb-5 flex min-w-0 items-center gap-1 overflow-x-auto rounded-2xl bg-slate-100 p-1.5 dark:bg-slate-900 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div role="group" aria-label="Performa akun" className="mb-5 flex min-w-0 items-center gap-1 overflow-x-auto rounded-[18px] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <button
                 type="button"
                 onClick={() => selectTab("statistik")}
                 aria-pressed={activeTab === "statistik"}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-all ${
+                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] ${
                   activeTab === "statistik"
-                    ? "bg-white text-emerald-800 shadow-sm dark:bg-slate-800 dark:text-emerald-300"
-                    : "text-slate-600 hover:bg-white/70 dark:text-slate-300 dark:hover:bg-slate-800/70"
+                    ? "bg-[#0066cc] text-white"
+                    : "text-[var(--text-subtle)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-ink)]"
                 }`}
               >
                 <span className="inline-flex items-center gap-1.5">
-                  <Icon.Eye className="h-3.5 w-3.5" />
+                  <Icon.Eye className="h-3.5 w-3.5" aria-hidden="true" />
                   Statistik Kinerja
                 </span>
               </button>
@@ -1167,14 +1167,14 @@ function DashboardInner() {
                 type="button"
                 onClick={() => selectTab("pro")}
                 aria-pressed={activeTab === "pro"}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-all ${
+                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] ${
                   activeTab === "pro"
-                    ? "bg-white text-emerald-800 shadow-sm dark:bg-slate-800 dark:text-emerald-300"
-                    : "text-slate-600 hover:bg-white/70 dark:text-slate-300 dark:hover:bg-slate-800/70"
+                    ? "bg-[#0066cc] text-white"
+                    : "text-[var(--text-subtle)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-ink)]"
                 }`}
               >
                 <span className="inline-flex items-center gap-1.5">
-                  <Icon.Star className="h-3.5 w-3.5" />
+                  <Icon.Star className="h-3.5 w-3.5" aria-hidden="true" />
                   Paket PRO Langganan
                 </span>
               </button>
@@ -1182,14 +1182,14 @@ function DashboardInner() {
                 type="button"
                 onClick={() => selectTab("referral")}
                 aria-pressed={activeTab === "referral"}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-all ${
+                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] ${
                   activeTab === "referral"
-                    ? "bg-white text-emerald-800 shadow-sm dark:bg-slate-800 dark:text-emerald-300"
-                    : "text-slate-600 hover:bg-white/70 dark:text-slate-300 dark:hover:bg-slate-800/70"
+                    ? "bg-[#0066cc] text-white"
+                    : "text-[var(--text-subtle)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-ink)]"
                 }`}
               >
                 <span className="inline-flex items-center gap-1.5">
-                  <Icon.Share className="h-3.5 w-3.5" />
+                  <Icon.Share className="h-3.5 w-3.5" aria-hidden="true" />
                   Program Referral
                 </span>
               </button>
@@ -1197,19 +1197,19 @@ function DashboardInner() {
           )}
 
           {(activeTab === "profil" || activeTab === "blog") && (
-            <div role="group" aria-label="Profil dan tulisan" className="mb-5 flex min-w-0 items-center gap-1 overflow-x-auto rounded-2xl bg-slate-100 p-1.5 dark:bg-slate-900 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div role="group" aria-label="Profil dan tulisan" className="mb-5 flex min-w-0 items-center gap-1 overflow-x-auto rounded-[18px] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <button
                 type="button"
                 onClick={() => selectTab("profil")}
                 aria-pressed={activeTab === "profil"}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-all ${
+                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] ${
                   activeTab === "profil"
-                    ? "bg-white text-emerald-800 shadow-sm dark:bg-slate-800 dark:text-emerald-300"
-                    : "text-slate-600 hover:bg-white/70 dark:text-slate-300 dark:hover:bg-slate-800/70"
+                    ? "bg-[#0066cc] text-white"
+                    : "text-[var(--text-subtle)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-ink)]"
                 }`}
               >
                 <span className="inline-flex items-center gap-1.5">
-                  <Icon.User className="h-3.5 w-3.5" />
+                  <Icon.User className="h-3.5 w-3.5" aria-hidden="true" />
                   Biodata Satu Pintu
                 </span>
               </button>
@@ -1217,14 +1217,14 @@ function DashboardInner() {
                 type="button"
                 onClick={() => selectTab("blog")}
                 aria-pressed={activeTab === "blog"}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-all ${
+                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] ${
                   activeTab === "blog"
-                    ? "bg-white text-emerald-800 shadow-sm dark:bg-slate-800 dark:text-emerald-300"
-                    : "text-slate-600 hover:bg-white/70 dark:text-slate-300 dark:hover:bg-slate-800/70"
+                    ? "bg-[#0066cc] text-white"
+                    : "text-[var(--text-subtle)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-ink)]"
                 }`}
               >
                 <span className="inline-flex items-center gap-1.5">
-                  <Icon.Edit2 className="h-3.5 w-3.5" />
+                  <Icon.Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Tulis Blog Mahasiswa
                 </span>
               </button>
@@ -1250,12 +1250,12 @@ function DashboardInner() {
             <div className="space-y-5">
               <h2 className="section-heading">Tawaran Harga Masuk</h2>
               {offers.length === 0 ? (
-                <div className="card-shell mt-3 flex flex-col items-center justify-center rounded-3xl px-4 py-12 text-center">
-                  <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
-                    <Icon.MessageCircle className="h-8 w-8" />
+                <div className="mt-3 flex flex-col items-center justify-center rounded-[18px] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-4 py-12 text-center">
+                  <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--bg-surface-2)] text-[#0066cc] dark:text-[#2997ff]">
+                    <Icon.MessageCircle className="h-8 w-8" aria-hidden="true" />
                   </div>
-                  <h3 className="text-lg font-extrabold text-gray-900 dark:text-white mb-1">Belum ada tawaran</h3>
-                  <p className="text-sm text-gray-600 dark:text-slate-300">Tawaran dari pembeli akan muncul di sini.</p>
+                  <h3 className="text-lg font-bold text-[var(--text-ink)] mb-1">Belum ada tawaran</h3>
+                  <p className="text-sm text-[var(--text-subtle)]">Tawaran dari pembeli akan muncul di sini.</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -1266,29 +1266,29 @@ function DashboardInner() {
                     const label = statusGroup === "pending" ? "Menunggu" : statusGroup === "accepted" ? "Diterima" : "Ditolak";
                     return (
                       <div key={statusGroup}>
-                        <p className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 dark:text-slate-300 uppercase tracking-wider mb-2">
-                          <MetaIcon className="h-3.5 w-3.5" />
+                        <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--text-subtle)] uppercase tracking-wider mb-2">
+                          <MetaIcon className="h-3.5 w-3.5" aria-hidden="true" />
                           {label}
                         </p>
                         <div className="space-y-2">
                           {grouped.map((offer) => (
-                            <div key={offer.id} className="card p-4 flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between dark:border-slate-800">
+                            <div key={offer.id} className="rounded-[18px] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-4 flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
                               <div className="min-w-0 flex-1">
-                                <p className="text-xs text-gray-600 dark:text-slate-300 truncate">{offer.listing_title}</p>
-                                <p className="font-bold text-gray-900 dark:text-white">{rupiah(offer.offer_price)}</p>
-                                <p className="text-sm text-gray-600 dark:text-slate-300">
+                                <p className="text-xs text-[var(--text-subtle)] truncate">{offer.listing_title}</p>
+                                <p className="font-bold text-[var(--text-ink)]">{rupiah(offer.offer_price)}</p>
+                                <p className="text-sm text-[var(--text-subtle)]">
                                   {offer.buyer_name}
-                                  {offer.message && <span className="text-gray-600 dark:text-slate-300"> · "{offer.message}"</span>}
+                                  {offer.message && <span className="text-[var(--text-subtle)]"> · "{offer.message}"</span>}
                                 </p>
                               </div>
                               <div className="flex gap-2 shrink-0">
                                 <a
                                   href={`https://wa.me/${offer.buyer_wa.startsWith("0") ? "62" + offer.buyer_wa.slice(1) : offer.buyer_wa}`}
                                   target="_blank" rel="noreferrer"
-                                  className="btn-wa inline-flex items-center justify-center min-h-11 text-xs py-1.5 px-3"
+                                  className="btn-wa inline-flex items-center justify-center min-h-11 rounded-full text-xs py-1.5 px-3"
                                 >
                                   <span className="inline-flex items-center gap-1.5">
-                                    <Icon.MessageCircle className="h-3.5 w-3.5" />
+                                    <Icon.MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                                     WA
                                   </span>
                                 </a>
@@ -1304,10 +1304,10 @@ function DashboardInner() {
                                           load(wa);
                                         } catch (e) { toast.error(e.message); }
                                       }}
-                                      className="btn-primary inline-flex items-center justify-center min-h-11 text-xs py-1.5 px-3 bg-[#134e35] hover:bg-[#0b3826] border-[#134e35]"
+                                      className="inline-flex items-center justify-center min-h-11 rounded-full text-xs font-semibold py-1.5 px-4 bg-[#0066cc] hover:bg-[#0071e3] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                                     >
                                       <span className="inline-flex items-center gap-1.5">
-                                        <Icon.Check className="h-3.5 w-3.5" />
+                                        <Icon.Check className="h-3.5 w-3.5" aria-hidden="true" />
                                         Terima
                                       </span>
                                     </button>
@@ -1321,10 +1321,10 @@ function DashboardInner() {
                                           load(wa);
                                         } catch (e) { toast.error(e.message); }
                                       }}
-                                      className="btn-outline inline-flex items-center justify-center min-h-11 text-xs py-1.5 px-3 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/20"
+                                      className="inline-flex items-center justify-center min-h-11 rounded-full border border-[var(--border-hairline)] text-xs font-semibold py-1.5 px-4 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                                     >
                                       <span className="inline-flex items-center gap-1.5">
-                                        <Icon.X className="h-3.5 w-3.5" />
+                                        <Icon.X className="h-3.5 w-3.5" aria-hidden="true" />
                                         Tolak
                                       </span>
                                     </button>
@@ -1342,14 +1342,14 @@ function DashboardInner() {
             </div>
           ) : activeTab === "pro" ? (
             <div className="space-y-6">
-              <div className="rounded-2xl p-6 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)]">
+              <div className="rounded-[18px] p-6 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)]">
                 <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start text-center sm:text-left">
                   <div className="h-20 w-20 shrink-0 rounded-2xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] flex items-center justify-center">
-                    <Icon.Star className="h-9 w-9 text-[#134e35] dark:text-[#34d399]" aria-hidden="true" />
+                    <Icon.Star className="h-9 w-9 text-[#0066cc] dark:text-[#2997ff]" aria-hidden="true" />
                   </div>
                   <div className="flex-1">
-                    <h2 className="text-xl font-extrabold text-[var(--text-ink)]">Langganan Penjual Pro</h2>
-                    <p className="mt-2 text-sm text-gray-600 dark:text-slate-300 leading-relaxed max-w-lg">
+                    <h2 className="text-xl font-bold text-[var(--text-ink)]">Langganan Penjual Pro</h2>
+                    <p className="mt-2 text-sm text-[var(--text-subtle)] leading-relaxed max-w-lg">
                       Dengan Paket Pro, Anda bisa menjual barang standar sepuasnya (Rp 0 per barang) selama 30 hari penuh. Sangat cocok untuk Anda yang memiliki toko atau sering berjualan!
                     </p>
 
@@ -1366,7 +1366,7 @@ function DashboardInner() {
                           type="button"
                           onClick={() => pay("/api/payments/subscribe", { seller_wa: wa }, "subscribe")}
                           disabled={busy}
-                          className="btn-primary min-h-11 bg-[#134e35] hover:bg-[#0b3826] border-[#134e35] text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 w-full sm:w-auto justify-center disabled:opacity-50"
+                          className="min-h-11 bg-[#0066cc] hover:bg-[#0071e3] text-white px-6 py-2.5 rounded-full font-semibold flex items-center gap-2 w-full sm:w-auto justify-center disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                         >
                            Beli Paket Pro (Rp 49.000 / 30 Hari)
                         </button>
@@ -1378,22 +1378,22 @@ function DashboardInner() {
             </div>
           ) : activeTab === "referral" ? (
             <div className="space-y-6">
-              <div className="rounded-2xl p-6 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)]">
+              <div className="rounded-[18px] p-6 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)]">
                 <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start text-center sm:text-left">
                   <div className="h-20 w-20 shrink-0 rounded-2xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] flex items-center justify-center">
-                    <Icon.Share className="h-9 w-9 text-[#134e35] dark:text-[#34d399]" aria-hidden="true" />
+                    <Icon.Share className="h-9 w-9 text-[#0066cc] dark:text-[#2997ff]" aria-hidden="true" />
                   </div>
                   <div className="flex-1">
-                    <h2 className="text-xl font-extrabold text-[var(--text-ink)]">Program Ajak Teman</h2>
-                    <p className="mt-2 text-sm text-gray-600 dark:text-slate-300 leading-relaxed max-w-lg">
-                      Bagikan kode referral Anda kepada teman yang belum menggunakan Kampus Kita. Setiap teman yang mendaftar menggunakan kode Anda, Anda berdua akan mendapatkan <strong className="text-[#134e35] dark:text-[#34d399]">1x Kuota Naikkan Barang Gratis!</strong>
+                    <h2 className="text-xl font-bold text-[var(--text-ink)]">Program Ajak Teman</h2>
+                    <p className="mt-2 text-sm text-[var(--text-subtle)] leading-relaxed max-w-lg">
+                      Bagikan kode referral Anda kepada teman yang belum menggunakan Kampus Kita. Setiap teman yang mendaftar menggunakan kode Anda, Anda berdua akan mendapatkan <strong className="text-[#0066cc] dark:text-[#2997ff]">1x Kuota Naikkan Barang Gratis!</strong>
                     </p>
                     
                     {sellerProfile?.referral_code ? (
                       <div className="mt-4 flex flex-col sm:flex-row gap-3 items-center">
                         <div className="flex items-center gap-2 px-4 py-2 bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-lg">
-                          <span className="text-xs text-gray-600 dark:text-slate-300 font-semibold uppercase">Kode Anda:</span>
-                          <span className="font-mono text-lg font-bold tracking-wider text-gray-900 dark:text-white select-all">{sellerProfile.referral_code}</span>
+                          <span className="text-xs text-[var(--text-subtle)] font-semibold uppercase">Kode Anda:</span>
+                          <span className="font-mono text-lg font-bold tracking-wider text-[var(--text-ink)] select-all">{sellerProfile.referral_code}</span>
                         </div>
                         <button
                           type="button"
@@ -1401,7 +1401,7 @@ function DashboardInner() {
                             navigator.clipboard.writeText(sellerProfile.referral_code);
                             toast.success("Kode referral disalin!");
                           }}
-                          className="btn-outline min-h-11 text-sm py-2 px-4"
+                          className="min-h-11 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-sm font-semibold py-2 px-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                         >
                            Salin Kode
                         </button>
@@ -1414,10 +1414,10 @@ function DashboardInner() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="rounded-2xl p-5 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)]">
-                  <h3 className="text-gray-600 dark:text-slate-300 text-sm font-semibold mb-1">Kuota Free Bump Anda</h3>
-                  <div className="text-4xl font-black text-[#134e35] dark:text-[#34d399]">{sellerProfile?.free_bumps || 0}</div>
-                  <p className="mt-2 text-xs text-gray-600 dark:text-slate-300">Gunakan kuota ini untuk menaikkan barang (sundul) secara gratis.</p>
+                <div className="rounded-[18px] p-5 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)]">
+                  <h3 className="text-[var(--text-subtle)] text-sm font-semibold mb-1">Kuota Free Bump Anda</h3>
+                  <div className="text-4xl font-bold text-[#0066cc] dark:text-[#2997ff]">{sellerProfile?.free_bumps || 0}</div>
+                  <p className="mt-2 text-xs text-[var(--text-subtle)]">Gunakan kuota ini untuk menaikkan barang (sundul) secara gratis.</p>
                 </div>
               </div>
             </div>
@@ -1427,7 +1427,7 @@ function DashboardInner() {
             <div className="space-y-6">
               {/* Peringatan Batas PRO */}
               {sellerProfile && (!sellerProfile.subscription_tier || sellerProfile.subscription_tier !== "pro" || new Date(sellerProfile.subscription_expires_at) < new Date()) && active.length >= 12 && (
-                <div className="rounded-2xl bg-[var(--bg-surface-1)] border border-amber-300 dark:border-amber-800/60 p-4 flex flex-col sm:flex-row gap-4 items-center justify-between shadow-sm">
+                <div className="rounded-[18px] bg-[var(--bg-surface-1)] border border-amber-300 dark:border-amber-800/60 p-4 flex flex-col sm:flex-row gap-4 items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="h-10 w-10 shrink-0 rounded-full bg-amber-100 dark:bg-amber-950/60 flex items-center justify-center">
                       <Icon.Star className="h-5 w-5 text-amber-800 dark:text-amber-300" aria-hidden="true" />
@@ -1446,10 +1446,10 @@ function DashboardInner() {
                   <button
                     type="button"
                     onClick={() => selectTab("pro")}
-                    className="btn-primary min-h-11 whitespace-nowrap bg-[#134e35] hover:bg-[#0b3826] border-[#134e35] text-white px-4 py-2 text-sm rounded-lg"
+                    className="min-h-11 whitespace-nowrap bg-[#0066cc] hover:bg-[#0071e3] text-white px-4 py-2 text-sm font-semibold rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                   >
                     <span className="inline-flex items-center gap-1.5">
-                      <Icon.Star className="h-4 w-4" />
+                      <Icon.Star className="h-4 w-4" aria-hidden="true" />
                       Upgrade PRO
                     </span>
                   </button>
@@ -1458,9 +1458,9 @@ function DashboardInner() {
 
               {/* Barang menunggu pembayaran */}
               {pendingItems.length > 0 && (
-                <div className="card p-4 border border-amber-200 bg-amber-500/5 dark:border-amber-950/40 dark:bg-amber-950/5 space-y-3">
+                <div className="rounded-[18px] p-4 border border-amber-200 bg-amber-500/5 dark:border-amber-950/40 dark:bg-amber-950/5 space-y-3">
                   <h2 className="inline-flex items-center gap-1.5 text-base font-bold text-amber-800 dark:text-amber-300">
-                    <Icon.AlertCircle className="h-4 w-4" />
+                    <Icon.AlertCircle className="h-4 w-4" aria-hidden="true" />
                     Barang Menunggu Pembayaran ({pendingItems.length})
                   </h2>
                   <p className="text-xs text-amber-800 dark:text-amber-300">
@@ -1470,17 +1470,17 @@ function DashboardInner() {
                     {pendingItems.map((i) => (
                       <div
                         key={i.id}
-                        className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center justify-between border border-amber-200/50 bg-white dark:bg-slate-900 rounded-xl dark:border-slate-800"
+                        className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center justify-between border border-amber-200/50 bg-[var(--bg-surface-1)] rounded-xl dark:border-[var(--border-hairline)]"
                       >
                         <div className="flex items-center gap-3">
-                          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-gray-100 dark:bg-slate-950">
+                          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[var(--bg-surface-2)]">
                             {i.image_url && (
                               <Image src={i.image_url} alt={i.title || "Foto produk"} width={48} height={48} loading="lazy" data-zoom data-zoom-alt={i.title || "Foto produk"} className="h-full w-full object-cover" />
                             )}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-semibold text-sm truncate max-w-[200px] dark:text-white">{i.title}</p>
-                            <p className="text-xs text-gray-600 dark:text-slate-300">{rupiah(i.price)}</p>
+                            <p className="font-semibold text-sm truncate max-w-[200px] text-[var(--text-ink)]">{i.title}</p>
+                            <p className="text-xs text-[var(--text-subtle)]">{rupiah(i.price)}</p>
                           </div>
                         </div>
                         <div className="flex flex-col sm:flex-row gap-2">
@@ -1510,9 +1510,9 @@ function DashboardInner() {
                                 setBusy(false);
                               }
                             }}
-                            className="btn-primary min-h-11 py-1.5 px-3 text-xs flex items-center justify-center gap-1 shadow-sm"
+                            className="min-h-11 py-1.5 px-4 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                           >
-                            <Icon.CreditCard className="h-3.5 w-3.5" />
+                            <Icon.CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
                             Lanjutkan Pembayaran
                           </button>
                         </div>
@@ -1525,11 +1525,11 @@ function DashboardInner() {
               <div>
                 <h2 className="section-heading">Daftar Barang</h2>
                 {active.length === 0 ? (
-                  <div className="mt-3 flex items-center gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-5 dark:border-slate-800 dark:bg-slate-900/40">
-                    <Icon.Package className="h-5 w-5 shrink-0 text-slate-400" />
+                  <div className="mt-3 flex items-center gap-3 rounded-[18px] border border-dashed border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-4 py-5">
+                    <Icon.Package className="h-5 w-5 shrink-0 text-[var(--text-subtle)]" aria-hidden="true" />
                     <div>
-                      <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">Belum ada barang aktif</p>
-                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Mulai jual barang lewat tombol di bagian atas.</p>
+                      <p className="text-sm font-semibold text-[var(--text-ink)]">Belum ada barang aktif</p>
+                      <p className="mt-0.5 text-xs text-[var(--text-subtle)]">Mulai jual barang lewat tombol di bagian atas.</p>
                     </div>
                   </div>
                 ) : (
@@ -1539,9 +1539,9 @@ function DashboardInner() {
                       return (
                       <div
                         key={i.id}
-                        className="card flex flex-col gap-3 p-3 sm:flex-row sm:items-center dark:border-slate-800"
+                        className="rounded-[18px] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center"
                       >
-                        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-gray-100 dark:bg-slate-950">
+                        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[var(--bg-surface-2)]">
                           {i.image_url && (
                             <Image src={i.image_url} alt={i.title || "Foto produk"} width={64} height={64} loading="lazy" data-zoom data-zoom-alt={i.title || "Foto produk"} className="h-full w-full object-cover" />
                           )}
@@ -1549,14 +1549,14 @@ function DashboardInner() {
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <StatusBadge tone={statusBadge(i.status)}>{i.status}</StatusBadge>
-                            <span className="badge bg-[#134e35]/10 text-[#134e35] dark:bg-[#134e35]/30 dark:text-[#34d399]">{i.category}</span>
-                            <span className="badge bg-gray-100 text-gray-700 dark:bg-slate-800 dark:text-slate-300 flex items-center gap-1">
-                              <Icon.MapPin className="h-3 w-3" /> {i.campus}
+                            <span className="badge bg-[#0066cc]/10 text-[#0066cc] dark:bg-[#2997ff]/20 dark:text-[#2997ff]">{i.category}</span>
+                            <span className="badge bg-[var(--bg-surface-2)] text-[var(--text-muted)] flex items-center gap-1">
+                              <Icon.MapPin className="h-3 w-3" aria-hidden="true" /> {i.campus}
                             </span>
                             {i.auto_bump_until && new Date(i.auto_bump_until) > new Date() && (
                               <span className="badge bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
                                 <span className="inline-flex items-center gap-1">
-                                  <Icon.RefreshCcw className="h-3 w-3" />
+                                  <Icon.RefreshCcw className="h-3 w-3" aria-hidden="true" />
                                   Auto-Bump aktif
                                 </span>
                               </span>
@@ -1564,7 +1564,7 @@ function DashboardInner() {
                             {i.sponsored_until && new Date(i.sponsored_until) > new Date() && (
                               <span className="badge bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400">
                                 <span className="inline-flex items-center gap-1">
-                                  <Icon.Megaphone className="h-3 w-3" />
+                                  <Icon.Megaphone className="h-3 w-3" aria-hidden="true" />
                                   Sponsor aktif
                                 </span>
                               </span>
@@ -1572,24 +1572,24 @@ function DashboardInner() {
                             {i.featured && i.featured_until && new Date(i.featured_until) > new Date() && (
                               <span className="badge bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
                                 <span className="inline-flex items-center gap-1">
-                                  <Icon.Star className="h-3 w-3" />
+                                  <Icon.Star className="h-3 w-3" aria-hidden="true" />
                                   Featured aktif
                                 </span>
                               </span>
                             )}
                             {expiry && (
                               <span className={`badge inline-flex items-center gap-1 text-[10px] ${expiry.cls}`}>
-                                {expiry.IconComponent && <expiry.IconComponent className="h-3 w-3" />}
+                                {expiry.IconComponent && <expiry.IconComponent className="h-3 w-3" aria-hidden="true" />}
                                 {expiry.label}
                               </span>
                             )}
                           </div>
-                          <p className="mt-1 truncate font-semibold">{i.title}</p>
-                          <p className="text-sm text-gray-600 dark:text-slate-300 flex items-center gap-2">
+                          <p className="mt-1 truncate font-semibold text-[var(--text-ink)]">{i.title}</p>
+                          <p className="text-sm text-[var(--text-subtle)] flex items-center gap-2">
                             <span>{rupiah(i.price)} · stok {i.stock}</span>
                             {i.views > 0 && (
-                              <span className="flex items-center gap-0.5 text-xs text-gray-600 dark:text-slate-300">
-                                <Icon.Eye className="h-3 w-3" /> {i.views}
+                              <span className="flex items-center gap-0.5 text-xs text-[var(--text-subtle)]">
+                                <Icon.Eye className="h-3 w-3" aria-hidden="true" /> {i.views}
                               </span>
                             )}
                           </p>
@@ -1629,10 +1629,10 @@ function DashboardInner() {
                                       setBusy(false);
                                     }
                                 }}
-                                  className="btn-primary min-h-11 py-1.5 px-3 text-xs bg-rose-600 hover:bg-rose-700 border-rose-600 shadow-rose-500/20"
+                                  className="min-h-11 py-1.5 px-4 rounded-full text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                                 >
                                   <span className="inline-flex items-center gap-1.5">
-                                    <Icon.CreditCard className="h-3.5 w-3.5" />
+                                    <Icon.CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
                                     Bayar Tagihan (QRIS + AI)
                                   </span>
                                 </button>
@@ -1645,16 +1645,20 @@ function DashboardInner() {
                             <button
                               type="button"
                               onClick={() => bump(i)}
-                              className="btn-outline min-h-11 border-emerald-200 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-900 dark:text-emerald-300 dark:hover:bg-emerald-900/30 flex-1 text-xs px-3 py-1.5"
+                              className="min-h-11 rounded-full border border-[#0066cc]/30 dark:border-[#2997ff]/30 text-[#0066cc] dark:text-[#2997ff] hover:bg-[#0066cc]/10 dark:hover:bg-[#2997ff]/15 flex-1 text-xs font-semibold px-3 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                               title="Naikkan barang ke atas"
                             >
                               <span className="inline-flex items-center gap-1.5">
-                                <Icon.Rocket className="h-3.5 w-3.5" />
+                                <Icon.Rocket className="h-3.5 w-3.5" aria-hidden="true" />
                                 Sundul
                               </span>
                             </button>
-                            <button type="button" onClick={() => openMarkSold(i)} className="btn-primary min-h-11 flex-1 text-xs px-3 py-1.5">
-                              <Icon.CheckCircle className="h-3 w-3 inline mr-1" /> Mark Sold
+                            <button
+                              type="button"
+                              onClick={() => openMarkSold(i)}
+                              className="min-h-11 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white flex-1 text-xs font-semibold px-3 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                            >
+                              <Icon.CheckCircle className="h-3 w-3 inline mr-1" aria-hidden="true" /> Mark Sold
                             </button>
                             {/* Bagikan: satu-satunya cara penjual menyebarkan
                                 barangnya sendiri tanpa menunggu bot. Sengaja
@@ -1665,11 +1669,11 @@ function DashboardInner() {
                             <button
                               type="button"
                               onClick={() => setBagikan(i)}
-                              className="btn-outline min-h-11 text-xs px-3 py-1.5"
+                              className="min-h-11 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-xs font-semibold px-3 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                               title="Bagikan ke grup WA atau aplikasi lain"
                             >
                               <span className="inline-flex items-center gap-1.5">
-                                <Icon.Share className="h-3.5 w-3.5" />
+                                <Icon.Share className="h-3.5 w-3.5" aria-hidden="true" />
                                 Bagikan
                               </span>
                             </button>
@@ -1678,7 +1682,7 @@ function DashboardInner() {
                               <button
                                 type="button"
                                 onClick={() => setOpenActionMenu(openActionMenu === i.id ? null : i.id)}
-                                className="btn-outline min-h-11 min-w-11 text-xs px-2.5 py-1.5 font-bold tracking-widest"
+                                className="min-h-11 min-w-11 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-xs px-2.5 py-1.5 font-bold tracking-widest transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                                 aria-label="Aksi lainnya"
                                 aria-expanded={openActionMenu === i.id}
                                 aria-haspopup="menu"
@@ -1692,47 +1696,47 @@ function DashboardInner() {
                                   <div
                                     role="menu"
                                     tabIndex={-1}
-                                    className="absolute right-0 bottom-full mb-1 w-48 bg-white dark:bg-slate-900 rounded-xl border border-gray-100 dark:border-slate-800 shadow-xl z-20 overflow-hidden"
+                                    className="absolute right-0 bottom-full mb-1 w-48 bg-[var(--bg-surface-1)] rounded-[18px] border border-[var(--border-hairline)] z-20 overflow-hidden"
                                   >
                                     <button
                                       type="button"
                                       role="menuitem"
                                       onClick={() => { setAutobumpConfirm({ item: i }); setOpenActionMenu(null); }}
-                                      className="w-full min-h-11 text-left px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
+                                      className="w-full min-h-11 text-left px-4 py-2.5 text-sm text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)] transition-colors"
                                     >
-                                      <span className="inline-flex items-center gap-1.5"><Icon.RefreshCcw className="h-3.5 w-3.5" />Auto-Bump</span> <span className="text-xs text-gray-600 dark:text-slate-300">(Rp 15rb/7hr)</span>
+                                      <span className="inline-flex items-center gap-1.5"><Icon.RefreshCcw className="h-3.5 w-3.5" aria-hidden="true" />Auto-Bump</span> <span className="text-xs text-[var(--text-subtle)]">(Rp 15rb/7hr)</span>
                                     </button>
                                     <button
                                       type="button"
                                       role="menuitem"
                                       onClick={() => { openFeatured(i); setOpenActionMenu(null); }}
-                                      className="w-full min-h-11 text-left px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
+                                      className="w-full min-h-11 text-left px-4 py-2.5 text-sm text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)] transition-colors"
                                     >
-                                      <span className="inline-flex items-center gap-1.5"><Icon.Star className="h-3.5 w-3.5" />Featured</span> <span className="text-xs text-gray-600 dark:text-slate-300">(Rp 5rb/hari)</span>
+                                      <span className="inline-flex items-center gap-1.5"><Icon.Star className="h-3.5 w-3.5" aria-hidden="true" />Featured</span> <span className="text-xs text-[var(--text-subtle)]">(Rp 5rb/hari)</span>
                                     </button>
                                     <button
                                       type="button"
                                       role="menuitem"
                                       onClick={() => { openUpdateStock(i); setOpenActionMenu(null); }}
-                                      className="w-full min-h-11 text-left px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
+                                      className="w-full min-h-11 text-left px-4 py-2.5 text-sm text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)] transition-colors"
                                     >
-                                      <span className="inline-flex items-center gap-1.5"><Icon.Box className="h-3.5 w-3.5" />Update Stok</span>
+                                      <span className="inline-flex items-center gap-1.5"><Icon.Box className="h-3.5 w-3.5" aria-hidden="true" />Update Stok</span>
                                     </button>
                                     <button
                                       type="button"
                                       role="menuitem"
                                       onClick={() => { setSponsoredModal(i); setOpenActionMenu(null); }}
-                                      className="w-full min-h-11 text-left px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
+                                      className="w-full min-h-11 text-left px-4 py-2.5 text-sm text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)] transition-colors"
                                     >
-                                      <span className="inline-flex items-center gap-1.5"><Icon.Megaphone className="h-3.5 w-3.5" />Sponsor</span> <span className="text-xs text-gray-600 dark:text-slate-300">(Rp 7rb/hari)</span>
+                                      <span className="inline-flex items-center gap-1.5"><Icon.Megaphone className="h-3.5 w-3.5" aria-hidden="true" />Sponsor</span> <span className="text-xs text-[var(--text-subtle)]">(Rp 7rb/hari)</span>
                                     </button>
                                     <Link
                                       role="menuitem"
                                       href={`/edit/${i.id}`}
                                       onClick={() => setOpenActionMenu(null)}
-                                      className="flex items-center min-h-11 px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
+                                      className="flex items-center min-h-11 px-4 py-2.5 text-sm text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)] transition-colors"
                                     >
-                                      <span className="inline-flex items-center gap-1.5"><Icon.Edit2 className="h-3.5 w-3.5" />Edit Barang</span>
+                                      <span className="inline-flex items-center gap-1.5"><Icon.Edit2 className="h-3.5 w-3.5" aria-hidden="true" />Edit Barang</span>
                                     </Link>
                                   </div>
                                 </>
@@ -1752,10 +1756,10 @@ function DashboardInner() {
                   <h2 className="section-heading">Riwayat Terjual</h2>
                   <div className="mt-3 space-y-2">
                     {soldItems.map((i) => (
-                      <div key={i.id} className="card p-3 text-sm dark:border-slate-800 space-y-2">
+                      <div key={i.id} className="rounded-[18px] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-3.5 text-sm space-y-2">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="truncate font-medium dark:text-white">{i.title}</span>
-                          <span className="shrink-0 text-gray-600 dark:text-slate-300 text-xs">
+                          <span className="truncate font-medium text-[var(--text-ink)]">{i.title}</span>
+                          <span className="shrink-0 text-[var(--text-subtle)] text-xs">
                             {rupiah(i.sold_price || i.price)}
                           </span>
                         </div>
@@ -1787,16 +1791,16 @@ function DashboardInner() {
                                 } catch (e) { toast.error(e.message); }
                                 finally { setBusy(false); }
                               }}
-                              className="btn-primary min-h-11 py-1.5 px-3 text-xs bg-rose-600 hover:bg-rose-700 border-rose-600"
+                              className="min-h-11 py-1.5 px-4 rounded-full text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                             >
                               <span className="inline-flex items-center gap-1.5">
-                                <Icon.CreditCard className="h-3.5 w-3.5" />
+                                <Icon.CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
                                 Bayar Tagihan (QRIS + AI)
                               </span>
                             </button>
                           </div>
                         ) : (
-                          <p className="inline-flex items-center gap-1.5 text-xs text-green-600 dark:text-green-400"><Icon.Check className="h-3.5 w-3.5" /> Komisi lunas · {rupiah(i.sold_fee || 0)}</p>
+                          <p className="inline-flex items-center gap-1.5 text-xs text-green-600 dark:text-green-400"><Icon.Check className="h-3.5 w-3.5" aria-hidden="true" /> Komisi lunas · {rupiah(i.sold_fee || 0)}</p>
                         )}
                       </div>
                     ))}
@@ -1807,15 +1811,15 @@ function DashboardInner() {
               {/* Barang tidak aktif */}
               {otherItems.length > 0 && (
                 <div className="space-y-3 mt-6">
-                  <h2 className="section-heading text-slate-600 dark:text-slate-300">Barang Tidak Aktif (Kedaluwarsa / Ditangguhkan)</h2>
+                  <h2 className="section-heading text-[var(--text-subtle)]">Barang Tidak Aktif (Kedaluwarsa / Ditangguhkan)</h2>
                   <div className="space-y-3">
                     {otherItems.map((i) => (
                       <div
                         key={i.id}
-                        className="card flex flex-col gap-3 p-3 sm:flex-row sm:items-center justify-between dark:border-slate-800 opacity-60 hover:opacity-100 transition-opacity"
+                        className="rounded-[18px] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center justify-between opacity-75 hover:opacity-100 transition-opacity"
                       >
                         <div className="flex items-center gap-3">
-                          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-gray-100 dark:bg-slate-950">
+                          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[var(--bg-surface-2)]">
                             {i.image_url && (
                               <Image src={i.image_url} alt={i.title || "Foto produk"} width={48} height={48} loading="lazy" data-zoom data-zoom-alt={i.title || "Foto produk"} className="h-full w-full object-cover" />
                             )}
@@ -1823,44 +1827,44 @@ function DashboardInner() {
                           <div>
                             <div className="flex items-center gap-1.5">
                               <StatusBadge tone={statusBadge(i.status)}>{i.status}</StatusBadge>
-                              <span className="badge bg-gray-100 text-gray-600 dark:bg-slate-800 dark:text-slate-300">{i.category}</span>
+                              <span className="badge bg-[var(--bg-surface-2)] text-[var(--text-subtle)]">{i.category}</span>
                             </div>
-                            <p className="font-semibold text-sm mt-0.5 dark:text-white">{i.title}</p>
-                            <p className="text-xs text-gray-600 dark:text-slate-300">{rupiah(i.price)}</p>
+                            <p className="font-semibold text-sm mt-0.5 text-[var(--text-ink)]">{i.title}</p>
+                            <p className="text-xs text-[var(--text-subtle)]">{rupiah(i.price)}</p>
                           </div>
                         </div>
                         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
                           {i.status === "expired" && (
                             <div className="flex flex-col gap-1">
                               <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-800 dark:text-amber-300">
-                                <Icon.Clock3 className="h-3.5 w-3.5" />
+                                <Icon.Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
                                 Masa aktif habis
                               </span>
                               <button
                                 type="button"
                                 onClick={() => setRenewConfirm({ item: i })}
-                                className="btn-primary min-h-11 text-xs py-1.5 px-3 flex items-center gap-1 w-fit"
+                                className="min-h-11 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold py-1.5 px-4 flex items-center gap-1 w-fit transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                                 aria-label={`Perpanjang masa tayang barang ${i.title}`}
                               >
-                                <Icon.RefreshCcw className="h-3.5 w-3.5" /> Perpanjang Masa Tayang
+                                <Icon.RefreshCcw className="h-3.5 w-3.5" aria-hidden="true" /> Perpanjang Masa Tayang
                               </button>
-                              <p className="text-[10px] text-gray-600 dark:text-slate-300 max-w-[180px]">
+                              <p className="text-[10px] text-[var(--text-subtle)] max-w-[180px]">
                                 Tampilkan kembali barang ini
                               </p>
                             </div>
                           )}
                           {i.status === "suspended" && (
                             <span className="inline-flex items-center gap-1 text-xs font-medium text-rose-700 dark:text-rose-300">
-                              <Icon.AlertCircle className="h-3.5 w-3.5" />
+                              <Icon.AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
                               Ditangguhkan admin
                             </span>
                           )}
                           <button
                             type="button"
                             onClick={() => deleteListing(i.id, i.title)}
-                            className="btn-outline min-h-11 text-xs py-1 px-2.5 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/20 border-rose-200 dark:border-rose-900/50 mt-1 w-fit"
+                            className="min-h-11 rounded-full border border-rose-200 dark:border-rose-900/50 text-xs font-semibold py-1 px-3.5 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/20 mt-1 w-fit transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                           >
-                            <Icon.Trash2 className="mr-1 inline h-3.5 w-3.5" /> Hapus
+                            <Icon.Trash2 className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" /> Hapus
                           </button>
                         </div>
                       </div>
@@ -1874,20 +1878,20 @@ function DashboardInner() {
             <div className="space-y-4">
               <h2 className="section-heading">Postingan Kebutuhan Dicari</h2>
               {wantedItems.length === 0 ? (
-                <div className="card-shell mt-3 flex flex-col items-center justify-center rounded-3xl px-4 py-12 text-center">
+                <div className="mt-3 flex flex-col items-center justify-center rounded-[18px] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-4 py-12 text-center">
                   <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)]">
-                    <Icon.Search className="w-10 h-10 text-gray-400 dark:text-slate-500" aria-hidden="true" />
+                    <Icon.Search className="w-10 h-10 text-[var(--text-subtle)]" aria-hidden="true" />
                   </div>
-                  <h3 className="text-xl font-extrabold text-gray-900 dark:text-white mb-2">Belum ada postingan dicari</h3>
-                  <p className="max-w-md text-sm text-gray-600 dark:text-slate-300 mb-6 leading-relaxed">
+                  <h3 className="text-xl font-bold text-[var(--text-ink)] mb-2">Belum ada postingan dicari</h3>
+                  <p className="max-w-md text-sm text-[var(--text-subtle)] mb-6 leading-relaxed">
                     Sedang mencari barang spesifik? Buat postingan di halaman Cari Barang agar penjual yang punya barang bisa langsung menghubungi Anda.
                   </p>
                   <Link
                     href="/dicari"
-                    className="group relative inline-flex min-h-11 items-center justify-center overflow-hidden rounded-full p-3 px-6 font-bold text-gray-700 bg-white border border-gray-200 hover:border-gray-300 transition-all duration-300 active:scale-95 shadow-sm dark:bg-transparent dark:border-slate-700 dark:text-slate-200"
+                    className="inline-flex min-h-11 items-center justify-center rounded-full px-6 py-2.5 font-semibold text-white bg-[#0066cc] hover:bg-[#0071e3] transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                   >
                     <span className="relative flex items-center gap-2">
-                      <Icon.Edit2 className="w-4 h-4" /> Pasang Kebutuhan Baru
+                      <Icon.Edit2 className="w-4 h-4" aria-hidden="true" /> Pasang Kebutuhan Baru
                     </span>
                   </Link>
                 </div>
@@ -1896,18 +1900,18 @@ function DashboardInner() {
                   {wantedItems.map((wi) => (
                     <div
                       key={wi.id}
-                      className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center justify-between dark:border-slate-800"
+                      className="rounded-[18px] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] flex flex-col gap-3 p-4 sm:flex-row sm:items-center justify-between"
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className={`badge ${wi.status === "active" ? "bg-green-100 text-green-700 dark:bg-green-950/30 dark:text-green-400" : "bg-gray-200 text-gray-700 dark:bg-slate-800 dark:text-slate-300"}`}>
+                          <span className={`badge ${wi.status === "active" ? "bg-green-100 text-green-700 dark:bg-green-950/30 dark:text-green-400" : "bg-[var(--bg-surface-2)] text-[var(--text-subtle)]"}`}>
                             {wi.status}
                           </span>
-                          <span className="badge bg-[#134e35]/10 text-[#134e35] dark:bg-[#134e35]/30 dark:text-[#34d399]">{wi.category}</span>
-                          <span className="badge bg-gray-100 text-gray-700 dark:bg-slate-800 dark:text-slate-300 flex items-center gap-1"><Icon.MapPin className="h-3 w-3 shrink-0" /> {wi.campus}</span>
+                          <span className="badge bg-[#0066cc]/10 text-[#0066cc] dark:bg-[#2997ff]/20 dark:text-[#2997ff]">{wi.category}</span>
+                          <span className="badge bg-[var(--bg-surface-2)] text-[var(--text-muted)] flex items-center gap-1"><Icon.MapPin className="h-3 w-3 shrink-0" aria-hidden="true" /> {wi.campus}</span>
                         </div>
-                        <p className="mt-1.5 font-bold text-gray-900 dark:text-white">{wi.title}</p>
-                        <p className="text-xs text-gray-600 dark:text-slate-300 mt-0.5">
+                        <p className="mt-1.5 font-bold text-[var(--text-ink)]">{wi.title}</p>
+                        <p className="text-xs text-[var(--text-subtle)] mt-0.5">
                           Budget: {wi.budget > 0 ? rupiah(wi.budget) : "Nego"} · Area: {wi.area || "Sekitar Kampus"}
                         </p>
                       </div>
@@ -1916,17 +1920,17 @@ function DashboardInner() {
                           <button
                             type="button"
                             onClick={() => resolveWanted(wi.id)}
-                            className="btn-primary min-h-11 text-xs"
+                            className="min-h-11 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold px-4 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                           >
-                            <Icon.Check className="h-3 w-3 inline mr-1" /> Tandai Terpenuhi
+                            <Icon.Check className="h-3 w-3 inline mr-1" aria-hidden="true" /> Tandai Terpenuhi
                           </button>
                         )}
                         <button
                           type="button"
                           onClick={() => deleteWanted(wi.id)}
-                          className="btn-outline min-h-11 text-xs text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/20"
+                          className="min-h-11 rounded-full border border-[var(--border-hairline)] text-xs font-semibold px-4 py-2 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                         >
-                          <Icon.X className="h-3 w-3 inline mr-1" /> Hapus
+                          <Icon.X className="h-3 w-3 inline mr-1" aria-hidden="true" /> Hapus
                         </button>
                       </div>
                     </div>
@@ -1976,26 +1980,26 @@ function DashboardInner() {
             aria-labelledby="qris-modal-title"
             tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
-            className="card w-full max-w-md bg-white p-6 shadow-2xl dark:bg-slate-900 dark:border-slate-800 animate-fade-in"
+            className="w-full max-w-md rounded-[18px] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-6 animate-fade-in"
           >
             <div className="text-center relative">
               <button
                 type="button"
                 aria-label="Tutup modal QRIS"
                 onClick={() => setQrisModalItem(null)}
-                className="absolute -right-2 -top-2 w-11 h-11 flex items-center justify-center rounded-full text-gray-600 hover:text-gray-900 dark:text-slate-300 dark:hover:text-white"
+                className="absolute -right-2 -top-2 w-11 h-11 flex items-center justify-center rounded-full text-[var(--text-subtle)] hover:text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               >
-                <Icon.X className="h-5 w-5" />
+                <Icon.X className="h-5 w-5" aria-hidden="true" />
               </button>
-              <h2 id="qris-modal-title" className="text-xl font-extrabold text-gray-900 dark:text-white flex items-center justify-center gap-2">
-                <Icon.Camera className="h-5 w-5 text-[#134e35] dark:text-[#34d399]" />
+              <h2 id="qris-modal-title" className="text-xl font-bold text-[var(--text-ink)] flex items-center justify-center gap-2">
+                <Icon.Camera className="h-5 w-5 text-[#0066cc] dark:text-[#2997ff]" aria-hidden="true" />
                 QRIS Pembayaran Manual
               </h2>
-              <p className="mt-1 text-sm text-gray-600 dark:text-slate-300">
+              <p className="mt-1 text-sm text-[var(--text-subtle)]">
                 Lakukan pembayaran manual dengan scan QRIS berikut:
               </p>
               
-              <div className="mt-4 bg-white p-3 rounded-2xl inline-block border border-gray-100 shadow-sm mx-auto">
+              <div className="mt-4 bg-white p-3 rounded-[18px] inline-block border border-[var(--border-hairline)] mx-auto">
                 <Image 
                   src="/qris.png" 
                   alt="QRIS Kampus Kita"
@@ -2007,14 +2011,14 @@ function DashboardInner() {
                 />
               </div>
 
-              <div className="mt-3 p-3 rounded-xl bg-gray-50 dark:bg-slate-950 border border-gray-100 dark:border-slate-800">
-                <p className="text-xs text-gray-600 dark:text-slate-300 uppercase tracking-wider font-semibold">Nominal Transfer</p>
-                <p className="text-2xl font-black text-[#134e35] dark:text-[#34d399] mt-0.5">
+              <div className="mt-3 p-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)]">
+                <p className="text-xs text-[var(--text-subtle)] uppercase tracking-wider font-semibold">Nominal Transfer</p>
+                <p className="text-2xl font-bold text-[#0066cc] dark:text-[#2997ff] mt-0.5">
                   {rupiah(qrisModalItem.payment_type === "sold_fee" ? qrisModalItem.pending_sold_fee_amount : (qrisModalItem.pending_amount || (qrisModalItem.type === "poster" ? 10000 : 5000)))}
                 </p>
               </div>
 
-              <p className="mt-4 text-xs text-gray-600 dark:text-slate-300 text-left leading-relaxed bg-accent/5 p-3 rounded-xl border border-accent/20">
+              <p className="mt-4 text-xs text-[var(--text-subtle)] text-left leading-relaxed bg-[#0066cc]/5 dark:bg-[#2997ff]/10 p-3 rounded-xl border border-[#0066cc]/20 dark:border-[#2997ff]/30">
                 Setelah transfer, klik tombol di bawah untuk mengirimkan bukti transfer ke admin.
               </p>
 
@@ -2027,15 +2031,15 @@ function DashboardInner() {
                   )}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn-wa w-full min-h-11 text-center py-3 text-sm font-bold shadow-md hover:shadow-lg transition active:scale-95 flex items-center justify-center gap-2"
+                  className="btn-wa w-full min-h-11 rounded-full text-center py-3 text-sm font-semibold transition active:scale-95 flex items-center justify-center gap-2"
                 >
-                  <Icon.MessageCircle className="h-4 w-4" />
+                  <Icon.MessageCircle className="h-4 w-4" aria-hidden="true" />
                   Konfirmasi via WhatsApp
                 </a>
                 <button
                   type="button"
                   onClick={() => setQrisModalItem(null)}
-                  className="btn-outline w-full min-h-11 text-center py-2.5 text-xs text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800"
+                  className="w-full min-h-11 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-2)] text-center py-2.5 text-xs font-semibold text-[var(--text-ink)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                 >
                   Tutup
                 </button>

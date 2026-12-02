@@ -192,18 +192,18 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Desktop Sticky Header (Linear DESIGN.md Dual-Mode: h-14) */}
+      {/* Desktop Sticky Header (Apple DESIGN.md Dual-Mode: h-12) */}
       <header className="hidden lg:block sticky top-0 left-0 right-0 w-full z-50 bg-[var(--bg-canvas)] border-b border-[var(--border-hairline)]">
-        <div className="h-14 max-w-[1440px] mx-auto px-3 xl:px-5 flex items-center justify-between gap-3">
+        <div className="h-12 max-w-[1440px] mx-auto px-3 xl:px-5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-4 flex-shrink-0">
-            <Link href="/" className="flex items-center gap-2 text-[var(--text-ink)] group">
+            <Link href="/" className="flex items-center gap-2 text-[var(--text-ink)] group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]">
               <KampusKitaMark
-                size={30}
+                size={28}
                 variant="dark-badge"
-                className="shadow-xs transition-transform group-hover:scale-105 shrink-0"
+                className="transition-transform group-hover:scale-105 shrink-0"
               />
               <div className="flex flex-col">
-                <span className="text-[15px] font-semibold text-[var(--text-ink)] leading-tight tracking-[-0.02em]">
+                <span className="text-[14px] font-semibold text-[var(--text-ink)] leading-tight tracking-[-0.02em]">
                   Kampus Kita
                 </span>
                 <span className="text-[9.5px] font-medium text-[var(--text-subtle)] leading-none">
@@ -214,7 +214,7 @@ export default function Navbar() {
 
             <nav
               aria-label="Navigasi Utama"
-              className="flex items-center gap-0.5"
+              className="flex items-center gap-1"
             >
               {NAV_ITEMS.map((item) => {
                 const active = activeNav.key === item.key;
@@ -224,13 +224,13 @@ export default function Navbar() {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[12px] transition-colors whitespace-nowrap",
+                      "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]",
                       active
-                        ? "bg-[#134e35] text-white font-medium shadow-xs"
+                        ? "bg-[#0066cc] text-white font-medium"
                         : "text-[var(--text-subtle)] font-medium hover:text-[var(--text-ink)] hover:bg-[var(--bg-surface-1)]"
                     )}
                   >
-                    <span className="material-symbols-outlined text-[16px]" aria-hidden="true">{item.icon}</span>
+                    <span className="material-symbols-outlined text-[15px]" aria-hidden="true">{item.icon}</span>
                     <span>{item.label}</span>
                   </Link>
                 );
@@ -240,7 +240,7 @@ export default function Navbar() {
 
           <div className="flex items-center gap-1.5 justify-end flex-1 max-w-md">
             <form onSubmit={handleDesktopSearch} className="relative w-full max-w-[230px]">
-              <span className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[16px] pointer-events-none" aria-hidden="true">
+              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[16px] pointer-events-none" aria-hidden="true">
                 search
               </span>
               <input
@@ -249,7 +249,7 @@ export default function Navbar() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari barang, PO, berita..."
-                className="w-full pl-8 pr-3 py-1.5 bg-[var(--bg-surface-1)] hover:bg-[var(--bg-surface-2)] focus:bg-[var(--bg-canvas)] text-[var(--text-ink)] text-[12px] rounded-lg border border-[var(--border-hairline)] focus:border-[#134e35] transition-colors placeholder:text-[var(--text-subtle)] focus-visible:outline-2 focus-visible:outline-[#134e35] focus-visible:ring-2 focus-visible:ring-[#134e35]/40"
+                className="w-full pl-8 pr-3 py-1.5 bg-[var(--bg-surface-1)] hover:bg-[var(--bg-surface-2)] focus:bg-[var(--bg-canvas)] text-[var(--text-ink)] text-[12px] rounded-full border border-[var(--border-hairline)] focus:border-[#0066cc] transition-colors placeholder:text-[var(--text-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               />
             </form>
 
@@ -258,7 +258,7 @@ export default function Navbar() {
               onClick={toggleTheme}
               aria-label={isDark ? "Beralih ke Mode Terang" : "Beralih ke Mode Gelap"}
               title={isDark ? "Mode Terang" : "Mode Gelap"}
-              className="w-8 h-8 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:border-[var(--border-strong)] flex items-center justify-center transition-colors shrink-0"
+              className="w-8 h-8 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:border-[var(--border-strong)] flex items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
             >
               <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
                 {isDark ? "light_mode" : "dark_mode"}
@@ -269,10 +269,10 @@ export default function Navbar() {
               <Link
                 href="/keranjang"
                 aria-label="Keranjang"
-                className="relative w-8 h-8 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] hover:border-[var(--border-strong)] flex items-center justify-center transition-colors shrink-0"
+                className="relative w-8 h-8 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] hover:border-[var(--border-strong)] flex items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               >
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_cart</span>
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#134e35] text-white text-[9px] font-bold flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#0066cc] text-white text-[9px] font-bold flex items-center justify-center">
                   {cartCount}
                 </span>
               </Link>
@@ -281,11 +281,11 @@ export default function Navbar() {
             <Link
               href="/chat"
               aria-label="Pesan Masuk"
-              className="relative w-8 h-8 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:border-[var(--border-strong)] flex items-center justify-center transition-colors shrink-0"
+              className="relative w-8 h-8 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:border-[var(--border-strong)] flex items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
               {unreadChat > 0 && (
-                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#134e35] ring-2 ring-[var(--bg-canvas)]" />
+                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#0066cc] ring-2 ring-[var(--bg-canvas)]" />
               )}
             </Link>
 
@@ -293,7 +293,7 @@ export default function Navbar() {
               type="button"
               onClick={() => setNotifTerbuka((v) => !v)}
               aria-label="Notifikasi Kampus"
-              className="relative w-8 h-8 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:border-[var(--border-strong)] flex items-center justify-center transition-colors shrink-0"
+              className="relative w-8 h-8 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:border-[var(--border-strong)] flex items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
             </button>
@@ -308,9 +308,9 @@ export default function Navbar() {
                 aria-label={sesiWa ? "Menu Akun" : "Masuk Akun"}
                 aria-expanded={sesiWa ? userMenuOpen : undefined}
                 aria-haspopup={sesiWa ? "menu" : undefined}
-                className="flex items-center gap-1 p-0.5 rounded-lg hover:bg-[var(--bg-surface-1)] transition-all"
+                className="flex items-center gap-1 p-0.5 rounded-full hover:bg-[var(--bg-surface-1)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               >
-                <div className="w-7 h-7 rounded-full bg-[#134e35] text-white flex items-center justify-center font-semibold text-[11px] shadow-xs">
+                <div className="w-7 h-7 rounded-full bg-[#0066cc] text-white flex items-center justify-center font-semibold text-[11px]">
                   {sesiNama ? (
                     sesiNama.charAt(0).toUpperCase()
                   ) : (
@@ -323,7 +323,7 @@ export default function Navbar() {
               {userMenuOpen && sesiWa && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-56 rounded-xl bg-[var(--bg-surface-1)] shadow-xl border border-[var(--border-hairline)] p-1.5 z-50"
+                  className="absolute right-0 mt-2 w-56 rounded-[18px] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-1.5 z-50"
                 >
                   <div className="px-3 py-2 border-b border-[var(--border-hairline)] mb-1">
                     <p className="text-xs font-semibold text-[var(--text-ink)] truncate">
@@ -335,36 +335,36 @@ export default function Navbar() {
                     href="/dashboard"
                     role="menuitem"
                     onClick={() => setUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)]"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                   >
-                    <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]" aria-hidden="true">dashboard</span>
+                    <span className="material-symbols-outlined text-[16px] text-[#0066cc] dark:text-[#2997ff]" aria-hidden="true">dashboard</span>
                     Dashboard Saya
                   </Link>
                   <Link
                     href="/profil"
                     role="menuitem"
                     onClick={() => setUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)]"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                   >
-                    <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]" aria-hidden="true">manage_accounts</span>
+                    <span className="material-symbols-outlined text-[16px] text-[#0066cc] dark:text-[#2997ff]" aria-hidden="true">manage_accounts</span>
                     Profil &amp; Toko
                   </Link>
                   <Link
                     href="/dashboard/portofolio"
                     role="menuitem"
                     onClick={() => setUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)]"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                   >
-                    <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]" aria-hidden="true">badge</span>
+                    <span className="material-symbols-outlined text-[16px] text-[#0066cc] dark:text-[#2997ff]" aria-hidden="true">badge</span>
                     Web Portofolio Saya
                   </Link>
                   <Link
                     href="/jual"
                     role="menuitem"
                     onClick={() => setUserMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)]"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                   >
-                    <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]" aria-hidden="true">add_circle</span>
+                    <span className="material-symbols-outlined text-[16px] text-[#0066cc] dark:text-[#2997ff]" aria-hidden="true">add_circle</span>
                     Jual Barang
                   </Link>
                   <button
@@ -374,7 +374,7 @@ export default function Navbar() {
                       setUserMenuOpen(false);
                       keluar?.();
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 mt-1"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                   >
                     <span className="material-symbols-outlined text-[17px]" aria-hidden="true">logout</span>
                     Keluar
@@ -386,12 +386,12 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Mobile Top App Bar (Linear DESIGN.md Dual-Mode: h-12) */}
+      {/* Mobile Top App Bar (Apple DESIGN.md Dual-Mode: h-12) */}
       {!isCustomMobileHeader && (
         <header className="lg:hidden sticky top-0 inset-x-0 z-40 bg-[var(--bg-canvas)] border-b border-[var(--border-hairline)]">
           <div className="h-12 px-2.5 flex items-center justify-between max-w-lg mx-auto">
-            <Link href={activeNav.href} className="flex items-center gap-2 min-w-0 min-h-11">
-              <KampusKitaMark size={26} variant="dark-badge" className="shadow-xs shrink-0" />
+            <Link href={activeNav.href} className="flex items-center gap-2 min-w-0 min-h-11 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]">
+              <KampusKitaMark size={26} variant="dark-badge" className="shrink-0" />
               <div className="min-w-0">
                 <span className="font-semibold text-[14px] tracking-[-0.02em] text-[var(--text-ink)] block leading-tight truncate">
                   {mobileMeta.title}
@@ -409,7 +409,7 @@ export default function Navbar() {
                 type="button"
                 onClick={toggleTheme}
                 aria-label={isDark ? "Beralih ke Mode Terang" : "Beralih ke Mode Gelap"}
-                className="w-11 h-11 rounded-lg flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-surface-1)] active:scale-95 transition-all"
+                className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-surface-1)] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               >
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   {isDark ? "light_mode" : "dark_mode"}
@@ -419,10 +419,10 @@ export default function Navbar() {
                 <Link
                   href="/keranjang"
                   aria-label="Keranjang"
-                  className="relative w-11 h-11 rounded-lg flex items-center justify-center text-[var(--text-ink)] hover:bg-[var(--bg-surface-1)] active:scale-95 transition-all"
+                  className="relative w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-ink)] hover:bg-[var(--bg-surface-1)] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                 >
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_cart</span>
-                  <span className="absolute top-1.5 right-1.5 min-w-[14px] h-3.5 px-0.5 rounded-full bg-[#134e35] text-white text-[9px] font-bold flex items-center justify-center">
+                  <span className="absolute top-1.5 right-1.5 min-w-[14px] h-3.5 px-0.5 rounded-full bg-[#0066cc] text-white text-[9px] font-bold flex items-center justify-center">
                     {cartCount}
                   </span>
                 </Link>
@@ -430,18 +430,18 @@ export default function Navbar() {
               <Link
                 href="/chat"
                 aria-label="Pesan Masuk"
-                className="relative w-11 h-11 rounded-lg flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-surface-1)] active:scale-95 transition-all"
+                className="relative w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-surface-1)] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               >
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
                 {unreadChat > 0 && (
-                  <span className="absolute top-2.5 right-2.5 w-1.5 h-1.5 rounded-full bg-[#134e35] ring-2 ring-[var(--bg-canvas)]" />
+                  <span className="absolute top-2.5 right-2.5 w-1.5 h-1.5 rounded-full bg-[#0066cc] ring-2 ring-[var(--bg-canvas)]" />
                 )}
               </Link>
               <button
                 type="button"
                 onClick={() => setNotifTerbuka((v) => !v)}
                 aria-label="Notifikasi"
-                className="relative w-11 h-11 rounded-lg flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-surface-1)] active:scale-95 transition-all"
+                className="relative w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-surface-1)] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               >
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
               </button>
@@ -452,9 +452,9 @@ export default function Navbar() {
                   else setShowOtp(true);
                 }}
                 aria-label="Profil"
-                className="w-11 h-11 flex items-center justify-center active:scale-95 transition-all"
+                className="w-11 h-11 rounded-full flex items-center justify-center active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
               >
-                <span className="w-7 h-7 rounded-full bg-[#134e35] text-white flex items-center justify-center shadow-xs text-[11px] font-semibold">
+                <span className="w-7 h-7 rounded-full bg-[#0066cc] text-white flex items-center justify-center text-[11px] font-semibold">
                   {sesiNama ? (
                     sesiNama.charAt(0).toUpperCase()
                   ) : (

@@ -81,13 +81,13 @@ export default function DirektoriKampusPage() {
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)]">
       <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6 pb-28 lg:pb-16 space-y-5">
-        {/* Header (Stitch direktori_kampus) */}
+        {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <Link
               href="/jelajahi"
               aria-label="Kembali ke Jelajahi"
-              className="w-11 h-11 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] dark:text-[#34d399] shadow-sm flex items-center justify-center shrink-0"
+              className="w-11 h-11 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] dark:text-[#2997ff] flex items-center justify-center shrink-0 hover:bg-[var(--bg-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
             >
               <span className="material-symbols-outlined text-[22px]" aria-hidden="true">domain</span>
             </Link>
@@ -101,14 +101,14 @@ export default function DirektoriKampusPage() {
             </div>
           </div>
 
-          <div className="inline-flex p-1 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] shadow-sm self-start sm:self-auto">
+          <div className="inline-flex p-1 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] self-start sm:self-auto">
             <button
               type="button"
               onClick={() => setViewMode("list")}
               className={cn(
-                "inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-colors",
+                "inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]",
                 viewMode === "list"
-                  ? "bg-[#134e35] text-white"
+                  ? "bg-[#0066cc] text-white"
                   : "text-[var(--text-subtle)]"
               )}
             >
@@ -119,9 +119,9 @@ export default function DirektoriKampusPage() {
               type="button"
               onClick={() => setViewMode("map")}
               className={cn(
-                "inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-colors",
+                "inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]",
                 viewMode === "map"
-                  ? "bg-[#134e35] text-white"
+                  ? "bg-[#0066cc] text-white"
                   : "text-[var(--text-subtle)]"
               )}
             >
@@ -142,14 +142,14 @@ export default function DirektoriKampusPage() {
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Cari gedung, fakultas, atau fasilitas kampus"
             placeholder='Cari gedung, fakultas, fasilitas (mis. "FISIP", "perpustakaan")'
-            className="w-full min-h-11 pl-11 pr-4 py-3.5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-xs sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] shadow-sm"
+            className="w-full min-h-11 pl-11 pr-4 py-3 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-xs sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
           />
         </div>
 
         {/* Main Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Categories Sidebar with Icons & Count */}
-          <aside className="lg:col-span-3 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-3xl p-3.5 shadow-stitch-card flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar">
+          <aside className="lg:col-span-3 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-[18px] p-3.5 flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar">
             {LOCATION_CATS.map((c) => {
               const active = cat === c.id;
               return (
@@ -158,9 +158,9 @@ export default function DirektoriKampusPage() {
                   type="button"
                   onClick={() => setCat(c.id)}
                   className={cn(
-                    "min-h-11 px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-between gap-2 whitespace-nowrap transition-colors shrink-0",
+                    "min-h-11 px-3.5 py-2.5 rounded-lg text-xs font-bold flex items-center justify-between gap-2 whitespace-nowrap transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]",
                     active
-                      ? "bg-[var(--bg-surface-2)] text-[var(--text-ink)] dark:bg-[#134e35] dark:text-white"
+                      ? "bg-[var(--bg-surface-2)] text-[var(--text-ink)] dark:bg-[#0066cc] dark:text-white"
                       : "text-[var(--text-subtle)] hover:bg-[var(--bg-surface-2)]/50"
                   )}
                 >
@@ -171,7 +171,7 @@ export default function DirektoriKampusPage() {
                   <span
                     className={cn(
                       "px-2 py-0.5 rounded-full text-[10px] font-extrabold",
-                      active ? "bg-[#134e35] text-white" : "text-[var(--text-subtle)]"
+                      active ? "bg-[#0066cc] text-white" : "text-[var(--text-subtle)]"
                     )}
                   >
                     {categoryCounts[c.id] || 0}
@@ -184,7 +184,7 @@ export default function DirektoriKampusPage() {
           {/* Right Area: Interactive Campus Map OR List */}
           <div className="lg:col-span-9 space-y-4">
             {viewMode === "map" ? (
-              <div className="relative rounded-3xl bg-[var(--bg-surface-2)] dark:bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] dark:border-white/10 overflow-hidden shadow-stitch-card min-h-[420px] sm:min-h-[480px] flex flex-col justify-between p-4 sm:p-5">
+              <div className="relative rounded-[18px] bg-[var(--bg-surface-2)] dark:bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] overflow-hidden min-h-[420px] sm:min-h-[480px] flex flex-col justify-between p-4 sm:p-5">
                 {/* Stylized Campus Map SVG Background */}
                 <svg
                   className="absolute inset-0 w-full h-full object-cover pointer-events-none"
@@ -192,14 +192,14 @@ export default function DirektoriKampusPage() {
                   preserveAspectRatio="xMidYMid slice"
                   aria-hidden="true"
                 >
-                  <rect width="800" height="500" fill="#e6f8e8" className="dark:fill-[#0f1f16]" />
-                  <ellipse cx="400" cy="250" rx="280" ry="170" fill="none" stroke="#ffffff" strokeWidth="14" opacity="0.9" />
-                  <path d="M80 120 Q 400 220 720 140" fill="none" stroke="#b4f0cd" strokeWidth="18" opacity="0.55" />
-                  <path d="M520 40 L 440 460" fill="none" stroke="#b4f0cd" strokeWidth="16" opacity="0.55" />
-                  <path d="M120 260 L 680 280" fill="none" stroke="#ffffff" strokeWidth="10" opacity="0.8" />
-                  <rect x="330" y="230" width="90" height="60" rx="12" fill="#cddfcf" opacity="0.7" />
-                  <circle cx="230" cy="180" r="45" fill="#cddfcf" opacity="0.6" />
-                  <circle cx="580" cy="300" r="55" fill="#cddfcf" opacity="0.6" />
+                  <rect width="800" height="500" fill="#f5f5f7" className="dark:fill-[#1d1d1f]" />
+                  <ellipse cx="400" cy="250" rx="280" ry="170" fill="none" stroke="#ffffff" className="dark:stroke-[#272729]" strokeWidth="14" opacity="0.9" />
+                  <path d="M80 120 Q 400 220 720 140" fill="none" stroke="#d2d2d7" className="dark:stroke-[#38383d]" strokeWidth="18" opacity="0.55" />
+                  <path d="M520 40 L 440 460" fill="none" stroke="#d2d2d7" className="dark:stroke-[#38383d]" strokeWidth="16" opacity="0.55" />
+                  <path d="M120 260 L 680 280" fill="none" stroke="#ffffff" className="dark:stroke-[#272729]" strokeWidth="10" opacity="0.8" />
+                  <rect x="330" y="230" width="90" height="60" rx="12" fill="#e0e0e0" className="dark:fill-[#272729]" opacity="0.7" />
+                  <circle cx="230" cy="180" r="45" fill="#e0e0e0" className="dark:fill-[#272729]" opacity="0.6" />
+                  <circle cx="580" cy="300" r="55" fill="#e0e0e0" className="dark:fill-[#272729]" opacity="0.6" />
                 </svg>
 
                 {/* Interactive Map Pins */}
@@ -213,19 +213,19 @@ export default function DirektoriKampusPage() {
                         onClick={() => setSelectedLoc(loc)}
                         aria-label={`Pilih lokasi ${loc.name}`}
                         style={{ left: `${loc.pin.x}%`, top: `${loc.pin.y}%` }}
-                        className="absolute -translate-x-1/2 -translate-y-1/2 min-w-11 min-h-11 flex flex-col items-center justify-center gap-1 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] rounded-xl p-1"
+                        className="absolute -translate-x-1/2 -translate-y-1/2 min-w-11 min-h-11 flex flex-col items-center justify-center gap-1 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] rounded-xl p-1"
                       >
                         {isSelected && (
-                          <span className="px-3 py-1 rounded-full bg-[#134e35] text-white text-[11px] font-bold shadow-md whitespace-nowrap">
+                          <span className="px-3 py-1 rounded-full bg-[#0066cc] text-white text-[11px] font-bold whitespace-nowrap">
                             {loc.name}
                           </span>
                         )}
                         <span
                           className={cn(
-                            "w-9 h-9 rounded-full flex items-center justify-center shadow-md transition-transform",
+                            "w-9 h-9 rounded-full flex items-center justify-center transition-transform",
                             isSelected
-                              ? "bg-[#134e35] text-[#34d399] scale-110 ring-4 ring-white"
-                              : "bg-[#134e35] text-white group-hover:scale-110 ring-2 ring-white"
+                              ? "bg-[#0066cc] text-white scale-110 ring-4 ring-white dark:ring-[#1d1d1f]"
+                              : "bg-[#0066cc] text-white group-hover:scale-110 ring-2 ring-white dark:ring-[#1d1d1f]"
                           )}
                         >
                           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">location_on</span>
@@ -235,9 +235,9 @@ export default function DirektoriKampusPage() {
                   })}
                 </div>
 
-                {/* Floating Detail Card at Bottom (Stitch direktori_kampus) */}
+                {/* Floating Detail Card at Bottom */}
                 {selectedLoc && (
-                  <div className="relative z-10 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-2xl p-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="relative z-10 bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-[18px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h2 className="text-base font-extrabold text-[var(--text-ink)]">
@@ -250,7 +250,7 @@ export default function DirektoriKampusPage() {
                       <p className="text-xs text-[var(--text-subtle)]">
                         {selectedLoc.address} &bull; {selectedLoc.phone}
                       </p>
-                      <p className="text-xs font-bold text-[#134e35] dark:text-[#34d399]">
+                      <p className="text-xs font-bold text-[#0066cc] dark:text-[#2997ff]">
                         {selectedLoc.hours}
                       </p>
                     </div>
@@ -259,7 +259,7 @@ export default function DirektoriKampusPage() {
                       href={`https://maps.google.com/?q=${encodeURIComponent(selectedLoc.name)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center justify-center px-5 py-2.5 rounded-full bg-[var(--bg-surface-2)] hover:bg-[#134e35] hover:text-white text-[var(--text-ink)] text-xs font-extrabold text-center shrink-0 transition-colors"
+                      className="inline-flex min-h-11 items-center justify-center px-5 py-2.5 rounded-full bg-[var(--bg-surface-2)] hover:bg-[#0066cc] hover:text-white text-[var(--text-ink)] text-xs font-extrabold text-center shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                     >
                       Buka di Maps
                     </a>
@@ -267,7 +267,7 @@ export default function DirektoriKampusPage() {
                 )}
               </div>
             ) : filtered.length === 0 ? (
-              <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-2xl p-8 text-center space-y-3">
+              <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-[18px] p-8 text-center space-y-3">
                 <p className="text-sm font-semibold text-[var(--text-ink)]">
                   Tidak ada lokasi yang cocok dengan pencarian &ldquo;{search}&rdquo;.
                 </p>
@@ -277,7 +277,7 @@ export default function DirektoriKampusPage() {
                     setSearch("");
                     setCat("Semua Lokasi");
                   }}
-                  className="inline-flex min-h-11 items-center justify-center px-4 rounded-xl bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold"
+                  className="inline-flex min-h-11 items-center justify-center px-5 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                 >
                   Reset Filter
                 </button>
@@ -293,16 +293,16 @@ export default function DirektoriKampusPage() {
                       setViewMode("map");
                     }}
                     className={cn(
-                      "bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-5 text-left shadow-stitch-card border transition-all space-y-1.5 hover:shadow-md",
-                      selectedLoc?.id === loc.id ? "border-[#134e35]" : "border-transparent"
+                      "bg-[var(--bg-surface-1)] rounded-[18px] p-5 text-left border transition-colors space-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]",
+                      selectedLoc?.id === loc.id ? "border-[#0066cc]" : "border-[var(--border-hairline)] hover:border-[var(--border-strong)]"
                     )}
                   >
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#134e35] text-white text-[10px] font-extrabold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#0066cc] text-white text-[10px] font-extrabold">
                       {loc.type}
                     </span>
                     <h3 className="text-sm font-extrabold text-[var(--text-ink)] pt-1">{loc.name}</h3>
                     <p className="text-xs text-[var(--text-subtle)]">{loc.address}</p>
-                    <p className="text-[11px] font-semibold text-[#134e35] dark:text-[#34d399]">{loc.hours}</p>
+                    <p className="text-[11px] font-semibold text-[#0066cc] dark:text-[#2997ff]">{loc.hours}</p>
                   </button>
                 ))}
               </div>
