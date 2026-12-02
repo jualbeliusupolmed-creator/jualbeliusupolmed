@@ -86,18 +86,20 @@ export async function getWorkspaceOverview(actor) {
   }
 
   const supa = getAdminClient();
+  const quoteFilterValues = (values) =>
+    values.map((v) => `"${String(v).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`).join(",");
 
   function buildScopedQuery(status) {
     let q = supa.from("listings").select("id", { count: "exact", head: true });
     if (scopeFilter.scopeType === "province" && scopeFilter.provinceId) {
       if (scopeFilter.campusCodes.length > 0) {
-        q = q.or(`seller_province_id.eq.${scopeFilter.provinceId},campus.in.(${scopeFilter.campusCodes.join(",")})`);
+        q = q.or(`seller_province_id.eq.${scopeFilter.provinceId},campus.in.(${quoteFilterValues(scopeFilter.campusCodes)})`);
       } else {
         q = q.eq("seller_province_id", scopeFilter.provinceId);
       }
     } else if (scopeFilter.campusCodes.length > 0) {
       const lower = scopeFilter.campusCodes.map((c) => c.toLowerCase());
-      q = q.or(`campus.in.(${scopeFilter.campusCodes.join(",")}),university_id.in.(${lower.join(",")})`);
+      q = q.or(`campus.in.(${quoteFilterValues(scopeFilter.campusCodes)}),university_id.in.(${quoteFilterValues(lower)})`);
     } else {
       q = q.eq("id", "00000000-0000-0000-0000-000000000000");
     }

@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 // GET /api/distributor/invite/[token]  → info undangan
 export async function GET(req, { params }) {
-  const { token } = params;
+  const { token } = await params;
   const supa = getAdminClient();
   const { data: invite } = await supa
     .from("distributor_invites")
@@ -35,7 +35,7 @@ export async function GET(req, { params }) {
 
 // POST /api/distributor/invite/[token]  → konfirmasi bergabung
 export async function POST(req, { params }) {
-  const { token } = params;
+  const { token } = await params;
   const supa = getAdminClient();
 
   const { data: invite } = await supa

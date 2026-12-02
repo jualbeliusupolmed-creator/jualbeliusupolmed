@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 // PATCH /api/wanted/[id] -> update status (e.g. mark as resolved)
 export async function PATCH(req, { params }) {
   try {
-    const { id } = params;
+    const { id } = await params;
     const body = await req.json();
     const { action, status } = body;
 
@@ -42,7 +42,7 @@ export async function PATCH(req, { params }) {
 // DELETE /api/wanted/[id] -> delete listing
 export async function DELETE(req, { params }) {
   try {
-    const { id } = params;
+    const { id } = await params;
     const supa = getAdminClient();
     
     const { data: current, error: errCurrent } = await supa.from("wanted_listings").select("buyer_wa").eq("id", id).single();

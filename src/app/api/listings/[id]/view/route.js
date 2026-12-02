@@ -4,6 +4,7 @@ import { rateLimit, getClientIp } from "@/lib/rateLimit";
 import { sendWa } from "@/lib/fonnte";
 import { buildSlug } from "@/lib/slug";
 import { getCleanBaseUrl } from "@/lib/constants";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,7 @@ export async function POST(req, { params }) {
     }
 
     // Cek milestone secara async (fire-and-forget, jangan blok response)
-    checkAndNotifyMilestone(supa, id).catch(() => {});
+    await registerBackgroundTask(checkAndNotifyMilestone(supa, id).catch(() => {}));
 
     return NextResponse.json({ ok: true, counted: true });
   } catch (e) {

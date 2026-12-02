@@ -286,7 +286,7 @@ export async function POST(req) {
         const message = typeMessages[payment.type]
           || ` *Pembayaran Sukses*\n\nLayanan untuk *"${ls.title}"* sudah diaktifkan! `;
 
-        sendWa(ls.seller_wa, message).catch(console.error);
+        await registerBackgroundTask(sendWa(ls.seller_wa, message).catch(console.error));
       }
     }
 

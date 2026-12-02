@@ -186,11 +186,14 @@ export async function POST(req) {
       buyerProvince = fallbackUni?.provinceId || "sumatera-utara";
 
       // Simpan preferensi acuan di background agar profil terisi otomatis
-      supa.from("seller_profiles")
-        .update({ home_university_id: buyerUniversityId, marketplace_province_id: buyerProvince })
-        .eq("wa", normalizedBuyerWa)
-        .then(() => {})
-        .catch(() => {});
+      await registerBackgroundTask(
+        Promise.resolve(
+          supa
+            .from("seller_profiles")
+            .update({ home_university_id: buyerUniversityId, marketplace_province_id: buyerProvince })
+            .eq("wa", normalizedBuyerWa)
+        ).catch(() => {})
+      );
     }
 
     const buyerProvinceScope = await loadProvinceMarketplaceScope(supa, buyerProvince);

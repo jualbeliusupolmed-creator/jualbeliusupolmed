@@ -8,6 +8,7 @@ import { rupiah } from "@/lib/fees";
 import { jawabGalat } from "@/lib/jawabGalat";
 import { getSellerSessionAsync } from "@/lib/auth";
 import { loadListingSellerProvince, loadMarketplaceRegion } from "@/lib/marketplaceRegion";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
 
 export const dynamic = "force-dynamic";
 
@@ -144,12 +145,14 @@ export async function POST(req) {
           `🔗 Cek barang: ${baseUrl}/produk/${slug}`;
       }
 
-      sendWa(listing.seller_wa, msg, null, 14400, {
-        jenis: "buyer_contact",
-        listingId: listing.id,
-      }).catch((err) => {
-        console.warn("[api/minat] Gagal kirim WA lead:", err.message);
-      });
+      await registerBackgroundTask(
+        sendWa(listing.seller_wa, msg, null, 14400, {
+          jenis: "buyer_contact",
+          listingId: listing.id,
+        }).catch((err) => {
+          console.warn("[api/minat] Gagal kirim WA lead:", err.message);
+        })
+      );
     }
 
     return NextResponse.json({ ok: true, shortId: shortId || null });

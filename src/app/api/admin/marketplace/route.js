@@ -7,12 +7,20 @@ import {
   createOmnichannelDistributionPlans,
   executeOmnichannelPublish,
 } from "@/lib/omnichannelDistribution";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
 
 export const dynamic = "force-dynamic";
 
 const STATUSES = new Set(["pending", "active", "sold", "rejected", "suspended", "hidden", "all"]);
 const quoteFilterValues = (values) =>
-  values.map((v) => `"${String(v).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`).join(",");
+  values
+    .map((v) => {
+      const s = String(v);
+      return /[,\s()"'\\]/.test(s)
+        ? `"${s.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`
+        : s;
+    })
+    .join(",");
 
 export async function GET(req) {
   const actor = await getAdminActor();
@@ -133,7 +141,7 @@ export async function PATCH(req) {
     if (action === "resolve") targetQuery = targetQuery.in("status", ["active", "pending"]);
     if (actor?.role !== "superadmin") {
       const campusesLower = campuses.map((c) => c.toLowerCase());
-      targetQuery = targetQuery.or(`campus.in.(${campuses.join(",")}),university_id.in.(${campusesLower.join(",")})`);
+      targetQuery = targetQuery.or(`campus.in.(${quoteFilterValues(campuses)}),university_id.in.(${quoteFilterValues(campusesLower)})`);
     }
     const { data: target, error: targetError } = await targetQuery.maybeSingle();
     if (targetError) return NextResponse.json({ error: "Kebutuhan belum dapat diperiksa." }, { status: 503 });
@@ -163,7 +171,7 @@ export async function PATCH(req) {
   if (action === "restore") targetQuery = targetQuery.in("status", ["suspended", "hidden", "rejected"]);
   if (actor.role !== "superadmin") {
     const campusesLower = campuses.map((c) => c.toLowerCase());
-    targetQuery = targetQuery.or(`campus.in.(${campuses.join(",")}),university_id.in.(${campusesLower.join(",")})`);
+    targetQuery = targetQuery.or(`campus.in.(${quoteFilterValues(campuses)}),university_id.in.(${quoteFilterValues(campusesLower)})`);
   }
   const { data: target, error: targetError } = await targetQuery.maybeSingle();
   if (targetError) return NextResponse.json({ error: "Data iklan belum dapat diperiksa." }, { status: 503 });
@@ -173,17 +181,19 @@ export async function PATCH(req) {
     const nowIso = new Date().toISOString();
     const updates = action === "force_bump"
       ? { created_at: nowIso, updated_at: nowIso, status: "active" }
-      : { is_featured: true, featured_until: new Date(Date.now() + 7 * 86400000).toISOString(), status: "active" };
+      : { featured: true, featured_until: new Date(Date.now() + 7 * 86400000).toISOString(), status: "active" };
 
     const { data: updated, error: vipErr } = await supa.from("listings").update(updates).eq("id", id).select("id, title, status").maybeSingle();
     if (vipErr) return NextResponse.json({ error: "Gagal menerapkan aksi VIP pada iklan." }, { status: 500 });
 
-    await supa.from("admin_audit_events").insert({
-      actor_id: actor.userId,
-      action: action === "force_bump" ? "marketplace_vip_bump" : "marketplace_vip_pin_fyp",
-      target_id: id,
-      metadata: { action, campus: target.campus },
-    }).catch(() => null);
+    try {
+      await supa.from("admin_audit_events").insert({
+        actor_id: actor.userId,
+        action: action === "force_bump" ? "marketplace_vip_bump" : "marketplace_vip_pin_fyp",
+        target_id: id,
+        metadata: { action, campus: target.campus },
+      });
+    } catch {}
 
     return NextResponse.json({ ok: true, item: updated, message: action === "force_bump" ? "Iklan berhasil di-bump ke posisi teratas!" : "Iklan disematkan ke FYP selama 7 hari!" });
   }
@@ -207,10 +217,10 @@ export async function PATCH(req) {
     let updateQuery = supa.from("listings").update(updates).eq("id", id);
     if (actor.role !== "superadmin") {
       const campusesLower = campuses.map((c) => c.toLowerCase());
-      updateQuery = updateQuery.or(`campus.in.(${campuses.join(",")}),university_id.in.(${campusesLower.join(",")})`);
+      updateQuery = updateQuery.or(`campus.in.(${quoteFilterValues(campuses)}),university_id.in.(${quoteFilterValues(campusesLower)})`);
     }
     const { data: updated, error: updateErr } = await updateQuery
-      .select("id, slug, status, title, description, price, category, condition, campus, university_id, image_url, images, area, stock, seller_name, seller_wa")
+      .select("id, listing_code, status, title, description, price, category, condition, campus, university_id, image_url, images, area, stock, seller_name, seller_wa")
       .maybeSingle();
     if (updateErr || !updated) {
       return NextResponse.json({ error: "Gagal memperbarui listing." }, { status: 409 });
@@ -261,7 +271,7 @@ export async function PATCH(req) {
   if (actor.role !== "superadmin") {
     const campusesLower = campuses.map((campus) => campus.toLowerCase());
     updateQuery = updateQuery.or(
-      `campus.in.(${campuses.join(",")}),university_id.in.(${campusesLower.join(",")})`
+      `campus.in.(${quoteFilterValues(campuses)}),university_id.in.(${quoteFilterValues(campusesLower)})`
     );
   }
   const { data: updated, error } = await updateQuery
@@ -290,9 +300,11 @@ export async function PATCH(req) {
           actorId: actor.userId,
         });
         for (const job of createdJobs) {
-          executeOmnichannelPublish(job.id, { origin }).catch((err) => {
-            console.warn(`[admin/marketplace] Background auto-publish job ${job.id} non-fatal:`, err?.message);
-          });
+          await registerBackgroundTask(
+            executeOmnichannelPublish(job.id, { origin }).catch((err) => {
+              console.warn(`[admin/marketplace] Background auto-publish job ${job.id} non-fatal:`, err?.message);
+            })
+          );
         }
       }
     } catch (distErr) {
@@ -323,7 +335,7 @@ export async function DELETE(req) {
   let targetQuery = supa.from(table).select("id, campus, university_id").eq("id", id);
   if (actor.role !== "superadmin") {
     const campusesLower = campuses.map((c) => c.toLowerCase());
-    targetQuery = targetQuery.or(`campus.in.(${campuses.join(",")}),university_id.in.(${campusesLower.join(",")})`);
+    targetQuery = targetQuery.or(`campus.in.(${quoteFilterValues(campuses)}),university_id.in.(${quoteFilterValues(campusesLower)})`);
   }
   const { data: target, error: targetError } = await targetQuery.maybeSingle();
   if (targetError || !target) {

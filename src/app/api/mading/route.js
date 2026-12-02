@@ -328,7 +328,7 @@ export async function POST(request) {
       `— ${sender_name || "Anonim"} · Mading Kampus\n` +
       `👉 ${(process.env.NEXT_PUBLIC_BASE_URL || "https://www.kampuskita.my.id").replace(/\/$/, "")}/mading#post-${data.id}`;
 
-    sendWa("status@broadcast", storyCaption, image_url || null).catch(() => {});
+    await registerBackgroundTask(sendWa("status@broadcast", storyCaption, image_url || null).catch(() => {}));
 
     return NextResponse.json({ success: true, post: data });
   } catch (err) {

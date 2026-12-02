@@ -25,7 +25,7 @@ export async function GET() {
       .limit(50),
     supa
       .from("payments")
-      .select("id, amount, type, status, created_at, order_id, listings(title, seller_wa, campus)")
+      .select("id, amount, type, status, created_at, midtrans_order_id, listings(title, seller_wa, campus)")
       .order("created_at", { ascending: false })
       .limit(30),
   ]);

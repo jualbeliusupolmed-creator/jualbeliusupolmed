@@ -9,6 +9,7 @@ import { siarkanPesanBaru } from "@/lib/chatRealtime";
 import { jawabGalat } from "@/lib/jawabGalat";
 import { isListingAvailable } from "@/lib/listingAvailability";
 import { loadListingSellerProvince, loadMarketplaceRegion } from "@/lib/marketplaceRegion";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
 
 export const dynamic = "force-dynamic";
 
@@ -167,7 +168,7 @@ export async function POST(req) {
       waMsg += `*Pesan:* "${kutipan}"\n\n`;
       waMsg += `Balas pesannya secara langsung di Web:\n${baseUrl}/chat`;
 
-      sendWa(sellerWa, waMsg, null, 14400).catch(console.error);
+      await registerBackgroundTask(sendWa(sellerWa, waMsg, null, 14400).catch(console.error));
     }
 
     return NextResponse.json({ success: true, roomId });

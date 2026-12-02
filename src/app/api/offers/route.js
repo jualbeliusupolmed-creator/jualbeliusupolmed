@@ -7,6 +7,7 @@ import { pushToWa } from "@/lib/webpush";
 import { getSellerSessionAsync, isAdmin } from "@/lib/auth";
 import { jawabGalat } from "@/lib/jawabGalat";
 import { loadListingSellerProvince, loadMarketplaceRegion } from "@/lib/marketplaceRegion";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
 
 export const dynamic = "force-dynamic";
 
@@ -98,18 +99,22 @@ export async function POST(req) {
     if (error) throw new Error(error.message);
 
     // Notif WA ke seller (fire-and-forget)
-    notifySellerNewOffer(listing.seller_wa, listing.seller_name, {
-      ...listing,
-      offer: { buyer_name, buyer_wa: normalizedWa, offer_price, message, id: offer.id },
-    }).catch(() => {});
+    await registerBackgroundTask(
+      notifySellerNewOffer(listing.seller_wa, listing.seller_name, {
+        ...listing,
+        offer: { buyer_name, buyer_wa: normalizedWa, offer_price, message, id: offer.id },
+      }).catch(() => {})
+    );
 
     // Push browser ke seller
-    pushToWa(supa, listing.seller_wa, {
-      title: "Tawaran Harga Baru!",
-      body: `${buyer_name} menawar "${listing.title}" - Rp ${Number(offer_price).toLocaleString("id-ID")}`,
-      url: "/dashboard",
-      tag: `offer-${offer.id}`,
-    }).catch(() => {});
+    await registerBackgroundTask(
+      pushToWa(supa, listing.seller_wa, {
+        title: "Tawaran Harga Baru!",
+        body: `${buyer_name} menawar "${listing.title}" - Rp ${Number(offer_price).toLocaleString("id-ID")}`,
+        url: "/dashboard",
+        tag: `offer-${offer.id}`,
+      }).catch(() => {})
+    );
 
     return NextResponse.json({ ok: true, offer });
   } catch (e) {

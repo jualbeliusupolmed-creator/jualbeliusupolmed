@@ -606,9 +606,12 @@ export async function notifyCategorySubscribers(supa, listing) {
       ).catch(() => {});
 
       // Update timestamp cooldown
-      await supa.from("category_subscriptions")
-        .update({ last_notified_at: new Date().toISOString() })
-        .eq("id", s.id).catch(() => {});
+      try {
+        await supa
+          .from("category_subscriptions")
+          .update({ last_notified_at: new Date().toISOString() })
+          .eq("id", s.id);
+      } catch {}
 
       // Jeda 2 detik antar pesan
       await new Promise(resolve => setTimeout(resolve, 2000));

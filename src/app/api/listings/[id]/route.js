@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 // GET /api/listings/[id]  -> detail listing (dipakai halaman edit)
 export async function GET(req, { params }) {
   try {
-    const { id } = params;
+    const { id } = await params;
     const supa = getAdminClient();
     const { data, error } = await supa
       .from("listings")
@@ -37,7 +37,7 @@ export async function GET(req, { params }) {
 // PATCH /api/listings/[id]  -> mark_sold | update_stock | edit
 export async function PATCH(req, { params }) {
   try {
-    const { id } = params;
+    const { id } = await params;
     const body = await req.json();
     const supa = getAdminClient();
 
@@ -254,7 +254,7 @@ export async function PATCH(req, { params }) {
 // DELETE /api/listings/[id]  -> seller hapus iklan milik sendiri (expired/suspended/sold only)
 export async function DELETE(req, { params }) {
   try {
-    const { id } = params;
+    const { id } = await params;
     const supa = getAdminClient();
     const sessionWa = await getSellerSessionAsync();
 

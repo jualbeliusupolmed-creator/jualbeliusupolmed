@@ -56,7 +56,7 @@ export async function POST(req) {
 
     vouchers.unshift(newVoucher);
 
-    const { error } = await supa.from("app_settings").upsert({
+    const { error } = await supa.from("settings").upsert({
       key: "vouchers",
       value: vouchers,
       updated_at: new Date().toISOString(),
@@ -74,7 +74,7 @@ export async function POST(req) {
     const { id, code } = body;
     vouchers = vouchers.filter((v) => v.id !== id && v.code !== code);
 
-    const { error } = await supa.from("app_settings").upsert({
+    const { error } = await supa.from("settings").upsert({
       key: "vouchers",
       value: vouchers,
       updated_at: new Date().toISOString(),

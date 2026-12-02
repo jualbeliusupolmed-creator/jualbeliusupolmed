@@ -3,6 +3,7 @@ import { getAdminClient } from "@/lib/supabaseAdmin";
 import { getUserSessionAsync } from "@/lib/auth";
 import { sendWa } from "@/lib/fonnte";
 import { jawabGalat } from "@/lib/jawabGalat";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
 
 export const dynamic = "force-dynamic";
 
@@ -120,7 +121,7 @@ export async function PATCH(req, { params }) {
           (isAccepted ? `Selamat bergabung di ${oprec.ukm_name}! ` : `Tetap semangat dan coba lagi tahun depan! `);
         
         // Fire and forget; sendWa mengelola pengiriman Baileys dan antrean notifikasi.
-        sendWa(data.applicant_wa, msg).catch(() => {});
+        await registerBackgroundTask(sendWa(data.applicant_wa, msg).catch(() => {}));
       }
 
       return NextResponse.json({ success: true, submission: data });

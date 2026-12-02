@@ -54,7 +54,7 @@ export async function POST(req) {
       updated_by: actor.email,
     };
 
-    const { error } = await supa.from("app_settings").upsert({
+    const { error } = await supa.from("settings").upsert({
       key: "emergencyBanner",
       value: emergencyBanner,
       updated_at: new Date().toISOString(),
@@ -77,7 +77,7 @@ export async function POST(req) {
       updated_by: actor.email,
     };
 
-    const { error } = await supa.from("app_settings").upsert({
+    const { error } = await supa.from("settings").upsert({
       key: "platformLockdown",
       value: platformLockdown,
       updated_at: new Date().toISOString(),

@@ -24,7 +24,7 @@ export async function GET(req) {
   const [listingsRes, offersRes, ratingsRes] = await Promise.all([
     supa
       .from("listings")
-      .select("id, title, price, status, views, category, condition, image_url, bumped_at, created_at, expires_at, slug, type")
+      .select("id, title, price, status, views, category, condition, image_url, bumped_at, created_at, expires_at, listing_code, type")
       .eq("seller_wa", wa)
       .order("views", { ascending: false }),
     supa
@@ -158,7 +158,7 @@ export async function GET(req) {
       category: l.category,
       condition: l.condition,
       image_url: l.image_url,
-      slug: l.slug,
+      listing_code: l.listing_code,
       created_at: l.created_at,
       bumped_at: l.bumped_at,
       offers_count: listingOffers.length,

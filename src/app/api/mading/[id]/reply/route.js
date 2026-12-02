@@ -112,14 +112,18 @@ export async function POST(req, { params }) {
     }
 
     // Increment comments_count di post
-    await supa.rpc("increment_comments_count", { post_id: id }).catch(() => {
+    try {
+      const { error: rpcErr } = await supa.rpc("increment_comments_count", { post_id: id });
+      if (rpcErr) throw rpcErr;
+    } catch {
       // Fallback manual update jika RPC belum ada
-      supa
-        .from("mading_posts")
-        .update({ comments_count: (post.comments_count || 0) + 1 })
-        .eq("id", id)
-        .then(() => {});
-    });
+      try {
+        await supa
+          .from("mading_posts")
+          .update({ comments_count: (post.comments_count || 0) + 1 })
+          .eq("id", id);
+      } catch {}
+    }
 
     return NextResponse.json({ success: true, reply });
   } catch (err) {

@@ -10,6 +10,7 @@ import { approveWantedContactUnlock, updateAdminPayment } from "@/lib/admin-fina
 import { notifyAdminNewListing, notifySellerListingLive, postToGroup, resolveWhatsAppChannelJid, sendWa } from "@/lib/fonnte";
 import { pushListingBaru } from "@/lib/webpush";
 import { logError } from "@/lib/logError";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
 import {
   autoPublishMadingInstagram,
   publishQueuedMadingInstagram,
@@ -120,7 +121,7 @@ export async function POST(req) {
         if (listingInfo) {
           const activateSettings = await getSettings().catch(() => null);
           // Push peramban ke semua pelanggan (bukan cuma pelanggan kategori).
-          pushListingBaru(supa, { ...listingInfo, id }).catch(() => {});
+          await registerBackgroundTask(pushListingBaru(supa, { ...listingInfo, id }).catch(() => {}));
 
           if (activateSettings?.admin?.broadcastToWa !== false) {
             const [groupRes] = await Promise.allSettled([
@@ -710,22 +711,24 @@ export async function POST(req) {
 
         const nama = profil.store_name || profil.name || "Tokomu";
         const alamat = `${(process.env.NEXT_PUBLIC_BASE_URL || "https://www.kampuskita.my.id").trim()}/toko/${profil.slug}`;
-        sendWa(
-          normalizedWa,
-          setuju
-            ? ` *Toko kamu sudah aktif!*\n\n` +
-              `*${nama}* sekarang bisa dibuka siapa saja di:\n${alamat}\n\n` +
-              `Mulai sekarang semua iklan yang kamu pasang *tayang gratis*, tanpa biaya tayang. ` +
-              `Bagikan alamat tokomu ke pembeli ya! `
-            : ` *Pengajuan toko belum bisa disetujui*\n\n` +
-              `Toko *${nama}* belum kami aktifkan.\n` +
-              (catatan ? `\nAlasannya: _${catatan}_\n` : "") +
-              `\nPerbaiki dulu di ${(process.env.NEXT_PUBLIC_BASE_URL || "https://www.kampuskita.my.id").trim()}/dashboard/toko, ` +
-              `lalu ajukan lagi. Kami akan meninjaunya kembali.`,
-          null,
-          null,
-          { jenis: setuju ? "toko_aktif" : "toko_ditolak" }
-        ).catch(() => {});
+        await registerBackgroundTask(
+          sendWa(
+            normalizedWa,
+            setuju
+              ? ` *Toko kamu sudah aktif!*\n\n` +
+                `*${nama}* sekarang bisa dibuka siapa saja di:\n${alamat}\n\n` +
+                `Mulai sekarang semua iklan yang kamu pasang *tayang gratis*, tanpa biaya tayang. ` +
+                `Bagikan alamat tokomu ke pembeli ya! `
+              : ` *Pengajuan toko belum bisa disetujui*\n\n` +
+                `Toko *${nama}* belum kami aktifkan.\n` +
+                (catatan ? `\nAlasannya: _${catatan}_\n` : "") +
+                `\nPerbaiki dulu di ${(process.env.NEXT_PUBLIC_BASE_URL || "https://www.kampuskita.my.id").trim()}/dashboard/toko, ` +
+                `lalu ajukan lagi. Kami akan meninjaunya kembali.`,
+            null,
+            null,
+            { jenis: setuju ? "toko_aktif" : "toko_ditolak" }
+          ).catch(() => {})
+        );
 
         break;
       }
@@ -771,22 +774,24 @@ export async function POST(req) {
         // Penulis admin (author_wa NULL) tidak punya siapa pun untuk dikabari.
         if (artikel.author_wa) {
           const dasar = (process.env.NEXT_PUBLIC_BASE_URL || "https://www.kampuskita.my.id").trim();
-          sendWa(
-            artikel.author_wa,
-            setuju
-              ? ` *Artikelmu sudah terbit!*\n\n` +
-                `*${artikel.title}*\n\n` +
-                `Sudah bisa dibaca siapa saja di:\n${dasar}/blog/${artikel.slug}\n\n` +
-                `Terima kasih sudah menulis `
-              : ` *Artikelmu belum bisa diterbitkan*\n\n` +
-                `*${artikel.title}*\n` +
-                (catatan ? `\nCatatan admin: _${catatan}_\n` : "") +
-                `\nPerbaiki lewat ${dasar}/dashboard (tab Blog), lalu kirim lagi. ` +
-                `Tulisannya tidak hilang, masih tersimpan sebagai draf.`,
-            null,
-            null,
-            { jenis: setuju ? "blog_terbit" : "blog_ditolak" }
-          ).catch(() => {});
+          await registerBackgroundTask(
+            sendWa(
+              artikel.author_wa,
+              setuju
+                ? ` *Artikelmu sudah terbit!*\n\n` +
+                  `*${artikel.title}*\n\n` +
+                  `Sudah bisa dibaca siapa saja di:\n${dasar}/blog/${artikel.slug}\n\n` +
+                  `Terima kasih sudah menulis `
+                : ` *Artikelmu belum bisa diterbitkan*\n\n` +
+                  `*${artikel.title}*\n` +
+                  (catatan ? `\nCatatan admin: _${catatan}_\n` : "") +
+                  `\nPerbaiki lewat ${dasar}/dashboard (tab Blog), lalu kirim lagi. ` +
+                  `Tulisannya tidak hilang, masih tersimpan sebagai draf.`,
+              null,
+              null,
+              { jenis: setuju ? "blog_terbit" : "blog_ditolak" }
+            ).catch(() => {})
+          );
         }
         break;
       }
@@ -835,19 +840,21 @@ export async function POST(req) {
         // kali tidak boleh mengirim dua pesan yang sama ke orangnya.
         if (profil?.blog_badge !== beri) {
           const dasar = (process.env.NEXT_PUBLIC_BASE_URL || "https://www.kampuskita.my.id").trim();
-          sendWa(
-            normalizedWa,
-            beri
-              ? ` *Kamu dapat badge Penulis!*\n\n` +
-                `Mulai sekarang artikel yang kamu kirim *langsung terbit* di ${dasar}/blog, tanpa antre persetujuan.\n\n` +
-                `Tulis lewat ${dasar}/dashboard, tab *Blog*. Dipercaya bukan berarti bebas: tulisan yang menyesatkan atau menyalin punya orang tetap bisa diturunkan.`
-              : ` *Badge Penulis dinonaktifkan*\n\n` +
-                `Artikel yang kamu kirim setelah ini akan ditinjau admin dulu sebelum terbit, seperti sedia kala. ` +
-                `Artikel yang sudah tayang tidak diturunkan.`,
-            null,
-            null,
-            { jenis: beri ? "blog_badge_diberi" : "blog_badge_dicabut" }
-          ).catch(() => {});
+          await registerBackgroundTask(
+            sendWa(
+              normalizedWa,
+              beri
+                ? ` *Kamu dapat badge Penulis!*\n\n` +
+                  `Mulai sekarang artikel yang kamu kirim *langsung terbit* di ${dasar}/blog, tanpa antre persetujuan.\n\n` +
+                  `Tulis lewat ${dasar}/dashboard, tab *Blog*. Dipercaya bukan berarti bebas: tulisan yang menyesatkan atau menyalin punya orang tetap bisa diturunkan.`
+                : ` *Badge Penulis dinonaktifkan*\n\n` +
+                  `Artikel yang kamu kirim setelah ini akan ditinjau admin dulu sebelum terbit, seperti sedia kala. ` +
+                  `Artikel yang sudah tayang tidak diturunkan.`,
+              null,
+              null,
+              { jenis: beri ? "blog_badge_diberi" : "blog_badge_dicabut" }
+            ).catch(() => {})
+          );
         }
         break;
       }
@@ -1076,7 +1083,7 @@ export async function POST(req) {
           .eq("id", id)
           .single();
         if (!currentPost) return NextResponse.json({ error: "Postingan Menfess tidak ditemukan" }, { status: 404 });
-        const nextStatus = body.status || (currentPost.status === "active" ? "suspended" : "active");
+        const nextStatus = body.status || (currentPost.status === "active" ? "hidden" : "active");
         const { error: upErr } = await supa
           .from("mading_posts")
           .update({ status: nextStatus })
@@ -1115,21 +1122,23 @@ export async function POST(req) {
     }
 
     // Audit trail — non-blocking
-    (async () => {
-      try {
-        await supa.from("admin_logs").insert({
-          action,
-          target_id: id ? String(id) : (wa ? String(wa) : null),
-          details: Object.fromEntries(
-            Object.entries(body).filter(([k]) => !["action", "id", "wa", "password"].includes(k))
-          ),
-        });
-      } catch (_) {}
-    })();
+    await registerBackgroundTask(
+      (async () => {
+        try {
+          await supa.from("admin_logs").insert({
+            action,
+            target_id: id ? String(id) : (wa ? String(wa) : null),
+            details: Object.fromEntries(
+              Object.entries(body).filter(([k]) => !["action", "id", "wa", "password"].includes(k))
+            ),
+          });
+        } catch (_) {}
+      })()
+    );
 
     return NextResponse.json(warning ? { ok: true, warning } : { ok: true });
   } catch (e) {
-    logError("/api/admin/action", e).catch(() => {});
+    await registerBackgroundTask(logError("/api/admin/action", e).catch(() => {}));
     return jawabGalat(e);
   }
 }

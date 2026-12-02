@@ -5,6 +5,7 @@ import { sendWa } from "@/lib/fonnte";
 import { rateLimit, getClientIp } from "@/lib/rateLimit";
 import { getSellerSessionAsync, isAdmin } from "@/lib/auth";
 import { jawabGalat } from "@/lib/jawabGalat";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
 
 export const dynamic = "force-dynamic";
 
@@ -115,7 +116,7 @@ export async function POST(req) {
         ` *SETUJUI NAMA ${sellerWa}* → setujui\n` +
         ` *TOLAK NAMA ${sellerWa}* → tolak\n\n` +
         `Tinjau di panel admin: /admin/users?view=profile-requests`;
-      sendWa(adminWa.split(",")[0].trim(), msg).catch(() => {});
+      await registerBackgroundTask(sendWa(adminWa.split(",")[0].trim(), msg).catch(() => {}));
     }
 
     return NextResponse.json({ ok: true, request: inserted });

@@ -5,13 +5,14 @@ import { pushToWa } from "@/lib/webpush";
 import { getSellerSessionAsync, isAdmin } from "@/lib/auth";
 import { formatWa } from "@/lib/constants";
 import { jawabGalat } from "@/lib/jawabGalat";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
 
 export const dynamic = "force-dynamic";
 
 // PATCH /api/offers/[id]  { action: "accept" | "reject" }
 export async function PATCH(req, { params }) {
   try {
-    const { id } = params;
+    const { id } = await params;
     const { action } = await req.json();
 
     if (!["accept", "reject"].includes(action)) {
@@ -41,23 +42,25 @@ export async function PATCH(req, { params }) {
     const newStatus = action === "accept" ? "accepted" : "rejected";
     await supa.from("price_offers").update({ status: newStatus }).eq("id", id);
 
-    // Notif ke buyer (fire-and-forget)
-    notifyBuyerOfferResult(offer.buyer_wa, offer.buyer_name, {
-      listing_title: offer.listings?.title,
-      offer_price: offer.offer_price,
-      seller_wa: offer.listings?.seller_wa,
-      accepted: action === "accept",
-    }).catch(() => {});
-
-    // Push browser ke buyer
-    pushToWa(supa, offer.buyer_wa, {
-      title: action === "accept" ? "Tawaran Diterima! " : "Tawaran Ditolak",
-      body: action === "accept"
-        ? `Tawaran kamu untuk "${offer.listings?.title}" diterima penjual`
-        : `Tawaran kamu untuk "${offer.listings?.title}" tidak diterima`,
-      url: "/dashboard",
-      tag: `offer-result-${id}`,
-    }).catch(() => {});
+    // Notif & push browser ke buyer
+    await registerBackgroundTask(
+      Promise.allSettled([
+        notifyBuyerOfferResult(offer.buyer_wa, offer.buyer_name, {
+          listing_title: offer.listings?.title,
+          offer_price: offer.offer_price,
+          seller_wa: offer.listings?.seller_wa,
+          accepted: action === "accept",
+        }),
+        pushToWa(supa, offer.buyer_wa, {
+          title: action === "accept" ? "Tawaran Diterima! " : "Tawaran Ditolak",
+          body: action === "accept"
+            ? `Tawaran kamu untuk "${offer.listings?.title}" diterima penjual`
+            : `Tawaran kamu untuk "${offer.listings?.title}" tidak diterima`,
+          url: "/dashboard",
+          tag: `offer-result-${id}`,
+        }),
+      ])
+    );
 
     return NextResponse.json({ ok: true, status: newStatus });
   } catch (e) {

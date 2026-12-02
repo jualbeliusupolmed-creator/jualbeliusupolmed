@@ -184,17 +184,19 @@ export async function POST(req) {
 
     if (moderation.status === "rejected") {
       // Simpan catatan iklan yang ditolak untuk audit (tanpa menghapus data pengguna)
-      await supa.from("listings").insert({
-        seller_name: seller_name || "Penjual",
-        seller_wa: normalizedWa,
-        title: cleanedTitle,
-        description: description || "",
-        price: normalizedPrice,
-        category: category || "Elektronik",
-        status: "rejected",
-        moderation_reason: moderation.moderation_reason,
-        risk_score: moderation.risk_score,
-      }).catch(() => {});
+      try {
+        await supa.from("listings").insert({
+          seller_name: seller_name || "Penjual",
+          seller_wa: normalizedWa,
+          title: cleanedTitle,
+          description: description || "",
+          price: normalizedPrice,
+          category: category || "Elektronik",
+          status: "rejected",
+          moderation_reason: moderation.moderation_reason,
+          risk_score: moderation.risk_score,
+        });
+      } catch {}
 
       return NextResponse.json(
         {
@@ -452,16 +454,19 @@ export async function POST(req) {
 
     if (recentDuplicate) {
       if (recentDuplicate.status === "pending" && requiresPayment) {
-        const { data: existingPayment } = await supa
-          .from("payments")
-          .select("midtrans_order_id, amount")
-          .eq("listing_id", recentDuplicate.id)
-          .eq("type", "iklan")
-          .eq("status", "pending")
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle()
-          .catch(() => ({ data: null }));
+        let existingPayment = null;
+        try {
+          const { data } = await supa
+            .from("payments")
+            .select("midtrans_order_id, amount")
+            .eq("listing_id", recentDuplicate.id)
+            .eq("type", "iklan")
+            .eq("status", "pending")
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          existingPayment = data;
+        } catch {}
         if (existingPayment) {
           return NextResponse.json({
             listing: recentDuplicate,
@@ -525,7 +530,9 @@ export async function POST(req) {
       });
       if (paymentError) {
         console.error("[POST /api/listings] Payment record creation failed:", paymentError.code || "database_error");
-        await supa.from("listings").delete().eq("id", listing.id).catch(() => {});
+        try {
+          await supa.from("listings").delete().eq("id", listing.id);
+        } catch {}
         return NextResponse.json({ error: "Tagihan belum dapat dibuat. Coba kirim iklan lagi nanti." }, { status: 503 });
       }
 

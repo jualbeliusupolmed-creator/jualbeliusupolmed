@@ -6,6 +6,7 @@ import { getSettings, isAllowedCampus } from "@/lib/settings";
 import { rateLimit } from "@/lib/rateLimit";
 import { sendWa } from "@/lib/fonnte";
 import { loadMarketplaceRegion, loadUniversityProvince } from "@/lib/marketplaceRegion";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -121,7 +122,7 @@ export async function POST(req) {
     `📊 Kuota: ${quota} ${unit} | 📍 ${pickupPoint}\n` +
     `⏰ Tutup: ${closesFormatted} WIB\n\n` +
     `👉 Pesan & amankan kuota: https://www.kampuskita.my.id/open-po`;
-  sendWa("status@broadcast", storyMsg, imageUrl || null).catch(() => {});
+  await registerBackgroundTask(sendWa("status@broadcast", storyMsg, imageUrl || null).catch(() => {}));
 
   return NextResponse.json({ ok: true, id: data }, { status: 201 });
 }

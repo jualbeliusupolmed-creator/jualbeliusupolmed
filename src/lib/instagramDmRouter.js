@@ -1022,7 +1022,9 @@ export async function handleInstagramDmEvent({
         }
 
         if (newListing && finalImages.length > 0) {
-          await supa.from("listings").update({ images: finalImages }).eq("id", newListing.id).catch(() => {});
+          try {
+            await supa.from("listings").update({ images: finalImages }).eq("id", newListing.id);
+          } catch {}
         }
 
         if (insertErr || !newListing) {

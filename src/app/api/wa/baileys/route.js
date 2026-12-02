@@ -824,8 +824,8 @@ export async function POST(req) {
         if (shortId && parseInt(shortId) > 0) {
           const { data: offers } = await supa
             .from("price_offers")
-            .select("*, listings(title, seller_wa, seller_name)")
-            .eq("listing_code", parseInt(shortId))
+            .select("*, listings!inner(title, seller_wa, seller_name, listing_code)")
+            .eq("listings.listing_code", parseInt(shortId))
             .eq("status", "pending");
 
           if (offers && offers.length > 0) {

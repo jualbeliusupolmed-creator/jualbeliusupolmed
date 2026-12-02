@@ -72,7 +72,7 @@ async function releaseEvent(claim) {
   try {
     const admin = getAdminClient();
     if (admin) {
-      await admin.from("rate_limit_hits").delete().eq("key", claim.key).catch(() => {});
+      await admin.from("rate_limit_hits").delete().eq("key", claim.key);
     }
   } catch {
     console.error("[Instagram Webhook] Could not release failed event claim.");
@@ -89,8 +89,7 @@ async function cleanupExpiredEventClaims() {
         .from("rate_limit_hits")
         .delete()
         .like("key", "ig_webhook:%")
-        .lt("expires_at", new Date().toISOString())
-        .catch(() => {});
+        .lt("expires_at", new Date().toISOString());
     }
   } catch {
     // Cleanup is best-effort; event processing itself still fails closed on RPC errors.

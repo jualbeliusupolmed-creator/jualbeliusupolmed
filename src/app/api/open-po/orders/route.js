@@ -6,6 +6,7 @@ import { sendWa } from "@/lib/fonnte";
 import { rupiah } from "@/lib/fees";
 import { formatWa } from "@/lib/constants";
 import { loadMarketplaceRegion, loadUniversityProvince } from "@/lib/marketplaceRegion";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
 
 export const dynamic = "force-dynamic";
 
@@ -109,8 +110,10 @@ export async function POST(req) {
       `wa.me/${cleanBuyerWa}?text=${encodeURIComponent(`Halo ${buyerName}, terkait pesanan Open PO ${productName} (#${orderIdShort}) kamu di KampusKita...`)}\n\n` +
       `_Kelola pesanan di: https://www.kampuskita.my.id/dashboard/open-po_`;
 
-    sendWa(cleanSellerWa, sellerMsg).catch((err) =>
-      console.warn("[open-po-wa] Gagal kirim WA ke penjual:", err?.message)
+    await registerBackgroundTask(
+      sendWa(cleanSellerWa, sellerMsg).catch((err) =>
+        console.warn("[open-po-wa] Gagal kirim WA ke penjual:", err?.message)
+      )
     );
   }
 
@@ -133,8 +136,10 @@ export async function POST(req) {
 
     buyerMsg += `_Simpan kode pesanan ini untuk ditunjukkan saat pengambilan barang._`;
 
-    sendWa(cleanBuyerWa, buyerMsg).catch((err) =>
-      console.warn("[open-po-wa] Gagal kirim WA ke pembeli:", err?.message)
+    await registerBackgroundTask(
+      sendWa(cleanBuyerWa, buyerMsg).catch((err) =>
+        console.warn("[open-po-wa] Gagal kirim WA ke pembeli:", err?.message)
+      )
     );
   }
 
@@ -196,7 +201,7 @@ export async function PATCH(req) {
       }
 
       if (statusMsg) {
-        sendWa(cleanBuyerWa, statusMsg).catch(() => {});
+        await registerBackgroundTask(sendWa(cleanBuyerWa, statusMsg).catch(() => {}));
       }
     }
   } catch (notifErr) {

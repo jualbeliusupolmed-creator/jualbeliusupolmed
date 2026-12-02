@@ -4,6 +4,7 @@ import { getAdminClient } from "@/lib/supabaseAdmin";
 import { getSellerSessionAsync } from "@/lib/auth";
 import { rateLimit, getClientIp } from "@/lib/rateLimit";
 import { sendWa, nomorAdmin } from "@/lib/fonnte";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
 import {
   STATUS_ARTIKEL,
   berbadge,
@@ -176,16 +177,18 @@ export async function POST(req) {
     const admin = nomorAdmin();
     const dasar = (process.env.NEXT_PUBLIC_BASE_URL || "https://www.kampuskita.my.id").trim();
     if (admin) {
-      sendWa(
-        admin,
-        ` *Artikel menunggu review*\n\n` +
-          `*${isi.title}*\n` +
-          `Penulis: ${isi.author} (${penulis.wa})\n\n` +
-          `Tinjau di panel:\n${dasar}/admin/content`,
-        null,
-        null,
-        { jenis: "blog_menunggu" }
-      ).catch(() => {});
+      await registerBackgroundTask(
+        sendWa(
+          admin,
+          ` *Artikel menunggu review*\n\n` +
+            `*${isi.title}*\n` +
+            `Penulis: ${isi.author} (${penulis.wa})\n\n` +
+            `Tinjau di panel:\n${dasar}/admin/content`,
+          null,
+          null,
+          { jenis: "blog_menunggu" }
+        ).catch(() => {})
+      );
     }
   }
 

@@ -3,6 +3,7 @@ import { siteOriginFromRequest } from "@/lib/instagramQueue";
 import { getSettings } from "@/lib/settings";
 import { postToGroup, sendWa } from "@/lib/fonnte";
 import { pushListingBaru } from "@/lib/webpush";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
 import { ADMIN_PAYMENT_STATUSES, canSettleAdminPaymentType } from "@/lib/admin-finance-policy";
 
 function failure(error, status) {
@@ -102,7 +103,7 @@ export async function updateAdminPayment({ supa, paymentId, status, actorId, req
     if (error || !listing) return { ok: true, warning: "Pembayaran lunas, tetapi iklan gagal diperbarui." };
     if (payment.type === "iklan") {
       const settings = await getSettings().catch(() => null);
-      pushListingBaru(supa, listing).catch(() => {});
+      await registerBackgroundTask(pushListingBaru(supa, listing).catch(() => {}));
       const [groupResult] = await Promise.allSettled([postToGroup(listing, settings?.admin)]);
       const broadcast = groupResult.status === "fulfilled" ? groupResult.value : null;
       if (!broadcast?.ok) warning = "Iklan aktif, tetapi pemberitahuan grup gagal terkirim.";
