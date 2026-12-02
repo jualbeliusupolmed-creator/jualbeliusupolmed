@@ -449,18 +449,18 @@ export default function SocialWorkspace() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        const json = await res.json();
-        if (json.ok) {
+        const json = await res.json().catch(() => null);
+        if (res.ok && json?.ok) {
           toast.success(json.message || "Akun / Kanal sosial berhasil disimpan.");
           setFormAccessToken("");
           setIsModalOpen(false);
           fetchAccounts();
           if (activeTab === "whatsapp") fetchWhatsAppChannels();
         } else {
-          toast.error(json.error || "Gagal menyimpan akun.");
+          toast.error(json?.error || `Gagal menyimpan akun (HTTP ${res.status}).`);
         }
-      } catch {
-        toast.error("Terjadi kendala saat menyimpan data.");
+      } catch (err) {
+        toast.error(err?.message || "Terjadi kendala saat menyimpan data.");
       }
     });
   };

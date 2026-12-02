@@ -154,6 +154,7 @@ export async function GET(req) {
  * 4. delete_channel: Hapus entitas saluran dari sistem.
  */
 export async function POST(req) {
+  try {
   const actor = await getAdminActor();
   if (!actor) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -365,5 +366,9 @@ export async function POST(req) {
   }
 
   return NextResponse.json({ error: "Aksi tidak dikenali." }, { status: 400 });
+  } catch (err) {
+    console.error("[api/admin/whatsapp/channels] POST Error:", err);
+    return NextResponse.json({ error: err?.message || "Gagal memproses permintaan saluran." }, { status: 500 });
+  }
 }
 

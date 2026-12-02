@@ -132,6 +132,7 @@ export async function GET(req) {
  * 3. disconnect_account: Putuskan koneksi akun.
  */
 export async function POST(req) {
+  try {
   const actor = await getAdminActor();
   if (!actor) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -600,4 +601,8 @@ export async function POST(req) {
   }
 
   return NextResponse.json({ error: "Aksi tidak dikenali." }, { status: 400 });
+  } catch (err) {
+    console.error("[api/admin/social/accounts] POST Error:", err);
+    return NextResponse.json({ error: err?.message || "Gagal memproses permintaan." }, { status: 500 });
+  }
 }
