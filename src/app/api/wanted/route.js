@@ -7,6 +7,8 @@ import { getSellerSessionAsync } from "@/lib/auth";
 import { cariAman } from "@/lib/cariAman";
 import { jawabGalat } from "@/lib/jawabGalat";
 import { registerBackgroundTask } from "@/lib/backgroundTasks";
+import { siteOriginFromRequest } from "@/lib/instagramQueue";
+import { captionForWanted, getInstagramRoutingConfig, publishDirectToInstagramRole } from "@/lib/instagramRouting";
 import { getSettings, isAllowedCampus, getActiveCampuses } from "@/lib/settings";
 import {
   isCampusInMarketplaceScope,
@@ -256,6 +258,29 @@ export async function POST(req) {
         postWantedToGroup(listing).catch((err) => {
           console.error("Fonnte wanted group notification error:", err?.message);
         })
+      );
+      const origin = siteOriginFromRequest(req);
+      const rawImg = String(listing?.image_url || "").trim();
+      const absImageUrl = rawImg
+        ? /^https:\/\//i.test(rawImg)
+          ? rawImg
+          : `${origin}${rawImg.startsWith("/") ? "" : "/"}${rawImg}`
+        : `${origin}/icon-512x512.png`;
+      await registerBackgroundTask(
+        (async () => {
+          const routing = await getInstagramRoutingConfig(supa);
+          const caption = captionForWanted(listing, origin, routing.feeds?.wtb);
+          await publishDirectToInstagramRole("wtb", {
+            imageUrl: absImageUrl,
+            caption,
+            context: {
+              campus: resolvedCampus,
+              universityId: resolvedUniversityId,
+              provinceId: buyerProvince,
+            },
+            supa,
+          });
+        })().catch(() => {}),
       );
       return NextResponse.json({ listing, isFree: true });
     }

@@ -1,5 +1,11 @@
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import { postToInstagram } from "@/lib/meta";
+import {
+  getInstagramRoutingConfig,
+  isWithinQuietHours,
+  nextActiveWindowIso,
+} from "@/lib/instagramRouting";
+import { nomorAdmin, sendWa } from "@/lib/fonnte";
 
 const MAX_ATTEMPTS = 3;
 const STALE_PROCESSING_MS = 2 * 60_000;
@@ -26,6 +32,7 @@ export async function processInstagramQueue({
   origin,
   credentials,
   resolveTargets = null,
+  ignoreQuietHours = false,
   loadTarget,
   imagePath,
   captionFor,
@@ -38,6 +45,7 @@ export async function processInstagramQueue({
   }
 
   const supa = getAdminClient();
+  const routingConfig = resolveTargets ? await getInstagramRoutingConfig(supa) : null;
   const now = new Date().toISOString();
   const staleBefore = new Date(Date.now() - STALE_PROCESSING_MS).toISOString();
 
@@ -62,6 +70,26 @@ export async function processInstagramQueue({
 
   const results = [];
   for (const item of queued || []) {
+    if (
+      resolveTargets &&
+      routingConfig?.quietHours?.enabled &&
+      isWithinQuietHours(routingConfig.quietHours) &&
+      !ignoreQuietHours &&
+      !targetId
+    ) {
+      await supa
+        .from(table)
+        .update({
+          status: "queued",
+          next_attempt_at: nextActiveWindowIso(routingConfig.quietHours),
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", item.id)
+        .eq("status", "queued");
+      results.push({ targetId: item[targetColumn], status: "deferred_quiet_hours" });
+      continue;
+    }
+
     const attempts = (item.attempts || 0) + 1;
     const { data: locked } = await supa
       .from(table)
@@ -85,7 +113,7 @@ export async function processInstagramQueue({
 
       const resolved = resolveTargets ? await resolveTargets(supa, target) : null;
       if (resolved?.disabled) {
-        throw new Error("Auto-publish feed Instagram ini sedang dinonaktifkan di pengaturan.");
+        throw new Error(resolved.reason || "Auto-publish feed Instagram ini sedang dinonaktifkan di pengaturan.");
       }
       const targetCredsList = resolved?.targets?.length
         ? resolved.targets
@@ -162,6 +190,19 @@ export async function processInstagramQueue({
           item[targetColumn],
           finalFailure ? "failed" : "queued",
         );
+      }
+      if (finalFailure && resolveTargets && routingConfig?.alertOnFailure !== false) {
+        try {
+          const adminWa = nomorAdmin();
+          if (adminWa) {
+            await sendWa(
+              adminWa,
+              `⚠️ *Auto-Post Instagram Gagal*\nAntrean: ${table}\nID: ${item[targetColumn]}\nPercobaan: ${attempts}/${MAX_ATTEMPTS}\nError: ${message.slice(0, 200)}`,
+            );
+          }
+        } catch {
+          // Jangan pernah gagalkan queue karena alert WA gagal
+        }
       }
       results.push({
         targetId: item[targetColumn],

@@ -29,7 +29,7 @@ function countdownLabel(value) {
   return `Tutup ${days} hari lagi`;
 }
 
-export default function OpenPoClient({ initialBatches = [], isAuthenticated = false, initialError = "" }) {
+export default function OpenPoClient({ initialBatches = [], isAuthenticated = false, initialError = "", initialPoId = null }) {
   const [query, setQuery] = useState("");
   const [campusFilter, setCampusFilter] = useState("Semua");
   const [category, setCategory] = useState("Semua");
@@ -44,17 +44,51 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
   const [success, setSuccess] = useState(null);
   const [favorites, setFavorites] = useState({});
   const reservationTriggerRef = useRef(null);
+  const didDeepLinkRef = useRef(false);
 
-  function openReservation(batch, event) {
-    reservationTriggerRef.current = event.currentTarget;
+  const openReservation = useCallback((batch, event) => {
+    reservationTriggerRef.current = event?.currentTarget ?? null;
     setError("");
     setSelected(batch);
-  }
+  }, []);
 
   const closeReservation = useCallback(() => {
     setSelected(null);
     reservationTriggerRef.current?.focus();
   }, []);
+
+  async function handleShareBatch(batch, event) {
+    event?.stopPropagation();
+    if (!batch?.id) return;
+    const url = `${window.location.origin}/open-po?po=${encodeURIComponent(batch.id)}`;
+    const title = batch.title || batch.name || "Open PO Kampus";
+    const text = `Yuk ikutan Open PO "${title}" (${rupiah(batch.price)}) di Kampus Kita!`;
+
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title, text, url });
+        return;
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Link Open PO disalin!");
+    } catch {
+      toast.error("Gagal menyalin link Open PO.");
+    }
+  }
+
+  useEffect(() => {
+    if (didDeepLinkRef.current || !initialPoId) return;
+    const matched = initialBatches.find((b) => String(b.id) === String(initialPoId));
+    if (matched) {
+      didDeepLinkRef.current = true;
+      openReservation(matched);
+    }
+  }, [initialPoId, initialBatches, openReservation]);
 
   useEffect(() => {
     if (!selected && !success) return undefined;
@@ -302,7 +336,15 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                       >
                         <div className="h-full bg-[#134e35] dark:bg-[#34d399] rounded-full" style={{ width: `${pct}%` }} />
                       </div>
-                      <div className="mt-2 flex justify-end">
+                      <div className="mt-2 flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={(event) => handleShareBatch(batch, event)}
+                          aria-label="Bagikan link Open PO"
+                          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full border border-[#d2d2d7] bg-white text-[#1d1d1f] hover:border-[#134e35] hover:text-[#134e35] dark:border-[#38383d] dark:bg-[#272729] dark:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                        >
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">share</span>
+                        </button>
                         <button
                           type="button"
                           onClick={(event) => openReservation(batch, event)}
@@ -597,14 +639,24 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                           </span>
                           <span className="text-[10px] text-[var(--text-subtle)] shrink-0">{batch.campus || "Kampus"}</span>
                         </div>
-                        <button
-                          type="button"
-                          onClick={(event) => openReservation(batch, event)}
-                          aria-label={`Pesan slot untuk ${title}`}
-                          className="w-full min-h-11 py-2.5 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-[13px] font-semibold transition-colors flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
-                        >
-                          <span>Pesan slot</span>
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={(event) => handleShareBatch(batch, event)}
+                            aria-label="Bagikan link Open PO"
+                            className="min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-full border border-[#d2d2d7] bg-white text-[#1d1d1f] hover:border-[#134e35] hover:text-[#134e35] dark:border-[#38383d] dark:bg-[#272729] dark:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                          >
+                            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">share</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(event) => openReservation(batch, event)}
+                            aria-label={`Pesan slot untuk ${title}`}
+                            className="flex-1 min-h-11 py-2.5 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-[13px] font-semibold transition-colors flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                          >
+                            <span>Pesan slot</span>
+                          </button>
+                        </div>
                       </div>
                     </div>
                   );
@@ -641,14 +693,24 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                   {rupiah(selected.price)} • Pickup: {selected.pickup_point || selected.campus || "Kampus"}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={closeReservation}
-                aria-label="Tutup reservasi"
-                className="w-11 h-11 rounded-full bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
-              >
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">close</span>
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={(event) => handleShareBatch(selected, event)}
+                  aria-label="Bagikan link Open PO"
+                  className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full border border-[#d2d2d7] bg-white text-[#1d1d1f] hover:border-[#134e35] hover:text-[#134e35] dark:border-[#38383d] dark:bg-[#272729] dark:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">share</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={closeReservation}
+                  aria-label="Tutup reservasi"
+                  className="w-11 h-11 rounded-full bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                >
+                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">close</span>
+                </button>
+              </div>
             </div>
 
             <form onSubmit={reserve} className="space-y-3">

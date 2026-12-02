@@ -7,6 +7,8 @@ import { rateLimit } from "@/lib/rateLimit";
 import { sendWa } from "@/lib/fonnte";
 import { loadMarketplaceRegion, loadUniversityProvince } from "@/lib/marketplaceRegion";
 import { registerBackgroundTask } from "@/lib/backgroundTasks";
+import { siteOriginFromRequest } from "@/lib/instagramQueue";
+import { captionForOpenPo, getInstagramRoutingConfig, publishDirectToInstagramRole } from "@/lib/instagramRouting";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -123,6 +125,44 @@ export async function POST(req) {
     `⏰ Tutup: ${closesFormatted} WIB\n\n` +
     `👉 Pesan & amankan kuota: https://www.kampuskita.my.id/open-po`;
   await registerBackgroundTask(sendWa("status@broadcast", storyMsg, imageUrl || null).catch(() => {}));
+
+  if (imageUrl) {
+    const origin = siteOriginFromRequest(req);
+    const absImageUrl = /^https:\/\//i.test(imageUrl)
+      ? imageUrl
+      : `${origin}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`;
+    await registerBackgroundTask(
+      (async () => {
+        const routing = await getInstagramRoutingConfig(admin);
+        const caption = captionForOpenPo(
+          {
+            id: data,
+            name,
+            title,
+            price,
+            unit,
+            quota,
+            pickup_point: pickupPoint,
+            campus: resolvedCampus,
+            closes_at: closesAt.toISOString(),
+            description,
+          },
+          origin,
+          routing.feeds?.open_po,
+        );
+        await publishDirectToInstagramRole("open_po", {
+          imageUrl: absImageUrl,
+          caption,
+          context: {
+            campus: resolvedCampus,
+            universityId: targetUni.id,
+            provinceId: region.province,
+          },
+          supa: admin,
+        });
+      })().catch(() => {}),
+    );
+  }
 
   return NextResponse.json({ ok: true, id: data }, { status: 201 });
 }

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getAdminClient } from "@/lib/supabaseAdmin";
-import { verifyMetaSignature } from "@/lib/instagramDm";
+import { getMetaApiVersion, resolveInstagramToken, verifyMetaSignature } from "@/lib/instagramDm";
 import { handleInstagramDmEvent } from "@/lib/instagramDmRouter";
+import { getInstagramRoutingConfig } from "@/lib/instagramRouting";
 
 export const dynamic = "force-dynamic";
 
@@ -201,7 +202,7 @@ export async function POST(req) {
             ? event.message.attachments
             : [];
 
-          // Proses alur DM (Fokus Fase Jual Barang)
+            // Proses alur DM (Fokus Fase Jual Barang)
           try {
             await handleInstagramDmEvent({
               senderId,
@@ -215,6 +216,62 @@ export async function POST(req) {
             processingFailed = true;
             console.error("[Instagram Webhook] Gagal memproses event Instagram DM:", eventErr?.name || "Error");
             await releaseEvent(eventClaim);
+          }
+        }
+
+        const changes = Array.isArray(entry.changes) ? entry.changes : [];
+        const commentChanges = changes.filter((c) => c?.field === "comments");
+        if (commentChanges.length > 0) {
+          const routingConfig = await getInstagramRoutingConfig();
+          const autoReply = routingConfig?.commentAutoReply;
+          if (autoReply?.enabled && autoReply.replyText) {
+            const keywords = Array.isArray(autoReply.keywords) ? autoReply.keywords : [];
+            for (const change of commentChanges) {
+              const value = change.value || {};
+              const commentId = String(value.id || "").trim();
+              const commentText = String(value.text || "").trim();
+              const commenterId = String(value.from?.id || "").trim();
+              if (!commentId || !commentText) continue;
+              if (commenterId && commenterId === String(entry.id || "")) continue;
+
+              const lowerText = commentText.toLowerCase();
+              const matched = keywords.some((kw) => kw && lowerText.includes(String(kw).toLowerCase()));
+              if (!matched) continue;
+
+              const commentClaim = await claimEvent(`ig_comment:${commentId}`);
+              if (!commentClaim.ok) {
+                processingFailed = true;
+                continue;
+              }
+              if (commentClaim.duplicate) {
+                continue;
+              }
+
+              try {
+                const token = await resolveInstagramToken(entry.id);
+                if (token) {
+                  const replyUrl = `https://graph.facebook.com/${getMetaApiVersion()}/${encodeURIComponent(commentId)}/replies`;
+                  const res = await fetch(replyUrl, {
+                    method: "POST",
+                    headers: {
+                      Authorization: `Bearer ${token}`,
+                      "Content-Type": "application/x-www-form-urlencoded",
+                    },
+                    body: new URLSearchParams({ message: autoReply.replyText }).toString(),
+                    cache: "no-store",
+                    signal: AbortSignal.timeout(12000),
+                  });
+                  if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                  }
+                }
+                await completeEvent(commentClaim);
+              } catch (commentErr) {
+                processingFailed = true;
+                console.error("[Instagram Webhook] Gagal membalas komentar IG:", commentErr?.name || "Error");
+                await releaseEvent(commentClaim);
+              }
+            }
           }
         }
       }

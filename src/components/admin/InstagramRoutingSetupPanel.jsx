@@ -2,18 +2,22 @@
 
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { Check, Sparkles, SlidersHorizontal, Save } from "lucide-react";
+import { Check, Sparkles, SlidersHorizontal, Save, Clock, MessageSquareText, Send } from "lucide-react";
 
 const ROLE_OPTIONS = [
   { id: "jualan", label: "Jualan (Katalog)", desc: "Auto-post produk & jasa baru ke feed IG" },
   { id: "menfess", label: "Menfess", desc: "Kirim menfess anonim mahasiswa ke feed IG" },
   { id: "kabar_kampus", label: "Kabar Kampus", desc: "Publikasi info kampus, berita & agenda" },
+  { id: "open_po", label: "Open PO", desc: "Auto-post batch Open PO baru ke feed IG" },
+  { id: "wtb", label: "WTB (Dicari)", desc: "Auto-post permintaan barang (WTB) ke feed IG" },
 ];
 
 const FEED_TABS = [
   { id: "jualan", label: "Feed Jualan" },
   { id: "menfess", label: "Feed Menfess" },
   { id: "kabar_kampus", label: "Feed Kabar Kampus" },
+  { id: "open_po", label: "Feed Open PO" },
+  { id: "wtb", label: "Feed WTB (Dicari)" },
 ];
 
 function buildPreviewCaption(feedId, feed) {
@@ -29,6 +33,35 @@ function buildPreviewCaption(feedId, feed) {
       feed.includeLocation !== false ? "Lokasi: USU · Padang Bulan" : "",
       "\nMasih mulus, lengkap dengan kotak.",
       feed.includeLink !== false ? "\nLihat detail dan hubungi penjual:\nhttps://www.kampuskita.my.id/produk/..." : "",
+      feed.hashtags ? `\n${feed.hashtags}` : "",
+    ]
+      .filter((line) => line !== "")
+      .join("\n");
+  }
+  if (feedId === "open_po") {
+    return [
+      feed.headerLabel ? `${feed.headerLabel}\n` : "",
+      "Dimsum Ayam Kampus — Batch Jumat",
+      "",
+      feed.includePrice !== false ? "Harga: Rp 18.000 / porsi" : "",
+      "Kuota: 25 porsi",
+      feed.includeLocation !== false ? "Lokasi Ambil: USU · Gerbang Utama" : "",
+      "Tutup PO: 12 Des 18:00 WIB",
+      feed.includeLink !== false ? "\nPesan & amankan kuota:\nhttps://www.kampuskita.my.id/open-po" : "",
+      feed.hashtags ? `\n${feed.hashtags}` : "",
+    ]
+      .filter((line) => line !== "")
+      .join("\n");
+  }
+  if (feedId === "wtb") {
+    return [
+      feed.headerLabel ? `${feed.headerLabel}\n` : "",
+      "Dicari Kalkulator Ilmiah Casio fx-991ID",
+      "",
+      feed.includePrice !== false ? "Budget: Rp 180.000" : "",
+      "Kategori: Elektronik",
+      feed.includeLocation !== false ? "Lokasi: USU · Padang Bulan" : "",
+      feed.includeLink !== false ? "\nPunya barangnya? Tawarkan di:\nhttps://www.kampuskita.my.id/dicari" : "",
       feed.hashtags ? `\n${feed.hashtags}` : "",
     ]
       .filter((line) => line !== "")
@@ -52,21 +85,41 @@ export default function InstagramRoutingSetupPanel({ accounts = [], initialRouti
     initialRouting || {
       accounts: {},
       feeds: {
-        jualan: { autoPublish: true, headerLabel: "", includePrice: true, includeLocation: true, includeLink: true, hashtags: "#JualBeliUSU #POLMED #MarketplaceKampus" },
+        jualan: { autoPublish: true, headerLabel: "", includePrice: true, includeLocation: true, includeLink: true, hashtags: "#JualBeliUSU #POLMED #MarketplaceKampus", minPrice: 0, requirePhoto: false, excludedCategories: [] },
         menfess: { autoPublish: true, headerLabel: "MENFESS USU POLMED", includeSender: true, includeLink: false, hashtags: "#USU #POLMED #MenfessUSU" },
         kabar_kampus: { autoPublish: true, headerLabel: "KABAR KAMPUS", includeSender: true, includeLink: true, hashtags: "#KabarKampus #USU #POLMED" },
+        open_po: { autoPublish: true, headerLabel: "OPEN PO KAMPUS", includePrice: true, includeLocation: true, includeLink: true, hashtags: "#OpenPOKampus #USU #POLMED #KampusKita" },
+        wtb: { autoPublish: true, headerLabel: "DICARI (WTB)", includePrice: true, includeLocation: true, includeLink: true, hashtags: "#DicariUSU #WTBKampus #KampusKita" },
+      },
+      quietHours: { enabled: false, startHour: 7, endHour: 22 },
+      alertOnFailure: true,
+      commentAutoReply: {
+        enabled: false,
+        keywords: ["mau", "harga", "link", "beli"],
+        replyText: "Cek detail & chat penjual langsung di https://www.kampuskita.my.id atau DM kami ya!",
       },
     }
   );
   const [activeFeedTab, setActiveFeedTab] = useState("jualan");
   const [saving, setSaving] = useState(false);
+  const [testAccountId, setTestAccountId] = useState("");
+  const [testingPublish, setTestingPublish] = useState(false);
 
   useEffect(() => {
     if (initialRouting) setRouting(initialRouting);
   }, [initialRouting]);
 
   const igAccounts = accounts.filter((acc) => acc.provider === "instagram");
+  const connectedIgAccounts = igAccounts.filter((acc) => acc.status === "connected" || acc.has_access_token);
   const currentFeed = routing.feeds?.[activeFeedTab] || {};
+  const quietHours = routing.quietHours || { enabled: false, startHour: 7, endHour: 22 };
+  const commentAutoReply = routing.commentAutoReply || { enabled: false, keywords: [], replyText: "" };
+
+  useEffect(() => {
+    if (!testAccountId && connectedIgAccounts.length > 0) {
+      setTestAccountId(connectedIgAccounts[0].id);
+    }
+  }, [connectedIgAccounts, testAccountId]);
 
   const toggleRole = (accountId, roleId) => {
     setRouting((prev) => {
@@ -104,6 +157,56 @@ export default function InstagramRoutingSetupPanel({ accounts = [], initialRouti
         [feedId]: { ...(prev.feeds?.[feedId] || {}), ...patch },
       },
     }));
+  };
+
+  const updateQuietHours = (patch) => {
+    setRouting((prev) => ({
+      ...prev,
+      quietHours: {
+        ...(prev.quietHours || { enabled: false, startHour: 7, endHour: 22 }),
+        ...patch,
+      },
+    }));
+  };
+
+  const updateCommentAutoReply = (patch) => {
+    setRouting((prev) => ({
+      ...prev,
+      commentAutoReply: {
+        ...(prev.commentAutoReply || { enabled: false, keywords: [], replyText: "" }),
+        ...patch,
+      },
+    }));
+  };
+
+  const handleTestPublish = async () => {
+    if (!testAccountId) {
+      toast.error("Pilih akun Instagram yang sudah terhubung terlebih dahulu.");
+      return;
+    }
+    setTestingPublish(true);
+    try {
+      const res = await fetch("/api/admin/social/accounts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "test_feed_publish",
+          accountId: testAccountId,
+          feedRole: activeFeedTab,
+          dryRun: false,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        toast.error(json.error || "Gagal mengirim tes postingan ke Instagram.");
+        return;
+      }
+      toast.success(`Berhasil terbit ke Instagram! (Media ID: ${json.mediaId || "OK"})`);
+    } catch {
+      toast.error("Gagal menghubungi server untuk tes kirim IG.");
+    } finally {
+      setTestingPublish(false);
+    }
   };
 
   const handleSave = async () => {
@@ -318,7 +421,7 @@ export default function InstagramRoutingSetupPanel({ accounts = [], initialRouti
             </div>
 
             <div className="flex flex-wrap gap-3">
-              {activeFeedTab === "jualan" ? (
+              {activeFeedTab === "jualan" || activeFeedTab === "open_po" || activeFeedTab === "wtb" ? (
                 <>
                   <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-[#e0e0e0] px-3 text-xs font-medium text-[#1d1d1f]">
                     <input
@@ -327,7 +430,7 @@ export default function InstagramRoutingSetupPanel({ accounts = [], initialRouti
                       onChange={(e) => updateFeedSetting(activeFeedTab, { includePrice: e.target.checked })}
                       className="h-4 w-4 accent-[#134e35]"
                     />
-                    Tampilkan Harga
+                    {activeFeedTab === "wtb" ? "Tampilkan Budget" : "Tampilkan Harga"}
                   </label>
                   <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-[#e0e0e0] px-3 text-xs font-medium text-[#1d1d1f]">
                     <input
@@ -361,16 +464,216 @@ export default function InstagramRoutingSetupPanel({ accounts = [], initialRouti
                 Sertakan Link KampusKita
               </label>
             </div>
+
+            {activeFeedTab === "jualan" && (
+              <div className="space-y-3 rounded-xl border border-[#e0e0e0] bg-[#fafafc] p-4">
+                <p className="text-xs font-bold text-[#1d1d1f]">Filter Feed Jualan</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[#1d1d1f]">
+                      Harga Minimum (Rp)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1000}
+                      value={currentFeed.minPrice ?? 0}
+                      onChange={(e) => updateFeedSetting("jualan", { minPrice: Math.max(0, Number(e.target.value) || 0) })}
+                      className="min-h-11 w-full rounded-lg border border-[#d2d2d7] bg-white px-3 text-sm text-[#1d1d1f] focus:border-[#134e35] focus:outline-none"
+                    />
+                  </div>
+                  <div className="flex items-end">
+                    <label className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg border border-[#e0e0e0] bg-white px-3 text-xs font-medium text-[#1d1d1f]">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(currentFeed.requirePhoto)}
+                        onChange={(e) => updateFeedSetting("jualan", { requirePhoto: e.target.checked })}
+                        className="h-4 w-4 accent-[#134e35]"
+                      />
+                      Wajib ada foto produk
+                    </label>
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-[#1d1d1f]">
+                    Kecualikan Kategori (pisahkan dengan koma)
+                  </label>
+                  <input
+                    type="text"
+                    value={Array.isArray(currentFeed.excludedCategories) ? currentFeed.excludedCategories.join(", ") : ""}
+                    onChange={(e) =>
+                      updateFeedSetting("jualan", {
+                        excludedCategories: e.target.value
+                          .split(",")
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                      })
+                    }
+                    placeholder="Contoh: Jasa, Lainnya"
+                    className="min-h-11 w-full rounded-lg border border-[#d2d2d7] bg-white px-3 text-sm text-[#1d1d1f] focus:border-[#134e35] focus:outline-none"
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Live Caption Preview */}
-          <div className="rounded-xl border border-[#e0e0e0] bg-[#f5f5f7] p-4">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6e6e73]">
-              Preview Caption Feed ({FEED_TABS.find((t) => t.id === activeFeedTab)?.label})
-            </p>
-            <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-[#1d1d1f]">
-              {buildPreviewCaption(activeFeedTab, currentFeed)}
-            </pre>
+          {/* Live Caption Preview + Tes Kirim ke IG */}
+          <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#e0e0e0] bg-[#f5f5f7] p-4">
+            <div>
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6e6e73]">
+                Preview Caption Feed ({FEED_TABS.find((t) => t.id === activeFeedTab)?.label})
+              </p>
+              <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-[#1d1d1f]">
+                {buildPreviewCaption(activeFeedTab, currentFeed)}
+              </pre>
+            </div>
+
+            <div className="border-t border-[#e0e0e0] pt-3">
+              <p className="mb-2 text-xs font-semibold text-[#1d1d1f]">Tes Kirim ke IG</p>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <select
+                  aria-label="Pilih akun Instagram untuk tes kirim"
+                  value={testAccountId}
+                  onChange={(e) => setTestAccountId(e.target.value)}
+                  disabled={connectedIgAccounts.length === 0}
+                  className="min-h-11 flex-1 rounded-lg border border-[#d2d2d7] bg-white px-3 text-xs font-medium text-[#1d1d1f] disabled:opacity-60"
+                >
+                  {connectedIgAccounts.length === 0 ? (
+                    <option value="">Belum ada akun IG terhubung</option>
+                  ) : (
+                    connectedIgAccounts.map((acc) => (
+                      <option key={acc.id} value={acc.id}>
+                        @{String(acc.handle || "").replace(/^@/, "")}
+                      </option>
+                    ))
+                  )}
+                </select>
+                <button
+                  type="button"
+                  onClick={handleTestPublish}
+                  disabled={testingPublish || !testAccountId}
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#1d1d1f] px-4 text-xs font-semibold text-white transition hover:bg-[#333333] disabled:opacity-50"
+                >
+                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                  {testingPublish ? "Mengirim..." : "Tes Kirim ke IG"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Jam Tayang (Quiet Hours) & Alert WA Admin */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="rounded-[18px] border border-[#e0e0e0] bg-white p-5 space-y-4">
+          <div className="flex items-center gap-2">
+            <Clock className="h-4 w-4 text-[#134e35]" aria-hidden="true" />
+            <h3 className="text-sm font-bold text-[#1d1d1f]">Jam Tayang (Quiet Hours) & Alert</h3>
+          </div>
+
+          <label className="flex min-h-11 cursor-pointer items-center justify-between rounded-xl border border-[#e0e0e0] bg-[#fafafc] px-4 py-3">
+            <div>
+              <p className="text-sm font-semibold text-[#1d1d1f]">Batasi Jam Tayang Aktif (WIB)</p>
+              <p className="text-xs text-[#6e6e73]">Antrean di luar jam aktif ditunda otomatis ke jam mulai berikutnya.</p>
+            </div>
+            <input
+              type="checkbox"
+              checked={Boolean(quietHours.enabled)}
+              onChange={(e) => updateQuietHours({ enabled: e.target.checked })}
+              className="h-5 w-5 accent-[#134e35]"
+            />
+          </label>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[#1d1d1f]">Jam Mulai (WIB)</label>
+              <input
+                type="number"
+                min={0}
+                max={23}
+                value={quietHours.startHour ?? 7}
+                onChange={(e) => updateQuietHours({ startHour: Math.max(0, Math.min(23, Number(e.target.value) || 0)) })}
+                className="min-h-11 w-full rounded-lg border border-[#d2d2d7] bg-[#f5f5f7] px-3 text-sm text-[#1d1d1f] focus:border-[#134e35] focus:bg-white focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[#1d1d1f]">Jam Selesai (WIB)</label>
+              <input
+                type="number"
+                min={0}
+                max={23}
+                value={quietHours.endHour ?? 22}
+                onChange={(e) => updateQuietHours({ endHour: Math.max(0, Math.min(23, Number(e.target.value) || 0)) })}
+                className="min-h-11 w-full rounded-lg border border-[#d2d2d7] bg-[#f5f5f7] px-3 text-sm text-[#1d1d1f] focus:border-[#134e35] focus:bg-white focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <label className="flex min-h-11 cursor-pointer items-center justify-between rounded-xl border border-[#e0e0e0] bg-[#fafafc] px-4 py-3">
+            <div>
+              <p className="text-sm font-semibold text-[#1d1d1f]">Alert WA Admin jika Gagal</p>
+              <p className="text-xs text-[#6e6e73]">Kirim notifikasi WhatsApp ke admin jika auto-post gagal setelah 3 percobaan.</p>
+            </div>
+            <input
+              type="checkbox"
+              checked={routing.alertOnFailure !== false}
+              onChange={(e) => setRouting((prev) => ({ ...prev, alertOnFailure: e.target.checked }))}
+              className="h-5 w-5 accent-[#134e35]"
+            />
+          </label>
+        </div>
+
+        {/* Auto-Reply Komentar IG */}
+        <div className="rounded-[18px] border border-[#e0e0e0] bg-white p-5 space-y-4">
+          <div className="flex items-center gap-2">
+            <MessageSquareText className="h-4 w-4 text-[#134e35]" aria-hidden="true" />
+            <h3 className="text-sm font-bold text-[#1d1d1f]">Auto-Reply Komentar IG</h3>
+          </div>
+
+          <label className="flex min-h-11 cursor-pointer items-center justify-between rounded-xl border border-[#e0e0e0] bg-[#fafafc] px-4 py-3">
+            <div>
+              <p className="text-sm font-semibold text-[#1d1d1f]">Aktifkan Auto-Reply Komentar</p>
+              <p className="text-xs text-[#6e6e73]">Balas otomatis komentar yang mengandung kata kunci tertentu.</p>
+            </div>
+            <input
+              type="checkbox"
+              checked={Boolean(commentAutoReply.enabled)}
+              onChange={(e) => updateCommentAutoReply({ enabled: e.target.checked })}
+              className="h-5 w-5 accent-[#134e35]"
+            />
+          </label>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-[#1d1d1f]">
+              Kata Kunci Pemicu (pisahkan dengan koma)
+            </label>
+            <input
+              type="text"
+              value={Array.isArray(commentAutoReply.keywords) ? commentAutoReply.keywords.join(", ") : ""}
+              onChange={(e) =>
+                updateCommentAutoReply({
+                  keywords: e.target.value
+                    .split(",")
+                    .map((k) => k.trim().toLowerCase())
+                    .filter(Boolean),
+                })
+              }
+              placeholder="mau, harga, link, beli"
+              className="min-h-11 w-full rounded-lg border border-[#d2d2d7] bg-[#f5f5f7] px-3 text-sm text-[#1d1d1f] focus:border-[#134e35] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-[#1d1d1f]">
+              Teks Balasan Otomatis
+            </label>
+            <textarea
+              rows={3}
+              value={commentAutoReply.replyText || ""}
+              onChange={(e) => updateCommentAutoReply({ replyText: e.target.value })}
+              placeholder="Cek detail & chat penjual langsung di https://www.kampuskita.my.id atau DM kami ya!"
+              className="w-full rounded-lg border border-[#d2d2d7] bg-[#f5f5f7] p-3 text-sm text-[#1d1d1f] focus:border-[#134e35] focus:bg-white focus:outline-none"
+            />
           </div>
         </div>
       </div>

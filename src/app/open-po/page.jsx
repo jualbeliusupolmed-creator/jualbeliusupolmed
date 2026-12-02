@@ -25,7 +25,9 @@ export const metadata = {
   },
 };
 
-export default async function OpenPoPage() {
+export default async function OpenPoPage({ searchParams }) {
+  const sp = await searchParams;
+  const initialPoId = typeof sp?.po === "string" ? sp.po : null;
   let batches = [];
   let initialError = "";
   try {
@@ -34,5 +36,12 @@ export default async function OpenPoPage() {
     initialError = "Open PO belum tersedia karena database baru belum disiapkan.";
   }
 
-  return <OpenPoClient initialBatches={batches || []} isAuthenticated={!!await getSellerSessionAsync()} initialError={initialError} />;
+  return (
+    <OpenPoClient
+      initialBatches={batches || []}
+      isAuthenticated={!!await getSellerSessionAsync()}
+      initialError={initialError}
+      initialPoId={initialPoId}
+    />
+  );
 }

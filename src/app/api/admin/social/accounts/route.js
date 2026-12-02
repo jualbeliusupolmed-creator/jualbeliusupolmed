@@ -4,7 +4,18 @@ import { getAdminClient } from "@/lib/supabaseAdmin";
 import { getMetaApiVersion, resolveInstagramToken } from "@/lib/instagramDm";
 import { canManageSocialAccount, canManageSocialScope, getSocialAccount, getSocialScope } from "@/lib/socialAccountAccess";
 import { assertInstagramTokenEncryptionReady, deleteInstagramAccountToken, getInstagramAccountCredentials, hasInstagramAccountToken, listInstagramAccountTokenIds, saveInstagramAccountToken } from "@/lib/instagramAccountCredentials";
-import { getInstagramRoutingConfig, normalizeInstagramRouting } from "@/lib/instagramRouting";
+import {
+  INSTAGRAM_ROLES,
+  captionForOpenPo,
+  captionForWanted,
+  getInstagramRoutingConfig,
+  normalizeInstagramRouting,
+} from "@/lib/instagramRouting";
+import { captionForListing } from "@/lib/listingInstagram";
+import { siteOriginFromRequest } from "@/lib/instagramQueue";
+import { postToInstagram } from "@/lib/meta";
+import { nomorAdmin, sendWa } from "@/lib/fonnte";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
 
 export const dynamic = "force-dynamic";
 
@@ -199,6 +210,121 @@ export async function POST(req) {
     return NextResponse.json({ ok: true, accountId: account.id });
   }
 
+  if (action === "test_feed_publish") {
+    const { accountId, feedRole = "jualan", dryRun = false } = body;
+    const { account, error: accountError } = await getSocialAccount(supa, accountId);
+    if (accountError) return NextResponse.json({ error: "Gagal memeriksa akun sosial." }, { status: 500 });
+    if (!account || !canManageSocialAccount(actor, account)) {
+      return NextResponse.json({ error: "Akun tidak ditemukan atau di luar cakupan akses Anda." }, { status: 404 });
+    }
+    if (account.provider !== "instagram") {
+      return NextResponse.json({ error: "Tes kirim feed hanya tersedia untuk akun Instagram." }, { status: 400 });
+    }
+    if (!account.external_account_id) {
+      return NextResponse.json({ error: "ID akun Instagram belum disimpan." }, { status: 409 });
+    }
+
+    const credentials = await getInstagramAccountCredentials(supa, account);
+    if (!credentials?.token) {
+      return NextResponse.json({ error: "Token Meta API akun ini belum dikonfigurasi." }, { status: 409 });
+    }
+
+    const routing = await getInstagramRoutingConfig(supa);
+    const role = INSTAGRAM_ROLES.includes(feedRole) ? feedRole : "jualan";
+    const feedCfg = routing.feeds?.[role];
+    const origin = siteOriginFromRequest(req);
+
+    let caption = "";
+    if (role === "open_po") {
+      caption = captionForOpenPo(
+        {
+          id: "sample-po",
+          name: "Dimsum Ayam Kampus",
+          title: "Batch Uji Coba",
+          price: 18000,
+          unit: "porsi",
+          quota: 25,
+          pickup_point: "Gerbang Utama USU",
+          campus: "USU",
+          closes_at: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+          description: "Ini adalah postingan uji coba integrasi Open PO ke Instagram.",
+        },
+        origin,
+        feedCfg,
+      );
+    } else if (role === "wtb") {
+      caption = captionForWanted(
+        {
+          id: "sample-wtb",
+          title: "Dicari Kalkulator Ilmiah Casio fx-991ID",
+          budget: 180000,
+          category: "Elektronik",
+          campus: "USU",
+          area: "Padang Bulan",
+          description: "Ini adalah postingan uji coba fitur WTB ke Instagram.",
+        },
+        origin,
+        feedCfg,
+      );
+    } else if (role === "menfess" || role === "kabar_kampus") {
+      const heading = feedCfg?.headerLabel || (role === "kabar_kampus" ? "KABAR KAMPUS" : "MENFESS USU POLMED");
+      caption = [
+        heading,
+        "",
+        role === "kabar_kampus"
+          ? "Uji coba publikasi Kabar Kampus otomatis ke Instagram."
+          : "Uji coba publikasi Menfess Kampus otomatis ke Instagram.",
+        feedCfg?.includeSender !== false ? `— ${role === "kabar_kampus" ? "Redaksi" : "Anonim"} · USU` : "",
+        feedCfg?.includeLink ? `\nSelengkapnya di ${origin}/mading` : "",
+        feedCfg?.hashtags ? `\n${feedCfg.hashtags}` : "",
+      ]
+        .filter((l) => l !== "")
+        .join("\n")
+        .slice(0, 2200);
+    } else {
+      caption = captionForListing(
+        {
+          id: "sample-listing",
+          title: "Kalkulator Casio fx-991ID Plus (Uji Coba)",
+          description: "Postingan uji coba otomatis dari panel admin KampusKita.",
+          price: 220000,
+          category: "Elektronik",
+          type: "barang",
+          condition: "used",
+          campus: "USU",
+          area: "Padang Bulan",
+        },
+        origin,
+        feedCfg,
+      );
+    }
+
+    if (dryRun) {
+      return NextResponse.json({ ok: true, dryRun: true, caption });
+    }
+
+    try {
+      const imageUrl = `${origin}/icon-512x512.png`;
+      const published = await postToInstagram(
+        account.external_account_id,
+        credentials.token,
+        imageUrl,
+        caption,
+        { apiBase: credentials.apiBase },
+      );
+      return NextResponse.json({
+        ok: true,
+        mediaId: published?.id || null,
+        caption,
+      });
+    } catch (err) {
+      return NextResponse.json(
+        { ok: false, error: err?.message || "Gagal mengirim postingan uji ke Instagram." },
+        { status: 502 },
+      );
+    }
+  }
+
   if (action === "test_connection") {
     const { accountId } = body;
     const { account, error: accountError } = await getSocialAccount(supa, accountId);
@@ -252,6 +378,24 @@ export async function POST(req) {
             last_checked_at: new Date().toISOString(),
             last_error_code: String(errorCode || res.status).slice(0, 80),
           }).eq("id", accountId);
+
+          try {
+            const routing = await getInstagramRoutingConfig(supa);
+            if (routing?.alertOnFailure !== false) {
+              const adminWa = nomorAdmin();
+              if (adminWa) {
+                await registerBackgroundTask(
+                  sendWa(
+                    adminWa,
+                    `⚠️ *Koneksi Instagram Bermasalah*\nAkun: @${String(account.handle || "").replace(/^@/, "")}\nKode Error: ${String(errorCode || res.status)}`,
+                  ).catch(() => {}),
+                );
+              }
+            }
+          } catch {
+            // Non-fatal
+          }
+
           return NextResponse.json({
             ok: false,
             error: verifiedId && verifiedId !== targetId

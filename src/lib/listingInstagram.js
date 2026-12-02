@@ -83,12 +83,39 @@ export async function publishQueuedListingInstagram({
     limit,
     origin,
     credentials: catalogCredentials(),
-    resolveTargets: async (supa, listing) =>
-      resolveInstagramTargetsForRole(
+    resolveTargets: async (supa, listing) => {
+      const resolved = await resolveInstagramTargetsForRole(
         "jualan",
         { campus: listing?.campus, universityId: listing?.university_id, provinceId: listing?.seller_province_id },
-        supa
-      ),
+        supa,
+      );
+      if (resolved.disabled) return resolved;
+
+      const feed = resolved.feed || DEFAULT_INSTAGRAM_FEEDS.jualan;
+      const minPrice = Number(feed.minPrice || 0);
+      if (minPrice > 0 && Number(listing?.price || 0) < minPrice) {
+        return { ...resolved, disabled: true, reason: `Harga iklan di bawah batas minimum feed (Rp ${minPrice.toLocaleString("id-ID")}).` };
+      }
+
+      if (feed.requirePhoto) {
+        const hasPhoto = Boolean(String(listing?.image_url || "").trim()) ||
+          (Array.isArray(listing?.images) && listing.images.length > 0);
+        if (!hasPhoto) {
+          return { ...resolved, disabled: true, reason: "Iklan tanpa foto dilewati sesuai filter feed IG." };
+        }
+      }
+
+      const excluded = Array.isArray(feed.excludedCategories) ? feed.excludedCategories : [];
+      if (excluded.length > 0) {
+        const listingCat = String(listing?.category || "").trim().toLowerCase();
+        const isExcluded = excluded.some((c) => String(c || "").trim().toLowerCase() === listingCat);
+        if (isExcluded) {
+          return { ...resolved, disabled: true, reason: `Kategori '${listing?.category}' dikecualikan dari feed IG.` };
+        }
+      }
+
+      return resolved;
+    },
     loadTarget: async (supa, id) => {
       const { data } = await supa
         .from("listings")
