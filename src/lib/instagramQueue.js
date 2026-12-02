@@ -25,6 +25,7 @@ export async function processInstagramQueue({
   limit = 3,
   origin,
   credentials,
+  resolveTargets = null,
   loadTarget,
   imagePath,
   captionFor,
@@ -32,7 +33,7 @@ export async function processInstagramQueue({
 }) {
   const cleanUserId = String(credentials?.userId || "").trim();
   const cleanToken = String(credentials?.accessToken || "").trim();
-  if (!origin || !cleanUserId || !cleanToken) {
+  if (!origin || (!resolveTargets && (!cleanUserId || !cleanToken))) {
     throw new Error("Konfigurasi Instagram belum lengkap.");
   }
 
@@ -82,23 +83,40 @@ export async function processInstagramQueue({
         ? rawImagePath.map(p => `${origin}${p}`)
         : `${origin}${rawImagePath}`;
 
-      const result = await postToInstagram(
-        credentials.userId,
-        credentials.accessToken,
-        absoluteImageUrl,
-        captionFor(target, origin),
-        {
-          creationId: item.instagram_container_id,
-          apiBase: credentials.apiBase,
-          onContainerCreated: async (containerId) => {
-            const { error: containerError } = await supa
-              .from(table)
-              .update({ instagram_container_id: containerId, updated_at: new Date().toISOString() })
-              .eq("id", item.id);
-            if (containerError) throw new Error("Gagal menyimpan status media Instagram.");
+      const resolved = resolveTargets ? await resolveTargets(supa, target) : null;
+      if (resolved?.disabled) {
+        throw new Error("Auto-publish feed Instagram ini sedang dinonaktifkan di pengaturan.");
+      }
+      const targetCredsList = resolved?.targets?.length
+        ? resolved.targets
+        : (cleanUserId && cleanToken ? [{ userId: cleanUserId, accessToken: cleanToken, apiBase: credentials?.apiBase }] : []);
+      if (!targetCredsList.length) {
+        throw new Error("Belum ada akun Instagram terhubung untuk tujuan feed ini.");
+      }
+
+      const captionText = captionFor(target, origin, resolved?.feed || null);
+      let result = null;
+      for (const acct of targetCredsList) {
+        result = await postToInstagram(
+          acct.userId,
+          acct.accessToken,
+          absoluteImageUrl,
+          captionText,
+          {
+            creationId: targetCredsList.length === 1 ? item.instagram_container_id : null,
+            apiBase: acct.apiBase,
+            onContainerCreated: targetCredsList.length === 1
+              ? async (containerId) => {
+                  const { error: containerError } = await supa
+                    .from(table)
+                    .update({ instagram_container_id: containerId, updated_at: new Date().toISOString() })
+                    .eq("id", item.id);
+                  if (containerError) throw new Error("Gagal menyimpan status media Instagram.");
+                }
+              : undefined,
           },
-        },
-      );
+        );
+      }
 
       const publishedAt = new Date().toISOString();
       const mediaId = result.id || item.instagram_media_id || null;

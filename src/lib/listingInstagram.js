@@ -3,6 +3,7 @@ import { processInstagramQueue } from "@/lib/instagramQueue";
 import { buildSlug } from "@/lib/slug";
 import { formatInstagramPrice } from "@/lib/listingInstagramImage";
 import { registerBackgroundTask } from "@/lib/backgroundTasks";
+import { DEFAULT_INSTAGRAM_FEEDS, resolveInstagramTargetsForRole } from "@/lib/instagramRouting";
 
 function catalogCredentials() {
   const accessToken = String(process.env.META_KATALOG_IG_ACCESS_TOKEN || "").trim();
@@ -10,7 +11,8 @@ function catalogCredentials() {
   return { accessToken, userId };
 }
 
-export function captionForListing(listing, origin) {
+export function captionForListing(listing, origin, feedConfig = null) {
+  const feed = feedConfig || DEFAULT_INSTAGRAM_FEEDS.jualan;
   const condition = listing.type === "jasa"
     ? "Jasa"
     : listing.condition === "new"
@@ -19,15 +21,16 @@ export function captionForListing(listing, origin) {
   const publicUrl = `${origin}/produk/${buildSlug(listing.title, listing.id)}`;
   const description = String(listing.description || "").trim().slice(0, 900);
   return [
+    feed.headerLabel ? `${feed.headerLabel}\n` : "",
     listing.title,
     "",
-    `Harga: ${formatInstagramPrice(listing.price)}`,
+    feed.includePrice !== false ? `Harga: ${formatInstagramPrice(listing.price)}` : "",
     `Kategori: ${listing.category || "Lainnya"}`,
     `Kondisi: ${condition}`,
-    `Lokasi: ${[listing.campus, listing.area].filter(Boolean).join(" · ") || "Sekitar kampus"}`,
+    feed.includeLocation !== false ? `Lokasi: ${[listing.campus, listing.area].filter(Boolean).join(" · ") || "Sekitar kampus"}` : "",
     description ? `\n${description}` : "",
-    `\nLihat detail dan hubungi penjual:\n${publicUrl}`,
-    "\n#JualBeliUSU #POLMED #MarketplaceKampus #KatalogUSUPolmed",
+    feed.includeLink !== false ? `\nLihat detail dan hubungi penjual:\n${publicUrl}` : "",
+    feed.hashtags ? `\n${feed.hashtags}` : "",
   ].filter((line) => line !== "").join("\n").slice(0, 2200);
 }
 
@@ -80,10 +83,16 @@ export async function publishQueuedListingInstagram({
     limit,
     origin,
     credentials: catalogCredentials(),
+    resolveTargets: async (supa, listing) =>
+      resolveInstagramTargetsForRole(
+        "jualan",
+        { campus: listing?.campus, universityId: listing?.university_id, provinceId: listing?.seller_province_id },
+        supa
+      ),
     loadTarget: async (supa, id) => {
       const { data } = await supa
         .from("listings")
-        .select("id, title, description, price, category, type, condition, campus, area, image_url, images, status")
+        .select("id, title, description, price, category, type, condition, campus, university_id, seller_province_id, area, image_url, images, status")
         .eq("id", id)
         .eq("status", "active")
         .maybeSingle();

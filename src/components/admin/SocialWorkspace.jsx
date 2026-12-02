@@ -5,6 +5,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { TabInstagram } from "@/components/admin/TabInstagram";
 import InstagramMenfessAnalytics from "@/components/admin/InstagramMenfessAnalytics";
+import InstagramRoutingSetupPanel from "@/components/admin/InstagramRoutingSetupPanel";
 import { Icon } from "@/components/Icons";
 import { HelpCircle, CheckCircle, ExternalLink, ShieldCheck, Sparkles, X, Filter, Search, BarChart3 } from "lucide-react";
 
@@ -28,6 +29,7 @@ export default function SocialWorkspace() {
   const [madingAccountId, setMadingAccountId] = useState(null);
   const [canSelectMadingAccount, setCanSelectMadingAccount] = useState(false);
   const [settingMadingAccountId, setSettingMadingAccountId] = useState(null);
+  const [instagramRouting, setInstagramRouting] = useState(null);
 
   // WhatsApp Multi-Channel state
   const [waAccounts, setWaAccounts] = useState([]);
@@ -147,6 +149,7 @@ export default function SocialWorkspace() {
         setStats(json.stats || {});
         setMadingAccountId(json.madingAccountId || null);
         setCanSelectMadingAccount(json.canSelectMadingAccount === true);
+        if (json.instagramRouting) setInstagramRouting(json.instagramRouting);
       } else {
         toast.error(json.error || "Gagal memuat akun sosial.");
       }
@@ -516,6 +519,18 @@ export default function SocialWorkspace() {
         </button>
 
         <button
+          onClick={() => setActiveTab("routing")}
+          className={`flex items-center gap-2 border-b-2 px-5 py-3 text-sm font-bold whitespace-nowrap transition-colors ${
+            activeTab === "routing"
+              ? "border-[#134e35] text-[#134e35]"
+              : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700"
+          }`}
+        >
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+          Routing &amp; Setup Feed IG
+        </button>
+
+        <button
           onClick={() => setActiveTab("whatsapp")}
           className={`flex items-center gap-2 border-b-2 px-5 py-3 text-sm font-bold whitespace-nowrap transition-colors ${
             activeTab === "whatsapp"
@@ -796,6 +811,14 @@ export default function SocialWorkspace() {
             </div>
           )}
         </div>
+      )}
+
+      {activeTab === "routing" && (
+        <InstagramRoutingSetupPanel
+          accounts={accounts}
+          initialRouting={instagramRouting}
+          onSaved={(updated) => setInstagramRouting(updated)}
+        />
       )}
 
       {/* Tab 2: WhatsApp Multi-Channel Architecture (Pemisahan 3 Tier) */}

@@ -4,6 +4,7 @@ import { getAdminClient } from "@/lib/supabaseAdmin";
 import { getMetaApiVersion, resolveInstagramToken } from "@/lib/instagramDm";
 import { canManageSocialAccount, canManageSocialScope, getSocialAccount, getSocialScope } from "@/lib/socialAccountAccess";
 import { assertInstagramTokenEncryptionReady, deleteInstagramAccountToken, getInstagramAccountCredentials, hasInstagramAccountToken, listInstagramAccountTokenIds, saveInstagramAccountToken } from "@/lib/instagramAccountCredentials";
+import { getInstagramRoutingConfig, normalizeInstagramRouting } from "@/lib/instagramRouting";
 
 export const dynamic = "force-dynamic";
 
@@ -92,11 +93,14 @@ export async function GET(req) {
       not_connected: filteredAccounts.filter((a) => a.status === "not_connected").length,
     };
 
+    const instagramRouting = await getInstagramRoutingConfig(supa);
+
     return NextResponse.json({
       ok: true,
       activeCampuses,
       madingAccountId,
       canSelectMadingAccount: actor.role === "superadmin",
+      instagramRouting,
       stats,
       accounts: filteredAccounts,
     });
@@ -134,6 +138,35 @@ export async function POST(req) {
   const body = await req.json().catch(() => ({}));
   const { action } = body;
   const supa = getAdminClient();
+
+  if (action === "save_instagram_routing") {
+    const normalized = normalizeInstagramRouting(body.routing);
+    const referencedIds = Object.keys(normalized.accounts);
+    if (referencedIds.length > 0) {
+      const { data: targetAccounts, error: targetErr } = await supa
+        .from("organization_social_accounts")
+        .select("id, provider, scope_type, scope_id, province_id, university_id")
+        .in("id", referencedIds)
+        .eq("provider", "instagram");
+      if (targetErr) return NextResponse.json({ error: "Gagal memvalidasi akun Instagram." }, { status: 500 });
+      const byId = new Map((targetAccounts || []).map((a) => [a.id, a]));
+      for (const id of referencedIds) {
+        const acc = byId.get(id);
+        if (!acc || !canManageSocialAccount(actor, acc)) {
+          return NextResponse.json({ error: "Ada akun Instagram yang di luar cakupan akses Anda." }, { status: 403 });
+        }
+      }
+    }
+
+    const { error: saveError } = await supa.from("settings").upsert({
+      key: "instagram_routing",
+      value: normalized,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "key" });
+    if (saveError) return NextResponse.json({ error: "Gagal menyimpan pengaturan routing & feed Instagram." }, { status: 500 });
+
+    return NextResponse.json({ ok: true, instagramRouting: normalized });
+  }
 
   if (action === "set_mading_account") {
     if (actor.role !== "superadmin") {

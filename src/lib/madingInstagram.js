@@ -3,6 +3,7 @@ import { getInstagramAccountCredentials } from "@/lib/instagramAccountCredential
 import { processInstagramQueue, siteOriginFromRequest } from "@/lib/instagramQueue";
 import { layoutMadingInstagramPost } from "@/lib/madingInstagramImage";
 import { registerBackgroundTask } from "@/lib/backgroundTasks";
+import { DEFAULT_INSTAGRAM_FEEDS, resolveInstagramTargetsForRole } from "@/lib/instagramRouting";
 
 export { siteOriginFromRequest };
 
@@ -38,13 +39,22 @@ export async function resolveMadingInstagramCredentials() {
   return { accessToken, userId, apiBase: "https://graph.facebook.com" };
 }
 
-export function captionForMading(post) {
-  const heading = post.type === "info" ? "INFO KAMPUS" : "MENFESS USU POLMED";
+export function captionForMading(post, origin = "", feedConfig = null) {
+  const isInfo = post.type === "info";
+  const feed = feedConfig || (isInfo ? DEFAULT_INSTAGRAM_FEEDS.kabar_kampus : DEFAULT_INSTAGRAM_FEEDS.menfess);
+  const heading = feed.headerLabel || (isInfo ? "KABAR KAMPUS" : "MENFESS USU POLMED");
   const title = post.title ? `${post.title}\n\n` : "";
   const productInfo = post.listings?.title
     ? `\n\n🛒 Tagged Produk Katalog: "${post.listings.title}"`
     : "";
-  return `${heading}\n\n${title}${post.content}${productInfo}\n\n— ${post.sender_name || "Anonim"} · ${post.faculty || "USU / POLMED"}\n\n#USU #POLMED #MenfessUSU #MenfessPOLMED`.slice(0, 2200);
+  const senderLine = feed.includeSender !== false
+    ? `\n\n— ${post.sender_name || "Anonim"} · ${post.faculty || "USU / POLMED"}`
+    : "";
+  const linkLine = feed.includeLink && origin
+    ? `\n\nBaca selengkapnya di ${origin}/mading`
+    : "";
+  const hashtags = feed.hashtags ? `\n\n${feed.hashtags}` : "";
+  return `${heading}\n\n${title}${post.content}${productInfo}${senderLine}${linkLine}${hashtags}`.slice(0, 2200);
 }
 
 export async function queueMadingInstagram(postId, { supa = getAdminClient() } = {}) {
@@ -99,6 +109,10 @@ export async function publishQueuedMadingInstagram({
     limit,
     origin,
     credentials: await resolveMadingInstagramCredentials(),
+    resolveTargets: async (supa, post) => {
+      const role = post?.type === "info" ? "kabar_kampus" : "menfess";
+      return resolveInstagramTargetsForRole(role, { campus: post?.faculty }, supa);
+    },
     loadTarget: async (supa, id) => {
       const { data } = await supa
         .from("mading_posts")
