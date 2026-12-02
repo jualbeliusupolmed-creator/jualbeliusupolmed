@@ -11,6 +11,8 @@ import {
 export const dynamic = "force-dynamic";
 
 const STATUSES = new Set(["pending", "active", "sold", "rejected", "suspended", "hidden", "all"]);
+const quoteFilterValues = (values) =>
+  values.map((v) => `"${String(v).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`).join(",");
 
 export async function GET(req) {
   const actor = await getAdminActor();
@@ -32,7 +34,8 @@ export async function GET(req) {
       const lower = scopeFilter.campusCodes.map((c) => c.toLowerCase());
       const uniIds = scopeFilter.universityIds || [];
       const allCodes = [...new Set([...scopeFilter.campusCodes, ...lower, ...uniIds])];
-      return baseQuery.or(`campus.in.(${allCodes.join(",")}),university_id.in.(${allCodes.join(",")})`);
+      const quoted = quoteFilterValues(allCodes);
+      return baseQuery.or(`campus.in.(${quoted}),university_id.in.(${quoted})`);
     }
     return baseQuery.eq("id", "00000000-0000-0000-0000-000000000000");
   }
@@ -44,7 +47,8 @@ export async function GET(req) {
         const lower = scopeFilter.campusCodes.map((c) => c.toLowerCase());
         const uniIds = scopeFilter.universityIds || [];
         const allCodes = [...new Set([...scopeFilter.campusCodes, ...lower, ...uniIds])];
-        return baseQuery.or(`seller_province_id.eq.${scopeFilter.provinceId},campus.in.(${allCodes.join(",")}),university_id.in.(${allCodes.join(",")})`);
+        const quoted = quoteFilterValues(allCodes);
+        return baseQuery.or(`seller_province_id.eq.${scopeFilter.provinceId},campus.in.(${quoted}),university_id.in.(${quoted})`);
       }
       return baseQuery.eq("seller_province_id", scopeFilter.provinceId);
     }
@@ -52,14 +56,15 @@ export async function GET(req) {
       const lower = scopeFilter.campusCodes.map((c) => c.toLowerCase());
       const uniIds = scopeFilter.universityIds || [];
       const allCodes = [...new Set([...scopeFilter.campusCodes, ...lower, ...uniIds])];
-      return baseQuery.or(`campus.in.(${allCodes.join(",")}),university_id.in.(${allCodes.join(",")})`);
+      const quoted = quoteFilterValues(allCodes);
+      return baseQuery.or(`campus.in.(${quoted}),university_id.in.(${quoted})`);
     }
     return baseQuery.eq("id", "00000000-0000-0000-0000-000000000000");
   }
 
   if (mode === "wanted") {
     let wantedQuery = supa.from("wanted_listings")
-      .select("id,buyer_name,title,description,budget,category,campus,university_id,area,status,created_at,buyer_wa,contact_wa", { count: "exact" })
+      .select("id,buyer_name,title,description,budget,category,campus,university_id,area,status,created_at,buyer_wa", { count: "exact" })
       .order("created_at", { ascending: false })
       .range(offset, offset + 99);
     if (status !== "all") wantedQuery = wantedQuery.eq("status", status);
@@ -73,7 +78,10 @@ export async function GET(req) {
       wantedQuery,
       countsQuery,
     ]);
-    if (error) return NextResponse.json({ error: "Daftar kebutuhan belum dapat dimuat." }, { status: 503 });
+    if (error) {
+      console.error("[GET /api/admin/marketplace] wanted query failed:", error.code || error.message);
+      return NextResponse.json({ error: "Daftar kebutuhan belum dapat dimuat." }, { status: 503 });
+    }
 
     const statusCounts = { all: (statusRows || []).length };
     for (const r of statusRows || []) statusCounts[r.status] = (statusCounts[r.status] || 0) + 1;
@@ -83,7 +91,7 @@ export async function GET(req) {
   }
 
   let query = supa.from("listings")
-    .select("id, slug, title, description, price, category, condition, stock, campus, university_id, area, image_url, images, status, seller_name, seller_wa, created_at", { count: "exact" })
+    .select("id, listing_code, title, description, price, category, condition, stock, campus, university_id, area, image_url, images, status, seller_name, seller_wa, created_at", { count: "exact" })
     .order("created_at", { ascending: false })
     .range(offset, offset + 99);
   if (status !== "all") query = query.eq("status", status);
@@ -97,7 +105,10 @@ export async function GET(req) {
     query,
     countsQuery,
   ]);
-  if (error) return NextResponse.json({ error: "Data marketplace belum dapat dimuat." }, { status: 503 });
+  if (error) {
+    console.error("[GET /api/admin/marketplace] listings query failed:", error.code || error.message);
+    return NextResponse.json({ error: "Data marketplace belum dapat dimuat." }, { status: 503 });
+  }
 
   const statusCounts = { all: (statusRows || []).length };
   for (const r of statusRows || []) statusCounts[r.status] = (statusCounts[r.status] || 0) + 1;

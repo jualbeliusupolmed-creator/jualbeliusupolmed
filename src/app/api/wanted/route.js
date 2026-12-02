@@ -6,6 +6,7 @@ import { postWantedToGroup } from "@/lib/fonnte";
 import { getSellerSessionAsync } from "@/lib/auth";
 import { cariAman } from "@/lib/cariAman";
 import { jawabGalat } from "@/lib/jawabGalat";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
 import { getSettings, isAllowedCampus, getActiveCampuses } from "@/lib/settings";
 import {
   isCampusInMarketplaceScope,
@@ -247,10 +248,12 @@ export async function POST(req) {
 
     // Jika gratis (di bawah 3 postingan pertama)
     if (isFree) {
-      // Kirim notifikasi WhatsApp ke Grup secara background non-blocking (Pola Background Jobs)
-      void postWantedToGroup(listing).catch((err) => {
-        console.error("Fonnte wanted group notification error:", err?.message);
-      });
+      // Daftarkan ke waitUntil (Cloudflare/Vercel) agar tidak terpotong saat response dikirim.
+      await registerBackgroundTask(
+        postWantedToGroup(listing).catch((err) => {
+          console.error("Fonnte wanted group notification error:", err?.message);
+        })
+      );
       return NextResponse.json({ listing, isFree: true });
     }
 

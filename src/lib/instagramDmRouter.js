@@ -11,6 +11,7 @@ import { tokoAktif } from "@/lib/toko";
 import { findSellerProfileByPhone } from "@/lib/seller-profile-identity";
 import { postToGroup, notifySellerListingLive } from "@/lib/fonnte";
 import { autoPublishListingInstagram } from "@/lib/listingInstagram";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
 import { handleInstagramMenfess } from "@/lib/instagramMenfess";
 import {
   sendInstagramQuickReplies as sendInstagramQuickRepliesApi,
@@ -1075,19 +1076,28 @@ export async function handleInstagramDmEvent({
 
         // Mode Gratis / Normal: Langsung Tayang Aktif
         // Otomasi Siaran ke Grup/Saluran WA, Story/Feed Instagram, dan Notifikasi WA ke Penjual
+        const igBroadcastTasks = [];
         if (settings?.admin?.broadcastToWa !== false) {
-          postToGroup(newListing, settings?.admin).catch((err) =>
-            console.error("[IG DM] postToGroup broadcast error:", err?.message || err)
+          igBroadcastTasks.push(
+            postToGroup(newListing, settings?.admin).catch((err) =>
+              console.error("[IG DM] postToGroup broadcast error:", err?.message || err)
+            )
           );
         }
 
         if (settings?.admin?.broadcastToInstagram !== false) {
-          autoPublishListingInstagram({
-            origin: siteBaseUrl(),
-            listingId: newListing.id,
-          }).catch((err) =>
-            console.error("[IG DM] autoPublishListingInstagram error:", err?.message || err)
+          igBroadcastTasks.push(
+            autoPublishListingInstagram({
+              origin: siteBaseUrl(),
+              listingId: newListing.id,
+            }).catch((err) =>
+              console.error("[IG DM] autoPublishListingInstagram error:", err?.message || err)
+            )
           );
+        }
+
+        if (igBroadcastTasks.length > 0) {
+          await registerBackgroundTask(Promise.allSettled(igBroadcastTasks));
         }
 
         if (settings?.admin?.notifySellerOnPublish !== false && newListing.seller_wa) {

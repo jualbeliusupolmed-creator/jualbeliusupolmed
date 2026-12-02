@@ -11,6 +11,8 @@ import { computeImageHash, checkReceiptHashDuplicate, saveReceiptHash } from "@/
 import { notifyKeywordSubscribers } from "@/lib/keywordSubs";
 import { autoPublishListingInstagram } from "@/lib/listingInstagram";
 import { siteOriginFromRequest } from "@/lib/instagramQueue";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
+import { getSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -183,7 +185,7 @@ export async function POST(req) {
               `Silakan langsung hubungi pembeli di atas melalui link berikut:\n` +
               ` https://wa.me/${buyerWaIntl}?text=${encodeURIComponent(`Halo ${wanted.buyer_name}, saya melihat postingan Anda di Kampus Kita mencari "${wanted.title}". Saya ada barangnya.`)}\n\n` +
               `Terima kasih telah menggunakan Kampus Kita!`;
-            sendWa(payment.meta.requester_wa, msg).catch(console.error);
+            await registerBackgroundTask(sendWa(payment.meta.requester_wa, msg).catch(console.error));
           }
         } else {
           // Nomor pembeli belum diketahui (LID tanpa resolusi) — serahkan ke admin,
@@ -191,13 +193,15 @@ export async function POST(req) {
           unlockContact = { pending: true, title: wanted.title };
           const adminWa = process.env.ADMIN_WA || process.env.SUPER_ADMIN_WA;
           if (adminWa) {
-            sendWa(adminWa,
-              ` *UNLOCK KONTAK TERTAHAN (LID)*\n\n` +
-              `Pembayaran Rp ${serverAmount.toLocaleString("id-ID")} sudah lunas untuk buka kontak "${wanted.title}", ` +
-              `tapi buyer_wa postingan masih LID (${wanted.buyer_wa}) dan belum ada nomornya di wa_state.\n` +
-              `Pemohon: ${payment.meta?.requester_wa || (payment.meta?.requester_wa_diklaim ? payment.meta.requester_wa_diklaim + " (diketik sendiri, belum terverifikasi)" : "(tanpa WA)")} — order ${transactionId}.\n` +
-              `Tolong tindak lanjuti manual (cari nomornya / refund).`
-            ).catch(console.error);
+            await registerBackgroundTask(
+              sendWa(adminWa,
+                ` *UNLOCK KONTAK TERTAHAN (LID)*\n\n` +
+                `Pembayaran Rp ${serverAmount.toLocaleString("id-ID")} sudah lunas untuk buka kontak "${wanted.title}", ` +
+                `tapi buyer_wa postingan masih LID (${wanted.buyer_wa}) dan belum ada nomornya di wa_state.\n` +
+                `Pemohon: ${payment.meta?.requester_wa || (payment.meta?.requester_wa_diklaim ? payment.meta.requester_wa_diklaim + " (diketik sendiri, belum terverifikasi)" : "(tanpa WA)")} — order ${transactionId}.\n` +
+                `Tolong tindak lanjuti manual (cari nomornya / refund).`
+              ).catch(console.error)
+            );
           }
         }
       }
@@ -208,7 +212,7 @@ export async function POST(req) {
         .eq("id", payment.meta.wanted_id)
         .select()
         .single();
-      if (wanted) postWantedToGroup(wanted).catch(console.error);
+      if (wanted) await registerBackgroundTask(postWantedToGroup(wanted).catch(console.error));
     } else if (payment.listing_id) {
       if (payment.type === "iklan" || payment.type === "bump") {
         const { data: listing } = await supa
@@ -218,16 +222,19 @@ export async function POST(req) {
           .select()
           .single();
         if (listing && payment.type === "iklan") {
-          Promise.allSettled([
-            notifyAdminNewListing(listing),
-            postToGroup(listing),
-            // Notifikasi peramban ke semua pelanggan. Jalur ini yang dilewati
-            // iklan berbayar biasa, dan sebelum ini ia satu-satunya jalur
-            // "iklan tayang" yang tidak mengirim push sama sekali.
-            pushListingBaru(supa, listing),
-            // Notifikasi subscriber kata kunci (Keyword Subscriptions)
-            notifyKeywordSubscribers(supa, listing),
-          ]).catch(console.error);
+          const settings = await getSettings().catch(() => null);
+          await registerBackgroundTask(
+            Promise.allSettled([
+              notifyAdminNewListing(listing),
+              postToGroup(listing, settings?.admin),
+              // Notifikasi peramban ke semua pelanggan. Jalur ini yang dilewati
+              // iklan berbayar biasa, dan sebelum ini ia satu-satunya jalur
+              // "iklan tayang" yang tidak mengirim push sama sekali.
+              pushListingBaru(supa, listing),
+              // Notifikasi subscriber kata kunci (Keyword Subscriptions)
+              notifyKeywordSubscribers(supa, listing),
+            ])
+          );
           await autoPublishListingInstagram({
             origin: siteOriginFromRequest(req),
             listingId: listing.id,

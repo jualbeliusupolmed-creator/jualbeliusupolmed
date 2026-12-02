@@ -12,8 +12,29 @@ import { handleAdminCmd } from "@/lib/bot/adminHandlers";
 import { migrateLidToPhone } from "@/lib/lidMigrate";
 import { computeImageHash, checkReceiptHashDuplicate, saveReceiptHash } from "@/lib/receiptHash";
 import { addKeywordSubscription, removeKeywordSubscription, listKeywordSubscriptions, notifyKeywordSubscribers } from "@/lib/keywordSubs";
-import sharp from "sharp";
 import { jumlahTokenBot, tokenBotSah } from "@/lib/botTokens";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
+
+async function getSharp() {
+  try {
+    const mod = await import("sharp");
+    return mod?.default || null;
+  } catch {
+    return null;
+  }
+}
+
+async function convertToWebpOrRaw(buf, fallbackMime = "image/jpeg") {
+  const sharpFn = await getSharp();
+  if (sharpFn) {
+    try {
+      const webpBuf = await sharpFn(buf).webp({ quality: 80 }).toBuffer();
+      return { buffer: webpBuf, ext: "webp", contentType: "image/webp" };
+    } catch {}
+  }
+  const ext = fallbackMime.includes("png") ? "png" : fallbackMime.includes("webp") ? "webp" : "jpg";
+  return { buffer: buf, ext, contentType: fallbackMime || "image/jpeg" };
+}
 import { autoPublishListingInstagram } from "@/lib/listingInstagram";
 import { autoPublishMadingInstagram } from "@/lib/madingInstagram";
 import { censorProfanity, detectDoxxingRisk } from "@/lib/profanity";
@@ -125,8 +146,10 @@ function parsePriceId(text) {
 }
 
 async function processImageWithWatermark(fBuf) {
+  const sharpFn = await getSharp();
+  if (!sharpFn) return fBuf;
   try {
-    const metadata = await sharp(fBuf).metadata();
+    const metadata = await sharpFn(fBuf).metadata();
     const width = metadata.width || 800;
     const height = metadata.height || 800;
     
@@ -141,13 +164,17 @@ async function processImageWithWatermark(fBuf) {
       </svg>
     `;
 
-    return await sharp(fBuf)
+    return await sharpFn(fBuf)
       .composite([{ input: Buffer.from(svgOverlay), blend: 'over' }])
       .webp({ quality: 80 })
       .toBuffer();
   } catch (err) {
     console.error("[watermark] error:", err);
-    return await sharp(fBuf).webp({ quality: 80 }).toBuffer();
+    try {
+      return await sharpFn(fBuf).webp({ quality: 80 }).toBuffer();
+    } catch {
+      return fBuf;
+    }
   }
 }
 
@@ -299,9 +326,9 @@ export async function POST(req) {
           try {
             const arrayBuffer = await file.arrayBuffer();
             const buffer = Buffer.from(arrayBuffer);
-            const webpBuf = await sharp(buffer).webp({ quality: 80 }).toBuffer();
-            const fileName = `group/${Date.now()}-${Math.random().toString(36).slice(2)}.webp`;
-            await supa.storage.from("listings").upload(fileName, webpBuf, { contentType: "image/webp", upsert: false });
+            const converted = await convertToWebpOrRaw(buffer, file.type);
+            const fileName = `group/${Date.now()}-${Math.random().toString(36).slice(2)}.${converted.ext}`;
+            await supa.storage.from("listings").upload(fileName, converted.buffer, { contentType: converted.contentType, upsert: false });
             const { data: { publicUrl } } = supa.storage.from("listings").getPublicUrl(fileName);
             imageUrl = publicUrl;
           } catch (_) {}
@@ -2408,11 +2435,15 @@ export async function POST(req) {
             await sendWa(senderJid, successMsg);
 
             if (updatedL) {
-              postToGroup(updatedL, setng?.admin).catch(() => {});
-              notifyMatchingWanted(supa, updatedL).catch(() => {});
-              notifyCategorySubscribers(supa, updatedL).catch(() => {});
-              pushListingBaru(supa, updatedL).catch(() => {});
-              autoPublishListingInstagram({ origin: baseUrl, listingId: updatedL.id }).catch(() => {});
+              await registerBackgroundTask(
+                Promise.allSettled([
+                  postToGroup(updatedL, setng?.admin).catch(() => {}),
+                  notifyMatchingWanted(supa, updatedL).catch(() => {}),
+                  notifyCategorySubscribers(supa, updatedL).catch(() => {}),
+                  pushListingBaru(supa, updatedL).catch(() => {}),
+                  autoPublishListingInstagram({ origin: baseUrl, listingId: updatedL.id }).catch(() => {}),
+                ])
+              );
             }
 
             return NextResponse.json({ ok: true, state: "price_set_active_freemode" });
@@ -2790,9 +2821,9 @@ export async function POST(req) {
         if (file) {
           try {
             const buf = Buffer.from(await file.arrayBuffer());
-            const webpBuf = await sharp(buf).webp({ quality: 80 }).toBuffer();
-            const fName = `mading/wa-${Date.now()}-${Math.random().toString(36).slice(2)}.webp`;
-            const upRes = await uploadMedia(webpBuf, fName, "image/webp");
+            const converted = await convertToWebpOrRaw(buf, file.type);
+            const fName = `mading/wa-${Date.now()}-${Math.random().toString(36).slice(2)}.${converted.ext}`;
+            const upRes = await uploadMedia(converted.buffer, fName, converted.contentType);
             uploadedImageUrl = upRes.url;
           } catch (err) {
             console.error("[menfess-upload] Gagal upload foto menfess:", err?.message);
@@ -3085,9 +3116,9 @@ export async function POST(req) {
         const fotoUrls = [];
         for (const f of files.filter(f => (f.type || "").startsWith("image/"))) {
           try {
-            const fBuf = await sharp(Buffer.from(await f.arrayBuffer())).webp({ quality: 80 }).toBuffer();
-            const fName = `wa-${Date.now()}-${Math.random().toString(36).slice(2)}.webp`;
-            await supa.storage.from("listings").upload(fName, fBuf, { contentType: "image/webp" });
+            const converted = await convertToWebpOrRaw(Buffer.from(await f.arrayBuffer()), f.type);
+            const fName = `wa-${Date.now()}-${Math.random().toString(36).slice(2)}.${converted.ext}`;
+            await supa.storage.from("listings").upload(fName, converted.buffer, { contentType: converted.contentType });
             const { data: { publicUrl: fUrl } } = supa.storage.from("listings").getPublicUrl(fName);
             fotoUrls.push(fUrl);
           } catch (_) {}

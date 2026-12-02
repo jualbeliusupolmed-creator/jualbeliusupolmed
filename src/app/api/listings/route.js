@@ -11,6 +11,7 @@ import { getSellerSessionAsync } from "@/lib/auth";
 import { autoPublishListingInstagram } from "@/lib/listingInstagram";
 import { notifyKeywordSubscribers } from "@/lib/keywordSubs";
 import { siteOriginFromRequest } from "@/lib/instagramQueue";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
 import { jawabGalat } from "@/lib/jawabGalat";
 import { sanitizeListingSpecs } from "@/lib/listingSpecs";
 import { checkProhibitedListing } from "@/lib/profanity";
@@ -541,22 +542,22 @@ export async function POST(req) {
     // HANYA disebarkan ke grup WA & notifikasi jika sudah AKTIF (approved)
     if (initialStatus === "active") {
       const origin = siteOriginFromRequest(req);
-      // Background notifications (non-blocking) sesuai pola Background Jobs backend-patterns
-      void (async () => {
-        try {
-          await postToGroup(listing);
-        } catch (err) {
-          console.error("Fonnte postToGroup error:", err?.message);
-        }
-        notifyCategorySubscribers(supa, listing).catch(() => {});
-        notifyKeywordSubscribers(supa, listing).catch(() => {});
-        pushListingBaru(supa, listing).catch(() => {});
-        autoPublishListingInstagram({
-          origin,
-          listingId: listing.id,
-          timeoutMs: 0,
-        }).catch((err) => console.error("[POST /api/listings] IG publish error:", err?.message));
-      })();
+      // Daftarkan ke waitUntil (Cloudflare/Vercel) agar tidak terpotong saat response dikirim.
+      await registerBackgroundTask(
+        Promise.allSettled([
+          postToGroup(listing, settings?.admin).catch((err) => {
+            console.error("Fonnte postToGroup error:", err?.message);
+          }),
+          notifyCategorySubscribers(supa, listing).catch(() => {}),
+          notifyKeywordSubscribers(supa, listing).catch(() => {}),
+          pushListingBaru(supa, listing).catch(() => {}),
+          autoPublishListingInstagram({
+            origin,
+            listingId: listing.id,
+            timeoutMs: 0,
+          }).catch((err) => console.error("[POST /api/listings] IG publish error:", err?.message)),
+        ])
+      );
 
       return NextResponse.json({
         listing,
