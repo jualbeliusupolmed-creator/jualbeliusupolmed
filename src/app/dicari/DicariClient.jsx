@@ -250,7 +250,7 @@ export default function DicariPage({ initialItems = [] }) {
         <div className="mb-3 flex flex-col gap-2 pb-3 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--border-hairline)]">
           <div>
             <nav aria-label="Breadcrumb" className="mb-0.5 flex items-center gap-1.5 text-[11px] text-[var(--text-subtle)]">
-              <Link href="/" className="transition-colors hover:text-[#0066cc] dark:hover:text-[#2997ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] rounded">Beranda</Link>
+              <Link href="/" className="transition-colors hover:text-[#134e35] dark:hover:text-[#34d399] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] rounded">Beranda</Link>
               <span>/</span>
               <span className="font-semibold text-[var(--text-ink)]">Barang Dicari (WTB)</span>
             </nav>
@@ -269,7 +269,7 @@ export default function DicariPage({ initialItems = [] }) {
               setForm((f) => ({ ...f, buyer_wa: savedWa }));
               setShowModal(true);
             }}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#0066cc] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0071e3] active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] self-start sm:self-auto"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#134e35] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0b3826] active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] self-start sm:self-auto"
             aria-label="Pasang kebutuhan barang yang sedang dicari"
           >
             <Icon.Plus className="h-3.5 w-3.5 stroke-[2.5] text-white" aria-hidden="true" />
@@ -298,7 +298,7 @@ export default function DicariPage({ initialItems = [] }) {
               onChange={(e) => setQ(e.target.value)}
               aria-label="Cari kebutuhan mahasiswa"
               placeholder="Cari kebutuhan..."
-              className="w-full min-h-11 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] py-2.5 pl-9 pr-3 text-xs text-[var(--text-ink)] transition placeholder:text-[var(--text-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+              className="w-full min-h-11 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] py-2.5 pl-9 pr-3 text-xs text-[var(--text-ink)] transition placeholder:text-[var(--text-subtle)] focus:border-[#134e35] dark:focus:border-[#34d399] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
             />
           </div>
 
@@ -307,7 +307,7 @@ export default function DicariPage({ initialItems = [] }) {
             value={campus}
             onChange={(e) => setCampus(e.target.value)}
             aria-label="Filter berdasarkan kampus"
-            className="min-h-11 shrink-0 cursor-pointer rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-3.5 py-2 text-xs font-semibold text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+            className="min-h-11 shrink-0 cursor-pointer rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-3.5 py-2 text-xs font-semibold text-[var(--text-ink)] focus:border-[#134e35] dark:focus:border-[#34d399] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
           >
             <option value="Semua">Semua Kampus</option>
             {campuses.map((item) => (
@@ -320,7 +320,7 @@ export default function DicariPage({ initialItems = [] }) {
             value={cat}
             onChange={(e) => setCat(e.target.value)}
             aria-label="Filter berdasarkan kategori"
-            className="min-h-11 shrink-0 cursor-pointer rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-3.5 py-2 text-xs font-semibold text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+            className="min-h-11 shrink-0 cursor-pointer rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-3.5 py-2 text-xs font-semibold text-[var(--text-ink)] focus:border-[#134e35] dark:focus:border-[#34d399] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
           >
             <option value="all">Semua Kategori</option>
             {cats.map((c) => (
@@ -341,7 +341,7 @@ export default function DicariPage({ initialItems = [] }) {
                   Daftar Kebutuhan Mahasiswa
                 </span>
                 {!loading && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-surface-2)] text-[#0066cc] dark:text-[#2997ff] font-semibold text-[11px]">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#f5f5f7] text-[#134e35] dark:bg-[#272729] dark:text-[#34d399] font-semibold text-[11px]">
                     {items.length} Menunggu Penawaran
                   </span>
                 )}
@@ -378,7 +378,7 @@ export default function DicariPage({ initialItems = [] }) {
                     setForm((f) => ({ ...f, buyer_wa: savedWa }));
                     setShowModal(true);
                   }}
-                  className="mt-4 min-h-11 inline-flex items-center justify-center whitespace-nowrap px-5 py-2.5 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold transition-colors active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                  className="mt-4 min-h-11 inline-flex items-center justify-center whitespace-nowrap px-5 py-2.5 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold transition-colors active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
                 >
                   + Posting Kebutuhan
                 </button>
@@ -394,7 +394,7 @@ export default function DicariPage({ initialItems = [] }) {
                   return (
                     <article
                       key={item.id}
-                      className={`flex flex-col justify-between p-3 bg-[var(--bg-surface-1)] rounded-[18px] border border-[var(--border-hairline)] hover:border-[#0066cc] dark:hover:border-[#2997ff] transition-colors active:translate-y-px relative overflow-hidden ${item.status === "resolved" ? "opacity-60 grayscale-[30%]" : ""}`}
+                      className={`flex flex-col justify-between p-3 bg-[var(--bg-surface-1)] rounded-[18px] border border-[var(--border-hairline)] hover:border-[#134e35] dark:hover:border-[#34d399] transition-colors active:translate-y-px relative overflow-hidden ${item.status === "resolved" ? "opacity-60 grayscale-[30%]" : ""}`}
                     >
                       <div>
                         {/* Top Badges & Budget */}
@@ -409,7 +409,7 @@ export default function DicariPage({ initialItems = [] }) {
                               {item.category}
                             </span>
                           </div>
-                          <span className="font-bold text-[#0066cc] dark:text-[#2997ff] text-[10px] sm:text-xs shrink-0 tracking-tight">
+                          <span className="font-bold text-[#1d1d1f] dark:text-white text-[10px] sm:text-xs shrink-0 tracking-tight">
                             {item.budget > 0 ? rupiah(item.budget) : "Nego"}
                           </span>
                         </div>
@@ -419,7 +419,7 @@ export default function DicariPage({ initialItems = [] }) {
                         </h3>
 
                         <div className="mt-2 flex items-center gap-1 text-[10px] sm:text-xs text-[var(--text-subtle)]">
-                          <Icon.MapPin className="h-2.5 w-2.5 shrink-0 text-[#0066cc] dark:text-[#2997ff]" aria-hidden="true" />
+                          <Icon.MapPin className="h-2.5 w-2.5 shrink-0 text-[#134e35] dark:text-[#34d399]" aria-hidden="true" />
                           <span className="truncate">{item.campus} · {item.area || "Kampus"}</span>
                         </div>
 
@@ -445,7 +445,7 @@ export default function DicariPage({ initialItems = [] }) {
                             .then(({ ok, d }) => { if (!ok) setManualError(d.error || "Kontak postingan ini belum bisa dibuka."); })
                             .catch(() => { });
                         }}
-                        className="w-full min-h-11 mt-2.5 py-2 px-3 rounded-full bg-[var(--bg-surface-2)] hover:bg-[#0066cc] text-[var(--text-ink)] hover:text-white border border-[var(--border-hairline)] text-[10px] sm:text-xs font-semibold transition-colors active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] flex items-center justify-center gap-1"
+                        className="w-full min-h-11 mt-2.5 py-2 px-3 rounded-full bg-[var(--bg-surface-2)] hover:bg-[#134e35] text-[var(--text-ink)] hover:text-white border border-[var(--border-hairline)] hover:border-[#134e35] text-[10px] sm:text-xs font-semibold transition-colors active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] flex items-center justify-center gap-1"
                       >
                         <Icon.MessageCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
                         <span className="truncate">Tawari Barang</span>
@@ -461,7 +461,7 @@ export default function DicariPage({ initialItems = [] }) {
           <aside className="hidden lg:flex lg:col-span-4 flex-col gap-4 sticky top-20">
             {/* CTA Box */}
             <div className="bg-[var(--bg-surface-1)] rounded-[18px] p-5 border border-[var(--border-hairline)] flex flex-col gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-[#0066cc] dark:text-[#2997ff] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-[#134e35] dark:text-[#34d399] flex items-center justify-center">
                 <Icon.ShoppingBag className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
@@ -479,7 +479,7 @@ export default function DicariPage({ initialItems = [] }) {
                   setForm((f) => ({ ...f, buyer_wa: savedWa }));
                   setShowModal(true);
                 }}
-                className="w-full min-h-11 whitespace-nowrap py-2.5 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold transition-colors active:translate-y-px text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                className="w-full min-h-11 whitespace-nowrap py-2.5 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold transition-colors active:translate-y-px text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
               >
                 + Posting Kebutuhan
               </button>
@@ -488,7 +488,7 @@ export default function DicariPage({ initialItems = [] }) {
             {/* Tips COD Aman */}
             <div className="bg-[var(--bg-surface-1)] rounded-[18px] p-5 border border-[var(--border-hairline)] flex flex-col gap-2.5">
               <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-ink)]">
-                <Icon.ShieldCheck className="w-4 h-4 text-[#0066cc] dark:text-[#2997ff]" aria-hidden="true" />
+                <Icon.ShieldCheck className="w-4 h-4 text-[#134e35] dark:text-[#34d399]" aria-hidden="true" />
                 <span>Protokol Keamanan WTB</span>
               </div>
               <ul className="text-xs text-[var(--text-subtle)] space-y-1.5 list-disc list-inside">
@@ -510,7 +510,7 @@ export default function DicariPage({ initialItems = [] }) {
                     key={tag}
                     type="button"
                     onClick={() => setQ(tag)}
-                    className="min-h-11 px-3.5 py-2 rounded-full bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-ink)] text-[11px] font-semibold transition border border-[var(--border-hairline)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                    className="min-h-11 px-3.5 py-2 rounded-full bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-ink)] text-[11px] font-semibold transition border border-[var(--border-hairline)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
                   >
                     {tag}
                   </button>
@@ -527,7 +527,7 @@ export default function DicariPage({ initialItems = [] }) {
           <div ref={postingDialogRef} role="dialog" aria-modal="true" aria-labelledby="wanted-dialog-title" className="w-full max-w-lg rounded-[18px] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-6 animate-fade-in max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-3 border-b border-[var(--border-hairline)]">
               <h2 id="wanted-dialog-title" className="text-lg font-bold text-[var(--text-ink)]">Posting Barang</h2>
-              <button type="button" onClick={() => setShowModal(false)} className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-full text-[var(--text-subtle)] hover:text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]" aria-label="Tutup"><Icon.X className="h-5 w-5" aria-hidden="true" /></button>
+              <button type="button" onClick={() => setShowModal(false)} className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-full text-[var(--text-subtle)] hover:text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]" aria-label="Tutup"><Icon.X className="h-5 w-5" aria-hidden="true" /></button>
             </div>
             <form onSubmit={submitWanted} className="mt-4 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
@@ -600,7 +600,7 @@ export default function DicariPage({ initialItems = [] }) {
                   <label htmlFor="wanted-category" className="text-xs font-semibold text-[var(--text-ink)] block mb-1">Kategori</label>
                   <select
                     id="wanted-category"
-                    className="w-full min-h-11 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2.5 text-xs font-medium text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                    className="w-full min-h-11 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2.5 text-xs font-medium text-[var(--text-ink)] focus:border-[#134e35] dark:focus:border-[#34d399] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
                     value={form.category}
                     onChange={handleInputChange("category")}
                   >
@@ -618,7 +618,7 @@ export default function DicariPage({ initialItems = [] }) {
                   <label htmlFor="wanted-campus" className="text-xs font-semibold text-[var(--text-ink)] block mb-1">Target Kampus</label>
                   <select
                     id="wanted-campus"
-                    className="w-full min-h-11 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2.5 text-xs font-medium text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                    className="w-full min-h-11 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2.5 text-xs font-medium text-[var(--text-ink)] focus:border-[#134e35] dark:focus:border-[#34d399] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
                     value={form.campus}
                     onChange={handleInputChange("campus")}
                   >
@@ -633,7 +633,7 @@ export default function DicariPage({ initialItems = [] }) {
                   <label htmlFor="wanted-condition" className="text-xs font-semibold text-[var(--text-ink)] block mb-1">Kondisi Barang</label>
                   <select
                     id="wanted-condition"
-                    className="w-full min-h-11 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2.5 text-xs font-medium text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                    className="w-full min-h-11 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2.5 text-xs font-medium text-[var(--text-ink)] focus:border-[#134e35] dark:focus:border-[#34d399] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
                     value={form.item_condition}
                     onChange={handleInputChange("item_condition")}
                   >
@@ -647,7 +647,7 @@ export default function DicariPage({ initialItems = [] }) {
                   <input
                     id="wanted-area"
                     type="text"
-                    className="w-full min-h-11 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2.5 text-xs font-medium text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                    className="w-full min-h-11 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2.5 text-xs font-medium text-[var(--text-ink)] focus:border-[#134e35] dark:focus:border-[#34d399] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
                     value={form.area}
                     onChange={handleInputChange("area")}
                     placeholder="Contoh: area kampus atau lokasi umum"
@@ -655,8 +655,8 @@ export default function DicariPage({ initialItems = [] }) {
                 </div>
               </div>
               <div className="pt-3 border-t border-[var(--border-hairline)] flex gap-2 justify-end">
-                <button type="button" onClick={() => setShowModal(false)} className="min-h-11 px-4 py-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)] text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]">Batal</button>
-                <button type="submit" disabled={submitting} className="min-h-11 px-5 py-2 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]">{submitting ? "Mengirim..." : "Post Kebutuhan"}</button>
+                <button type="button" onClick={() => setShowModal(false)} className="min-h-11 px-4 py-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)] text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]">Batal</button>
+                <button type="submit" disabled={submitting} className="min-h-11 px-5 py-2 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]">{submitting ? "Mengirim..." : "Post Kebutuhan"}</button>
               </div>
             </form>
           </div>
@@ -675,7 +675,7 @@ export default function DicariPage({ initialItems = [] }) {
                 type="button"
                 onClick={() => setQrisModal(null)}
                 aria-label="Tutup pembayaran"
-                className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-full text-[var(--text-subtle)] hover:text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-full text-[var(--text-subtle)] hover:text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
               >
                 <svg aria-hidden="true" viewBox="0 0 24 24" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.125em] fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
               </button>
@@ -692,7 +692,7 @@ export default function DicariPage({ initialItems = [] }) {
                 <button
                   type="button"
                   onClick={() => setQrisModal(null)}
-                  className="w-full min-h-11 mt-4 py-2.5 text-xs font-semibold bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-2)] text-[var(--text-ink)] border border-[var(--border-hairline)] rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                  className="w-full min-h-11 mt-4 py-2.5 text-xs font-semibold bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-2)] text-[var(--text-ink)] border border-[var(--border-hairline)] rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
                 >
                   Tutup
                 </button>
@@ -710,7 +710,7 @@ export default function DicariPage({ initialItems = [] }) {
                   </div>
                   <div className="p-3 flex justify-between gap-4">
                     <span className="text-[var(--text-subtle)]">No. WhatsApp</span>
-                    <span className="font-bold text-[#0066cc] dark:text-[#2997ff] select-all">{unlockResult.buyer_wa}</span>
+                    <span className="font-bold text-[#134e35] dark:text-[#34d399] select-all">{unlockResult.buyer_wa}</span>
                   </div>
                 </div>
 
@@ -725,14 +725,14 @@ export default function DicariPage({ initialItems = [] }) {
                     )}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="w-full min-h-11 py-2.5 text-xs bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold rounded-full flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                    className="w-full min-h-11 py-2.5 text-xs bg-[#134e35] hover:bg-[#0b3826] text-white font-semibold rounded-full flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
                   >
                     <Icon.MessageCircle className="h-4 w-4" aria-hidden="true" /><span>Chat Pembeli Sekarang</span>
                   </a>
                   <button
                     type="button"
                     onClick={() => setQrisModal(null)}
-                    className="w-full min-h-11 py-2.5 text-xs font-semibold bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-2)] text-[var(--text-ink)] border border-[var(--border-hairline)] rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                    className="w-full min-h-11 py-2.5 text-xs font-semibold bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-2)] text-[var(--text-ink)] border border-[var(--border-hairline)] rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
                   >
                     Tutup
                   </button>
@@ -759,7 +759,7 @@ export default function DicariPage({ initialItems = [] }) {
 
                 <div className="mt-4 bg-[var(--bg-surface-2)] p-2.5 rounded-xl border border-[var(--border-hairline)]">
                   <p className="text-xs text-[var(--text-subtle)] font-medium mb-0.5">Total Pembayaran</p>
-                  <p className="text-xl font-bold text-[#0066cc] dark:text-[#2997ff]">Rp 2.000</p>
+                  <p className="text-xl font-bold text-[#1d1d1f] dark:text-white">Rp 2.000</p>
                 </div>
 
                 <div className="mt-4 text-left">
@@ -781,9 +781,9 @@ export default function DicariPage({ initialItems = [] }) {
                       file:mr-3 file:py-2 file:px-4
                       file:rounded-full file:border-0
                       file:text-xs file:font-semibold
-                      file:bg-[#0066cc]/10 file:text-[#0066cc]
-                      hover:file:bg-[#0066cc]/20
-                      dark:file:bg-[#2997ff]/20 dark:file:text-[#2997ff]
+                      file:bg-[#134e35]/10 file:text-[#134e35]
+                      hover:file:bg-[#134e35]/20
+                      dark:file:bg-[#34d399]/20 dark:file:text-[#34d399]
                       cursor-pointer"
                   />
                 </div>
@@ -848,7 +848,7 @@ export default function DicariPage({ initialItems = [] }) {
                       }
                     }}
                     disabled={!manualFile || manualLoading}
-                    className="w-full min-h-11 whitespace-nowrap py-2.5 text-xs bg-[#0066cc] hover:bg-[#0071e3] text-white font-semibold rounded-full flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                    className="w-full min-h-11 whitespace-nowrap py-2.5 text-xs bg-[#134e35] hover:bg-[#0b3826] text-white font-semibold rounded-full flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
                   >
                     {manualLoading ? (
                       <>
@@ -863,7 +863,7 @@ export default function DicariPage({ initialItems = [] }) {
                     type="button"
                     onClick={() => setQrisModal(null)}
                     disabled={manualLoading}
-                    className="w-full min-h-11 py-2.5 text-xs font-semibold bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-2)] text-[var(--text-ink)] border border-[var(--border-hairline)] rounded-full flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                    className="w-full min-h-11 py-2.5 text-xs font-semibold bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-2)] text-[var(--text-ink)] border border-[var(--border-hairline)] rounded-full flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
                   >
                     Batal
                   </button>

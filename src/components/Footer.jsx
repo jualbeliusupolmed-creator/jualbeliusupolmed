@@ -14,28 +14,28 @@ export default function Footer() {
               Kampus Kita
             </span>
             <span className="text-[11px] font-medium text-[var(--text-subtle)] leading-tight">
-              Satu Ekosistem untuk <strong className="text-[#0066cc] dark:text-[#2997ff]">Cerita Kampusmu.</strong>
+              Satu Ekosistem untuk <strong className="text-[#134e35] dark:text-[#34d399]">Cerita Kampusmu.</strong>
             </span>
           </div>
         </div>
 
         <nav aria-label="Bantuan dan informasi" className="flex flex-wrap items-center gap-6 text-xs font-medium text-[var(--text-subtle)]">
-          <Link href="/jelajahi/bantuan" className="hover:text-[var(--text-ink)] transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]">
+          <Link href="/jelajahi/bantuan" className="hover:text-[var(--text-ink)] transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]">
             Pusat Bantuan
           </Link>
-          <Link href="/syarat-ketentuan" className="hover:text-[var(--text-ink)] transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]">
+          <Link href="/syarat-ketentuan" className="hover:text-[var(--text-ink)] transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]">
             Ketentuan Layanan
           </Link>
-          <Link href="/kebijakan-privasi" className="hover:text-[var(--text-ink)] transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]">
+          <Link href="/kebijakan-privasi" className="hover:text-[var(--text-ink)] transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]">
             Privasi Mahasiswa
           </Link>
-          <Link href="/panduan-aman" className="hover:text-[var(--text-ink)] transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]">
+          <Link href="/panduan-aman" className="hover:text-[var(--text-ink)] transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]">
             Panduan Aman COD
           </Link>
-          <Link href="/refund-policy" className="hover:text-[var(--text-ink)] transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]">
+          <Link href="/refund-policy" className="hover:text-[var(--text-ink)] transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]">
             Kebijakan Refund
           </Link>
-          <Link href="/return-policy" className="hover:text-[var(--text-ink)] transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]">
+          <Link href="/return-policy" className="hover:text-[var(--text-ink)] transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]">
             Kebijakan Pengembalian
           </Link>
         </nav>

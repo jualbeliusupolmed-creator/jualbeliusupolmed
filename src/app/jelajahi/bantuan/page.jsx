@@ -140,7 +140,7 @@ export default function PusatBantuanPage() {
             <Link
               href="/jelajahi"
               aria-label="Kembali ke Jelajahi"
-              className="w-11 h-11 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] flex items-center justify-center shrink-0 hover:bg-[var(--bg-surface-2)]"
+              className="w-11 h-11 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] flex items-center justify-center shrink-0 hover:bg-[var(--bg-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
             </Link>
@@ -157,7 +157,7 @@ export default function PusatBantuanPage() {
           <button
             type="button"
             onClick={() => setShowTicketModal(true)}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-5 py-2 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-5 py-2 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
           >
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">confirmation_number</span>
             <span>Kirim Tiket Aduan</span>
@@ -165,7 +165,7 @@ export default function PusatBantuanPage() {
         </div>
 
         {ticketNotice && (
-          <div className="rounded-[18px] bg-[#0066cc]/10 border border-[#0066cc]/30 px-4 py-3 text-xs font-medium text-[#0066cc] dark:text-[#2997ff]">
+          <div className="rounded-[18px] bg-[#134e35]/10 border border-[#134e35]/30 px-4 py-3 text-xs font-medium text-[#134e35] dark:text-[#34d399]">
             {ticketNotice}
           </div>
         )}
@@ -177,9 +177,9 @@ export default function PusatBantuanPage() {
               key={t}
               type="button"
               onClick={() => setTab(t)}
-              className={`min-h-11 px-4 py-1.5 rounded-full text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] ${
+              className={`min-h-11 px-4 py-1.5 rounded-full text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] ${
                 tab === t
-                  ? "bg-[#0066cc] text-white"
+                  ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
                   : "bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-[var(--text-ink)]"
               }`}
             >
@@ -213,12 +213,12 @@ export default function PusatBantuanPage() {
                           type="button"
                           onClick={() => setOpenIdx(isOpen ? -1 : idx)}
                           aria-expanded={isOpen}
-                          className="w-full min-h-11 flex items-center justify-between text-left gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] rounded-lg"
+                          className="w-full min-h-11 flex items-center justify-between text-left gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] rounded-lg"
                         >
                           <span className="text-xs sm:text-sm font-semibold text-[var(--text-ink)]">
                             {item.q}
                           </span>
-                          <span className="material-symbols-outlined text-[#0066cc] dark:text-[#2997ff] text-[18px] shrink-0" aria-hidden="true">
+                          <span className="material-symbols-outlined text-[#134e35] dark:text-[#34d399] text-[18px] shrink-0" aria-hidden="true">
                             {isOpen ? "expand_less" : "expand_more"}
                           </span>
                         </button>
@@ -256,7 +256,7 @@ export default function PusatBantuanPage() {
                   <button
                     type="button"
                     onClick={() => setShowTicketModal(true)}
-                    className="inline-flex min-h-11 items-center px-2 text-xs font-semibold text-[#0066cc] dark:text-[#2997ff] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] rounded-lg"
+                    className="inline-flex min-h-11 items-center px-2 text-xs font-semibold text-[#134e35] dark:text-[#34d399] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] rounded-lg"
                   >
                     + Buat Tiket Baru
                   </button>
@@ -271,7 +271,7 @@ export default function PusatBantuanPage() {
                     <button
                       type="button"
                       onClick={loadTickets}
-                      className="inline-flex min-h-11 items-center justify-center px-5 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                      className="inline-flex min-h-11 items-center justify-center px-5 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
                     >
                       Coba Lagi
                     </button>
@@ -295,14 +295,14 @@ export default function PusatBantuanPage() {
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#0066cc] text-white text-[10px] font-mono font-bold">
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#134e35] text-white text-[10px] font-mono font-bold">
                               {t.ticket_code}
                             </span>
                             <span className="text-[11px] font-medium text-[var(--text-subtle)]">
                               {t.category}
                             </span>
                           </div>
-                          <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-[10px] font-semibold uppercase text-[#0066cc] dark:text-[#2997ff]">
+                          <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-[10px] font-semibold uppercase text-[#134e35] dark:text-[#34d399]">
                             {t.status}
                           </span>
                         </div>
@@ -320,7 +320,7 @@ export default function PusatBantuanPage() {
           <aside className="lg:col-span-4 space-y-4">
             <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-[18px] p-4 space-y-3">
               <h2 className="text-xs font-semibold text-[var(--text-ink)] flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-[#0066cc] dark:text-[#2997ff]" aria-hidden="true">
+                <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]" aria-hidden="true">
                   shield
                 </span>
                 Keamanan &amp; Mediasi
@@ -330,7 +330,7 @@ export default function PusatBantuanPage() {
               </p>
               <Link
                 href="/panduan-aman"
-                className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-[#0066cc] dark:text-[#2997ff] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] rounded-lg px-1"
+                className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-[#134e35] dark:text-[#34d399] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] rounded-lg px-1"
               >
                 <span>Baca Panduan Transaksi Aman</span>
               </Link>
@@ -359,7 +359,7 @@ export default function PusatBantuanPage() {
                 type="button"
                 onClick={() => setShowTicketModal(false)}
                 aria-label="Tutup dialog tiket bantuan"
-                className="min-w-11 min-h-11 flex items-center justify-center rounded-lg hover:bg-[var(--bg-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                className="min-w-11 min-h-11 flex items-center justify-center rounded-lg hover:bg-[var(--bg-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
               >
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
               </button>
@@ -372,7 +372,7 @@ export default function PusatBantuanPage() {
                   id="ticket-category"
                   value={form.category}
                   onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
-                  className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-2.5 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
+                  className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-2.5 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] focus:border-[#134e35] dark:focus:border-[#34d399]"
                 >
                   <option value="Transaksi & COD">Transaksi &amp; COD</option>
                   <option value="Open PO">Open PO</option>
@@ -389,7 +389,7 @@ export default function PusatBantuanPage() {
                   value={form.reporter_name}
                   onChange={(e) => setForm((f) => ({ ...f, reporter_name: e.target.value }))}
                   placeholder="Nama lengkap"
-                  className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
+                  className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] focus:border-[#134e35] dark:focus:border-[#34d399]"
                 />
               </div>
             </div>
@@ -403,7 +403,7 @@ export default function PusatBantuanPage() {
                 value={form.subject}
                 onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}
                 placeholder="Contoh: Kendala verifikasi akun toko"
-                className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
+                className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] focus:border-[#134e35] dark:focus:border-[#34d399]"
               />
             </div>
 
@@ -416,7 +416,7 @@ export default function PusatBantuanPage() {
                 value={form.message}
                 onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
                 placeholder="Jelaskan kendala atau pertanyaan secara rinci..."
-                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
+                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] focus:border-[#134e35] dark:focus:border-[#34d399]"
               />
             </div>
 
@@ -431,7 +431,7 @@ export default function PusatBantuanPage() {
                 value={form.reporter_contact}
                 onChange={(e) => setForm((f) => ({ ...f, reporter_contact: e.target.value }))}
                 placeholder="0812xxxx atau email@students.usu.ac.id"
-                className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
+                className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] focus:border-[#134e35] dark:focus:border-[#34d399]"
               />
             </div>
 
@@ -441,14 +441,14 @@ export default function PusatBantuanPage() {
               <button
                 type="button"
                 onClick={() => setShowTicketModal(false)}
-                className="min-h-11 px-4 py-2 rounded-full bg-[var(--bg-surface-2)] text-xs font-medium text-[var(--text-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                className="min-h-11 px-4 py-2 rounded-full bg-[var(--bg-surface-2)] text-xs font-medium text-[var(--text-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="min-h-11 px-5 py-2 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                className="min-h-11 px-5 py-2 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
               >
                 {submitting ? "Mengirim..." : "Buat Tiket"}
               </button>

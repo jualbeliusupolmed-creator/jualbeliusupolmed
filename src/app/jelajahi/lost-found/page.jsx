@@ -153,7 +153,7 @@ export default function LostFoundPage() {
             <Link
               href="/jelajahi"
               aria-label="Kembali ke Jelajahi"
-              className="w-11 h-11 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] flex items-center justify-center shrink-0 hover:bg-[var(--bg-surface-2)]"
+              className="w-11 h-11 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] flex items-center justify-center shrink-0 hover:bg-[var(--bg-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
             </Link>
@@ -169,7 +169,7 @@ export default function LostFoundPage() {
           <button
             type="button"
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-5 py-2 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-5 py-2 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
           >
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
             <span>Buat Laporan</span>
@@ -184,9 +184,9 @@ export default function LostFoundPage() {
                 key={t}
                 type="button"
                 onClick={() => setTab(t)}
-                className={`shrink-0 min-h-11 px-4 py-1.5 rounded-full text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] ${
+                className={`shrink-0 min-h-11 px-4 py-1.5 rounded-full text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] ${
                   tab === t
-                    ? "bg-[#0066cc] text-white"
+                    ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
                     : "bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-[var(--text-ink)]"
                 }`}
               >
@@ -233,7 +233,7 @@ export default function LostFoundPage() {
                     setLocationFilter("Semua Lokasi Kampus");
                     setSearch("");
                   }}
-                  className="inline-flex min-h-11 items-center px-2 text-[11px] font-medium text-[#0066cc] dark:text-[#2997ff] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] rounded-lg"
+                  className="inline-flex min-h-11 items-center px-2 text-[11px] font-medium text-[#134e35] dark:text-[#34d399] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] rounded-lg"
                 >
                   Reset
                 </button>
@@ -247,7 +247,7 @@ export default function LostFoundPage() {
                   id="lf-filter-location"
                   value={locationFilter}
                   onChange={(e) => setLocationFilter(e.target.value)}
-                  className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-2.5 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
+                  className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-2.5 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] focus:border-[#134e35] dark:focus:border-[#34d399]"
                 >
                   {LOCATIONS.map((loc) => (
                     <option key={loc} value={loc}>
@@ -258,7 +258,7 @@ export default function LostFoundPage() {
               </div>
 
               <div className="rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] p-3 space-y-1">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0066cc] dark:text-[#2997ff]">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#134e35] dark:text-[#34d399]">
                   <span className="material-symbols-outlined text-[15px]" aria-hidden="true">verified_user</span>
                   Verifikasi Kepemilikan
                 </div>
@@ -281,7 +281,7 @@ export default function LostFoundPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 aria-label="Cari laporan barang hilang atau temuan"
                 placeholder="Cari nama barang, ciri khusus, atau lokasi..."
-                className="w-full min-h-11 pl-10 pr-4 py-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-xs text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
+                className="w-full min-h-11 pl-10 pr-4 py-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-xs text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] focus:border-[#134e35] dark:focus:border-[#34d399]"
               />
             </div>
 
@@ -295,7 +295,7 @@ export default function LostFoundPage() {
                 <button
                   type="button"
                   onClick={loadReports}
-                  className="inline-flex min-h-11 items-center justify-center px-5 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                  className="inline-flex min-h-11 items-center justify-center px-5 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
                 >
                   Coba Lagi
                 </button>
@@ -323,7 +323,7 @@ export default function LostFoundPage() {
                           className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                             item.type === "HILANG"
                               ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
-                              : "bg-[#0066cc] text-white"
+                              : "bg-[#134e35] text-white"
                           }`}
                         >
                           {item.type}
@@ -349,7 +349,7 @@ export default function LostFoundPage() {
                     <button
                       type="button"
                       onClick={() => setSelectedReport(item)}
-                      className="min-h-11 px-4 py-1.5 rounded-full bg-[var(--bg-surface-2)] hover:bg-[#0066cc] hover:text-white border border-[var(--border-hairline)] text-[var(--text-ink)] text-xs font-medium transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                      className="min-h-11 px-4 py-1.5 rounded-full bg-[var(--bg-surface-2)] hover:bg-[#134e35] hover:text-white border border-[var(--border-hairline)] text-[var(--text-ink)] text-xs font-medium transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
                     >
                       Lihat Detail
                     </button>
@@ -381,7 +381,7 @@ export default function LostFoundPage() {
                 type="button"
                 onClick={() => setShowCreateModal(false)}
                 aria-label="Tutup dialog buat laporan"
-                className="min-w-11 min-h-11 flex items-center justify-center rounded-lg hover:bg-[var(--bg-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                className="min-w-11 min-h-11 flex items-center justify-center rounded-lg hover:bg-[var(--bg-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
               >
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
               </button>
@@ -393,9 +393,9 @@ export default function LostFoundPage() {
                   key={t}
                   type="button"
                   onClick={() => setForm((f) => ({ ...f, type: t }))}
-                  className={`min-h-11 py-2 rounded-full text-xs font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] ${
+                  className={`min-h-11 py-2 rounded-full text-xs font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] ${
                     form.type === t
-                      ? "bg-[#0066cc] text-white border-[#0066cc]"
+                      ? "bg-[#134e35] text-white border-[#134e35]"
                       : "bg-[var(--bg-surface-2)] text-[var(--text-subtle)] border-[var(--border-hairline)]"
                   }`}
                 >
@@ -413,7 +413,7 @@ export default function LostFoundPage() {
                 value={form.title}
                 onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
                 placeholder="Contoh: Dompet Hitam Berisi KTM"
-                className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
+                className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] focus:border-[#134e35] dark:focus:border-[#34d399]"
               />
             </div>
 
@@ -424,7 +424,7 @@ export default function LostFoundPage() {
                   id="lf-location"
                   value={form.location}
                   onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
-                  className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-2.5 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
+                  className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-2.5 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] focus:border-[#134e35] dark:focus:border-[#34d399]"
                 >
                   {LOCATIONS.filter((l) => l !== "Semua Lokasi Kampus").map((loc) => (
                     <option key={loc} value={loc}>
@@ -441,7 +441,7 @@ export default function LostFoundPage() {
                   value={form.reporter_name}
                   onChange={(e) => setForm((f) => ({ ...f, reporter_name: e.target.value }))}
                   placeholder="Mahasiswa USU"
-                  className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
+                  className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] focus:border-[#134e35] dark:focus:border-[#34d399]"
                 />
               </div>
             </div>
@@ -455,7 +455,7 @@ export default function LostFoundPage() {
                 value={form.description}
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
                 placeholder="Jelaskan ciri barang dan perkiraan waktu..."
-                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
+                className="w-full rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] focus:border-[#134e35] dark:focus:border-[#34d399]"
               />
             </div>
 
@@ -470,7 +470,7 @@ export default function LostFoundPage() {
                 value={form.contact_info}
                 onChange={(e) => setForm((f) => ({ ...f, contact_info: e.target.value }))}
                 placeholder="Contoh: WA 0812xxxx atau Pos Satpam FISIP"
-                className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] focus:border-[#0071e3]"
+                className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] focus:border-[#134e35] dark:focus:border-[#34d399]"
               />
             </div>
 
@@ -480,14 +480,14 @@ export default function LostFoundPage() {
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
-                className="min-h-11 px-4 py-2 rounded-full bg-[var(--bg-surface-2)] text-xs font-medium text-[var(--text-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                className="min-h-11 px-4 py-2 rounded-full bg-[var(--bg-surface-2)] text-xs font-medium text-[var(--text-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="min-h-11 px-5 py-2 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                className="min-h-11 px-5 py-2 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
               >
                 {submitting ? "Menyimpan..." : "Kirim Laporan"}
               </button>
@@ -514,7 +514,7 @@ export default function LostFoundPage() {
                 className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                   selectedReport.type === "HILANG"
                     ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
-                    : "bg-[#0066cc] text-white"
+                    : "bg-[#134e35] text-white"
                 }`}
               >
                 {selectedReport.type}
@@ -523,7 +523,7 @@ export default function LostFoundPage() {
                 type="button"
                 onClick={() => setSelectedReport(null)}
                 aria-label="Tutup detail laporan"
-                className="min-w-11 min-h-11 flex items-center justify-center rounded-lg hover:bg-[var(--bg-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                className="min-w-11 min-h-11 flex items-center justify-center rounded-lg hover:bg-[var(--bg-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
               >
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
               </button>
@@ -550,14 +550,14 @@ export default function LostFoundPage() {
               <button
                 type="button"
                 onClick={() => handleToggleResolved(selectedReport)}
-                className="flex-1 min-h-11 py-2 rounded-full bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-medium text-[var(--text-ink)] hover:bg-[var(--bg-surface-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                className="flex-1 min-h-11 py-2 rounded-full bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs font-medium text-[var(--text-ink)] hover:bg-[var(--bg-surface-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
               >
                 {selectedReport.status === "selesai" ? "Tandai Masih Aktif" : "Tandai Sudah Selesai"}
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedReport(null)}
-                className="min-h-11 px-5 py-2 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                className="min-h-11 px-5 py-2 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
               >
                 Tutup
               </button>

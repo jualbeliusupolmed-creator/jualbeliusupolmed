@@ -4,7 +4,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Apple DESIGN.md Dual-Mode System (Pure White + Parchment Light / Near-Black Tile Dark) */
+/* Apple Clean + Kampus Kita Emerald Dual-Mode System (Pure White + Parchment Light / Near-Black Tile Dark) */
 :root {
   --bg-canvas: #ffffff;
   --bg-surface-1: #f5f5f7;
@@ -15,30 +15,30 @@
   --text-ink: #1d1d1f;
   --text-muted: #333333;
   --text-subtle: #6e6e73;
-  --accent-linear: #0066cc;
-  --accent-linear-hover: #0055b3;
+  --accent-linear: #134e35;
+  --accent-linear-hover: #0b3826;
 
-  --usu: #0066cc;
-  --usu-light: #2997ff;
-  --usu-dark: #004999;
-  --polmed: #0066cc;
-  --polmed-light: #2997ff;
-  --polmed-dark: #004999;
+  --usu: #134e35;
+  --usu-light: #34d399;
+  --usu-dark: #0b3826;
+  --polmed: #134e35;
+  --polmed-light: #34d399;
+  --polmed-dark: #0b3826;
 
-  --primary: #0066cc;
-  --primary-container: #0066cc;
-  --primary-hover: #0055b3;
+  --primary: #134e35;
+  --primary-container: #134e35;
+  --primary-hover: #0b3826;
   --primary-light: #f5f5f7;
   --primary-foreground: #ffffff;
   --secondary: #333333;
   --secondary-container: #f5f5f7;
   --secondary-fixed: #f5f5f7;
-  --lime-accent: #0066cc;
+  --lime-accent: #134e35;
   --secondary-foreground: #1d1d1f;
-  --accent: #0066cc;
-  --accent-secondary: #2997ff;
+  --accent: #134e35;
+  --accent-secondary: #34d399;
   --accent-foreground: #ffffff;
-  --wa: #27a644;
+  --wa: #15803d;
   --page: #ffffff;
   --background: #ffffff;
   --foreground: #1d1d1f;
@@ -52,7 +52,7 @@
   --muted-foreground: #6e6e73;
   --border: #e0e0e0;
   --input: #f5f5f7;
-  --ring: #0071e3;
+  --ring: #134e35;
   --destructive: #ba1a1a;
   --destructive-foreground: #ffffff;
   --line: #e0e0e0;
@@ -64,12 +64,12 @@
   --shadow-card: 0 5px 30px rgba(0, 0, 0, 0.08);
 
   /* Dark mode token definitions (Apple Dark Tiles) */
-  --dark-primary: #0066cc;
-  --dark-primary-hover: #2997ff;
+  --dark-primary: #134e35;
+  --dark-primary-hover: #34d399;
   --dark-primary-light: #272729;
   --dark-primary-foreground: #ffffff;
-  --dark-accent: #2997ff;
-  --dark-accent-secondary: #2997ff;
+  --dark-accent: #34d399;
+  --dark-accent-secondary: #34d399;
   --dark-accent-foreground: #ffffff;
   --dark-page: #000000;
   --dark-surface: #1d1d1f;
@@ -90,8 +90,8 @@
   --text-ink: #ffffff;
   --text-muted: #d2d2d7;
   --text-subtle: #a1a1a6;
-  --accent-linear: #2997ff;
-  --accent-linear-hover: #0071e3;
+  --accent-linear: #34d399;
+  --accent-linear-hover: #10b981;
 
   --primary: var(--dark-primary);
   --primary-hover: var(--dark-primary-hover);
@@ -333,7 +333,7 @@ body::before {
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium tracking-tight transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none bg-[#0066cc] text-white hover:bg-[#0055b3];
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium tracking-tight transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none bg-[#134e35] text-white hover:bg-[#0b3826];
   }
 
   .btn-accent {
@@ -353,7 +353,7 @@ body::before {
   }
 
   .input {
-    @apply w-full rounded-full border border-[#d2d2d7] bg-[#f5f5f7] px-4 py-2.5 text-[15px] text-[#1d1d1f] placeholder:text-[#6e6e73] dark:placeholder:text-[#a1a1a6] transition-colors focus:border-[#0071e3] focus:bg-white focus-visible:outline-2 focus-visible:outline-[#0071e3] focus-visible:ring-2 focus-visible:ring-[#0071e3]/35 dark:border-[#38383d] dark:bg-[#272729] dark:text-white dark:focus:bg-[#1d1d1f];
+    @apply w-full rounded-full border border-[#d2d2d7] bg-[#f5f5f7] px-4 py-2.5 text-[15px] text-[#1d1d1f] placeholder:text-[#6e6e73] dark:placeholder:text-[#a1a1a6] transition-colors focus:border-[#134e35] focus:bg-white focus-visible:outline-2 focus-visible:outline-[#134e35] focus-visible:ring-2 focus-visible:ring-[#134e35]/30 dark:border-[#38383d] dark:bg-[#272729] dark:text-white dark:focus:bg-[#1d1d1f];
   }
 
   /* Floating Input & Labels untuk Form Jual & Pasang Iklan */
@@ -362,11 +362,11 @@ body::before {
   }
 
   .floating-input {
-    @apply block w-full rounded-[11px] border border-[#d2d2d7] bg-[#f5f5f7] px-4 pt-5 pb-2 text-sm text-[#1d1d1f] placeholder-transparent transition-colors focus:border-[#0071e3] focus:bg-white focus-visible:outline-2 focus-visible:outline-[#0071e3] focus-visible:ring-2 focus-visible:ring-[#0071e3]/35 dark:border-[#38383d] dark:bg-[#272729] dark:text-white dark:focus:border-[#2997ff] dark:focus:bg-[#1d1d1f];
+    @apply block w-full rounded-[11px] border border-[#d2d2d7] bg-[#f5f5f7] px-4 pt-5 pb-2 text-sm text-[#1d1d1f] placeholder-transparent transition-colors focus:border-[#134e35] focus:bg-white focus-visible:outline-2 focus-visible:outline-[#134e35] focus-visible:ring-2 focus-visible:ring-[#134e35]/30 dark:border-[#38383d] dark:bg-[#272729] dark:text-white dark:focus:border-[#34d399] dark:focus:bg-[#1d1d1f];
   }
 
   .floating-label {
-    @apply pointer-events-none absolute left-4 top-2 text-[11px] font-semibold text-[#6e6e73] transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-placeholder-shown:font-normal peer-placeholder-shown:text-[#6e6e73] peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-semibold peer-focus:text-[#0066cc] dark:text-[#a1a1a6] dark:peer-placeholder-shown:text-[#a1a1a6] dark:peer-focus:text-[#2997ff];
+    @apply pointer-events-none absolute left-4 top-2 text-[11px] font-semibold text-[#6e6e73] transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-placeholder-shown:font-normal peer-placeholder-shown:text-[#6e6e73] peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-semibold peer-focus:text-[#134e35] dark:text-[#a1a1a6] dark:peer-placeholder-shown:text-[#a1a1a6] dark:peer-focus:text-[#34d399];
   }
 
   .section-title {
@@ -428,7 +428,7 @@ body::before {
 
   .page-eyebrow,
   .section-eyebrow {
-    @apply mb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0066cc] dark:text-[#2997ff];
+    @apply mb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#134e35] dark:text-[#34d399];
   }
 
   .page-title {
@@ -476,15 +476,15 @@ body::before {
   }
 
   .filter-pill {
-    @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#d2d2d7] bg-white px-4 text-xs font-medium text-[#1d1d1f] transition hover:border-[#0066cc] hover:text-[#0066cc] dark:border-[#38383d] dark:bg-[#1d1d1f] dark:text-[#d2d2d7] dark:hover:border-[#2997ff] dark:hover:text-[#2997ff];
+    @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#d2d2d7] bg-white px-4 text-xs font-medium text-[#1d1d1f] transition hover:border-[#134e35] hover:text-[#134e35] dark:border-[#38383d] dark:bg-[#1d1d1f] dark:text-[#d2d2d7] dark:hover:border-[#34d399] dark:hover:text-[#34d399];
   }
 
   .filter-pill-active {
-    @apply border-[#0066cc] bg-[#0066cc] text-white hover:border-[#0055b3] hover:bg-[#0055b3] hover:text-white dark:border-[#0066cc] dark:bg-[#0066cc] dark:text-white;
+    @apply border-[#1d1d1f] bg-[#1d1d1f] text-white hover:border-[#1d1d1f] hover:bg-[#333333] hover:text-white dark:border-white dark:bg-white dark:text-[#1d1d1f];
   }
 
   .search-input {
-    @apply h-11 w-full rounded-full border border-[#d2d2d7] bg-[#f5f5f7] px-4 text-sm text-[#1d1d1f] transition placeholder:text-[#6e6e73] dark:placeholder:text-[#a1a1a6] focus:border-[#0071e3] focus:bg-white focus-visible:outline-2 focus-visible:outline-[#0071e3] focus-visible:ring-2 focus-visible:ring-[#0071e3]/35 dark:border-[#38383d] dark:bg-[#272729] dark:text-white dark:focus:bg-[#1d1d1f];
+    @apply h-11 w-full rounded-full border border-[#d2d2d7] bg-[#f5f5f7] px-4 text-sm text-[#1d1d1f] transition placeholder:text-[#6e6e73] dark:placeholder:text-[#a1a1a6] focus:border-[#134e35] focus:bg-white focus-visible:outline-2 focus-visible:outline-[#134e35] focus-visible:ring-2 focus-visible:ring-[#134e35]/30 dark:border-[#38383d] dark:bg-[#272729] dark:text-white dark:focus:bg-[#1d1d1f];
   }
 }
 

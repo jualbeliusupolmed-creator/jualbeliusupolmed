@@ -76,7 +76,7 @@ export default function BottomNavbar() {
                 prefetch={true}
                 onClick={() => hapticLight()}
                 aria-current="page"
-                className="flex items-center gap-1.5 min-h-11 px-3.5 py-1.5 rounded-full bg-[#0066cc] text-white font-medium text-xs transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                className="flex items-center gap-1.5 min-h-11 px-3.5 py-1.5 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] font-medium text-xs transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
               >
                 <span className="material-symbols-outlined text-[17px]" aria-hidden="true">{tab.icon}</span>
                 <span className="tracking-tight whitespace-nowrap">{tab.label}</span>
@@ -92,7 +92,7 @@ export default function BottomNavbar() {
               onClick={() => hapticLight()}
               aria-label={tab.label}
               className={cn(
-                "w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-surface-3)] active:scale-90 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                "w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-surface-3)] active:scale-90 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
               )}
             >
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">{tab.icon}</span>
