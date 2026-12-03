@@ -68,7 +68,7 @@ export default function BergabungDistributorPage({ params }) {
     <div className="mx-auto max-w-xl px-4 py-12">
       {/* Header */}
       <div className="text-center mb-8">
-        <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-400 text-white text-3xl shadow-lg mb-4">
+        <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-[#134e35] text-white text-3xl mb-4">
           <svg aria-hidden="true" viewBox="0 0 24 24" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.125em] fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"/><path d="M5 17l.75 2.25L8 20l-2.25.75L5 23l-.75-2.25L2 20l2.25-.75L5 17z"/></svg>
         </div>
         <h1 className="text-2xl font-extrabold">Bergabung Sebagai Distributor</h1>
@@ -100,7 +100,7 @@ export default function BergabungDistributorPage({ params }) {
             </div>
           </div>
           <div className="flex gap-3">
-            <span className="shrink-0 w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center text-blue-600 font-bold text-sm"><svg aria-hidden="true" viewBox="0 0 24 24" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.125em] fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"/><path d="M5 17l.75 2.25L8 20l-2.25.75L5 23l-.75-2.25L2 20l2.25-.75L5 17z"/></svg></span>
+            <span className="shrink-0 w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-[#272729] flex items-center justify-center text-[#134e35] dark:text-[#34d399] font-bold text-sm"><svg aria-hidden="true" viewBox="0 0 24 24" className="inline-block h-[1em] w-[1em] shrink-0 align-[-0.125em] fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"/><path d="M5 17l.75 2.25L8 20l-2.25.75L5 23l-.75-2.25L2 20l2.25-.75L5 17z"/></svg></span>
             <div>
               <p className="font-semibold text-sm">Badge Distributor Eksklusif</p>
               <p className="text-xs text-gray-400">Profil Anda akan menampilkan badge khusus yang menandai status distributor resmi.</p>

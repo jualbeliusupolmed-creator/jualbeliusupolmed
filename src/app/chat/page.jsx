@@ -1125,7 +1125,7 @@ function ChatContent() {
                   >
                     {/* Bot Avatar Icon */}
                     <div className="relative shrink-0">
-                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-indigo-600 text-white flex items-center justify-center font-black shadow-md shadow-emerald-600/20">
+                      <div className="w-11 h-11 rounded-2xl bg-[#134e35] text-white flex items-center justify-center font-black">
                         <Icon.Bot className="w-6 h-6" />
                       </div>
                       {/* Status Pulse Indicator */}
@@ -1147,7 +1147,7 @@ function ChatContent() {
                             <span className="text-[10px] font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.2 rounded">Semat</span>
                           </span>
                         </div>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 shrink-0 border border-indigo-200/50 dark:border-indigo-800/40">
+                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#f5f5f7] dark:bg-[#272729] text-[#134e35] dark:text-[#34d399] shrink-0 border border-black/10 dark:border-white/10">
                           {ringkasAnon?.partnerAktif ? "Terhubung" : "Bot"}
                         </span>
                       </div>
@@ -1553,7 +1553,7 @@ function ChatContent() {
                           <div
                             className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm ${roomType === "direct"
                               ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                              : "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
+                              : "bg-[#f5f5f7] text-[#134e35] dark:bg-[#272729] dark:text-[#34d399]"
                               }`}
                           >
                             {roomType === "direct" ? <Icon.Users className="w-4 h-4" /> : <Icon.Package className="w-4 h-4" />}
@@ -1709,7 +1709,7 @@ function ChatContent() {
             <img
               src={previewImage}
               alt="Preview"
-              className="max-h-[80vh] w-auto object-contain rounded-2xl shadow-2xl border border-white/10"
+              className="max-h-[80vh] w-auto object-contain rounded-[18px] border border-white/10"
             />
           </div>
         </div>

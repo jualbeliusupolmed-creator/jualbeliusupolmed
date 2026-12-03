@@ -332,8 +332,8 @@ export default async function SellerProfilePage({ params }) {
         </nav>
 
         {/* Header Penjual */}
-        <div className={`mt-4 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] border-[var(--border-hairline)] shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] p-6 flex flex-col sm:flex-row sm:items-start gap-5 ${isDistributor ? "border-amber-200 dark:border-amber-800/50 bg-gradient-to-br from-amber-50/40 to-white dark:from-amber-950/20 dark:to-[#112218]" : ""}`}>
-          <div className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl text-2xl font-extrabold text-white shadow-sm ${isDistributor ? "bg-gradient-to-br from-orange-500 to-amber-400" : "bg-[#134e35] text-[#34d399]"}`}>
+        <div className={`mt-4 rounded-[18px] border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] p-6 flex flex-col sm:flex-row sm:items-start gap-5 ${isDistributor ? "bg-[#f5f5f7] dark:bg-[#1d1d1f]" : ""}`}>
+          <div className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl text-2xl font-extrabold text-white ${isDistributor ? "bg-[#1d1d1f] dark:bg-[#272729] text-white" : "bg-[#134e35] text-[#34d399]"}`}>
             {seller.seller_name?.[0]?.toUpperCase() || "?"}
           </div>
           <div className="flex-1">
@@ -352,7 +352,7 @@ export default async function SellerProfilePage({ params }) {
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-950/40 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300" title="Penjual Pro">Penjual Pro</span>
                 )}
                 {seller.trusted_seller && (
-                  <span className="inline-flex items-center justify-center rounded-full bg-blue-100 p-1 text-blue-500 dark:bg-blue-900/40 dark:text-blue-400" title="Penjual Terpercaya">
+                  <span className="inline-flex items-center justify-center rounded-full bg-emerald-50 p-1 text-[#134e35] dark:bg-[#272729] dark:text-[#34d399]" title="Penjual Terpercaya">
                     <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                       <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                     </svg>
@@ -393,8 +393,8 @@ export default async function SellerProfilePage({ params }) {
                 </div>
               )}
               {seller.trusted_seller && (
-                <div className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/50 px-2.5 py-1 text-xs font-bold text-blue-700 dark:text-blue-300" title="Penjual Terpercaya dengan track record bersih di komunitas">
-                  <Icon.Shield className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-[#272729] border border-[#134e35]/20 dark:border-white/10 px-2.5 py-1 text-xs font-bold text-[#134e35] dark:text-[#34d399]" title="Penjual Terpercaya dengan track record bersih di komunitas">
+                  <Icon.Shield className="h-3.5 w-3.5 text-[#134e35] dark:text-[#34d399]" />
                   <span>Penjual Terpercaya</span>
                 </div>
               )}

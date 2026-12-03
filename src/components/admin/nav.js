@@ -67,7 +67,7 @@ export const GROUPS = [
       { key: "dicari", label: "Kebutuhan dicari" },
       { key: "toko", label: "Toko & penjual" },
       { key: "transaksi", label: "Pesanan & pembayaran" },
-      { key: "open_po", label: "Open PO", href: "/open-po" },
+      { key: "open_po", label: "Open PO", href: "/admin/po" },
     ],
   },
   {

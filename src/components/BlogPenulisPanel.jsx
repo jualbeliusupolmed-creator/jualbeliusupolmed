@@ -357,7 +357,7 @@ export default function BlogPenulisPanel() {
             type="button"
             onClick={() => setShowPreview(true)}
             disabled={!form.title.trim() && !form.content_markdown.trim()}
-            className="px-3.5 py-1.5 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-xs font-bold text-white disabled:opacity-40 transition"
+            className="px-3.5 py-1.5 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-xs font-bold text-white disabled:opacity-40 transition"
           >
             Preview
           </button>

@@ -224,7 +224,7 @@ export default function GabungAdminClient() {
             {sessionChecked && !userLoggedIn && (
               <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950 sm:flex-row sm:items-center sm:justify-between">
                 <p>Masuk ke akun Jual Beli Kampus Kita dulu agar pengajuan tercatat atas identitasmu sendiri.</p>
-                <Link href="/masuk?next=%2Fgabung-admin" className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-900 px-4 font-bold text-white hover:bg-amber-800">
+                <Link href="/dashboard/login?next=%2Fgabung-admin" className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-900 px-4 font-bold text-white hover:bg-amber-800">
                   Masuk akun <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>

@@ -146,7 +146,7 @@ function ProductCard({ listing, tanpaPenjual = false }) {
               )}
             </div>
             {isNegotiable && (
-              <span className="shrink-0 rounded-md bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
+              <span className="shrink-0 rounded-md bg-[#f5f5f7] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#134e35] dark:bg-[#272729] dark:text-[#34d399]">
                 Bisa nego
               </span>
             )}

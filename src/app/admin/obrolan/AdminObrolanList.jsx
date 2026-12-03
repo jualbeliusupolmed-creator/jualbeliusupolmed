@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { buildSlug } from "@/lib/slug";
 
 function waktu(value) {
   if (!value) return "";
@@ -197,7 +198,7 @@ export default function AdminObrolanList({
                       <div className="flex items-center gap-2 text-xs bg-white dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60 w-fit">
                         <span className="text-slate-400 text-[11px]">Barang:</span>
                         <Link
-                          href={`/barang/${listing.slug || listing.id}`}
+                          href={`/produk/${listing.title ? buildSlug(listing.title, listing.id) : listing.id}`}
                           target="_blank"
                           className="font-bold text-slate-900 dark:text-white hover:underline flex items-center gap-1"
                         >

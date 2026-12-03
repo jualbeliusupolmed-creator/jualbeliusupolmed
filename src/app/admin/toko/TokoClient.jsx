@@ -148,7 +148,7 @@ export default function TokoClient({ stores = [], storesMigrationMissing = false
                       <div className="flex flex-wrap gap-1">
                         {statusToko(t) !== "aktif" && (
                           <a
-                            href={`/approve-toko?wa=${encodeURIComponent(t.wa)}`}
+                            href="/admin/marketplace?mode=stores"
                             className="rounded-md bg-green-100 px-2 py-1 text-xs text-green-700 hover:opacity-80 transition"
                           >
                             Tinjau & aktifkan
