@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/admin/ui";
 import { downloadCSV } from "@/lib/csv";
@@ -147,16 +148,16 @@ export default function TokoClient({ stores = [], storesMigrationMissing = false
                     <td className="p-3">
                       <div className="flex flex-wrap gap-1">
                         {statusToko(t) !== "aktif" && (
-                          <a
+                          <Link
                             href="/admin/marketplace?mode=stores"
-                            className="rounded-md bg-green-100 px-2 py-1 text-xs text-green-700 hover:opacity-80 transition"
+                            className="rounded-md bg-emerald-50 px-2 py-1 text-xs text-[#134e35] hover:opacity-80 transition"
                           >
                             Tinjau & aktifkan
-                          </a>
+                          </Link>
                         )}
                         <button
                           onClick={() => action({ action: "set_store_open", wa: t.wa, open: t.store_open === false }, t.store_open === false ? "Toko dibuka" : "Toko ditutup")}
-                          className="rounded-md bg-blue-100 px-2 py-1 text-xs text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 hover:opacity-80 transition"
+                          className="rounded-md bg-[#f5f5f7] px-2 py-1 text-xs text-[#134e35] dark:bg-[#272729] dark:text-[#34d399] hover:opacity-80 transition"
                         >
                           {t.store_open === false ? "Buka Toko" : "Tutup Toko"}
                         </button>
