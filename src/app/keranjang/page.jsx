@@ -80,6 +80,7 @@ export default function KeranjangPage() {
   const [loadingOrders, setLoadingOrders] = useState(false);
   const [ordersLoaded, setOrdersLoaded] = useState(false);
   const [ordersError, setOrdersError] = useState("");
+  const [ordersStatus, setOrdersStatus] = useState(0);
   const [ordersReload, setOrdersReload] = useState(0);
 
   const loadItems = useCallback(async () => {
@@ -117,6 +118,7 @@ export default function KeranjangPage() {
     setOrders([]);
     setOrdersLoaded(false);
     setOrdersError("");
+    setOrdersStatus(0);
   }, [wa]);
 
   useEffect(() => {
@@ -127,7 +129,11 @@ export default function KeranjangPage() {
     fetch("/api/open-po/mine", { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
         const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.error || "Pesanan Open PO gagal dimuat.");
+        if (!response.ok) {
+          setOrdersStatus(response.status);
+          throw new Error(result.error || "Pesanan Open PO gagal dimuat.");
+        }
+        setOrdersStatus(0);
         setOrders(result.outgoing || []);
         setOrdersLoaded(true);
       })
@@ -362,9 +368,28 @@ export default function KeranjangPage() {
             </div>
 
             {ordersError && (
-              <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+              <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-100">
                 <p>{ordersError}</p>
-                <button type="button" onClick={refreshOrders} className="mt-2 font-bold underline">Coba lagi</button>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  {ordersStatus === 403 ? (
+                    <Link
+                      href="/dashboard?tab=profil#tautkan-wa"
+                      className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#134e35] px-4 text-xs font-extrabold text-white hover:bg-[#0a2e1f] transition-colors"
+                    >
+                      Hubungkan WhatsApp
+                    </Link>
+                  ) : ordersStatus === 401 ? (
+                    <Link
+                      href="/dashboard/login?next=%2Fkeranjang%3Ftab%3Dpo"
+                      className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#134e35] px-4 text-xs font-extrabold text-white hover:bg-[#0a2e1f] transition-colors"
+                    >
+                      Masuk kembali
+                    </Link>
+                  ) : null}
+                  <button type="button" onClick={refreshOrders} className="font-bold underline">
+                    Coba lagi
+                  </button>
+                </div>
               </div>
             )}
 
