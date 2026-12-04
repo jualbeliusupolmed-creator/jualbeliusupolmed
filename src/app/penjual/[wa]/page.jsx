@@ -12,6 +12,7 @@ import { fetchOpenPoBatches } from "@/lib/openPo";
 import { toPublicListing } from "@/lib/dbHelpers";
 import { getSellerSessionAsync } from "@/lib/auth";
 import { loadMarketplaceRegion, loadSellerMarketplaceRegion } from "@/lib/marketplaceRegion";
+import { buildOgImageUrl } from "@/lib/og";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -222,6 +223,13 @@ export async function generateMetadata({ params }) {
   const firstImage = data.listings[0]?.image_url || null;
   const soldText = data.soldCount > 0 ? ` Sudah terjual ${data.soldCount}× barang.` : "";
   const desc = `Lihat ${data.listings.length} barang jualan dari ${name} (@${username}) di Kampus Kita.${soldText}`;
+  const ogImageUrl = buildOgImageUrl({
+    title: `${name} (@${username})`,
+    subtitle: desc.slice(0, 95),
+    category: "Profil Penjual",
+    type: "profil",
+    image: firstImage || "",
+  });
 
   return {
     title: `${name} (@${username}) — Profil Penjual`,
@@ -233,13 +241,13 @@ export async function generateMetadata({ params }) {
       description: desc,
       url: pageUrl,
       type: "profile",
-      ...(firstImage && { images: [{ url: firstImage, width: 800, height: 600, alt: name }] }),
+      images: [{ url: ogImageUrl, width: 1200, height: 630, alt: name }],
     },
     twitter: {
-      card: firstImage ? "summary_large_image" : "summary",
+      card: "summary_large_image",
       title: `${name} (@${username}) — Profil Penjual`,
       description: desc,
-      ...(firstImage && { images: [firstImage] }),
+      images: [ogImageUrl],
     },
   };
 }

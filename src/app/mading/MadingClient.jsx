@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { appendUniqueMadingPosts } from "@/lib/madingPagination";
 
-const CATEGORIES = ["Semua", "Kampus", "Prestasi", "Kegiatan", "Organisasi", "Pengumuman", "Tips & Edukasi"];
+const CATEGORIES = ["Semua", "Berita", "Pengumuman", "Kegiatan", "Menfess"];
 
 function formatDate(d) {
   if (!d) return "Baru saja";
@@ -34,8 +35,14 @@ export default function MadingClient({
   initialHasMoreBlogs = false,
   initialError = "",
 }) {
-  const [searchQuery, setSearchQuery] = useState("");
+  const searchParams = useSearchParams();
+  const urlQuery = searchParams?.get("q") || "";
+  const [searchQuery, setSearchQuery] = useState(urlQuery);
   const [selectedCategory, setSelectedCategory] = useState("Semua");
+
+  useEffect(() => {
+    setSearchQuery(urlQuery);
+  }, [urlQuery]);
   const [sortBy, setSortBy] = useState("newest");
   const [visibleCount, setVisibleCount] = useState(12);
   const [allPosts, setAllPosts] = useState(initialPosts);
@@ -55,9 +62,9 @@ export default function MadingClient({
       }
       if (selectedCategory !== "Semua") {
         const badge = getPostBadge(p).toLowerCase();
+        const postCategory = String(p.category || "").toLowerCase();
         const cat = selectedCategory.toLowerCase();
-        const hay = `${p.title || ""} ${p.content || ""} ${badge}`.toLowerCase();
-        if (!hay.includes(cat)) return false;
+        if (badge !== cat && postCategory !== cat) return false;
       }
       return true;
     });
@@ -175,13 +182,22 @@ export default function MadingClient({
                 Informasi, kegiatan, prestasi, dan kabar terbaru seputar kampus.
               </p>
             </div>
-            <Link
-              href="/dashboard?tab=blog"
-              className="shrink-0 min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
-            >
-              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">edit_square</span>
-              <span>Tulis</span>
-            </Link>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <Link
+                href="/menfess"
+                className="shrink-0 min-h-11 inline-flex items-center gap-1 px-3 py-2 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[var(--text-ink)] text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+              >
+                <span aria-hidden="true" className="material-symbols-outlined text-[15px] text-[#134e35] dark:text-[#34d399]">campaign</span>
+                <span>Menfess</span>
+              </Link>
+              <Link
+                href="/dashboard?tab=blog"
+                className="shrink-0 min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+              >
+                <span aria-hidden="true" className="material-symbols-outlined text-[16px]">edit_square</span>
+                <span>Tulis</span>
+              </Link>
+            </div>
           </div>
 
           <div className="mt-3 relative">
@@ -396,6 +412,13 @@ export default function MadingClient({
                 className="w-full min-h-11 pl-9 pr-3 py-2 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-xs text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus:border-[#134e35] dark:focus:border-[#34d399] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
               />
             </div>
+            <Link
+              href="/menfess"
+              className="min-h-11 px-4 py-2 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] text-[var(--text-ink)] text-xs font-semibold flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+            >
+              <span aria-hidden="true" className="material-symbols-outlined text-[15px] text-[#134e35] dark:text-[#34d399]">campaign</span>
+              <span>Kirim Menfess</span>
+            </Link>
             <Link
               href="/dashboard?tab=blog"
               className="min-h-11 px-4 py-2 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"

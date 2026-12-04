@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import MadingClient from "./MadingClient";
 import { skripJsonLd } from "@/lib/jsonLd";
@@ -95,12 +96,14 @@ export default async function MadingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: skripJsonLd(itemListJsonLd) }}
       />
-      <MadingClient
-        initialPosts={initialPosts}
-        initialHasMoreMading={hasMoreMading}
-        initialHasMoreBlogs={hasMoreBlogs}
-        initialError={initialError}
-      />
+      <Suspense fallback={null}>
+        <MadingClient
+          initialPosts={initialPosts}
+          initialHasMoreMading={hasMoreMading}
+          initialHasMoreBlogs={hasMoreBlogs}
+          initialError={initialError}
+        />
+      </Suspense>
     </>
   );
 }

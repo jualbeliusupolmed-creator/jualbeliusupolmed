@@ -60,6 +60,9 @@ export default function JualPage() {
   const [draftStatus, setDraftStatus] = useState("");
   const [hasRecoveredDraft, setHasRecoveredDraft] = useState(false);
   const [showCampusWarning, setShowCampusWarning] = useState(false);
+  const [campuses, setCampuses] = useState([]);
+  const [selectedInlineCampus, setSelectedInlineCampus] = useState("");
+  const [savingInlineCampus, setSavingInlineCampus] = useState(false);
 
   const [cfg, setCfg] = useState(null);
   const [sellerIsDistributor, setSellerIsDistributor] = useState(false);
@@ -83,10 +86,13 @@ export default function JualPage() {
           setForm((current) => ({
             ...current,
             ...draft.form,
-            seller_name: current.seller_name,
-            seller_wa: current.seller_wa,
+            seller_name: draft.form.seller_name || current.seller_name,
+            seller_wa: draft.form.seller_wa || current.seller_wa,
             specs: { ...current.specs, ...(draft.form.specs || {}) },
           }));
+          if (Array.isArray(draft.mediaUrls) && draft.mediaUrls.length > 0) {
+            setMedia(draft.mediaUrls.filter((u) => typeof u === "string" && u).map((url) => ({ url, preview: url })));
+          }
           setHasRecoveredDraft(true);
           setDraftStatus("Draft tersimpan berhasil dipulihkan.");
         }
@@ -103,15 +109,17 @@ export default function JualPage() {
     if (!draftReady) return undefined;
     const timeout = window.setTimeout(() => {
       try {
-        const draftForm = { ...form, seller_name: "", seller_wa: "" };
-        const hasDraftContent = Object.keys(INITIAL_FORM).some(
-          (key) => JSON.stringify(draftForm[key]) !== JSON.stringify(INITIAL_FORM[key])
-        );
+        const mediaUrls = media.map((m) => m?.url).filter((u) => typeof u === "string" && u);
+        const hasDraftContent =
+          mediaUrls.length > 0 ||
+          Object.keys(INITIAL_FORM).some(
+            (key) => JSON.stringify(form[key]) !== JSON.stringify(INITIAL_FORM[key])
+          );
 
         if (hasDraftContent) {
           localStorage.setItem(
             DRAFT_KEY,
-            JSON.stringify({ form: draftForm, savedAt: new Date().toISOString() })
+            JSON.stringify({ form, mediaUrls, savedAt: new Date().toISOString() })
           );
           setDraftStatus("Draft tersimpan otomatis di browser ini.");
         } else {
@@ -123,7 +131,7 @@ export default function JualPage() {
       }
     }, 350);
     return () => window.clearTimeout(timeout);
-  }, [draftReady, form]);
+  }, [draftReady, form, media]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -157,8 +165,62 @@ export default function JualPage() {
   // Check campus requirement
   useEffect(() => {
     const hasCampus = profil?.campus || (typeof window !== "undefined" ? localStorage.getItem("preferred_campus") : "");
-    setShowCampusWarning(!hasCampus || hasCampus === "Semua");
-  }, [profil]);
+    const needsCampus = !hasCampus || hasCampus === "Semua";
+    setShowCampusWarning(needsCampus);
+    if (needsCampus && campuses.length === 0) {
+      fetch("/api/kampus", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (Array.isArray(d?.campuses) && d.campuses.length > 0) {
+            setCampuses(d.campuses);
+            setSelectedInlineCampus((prev) => prev || d.campuses[0].shortName);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [profil, campuses.length]);
+
+  async function saveInlineCampus() {
+    if (!selectedInlineCampus) {
+      toast.error("Pilih kampus terlebih dahulu.");
+      return;
+    }
+    const matched = campuses.find((c) => c.shortName === selectedInlineCampus);
+    setSavingInlineCampus(true);
+    try {
+      if (sesiWa) {
+        const res = await fetch("/api/profil", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ campus: selectedInlineCampus }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Gagal menyimpan kampus ke profil.");
+        }
+        await segarkanSesi();
+      }
+      if (typeof window !== "undefined") {
+        localStorage.setItem("preferred_campus", selectedInlineCampus);
+        if (matched?.id) localStorage.setItem("preferred_university_id", matched.id);
+        if (matched?.provinceId) localStorage.setItem("preferred_province", matched.provinceId);
+        window.dispatchEvent(
+          new CustomEvent("campus:change", {
+            detail: {
+              campus: selectedInlineCampus,
+              province: matched?.provinceId || undefined,
+            },
+          })
+        );
+      }
+      setShowCampusWarning(false);
+      toast.success(`Kampus ${selectedInlineCampus} disimpan! Kamu bisa langsung terbitkan barang.`);
+    } catch (err) {
+      toast.error(err.message || "Gagal menyimpan kampus.");
+    } finally {
+      setSavingInlineCampus(false);
+    }
+  }
 
   const cats = cfg?.categories?.length ? cfg.categories : CATEGORIES;
   const adFeeFor = (type, price = 0) => adFeeFrom(cfg?.pricing, type, price);
@@ -412,15 +474,47 @@ export default function JualPage() {
 
       <form onSubmit={handleSubmit} className="max-w-md lg:max-w-7xl mx-auto px-4 lg:px-6 py-4 lg:py-6 pb-28 lg:pb-16">
         {showCampusWarning && (
-          <div className="mb-4 p-3.5 rounded-2xl border border-amber-300 bg-amber-50 text-amber-900 flex items-center gap-2.5 text-xs font-semibold">
-            <span className="material-symbols-outlined text-[20px]">warning</span>
-            <span>
-              Kampus belum dipilih. Lengkapi di{" "}
-              <Link href="/dashboard?tab=profil" className="underline font-bold">
-                Profil → Pilih Kampus
-              </Link>
-              .
-            </span>
+          <div className="mb-4 p-4 rounded-2xl border border-amber-300 bg-amber-50 dark:border-amber-800/60 dark:bg-amber-950/30 text-amber-950 dark:text-amber-100 space-y-3">
+            <div className="flex items-start gap-2.5 text-xs font-semibold">
+              <span className="material-symbols-outlined text-[20px] shrink-0 text-amber-700 dark:text-amber-300">warning</span>
+              <div>
+                <p className="font-bold">Pilih kampus acuan sebelum memasang iklan</p>
+                <p className="mt-0.5 font-normal text-amber-800 dark:text-amber-200/90">
+                  Pilih langsung di sini tanpa meninggalkan halaman (foto &amp; draft tetap aman), atau atur di{" "}
+                  <Link href="/dashboard?tab=profil" className="underline font-bold">
+                    Profil
+                  </Link>
+                  .
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <select
+                aria-label="Pilih kampus acuan"
+                value={selectedInlineCampus}
+                onChange={(e) => setSelectedInlineCampus(e.target.value)}
+                disabled={savingInlineCampus || campuses.length === 0}
+                className="flex-1 min-h-10 rounded-xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-[var(--bg-surface-1)] px-3 py-2 text-xs font-semibold text-[var(--text-ink)] outline-none focus:ring-2 focus:ring-[#134e35]"
+              >
+                {campuses.length === 0 ? (
+                  <option value="">Memuat daftar kampus…</option>
+                ) : (
+                  campuses.map((c) => (
+                    <option key={c.id || c.shortName} value={c.shortName}>
+                      {c.shortName} — {c.name}
+                    </option>
+                  ))
+                )}
+              </select>
+              <button
+                type="button"
+                onClick={saveInlineCampus}
+                disabled={savingInlineCampus || !selectedInlineCampus}
+                className="min-h-10 px-4 py-2 rounded-xl bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-bold transition-colors disabled:opacity-50 shrink-0"
+              >
+                {savingInlineCampus ? "Menyimpan…" : "Simpan Kampus"}
+              </button>
+            </div>
           </div>
         )}
 
@@ -683,7 +777,7 @@ export default function JualPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
                 <label htmlFor="form-area" className="block text-xs font-bold text-[var(--text-ink)] mb-1.5">
-                  Lokasi COD <span className="text-[#ba1a1a]">*</span>
+                  Lokasi COD <span className="font-normal text-[var(--text-subtle)]">(opsional)</span>
                 </label>
                 <div className="relative flex items-center">
                   <span className="material-symbols-outlined absolute left-3 text-[var(--text-ink)] text-[18px]">
@@ -693,7 +787,7 @@ export default function JualPage() {
                     id="form-area"
                     value={form.area}
                     onChange={set("area")}
-                    placeholder="Contoh: FISIP USU, Perpustakaan, Gerbang Utama"
+                    placeholder="Opsional — default area kampus (mis. FISIP USU, Gerbang Utama)"
                     className="w-full rounded-xl bg-[var(--bg-surface-2)] pl-9 pr-3.5 py-2.5 text-sm text-[var(--text-ink)] outline-none focus:ring-2 focus:ring-[#134e35]"
                   />
                 </div>

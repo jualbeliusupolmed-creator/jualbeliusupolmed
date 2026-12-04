@@ -10,7 +10,7 @@ import MediaUploader from "@/components/MediaUploader";
 import { useSesi } from "@/components/SesiProvider";
 
 export default function EditPage() {
-  const { wa: sesiWa } = useSesi();
+  const { wa: sesiWa, siap: sesiSiap } = useSesi();
   const router = useRouter();
   const { id } = useParams();
 
@@ -33,6 +33,14 @@ export default function EditPage() {
   }, []);
 
   useEffect(() => {
+    if (!sesiSiap) return;
+    if (!sesiWa) {
+      router.replace(`/dashboard/login?next=${encodeURIComponent(`/edit/${id || ""}`)}`);
+    }
+  }, [sesiSiap, sesiWa, router, id]);
+
+  useEffect(() => {
+    if (!sesiSiap || !sesiWa || !id) return;
     async function fetchListing() {
       try {
         const res = await fetch(`/api/listings/${id}`);
@@ -65,8 +73,8 @@ export default function EditPage() {
         setLoading(false);
       }
     }
-    if (id) fetchListing();
-  }, [id]);
+    fetchListing();
+  }, [id, sesiSiap, sesiWa]);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -217,25 +225,18 @@ export default function EditPage() {
                 </label>
                 <input
                   id="edit-title"
-                  className="w-full rounded-2xl bg-[var(--bg-canvas)] dark:bg-white/5 border border-[var(--border-hairline)] px-4 py-3 text-sm font-semibold text-[var(--text-ink)] focus:outline-none focus:ring-2 focus:ring-[#134e35] disabled:opacity-50"
+                  className="w-full rounded-2xl bg-[var(--bg-canvas)] dark:bg-white/5 border border-[var(--border-hairline)] px-4 py-3 text-sm font-semibold text-[var(--text-ink)] focus:outline-none focus:ring-2 focus:ring-[#134e35]"
                   value={form.title}
                   onChange={set("title")}
                   required
-                  disabled={original?.status === "active"}
                 />
-                {original?.status === "active" && (
-                  <p className="mt-1 text-[11px] text-rose-600 dark:text-rose-400">
-                    Nama &amp; kategori dikunci setelah barang aktif untuk mencegah penyalahgunaan.
-                  </p>
-                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-[var(--text-ink)] mb-1.5">Kategori</label>
                   <select
-                    disabled={original?.status === "active"}
-                    className="w-full rounded-2xl bg-[var(--bg-canvas)] dark:bg-white/5 border border-[var(--border-hairline)] px-4 py-3 text-sm font-semibold text-[var(--text-ink)] focus:outline-none focus:ring-2 focus:ring-[#134e35] disabled:opacity-50"
+                    className="w-full rounded-2xl bg-[var(--bg-canvas)] dark:bg-white/5 border border-[var(--border-hairline)] px-4 py-3 text-sm font-semibold text-[var(--text-ink)] focus:outline-none focus:ring-2 focus:ring-[#134e35]"
                     value={form.category}
                     onChange={set("category")}
                   >

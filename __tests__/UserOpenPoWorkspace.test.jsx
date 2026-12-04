@@ -127,4 +127,58 @@ describe("UserOpenPoWorkspace", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Data PO gagal dimuat.");
     expect(screen.getByRole("button", { name: "Coba lagi" })).toBeInTheDocument();
   });
+
+  it("copies batch link with visual feedback and provides WhatsApp share link", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+
+    render(<UserOpenPoWorkspace embedded />);
+
+    const copyBtn = await screen.findByRole("button", { name: "Salin link Paket makan siang" });
+    fireEvent.click(copyBtn);
+
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/open-po?batch=batch-1`);
+      expect(screen.getByText("Tersalin!")).toBeInTheDocument();
+    });
+
+    const waShareLink = screen.getByRole("link", { name: "Bagikan Paket makan siang ke WhatsApp" });
+    expect(waShareLink).toHaveAttribute("href", expect.stringContaining("https://wa.me/?text="));
+    expect(decodeURIComponent(waShareLink.getAttribute("href"))).toContain("Paket makan siang");
+    expect(decodeURIComponent(waShareLink.getAttribute("href"))).toContain("/open-po?batch=batch-1");
+  });
+
+  it("includes pre-filled WhatsApp confirmation message for incoming orders with buyer_wa", async () => {
+    const mineWithConfirmed = {
+      ...mine,
+      incoming: [
+        {
+          ...mine.incoming[0],
+          id: "order-2",
+          status: "confirmed",
+          buyer_wa: "6281234567890",
+        },
+      ],
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url) => {
+        if (url === "/api/open-po/mine") return response(mineWithConfirmed);
+        if (url === "/api/kampus") return response({ campuses: [] });
+        return response({});
+      })
+    );
+
+    render(<UserOpenPoWorkspace embedded />);
+    fireEvent.click(await screen.findByRole("button", { name: "Pesanan masuk (1)" }));
+
+    const waLink = await screen.findByRole("link", { name: "Hubungi pembeli di WhatsApp" });
+    const href = waLink.getAttribute("href");
+    expect(href).toContain("https://wa.me/6281234567890?text=");
+    expect(decodeURIComponent(href)).toContain("sudah dikonfirmasi!");
+    expect(decodeURIComponent(href)).toContain("Perpustakaan");
+  });
 });

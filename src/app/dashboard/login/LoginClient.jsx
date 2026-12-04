@@ -32,9 +32,11 @@ function IsiLogin() {
   const params = useSearchParams();
   const [isOpen, setIsOpen] = useState(true);
 
+  const nextUrl = tujuanAman(params.get("next"));
+
   const handleSuccess = () => {
     setIsOpen(false);
-    router.push(tujuanAman(params.get("next")));
+    router.push(nextUrl);
   };
 
   const handleClose = () => {
@@ -48,7 +50,7 @@ function IsiLogin() {
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Masuk ke Akun Anda</h1>
         <p className="text-slate-500 dark:text-slate-400">Gunakan nomor WhatsApp untuk masuk ke seluruh layanan kampus.</p>
       </div>
-      <OTPModal isOpen={isOpen} onClose={handleClose} onSuccess={handleSuccess} />
+      <OTPModal isOpen={isOpen} onClose={handleClose} onSuccess={handleSuccess} nextUrl={nextUrl} />
     </div>
   );
 }

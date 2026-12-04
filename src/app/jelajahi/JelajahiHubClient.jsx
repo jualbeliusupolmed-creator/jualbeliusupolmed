@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 const LAYANAN = [
   {
@@ -57,6 +58,15 @@ const LAYANAN = [
     desc: "Daftar UKM, ormawa, paguyuban daerah, dan klub riset minat bakat mahasiswa.",
     meta: "Open Recruitment",
     cta: "Gabung Klub",
+  },
+  {
+    href: "/linusku",
+    icon: "directions_bus",
+    title: "LINUSKU Bus Kampus",
+    badge: "Live Tracker",
+    desc: "Pantau posisi shuttle bus listrik USU secara real-time, cek rute koridor, dan lihat halte terdekat.",
+    meta: "Gratis Mahasiswa",
+    cta: "Buka Peta Bus",
   },
   {
     href: "/jelajahi/bantuan",
@@ -128,19 +138,53 @@ const QUICK_FAQS = [
 ];
 
 export default function JelajahiHubClient() {
-  const [search, setSearch] = useState("");
+  const searchParams = useSearchParams();
+  const urlQuery = searchParams?.get("q") || "";
+  const [search, setSearch] = useState(urlQuery);
   const [openFaq, setOpenFaq] = useState(-1);
 
+  useEffect(() => {
+    setSearch(urlQuery);
+  }, [urlQuery]);
+
+  const normalizedQuery = search.trim().toLowerCase();
+
   const filteredLayanan = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return LAYANAN;
+    if (!normalizedQuery) return LAYANAN;
     return LAYANAN.filter(
       (item) =>
-        item.title.toLowerCase().includes(q) ||
-        item.desc.toLowerCase().includes(q) ||
-        item.badge.toLowerCase().includes(q)
+        item.title.toLowerCase().includes(normalizedQuery) ||
+        item.desc.toLowerCase().includes(normalizedQuery) ||
+        item.badge.toLowerCase().includes(normalizedQuery) ||
+        item.meta.toLowerCase().includes(normalizedQuery)
     );
-  }, [search]);
+  }, [normalizedQuery]);
+
+  const filteredFasilitas = useMemo(() => {
+    if (!normalizedQuery) return FASILITAS;
+    return FASILITAS.filter(
+      (fac) =>
+        fac.name.toLowerCase().includes(normalizedQuery) ||
+        fac.desc.toLowerCase().includes(normalizedQuery) ||
+        fac.status.toLowerCase().includes(normalizedQuery) ||
+        fac.tags.some((tag) => tag.label.toLowerCase().includes(normalizedQuery))
+    );
+  }, [normalizedQuery]);
+
+  const filteredFaqs = useMemo(() => {
+    if (!normalizedQuery) return QUICK_FAQS;
+    return QUICK_FAQS.filter(
+      (faq) =>
+        faq.q.toLowerCase().includes(normalizedQuery) ||
+        faq.a.toLowerCase().includes(normalizedQuery)
+    );
+  }, [normalizedQuery]);
+
+  const allEmpty =
+    Boolean(normalizedQuery) &&
+    filteredLayanan.length === 0 &&
+    filteredFasilitas.length === 0 &&
+    filteredFaqs.length === 0;
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] pb-28 lg:pb-16 selection:bg-[#134e35]/30 selection:text-white">
@@ -173,66 +217,70 @@ export default function JelajahiHubClient() {
           </div>
         </header>
 
-        {/* Section 1: 6 Modul Layanan Utama */}
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-medium text-[var(--text-ink)] tracking-[-0.01em]">
-              Layanan &amp; Modul Aktif
-            </h2>
-            <span className="text-[12px] font-mono text-[var(--text-subtle)]">
-              {filteredLayanan.length} / {LAYANAN.length} modul
-            </span>
-          </div>
+        {allEmpty ? (
+          <section className="rounded-[18px] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-8 text-center">
+            <p className="text-[13px] text-[var(--text-subtle)]">
+              Tidak ada layanan, fasilitas, atau FAQ yang cocok dengan pencarian &ldquo;{search}&rdquo;.
+            </p>
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              className="mt-2.5 inline-flex min-h-11 items-center px-3 text-[12px] font-medium text-[#134e35] dark:text-[#34d399] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] rounded-lg"
+            >
+              Reset pencarian
+            </button>
+          </section>
+        ) : (
+          <>
+            {/* Section 1: Modul Layanan Utama */}
+            {filteredLayanan.length > 0 && (
+              <section className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-[15px] font-medium text-[var(--text-ink)] tracking-[-0.01em]">
+                    Layanan &amp; Modul Aktif
+                  </h2>
+                  <span className="text-[12px] font-mono text-[var(--text-subtle)]">
+                    {filteredLayanan.length} / {LAYANAN.length} modul
+                  </span>
+                </div>
 
-          {filteredLayanan.length === 0 ? (
-            <div className="rounded-[18px] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-8 text-center">
-              <p className="text-[13px] text-[var(--text-subtle)]">Tidak ada modul yang cocok dengan pencarian &ldquo;{search}&rdquo;.</p>
-              <button
-                type="button"
-                onClick={() => setSearch("")}
-                className="mt-2.5 inline-flex min-h-11 items-center px-3 text-[12px] font-medium text-[#134e35] dark:text-[#34d399] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] rounded-lg"
-              >
-                Reset pencarian
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {filteredLayanan.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="group rounded-[18px] bg-[var(--bg-surface-1)] hover:bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] p-4 flex flex-col justify-between gap-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="w-8 h-8 rounded-lg bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--text-muted)] group-hover:text-[#134e35] dark:group-hover:text-[#34d399] group-hover:border-[var(--border-strong)] transition-colors">
-                        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{item.icon}</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {filteredLayanan.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="group rounded-[18px] bg-[var(--bg-surface-1)] hover:bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] p-4 flex flex-col justify-between gap-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                    >
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="w-8 h-8 rounded-lg bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--text-muted)] group-hover:text-[#134e35] dark:group-hover:text-[#34d399] group-hover:border-[var(--border-strong)] transition-colors">
+                            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{item.icon}</span>
+                          </div>
+                          <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] text-[11px] font-medium text-[var(--text-subtle)]">
+                            {item.badge}
+                          </span>
+                        </div>
+                        <div>
+                          <h3 className="text-[15px] font-medium text-[var(--text-ink)] tracking-[-0.01em] group-hover:text-[#134e35] dark:group-hover:text-[#34d399]">
+                            {item.title}
+                          </h3>
+                          <p className="text-[13px] text-[var(--text-subtle)] mt-1 leading-[1.45] line-clamp-2">
+                            {item.desc}
+                          </p>
+                        </div>
                       </div>
-                      <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] text-[11px] font-medium text-[var(--text-subtle)]">
-                        {item.badge}
-                      </span>
-                    </div>
-                    <div>
-                      <h3 className="text-[15px] font-medium text-[var(--text-ink)] tracking-[-0.01em] group-hover:text-[#134e35] dark:group-hover:text-[#34d399]">
-                        {item.title}
-                      </h3>
-                      <p className="text-[13px] text-[var(--text-subtle)] mt-1 leading-[1.45] line-clamp-2">
-                        {item.desc}
-                      </p>
-                    </div>
-                  </div>
 
-                  <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between text-[12px]">
-                    <span className="text-[var(--text-subtle)]">{item.meta}</span>
-                    <span className="font-medium text-[var(--text-muted)] group-hover:text-[#134e35] dark:group-hover:text-[#34d399] inline-flex items-center gap-1 transition-colors">
-                      <span>{item.cta}</span>
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
+                      <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between text-[12px]">
+                        <span className="text-[var(--text-subtle)]">{item.meta}</span>
+                        <span className="font-medium text-[var(--text-muted)] group-hover:text-[#134e35] dark:group-hover:text-[#34d399] inline-flex items-center gap-1 transition-colors">
+                          <span>{item.cta}</span>
+                        </span>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
 
         {/* Section 2: Pusat Tanggap (Left) + Fasilitas Kampus (Right) */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
@@ -312,36 +360,42 @@ export default function JelajahiHubClient() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {FASILITAS.map((fac) => (
-                <Link
-                  key={fac.name}
-                  href="/jelajahi/direktori"
-                  className="rounded-[18px] bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] p-3.5 flex flex-col justify-between gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] text-[var(--text-muted)] flex items-center justify-center shrink-0">
-                        <span className="material-symbols-outlined text-[16px]" aria-hidden="true">{fac.icon}</span>
+              {filteredFasilitas.length === 0 ? (
+                <div className="sm:col-span-2 rounded-[14px] bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] p-4 text-center text-[12px] text-[var(--text-subtle)]">
+                  Tidak ada fasilitas yang cocok dengan &ldquo;{search}&rdquo;.
+                </div>
+              ) : (
+                filteredFasilitas.map((fac) => (
+                  <Link
+                    key={fac.name}
+                    href="/jelajahi/direktori"
+                    className="rounded-[18px] bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] p-3.5 flex flex-col justify-between gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="w-7 h-7 rounded-lg bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] text-[var(--text-muted)] flex items-center justify-center shrink-0">
+                          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">{fac.icon}</span>
+                        </div>
+                        <span className="text-[11px] font-mono text-[#134e35] dark:text-[#34d399]">{fac.status}</span>
                       </div>
-                      <span className="text-[11px] font-mono text-[#134e35] dark:text-[#34d399]">{fac.status}</span>
+                      <div>
+                        <h3 className="text-[13.5px] font-medium text-[var(--text-ink)]">{fac.name}</h3>
+                        <p className="text-[12px] text-[var(--text-subtle)] mt-0.5 leading-[1.4] line-clamp-2">
+                          {fac.desc}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="text-[13.5px] font-medium text-[var(--text-ink)]">{fac.name}</h3>
-                      <p className="text-[12px] text-[var(--text-subtle)] mt-0.5 leading-[1.4] line-clamp-2">
-                        {fac.desc}
-                      </p>
+                    <div className="flex items-center gap-3 text-[11px] text-[var(--text-subtle)] pt-2 border-t border-[var(--border-hairline)]">
+                      {fac.tags.map((tag) => (
+                        <span key={tag.label} className="inline-flex items-center gap-1">
+                          <span className="material-symbols-outlined text-[13px]" aria-hidden="true">{tag.icon}</span>
+                          {tag.label}
+                        </span>
+                      ))}
                     </div>
-                  </div>
-                  <div className="flex items-center gap-3 text-[11px] text-[var(--text-subtle)] pt-2 border-t border-[var(--border-hairline)]">
-                    {fac.tags.map((tag) => (
-                      <span key={tag.label} className="inline-flex items-center gap-1">
-                        <span className="material-symbols-outlined text-[13px]" aria-hidden="true">{tag.icon}</span>
-                        {tag.label}
-                      </span>
-                    ))}
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                ))
+              )}
             </div>
           </div>
         </section>
@@ -358,29 +412,35 @@ export default function JelajahiHubClient() {
               </Link>
             </div>
             <div className="divide-y divide-[var(--border-hairline)] rounded-[18px] bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] overflow-hidden">
-              {QUICK_FAQS.map((item, idx) => {
-                const open = openFaq === idx;
-                return (
-                  <div key={item.q} className="px-4 py-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaq(open ? -1 : idx)}
-                      aria-expanded={open}
-                      className="w-full min-h-11 py-2 flex items-center justify-between gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] rounded-lg"
-                    >
-                      <span className="text-[13px] font-medium text-[var(--text-ink)]">{item.q}</span>
-                      <span className="material-symbols-outlined text-[18px] text-[var(--text-subtle)] shrink-0" aria-hidden="true">
-                        {open ? "expand_less" : "expand_more"}
-                      </span>
-                    </button>
-                    {open && (
-                      <p className="pb-2.5 text-[12.5px] leading-[1.5] text-[var(--text-subtle)] pr-6">
-                        {item.a}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
+              {filteredFaqs.length === 0 ? (
+                <p className="p-4 text-center text-[12px] text-[var(--text-subtle)]">
+                  Tidak ada FAQ yang cocok dengan &ldquo;{search}&rdquo;.
+                </p>
+              ) : (
+                filteredFaqs.map((item, idx) => {
+                  const open = openFaq === idx;
+                  return (
+                    <div key={item.q} className="px-4 py-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(open ? -1 : idx)}
+                        aria-expanded={open}
+                        className="w-full min-h-11 py-2 flex items-center justify-between gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] rounded-lg"
+                      >
+                        <span className="text-[13px] font-medium text-[var(--text-ink)]">{item.q}</span>
+                        <span className="material-symbols-outlined text-[18px] text-[var(--text-subtle)] shrink-0" aria-hidden="true">
+                          {open ? "expand_less" : "expand_more"}
+                        </span>
+                      </button>
+                      {open && (
+                        <p className="pb-2.5 text-[12.5px] leading-[1.5] text-[var(--text-subtle)] pr-6">
+                          {item.a}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })
+              )}
             </div>
           </div>
 
@@ -412,6 +472,8 @@ export default function JelajahiHubClient() {
             </div>
           </div>
         </section>
+          </>
+        )}
       </div>
     </div>
   );

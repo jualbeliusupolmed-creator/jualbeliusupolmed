@@ -9,11 +9,24 @@ import { rupiah } from "@/lib/fees";
 import { Icon } from "@/components/Icons";
 import { toast } from "sonner";
 import { useSesi } from "@/components/SesiProvider";
+import OTPModal from "@/components/OTPModal";
 
 const QRISModal = dynamic(() => import("@/components/QRISModal"), { ssr: false });
+const WTB_DRAFT_KEY = "wtb_form_draft";
+
+function formatWtbAge(createdAt) {
+  if (!createdAt) return "Baru diposting";
+  const diffMs = Date.now() - new Date(createdAt).getTime();
+  if (!Number.isFinite(diffMs) || diffMs < 0) return "Baru diposting";
+  const hours = Math.floor(diffMs / 3600000);
+  if (hours < 1) return "Diposting baru saja";
+  if (hours < 24) return `Diposting ${hours} jam lalu`;
+  const days = Math.floor(hours / 24);
+  return `Diposting ${days} hari lalu`;
+}
 
 export default function DicariPage({ initialItems = [] }) {
-  const { wa: sesiWa } = useSesi();
+  const { wa: sesiWa, siap: sesiSiap, segarkan: segarkanSesi, tunggu: tungguSesi } = useSesi();
   const router = useRouter();
   const [items, setItems] = useState(initialItems);
   const [cats, setCats] = useState(CATEGORIES);
@@ -28,6 +41,7 @@ export default function DicariPage({ initialItems = [] }) {
 
   // Form modal
   const [showModal, setShowModal] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [qrisModal, setQrisModal] = useState(null);
   const postingDialogRef = useRef(null);
   const paymentDialogRef = useRef(null);
@@ -139,6 +153,38 @@ export default function DicariPage({ initialItems = [] }) {
 
   // Budget masking
   const [budgetRaw, setBudgetRaw] = useState("");
+  const [draftLoaded, setDraftLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(WTB_DRAFT_KEY);
+      if (saved) {
+        const draft = JSON.parse(saved);
+        if (draft?.form && typeof draft.form === "object") {
+          setForm((prev) => ({ ...prev, ...draft.form }));
+          if (typeof draft.budgetRaw === "string") setBudgetRaw(draft.budgetRaw);
+        }
+      }
+    } catch {
+      // ignore storage errors
+    } finally {
+      setDraftLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!draftLoaded) return;
+    try {
+      const hasContent = Boolean(form.title.trim() || form.description.trim() || form.budget || form.area.trim());
+      if (hasContent) {
+        localStorage.setItem(WTB_DRAFT_KEY, JSON.stringify({ form, budgetRaw }));
+      } else {
+        localStorage.removeItem(WTB_DRAFT_KEY);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [draftLoaded, form, budgetRaw]);
 
   useEffect(() => {
     fetch("/api/config")
@@ -187,13 +233,19 @@ export default function DicariPage({ initialItems = [] }) {
     setForm((f) => ({ ...f, [k]: e.target.value }));
   };
 
-  const submitWanted = async (e) => {
-    e.preventDefault();
-    const formattedWa = formatWa(form.buyer_wa);
+  const submitWantedPayload = async (overrideWa) => {
+    const formattedWa = formatWa(overrideWa || form.buyer_wa);
     if (!form.buyer_name || !formattedWa || !form.title || !form.category) {
       toast.error("Lengkapi nama, WA, judul, dan kategori.");
       return;
     }
+
+    const activeWa = overrideWa || (sesiSiap ? sesiWa : await tungguSesi());
+    if (!activeWa) {
+      setShowAuthModal(true);
+      return;
+    }
+
     setSubmitting(true);
     try {
       const finalDesc = `[Kondisi: ${form.item_condition}]\n${form.description || ""}`;
@@ -203,10 +255,15 @@ export default function DicariPage({ initialItems = [] }) {
         body: JSON.stringify({ ...form, description: finalDesc, buyer_wa: formattedWa }),
       });
       const data = await res.json();
+      if (res.status === 401) {
+        setShowAuthModal(true);
+        return;
+      }
       if (!res.ok) throw new Error(data.error || "Gagal mengirim postingan");
 
       // Save WA to localStorage for seller/buyer convenience
       localStorage.setItem("seller_wa", formattedWa);
+      localStorage.removeItem(WTB_DRAFT_KEY);
 
       // Reset & close
       setBudgetRaw("");
@@ -241,6 +298,11 @@ export default function DicariPage({ initialItems = [] }) {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const submitWanted = async (e) => {
+    e.preventDefault();
+    await submitWantedPayload();
   };
 
   return (
@@ -740,6 +802,24 @@ export default function DicariPage({ initialItems = [] }) {
               </div>
             ) : (
               <div className="mt-4 text-center">
+                <div className="mb-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3 text-left text-xs space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-[var(--text-ink)] line-clamp-1">{qrisModal.title}</span>
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        qrisModal.status === "resolved"
+                          ? "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200"
+                          : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                      }`}
+                    >
+                      {qrisModal.status === "resolved" ? "Sudah Terpenuhi" : "Status: Aktif"}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[var(--text-subtle)]">
+                    {formatWtbAge(qrisModal.created_at)} · {qrisModal.campus || "Semua Kampus"}
+                  </p>
+                </div>
+
                 <p className="text-xs text-[var(--text-subtle)]">
                   Scan QR Code di bawah untuk membayar Rp 2.000, lalu upload struk transfernya (AI kami langsung verifikasi otomatis).
                 </p>
@@ -885,6 +965,23 @@ export default function DicariPage({ initialItems = [] }) {
         onSuccess={() => {
           setActiveQrisUrl("");
           router.push(`/dashboard?paid=1&wa=${encodeURIComponent(form.buyer_wa || sesiWa || "")}`);
+        }}
+      />
+
+      <OTPModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        initialWa={formatWa(form.buyer_wa) || ""}
+        onSuccess={(verifiedWa) => {
+          setShowAuthModal(false);
+          const verifiedNumber = formatWa(verifiedWa || "");
+          if (!verifiedNumber) {
+            toast.error("Nomor WhatsApp terverifikasi tidak valid.");
+            return;
+          }
+          setForm((f) => ({ ...f, buyer_wa: verifiedNumber }));
+          segarkanSesi();
+          submitWantedPayload(verifiedNumber);
         }}
       />
     </div>

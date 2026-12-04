@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/Icons";
 import { PageHeader } from "@/components/admin/ui";
+import WebpImageField from "@/components/WebpImageField";
 
 function Card({ title, children, className = "" }) {
   return (
@@ -90,6 +91,7 @@ export default function PengaturanClient({ initialSettings = {} }) {
   const [aiCfg, setAiCfg] = useState(initialSettings.ai_config || { model: "gemini-2.0-flash", memory: "", personality: "" });
   const [botKeywords, setBotKeywords] = useState(initialSettings.bot_keywords || { enabled: true, greeting_enabled: false, greeting: "", triggers: "", min_price_digits: 4 });
   const [ukmInviteCode, setUkmInviteCode] = useState(initialSettings.ukmInviteCode || "KAMPUS_KITA_2026");
+  const [shortLinks, setShortLinks] = useState(Array.isArray(initialSettings.shortLinks) ? initialSettings.shortLinks : []);
   const [autoExpire, setAutoExpire] = useState(!!initialSettings.autoExpire);
   const [madingCfg, setMadingCfg] = useState(initialSettings.mading || {
     requireLogin: true,
@@ -760,9 +762,14 @@ export default function PengaturanClient({ initialSettings = {} }) {
                 <input className="g-field font-mono w-full" value={adminCfg.channelJid ?? ""} onChange={(e) => setAdminCfg({ ...adminCfg, channelJid: e.target.value })} placeholder="https://whatsapp.com/channel/… atau 120…@newsletter" />
                 <p className="mt-1 text-xs text-gray-400">Saat iklan diaktifkan, katalog teks dan tautan produk ikut dikirim ke saluran ini. Tautan undangan diubah menjadi JID saat disimpan; nomor bot harus mengikuti saluran. Gambar tetap dikirim ke grup, belum ke saluran.</p>
               </Field>
-              <Field label="URL / Link Gambar QRIS">
-                <input className="g-field w-full" value={adminCfg.qrisUrl ?? ""} onChange={(e) => setAdminCfg({ ...adminCfg, qrisUrl: e.target.value })} placeholder="https://..." />
-                <p className="mt-1 text-xs text-gray-400">URL gambar QRIS yang dikirim ke user saat checkout. Kosongkan untuk pakai default env.</p>
+              <Field label="Gambar QRIS (otomatis WebP)">
+                <WebpImageField
+                  label=""
+                  value={adminCfg.qrisUrl ?? ""}
+                  onChange={(url) => setAdminCfg({ ...adminCfg, qrisUrl: url })}
+                  alt="Preview QRIS"
+                />
+                <p className="mt-1 text-xs text-gray-400">Gambar QRIS yang dikirim ke user saat checkout. Hapus untuk pakai default env.</p>
               </Field>
 
               {/* OTOMASI SIARAN & NOTIFIKASI */}
@@ -1032,18 +1039,13 @@ export default function PengaturanClient({ initialSettings = {} }) {
                 />
               </Field>
 
-              <Field label="URL Gambar Banner (Rasio 16:9 disarankan)">
-                <input
-                  className="g-field w-full"
-                  type="url"
+              <Field label="Gambar Banner (Rasio 16:9 disarankan — otomatis WebP)">
+                <WebpImageField
+                  label=""
                   value={popupAd.imageUrl ?? ""}
-                  onChange={(e) => setPopupAd({ ...popupAd, imageUrl: e.target.value })}
-                  placeholder="https://..."
+                  onChange={(url) => setPopupAd({ ...popupAd, imageUrl: url })}
+                  alt="Preview"
                 />
-                {popupAd.imageUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={popupAd.imageUrl} alt="Preview" width={320} height={180} className="mt-2 w-full max-w-xs rounded-lg border border-gray-200 dark:border-slate-700 object-cover" />
-                )}
               </Field>
 
               <div className="grid grid-cols-2 gap-3">
@@ -1135,6 +1137,126 @@ export default function PengaturanClient({ initialSettings = {} }) {
             >
               {saved === "ukmInviteCode" ? " Tersimpan" : "Simpan Kode Undangan"}
             </button>
+        </Card>
+
+        {/* DIRECT LINK KUSTOM (/slug -> URL) */}
+        <Card title="Direct Link Kustom (/slug → Tujuan)" className="lg:col-span-2">
+          <p className="text-xs g-muted mb-4">
+            Buat tautan pendek resmi di domain situs (mis. <code className="font-mono">kampuskita.my.id/saluranwa</code>) agar saat dibuka langsung mengarah ke link tujuan.
+          </p>
+
+          <div className="space-y-3">
+            {shortLinks.length === 0 ? (
+              <p className="text-xs g-muted rounded-lg border border-dashed border-gray-200 dark:border-slate-700 p-4 text-center">
+                Belum ada direct link kustom. Klik &ldquo;Tambah Direct Link&rdquo; untuk membuat yang pertama.
+              </p>
+            ) : (
+              shortLinks.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50/70 dark:bg-slate-800/40 p-3 space-y-2.5"
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                    <div className="sm:col-span-3">
+                      <label className="block text-[11px] font-bold mb-1">Slug (tanpa /)</label>
+                      <div className="flex items-center">
+                        <span className="px-2 py-2 text-xs font-mono bg-gray-200/70 dark:bg-slate-700 rounded-l-lg border border-r-0 border-gray-300 dark:border-slate-600 text-gray-600 dark:text-slate-300">/</span>
+                        <input
+                          type="text"
+                          value={item.slug || ""}
+                          onChange={(e) => {
+                            const val = e.target.value.toLowerCase().replace(/[^a-z0-9-_]/g, "");
+                            setShortLinks((prev) => prev.map((row, i) => (i === idx ? { ...row, slug: val } : row)));
+                          }}
+                          placeholder="saluranwa"
+                          className="g-field w-full rounded-l-none font-mono text-xs"
+                        />
+                      </div>
+                    </div>
+                    <div className="sm:col-span-5">
+                      <label className="block text-[11px] font-bold mb-1">URL Tujuan</label>
+                      <input
+                        type="url"
+                        value={item.url || ""}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setShortLinks((prev) => prev.map((row, i) => (i === idx ? { ...row, url: val } : row)));
+                        }}
+                        placeholder="https://whatsapp.com/channel/..."
+                        className="g-field w-full text-xs"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-[11px] font-bold mb-1">Label (Opsional)</label>
+                      <input
+                        type="text"
+                        value={item.label || ""}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setShortLinks((prev) => prev.map((row, i) => (i === idx ? { ...row, label: val } : row)));
+                        }}
+                        placeholder="Saluran WA"
+                        className="g-field w-full text-xs"
+                      />
+                    </div>
+                    <div className="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2">
+                      <label className="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={item.active !== false}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setShortLinks((prev) => prev.map((row, i) => (i === idx ? { ...row, active: checked } : row)));
+                          }}
+                          className="h-4 w-4 accent-emerald-700"
+                        />
+                        <span>Aktif</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const origin = typeof window !== "undefined" ? window.location.origin : "https://kampuskita.my.id";
+                          navigator.clipboard?.writeText(`${origin}/${item.slug || ""}`);
+                          setToast({ type: "ok", msg: `Tautan /${item.slug || ""} disalin!` });
+                        }}
+                        disabled={!item.slug}
+                        className="px-2 py-1.5 rounded-lg border border-gray-300 dark:border-slate-600 text-[11px] font-bold hover:bg-white dark:hover:bg-slate-700 disabled:opacity-40"
+                      >
+                        Salin
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShortLinks((prev) => prev.filter((_, i) => i !== idx))}
+                        className="px-2 py-1.5 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setShortLinks((prev) => [...prev, { slug: "", url: "", label: "", active: true }])}
+              className="g-btn border border-gray-300 dark:border-slate-600 text-xs font-bold px-4 py-2"
+            >
+              + Tambah Direct Link
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                action({ action: "save_settings", key: "shortLinks", value: shortLinks }, "Direct link kustom disimpan");
+                flash("shortLinks");
+              }}
+              className="g-btn g-btn-primary text-xs px-6 py-2"
+            >
+              {saved === "shortLinks" ? " Tersimpan" : "Simpan Direct Link"}
+            </button>
+          </div>
         </Card>
       </div>
     </div>

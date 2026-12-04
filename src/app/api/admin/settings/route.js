@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getAdminActor } from "@/lib/admin-access";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import { getSettings, invalidateSettingsCache } from "@/lib/settings";
+import { normalizeShortLinks } from "@/lib/shortLinks";
 
 export const dynamic = "force-dynamic";
 
@@ -73,6 +74,7 @@ export async function GET() {
       proMonthly: Number(settings.pricing?.proMonthly) || 0,
     },
     areas: Array.isArray(settings.areas) ? settings.areas : [],
+    shortLinks: Array.isArray(settings.shortLinks) ? settings.shortLinks : [],
     organizationManagedRelationally: !organizationCatalogError,
     campuses: (Array.isArray(settings.campuses) ? settings.campuses : []).map((campus) => ({
       id: campus.id || String(campus.shortName || "").toLowerCase(),
@@ -94,6 +96,9 @@ export async function PUT(req) {
   const current = await getSettings();
   const rows = [];
   try {
+    if (body.shortLinks !== undefined) {
+      rows.push({ key: "shortLinks", value: normalizeShortLinks(body.shortLinks), updated_at: new Date().toISOString() });
+    }
     if (body.campuses !== undefined) {
       const admin = getAdminClient();
       const { error: catalogError } = await admin.from("provinces").select("id").limit(1);
@@ -167,6 +172,9 @@ export async function PUT(req) {
       if (!Array.isArray(body.areas) || body.areas.length > 60) throw new Error("Daftar area tidak valid.");
       const areas = [...new Set(body.areas.map((value) => safeText(String(value || ""), 60, "Nama area")).filter(Boolean))];
       rows.push({ key: "areas", value: areas, updated_at: new Date().toISOString() });
+    }
+    if (body.shortLinks !== undefined) {
+      rows.push({ key: "shortLinks", value: normalizeShortLinks(body.shortLinks), updated_at: new Date().toISOString() });
     }
     if (body.campuses !== undefined) {
       if (!Array.isArray(body.campuses) || body.campuses.length < 1 || body.campuses.length > 100) throw new Error("Katalog harus memiliki 1 sampai 100 kampus.");

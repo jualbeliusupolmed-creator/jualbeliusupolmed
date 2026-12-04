@@ -1,14 +1,19 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import UnduhMenfessModal from "@/components/mading/UnduhMenfessModal";
+import { useSesi } from "@/components/SesiProvider";
 
 export default function MadingDetailClient({ post: initialPost }) {
+  const { nama: sesiNama, profil } = useSesi();
   const [post, setPost] = useState(initialPost);
   const [comments, setComments] = useState(initialPost?.initialComments || []);
   const [newCommentText, setNewCommentText] = useState("");
+  const [commentName, setCommentName] = useState("");
+  const [commentFaculty, setCommentFaculty] = useState("");
+  const prefilledCommentRef = useRef({ name: false, faculty: false });
   const [replyingTo, setReplyingTo] = useState(null);
   const [submittingComment, setSubmittingComment] = useState(false);
   const [unduhPost, setUnduhPost] = useState(null);
@@ -16,6 +21,18 @@ export default function MadingDetailClient({ post: initialPost }) {
   const [userId, setUserId] = useState("");
   const [fontScale, setFontScale] = useState(1);
   const [bookmarked, setBookmarked] = useState(false);
+
+  useEffect(() => {
+    if (sesiNama && !prefilledCommentRef.current.name) {
+      prefilledCommentRef.current.name = true;
+      setCommentName((prev) => prev || sesiNama);
+    }
+    const facultyFromProfile = profil?.faculty || profil?.fakultas || "";
+    if (facultyFromProfile && !prefilledCommentRef.current.faculty) {
+      prefilledCommentRef.current.faculty = true;
+      setCommentFaculty((prev) => prev || facultyFromProfile);
+    }
+  }, [sesiNama, profil]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -129,8 +146,8 @@ export default function MadingDetailClient({ post: initialPost }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          sender_name: "Mahasiswa",
-          faculty: "Bebas",
+          sender_name: commentName.trim() || "Mahasiswa",
+          faculty: commentFaculty.trim() || "Umum",
           content: newCommentText.trim(),
           parent_id: replyingTo?.commentId || null,
         }),
@@ -404,32 +421,54 @@ export default function MadingDetailClient({ post: initialPost }) {
               </div>
             )}
 
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 text-[#134e35] dark:text-[#34d399] flex items-center justify-center text-[11px] font-extrabold shrink-0">
-                US
-              </div>
-              <div className="flex-1 flex items-center gap-2 bg-[var(--bg-canvas)] dark:bg-white/5 border border-[var(--border-hairline)] rounded-full px-3.5 py-2">
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
-                  value={newCommentText}
-                  onChange={(e) => setNewCommentText(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      handleSendComment();
-                    }
-                  }}
-                  placeholder={replyingTo ? `Balas @${replyingTo.sender}...` : "Tulis tanggapan atau komentar..."}
-                  className="flex-1 bg-transparent text-xs text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus:outline-none"
+                  aria-label="Nama pengirim komentar (opsional)"
+                  value={commentName}
+                  onChange={(e) => setCommentName(e.target.value)}
+                  placeholder="Nama (opsional, default: Mahasiswa)"
+                  className="min-h-11 rounded-xl bg-[var(--bg-canvas)] dark:bg-white/5 border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:ring-2 focus:ring-[#134e35] dark:focus:ring-[#34d399]"
                 />
-                <button
-                  type="button"
-                  onClick={handleSendComment}
-                  disabled={submittingComment || !newCommentText.trim()}
-                  className="text-[#134e35] dark:text-[#34d399] font-extrabold text-xs disabled:opacity-40"
-                >
-                  {submittingComment ? "..." : <span className="material-symbols-outlined material-symbols-fill text-[18px]">send</span>}
-                </button>
+                <input
+                  type="text"
+                  aria-label="Fakultas pengirim komentar (opsional)"
+                  value={commentFaculty}
+                  onChange={(e) => setCommentFaculty(e.target.value)}
+                  placeholder="Fakultas (opsional, default: Umum)"
+                  className="min-h-11 rounded-xl bg-[var(--bg-canvas)] dark:bg-white/5 border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:ring-2 focus:ring-[#134e35] dark:focus:ring-[#34d399]"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 text-[#134e35] dark:text-[#34d399] flex items-center justify-center text-[11px] font-extrabold shrink-0">
+                  {(commentName.trim() || "MH").slice(0, 2).toUpperCase()}
+                </div>
+                <div className="flex-1 flex items-center gap-2 bg-[var(--bg-canvas)] dark:bg-white/5 border border-[var(--border-hairline)] rounded-full px-3.5 py-2">
+                  <input
+                    type="text"
+                    aria-label="Tulis tanggapan atau komentar"
+                    value={newCommentText}
+                    onChange={(e) => setNewCommentText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        handleSendComment();
+                      }
+                    }}
+                    placeholder={replyingTo ? `Balas @${replyingTo.sender}...` : "Tulis tanggapan atau komentar..."}
+                    className="flex-1 bg-transparent text-xs text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSendComment}
+                    disabled={submittingComment || !newCommentText.trim()}
+                    aria-label="Kirim komentar"
+                    className="text-[#134e35] dark:text-[#34d399] font-extrabold text-xs disabled:opacity-40"
+                  >
+                    {submittingComment ? "..." : <span className="material-symbols-outlined material-symbols-fill text-[18px]">send</span>}
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -664,7 +703,7 @@ export default function MadingDetailClient({ post: initialPost }) {
                 {["#KampusKita", "#USU", "#Polmed", `#${categoryLabel.replace(/\s+/g, "")}`].map((tag) => (
                   <Link
                     key={tag}
-                    href="/mading"
+                    href={`/mading?q=${encodeURIComponent(tag.replace(/^#/, ""))}`}
                     className="px-3 py-1 rounded-full bg-[var(--bg-surface-2)] dark:bg-white/10 hover:bg-[#134e35] hover:text-white text-[#134e35] dark:text-[#34d399] text-xs font-bold transition"
                   >
                     {tag}
@@ -740,13 +779,32 @@ export default function MadingDetailClient({ post: initialPost }) {
                 </div>
               )}
 
-              <div className="space-y-2">
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input
+                    type="text"
+                    aria-label="Nama pengirim komentar (opsional)"
+                    value={commentName}
+                    onChange={(e) => setCommentName(e.target.value)}
+                    placeholder="Nama (opsional, default: Mahasiswa)"
+                    className="min-h-11 rounded-xl bg-[var(--bg-canvas)] dark:bg-white/5 border border-[var(--border-hairline)] px-3.5 py-2 text-xs text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:ring-2 focus:ring-[#134e35] dark:focus:ring-[#34d399]"
+                  />
+                  <input
+                    type="text"
+                    aria-label="Fakultas pengirim komentar (opsional)"
+                    value={commentFaculty}
+                    onChange={(e) => setCommentFaculty(e.target.value)}
+                    placeholder="Fakultas (opsional, default: Umum)"
+                    className="min-h-11 rounded-xl bg-[var(--bg-canvas)] dark:bg-white/5 border border-[var(--border-hairline)] px-3.5 py-2 text-xs text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:ring-2 focus:ring-[#134e35] dark:focus:ring-[#34d399]"
+                  />
+                </div>
                 <textarea
                   rows={3}
+                  aria-label="Tulis tanggapan atau komentar"
                   value={newCommentText}
                   onChange={(e) => setNewCommentText(e.target.value)}
                   placeholder={replyingTo ? `Balas @${replyingTo.sender}...` : "Tulis tanggapan atau komentar Anda terkait berita ini..."}
-                  className="w-full rounded-2xl bg-[var(--bg-canvas)] dark:bg-white/5 border border-[var(--border-hairline)] p-4 text-sm text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:ring-2 focus:ring-[#134e35]"
+                  className="w-full rounded-2xl bg-[var(--bg-canvas)] dark:bg-white/5 border border-[var(--border-hairline)] p-4 text-sm text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:ring-2 focus:ring-[#134e35] dark:focus:ring-[#34d399]"
                 />
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-[var(--text-subtle)]">Gunakan etika bahasa yang santun khas sivitas akademika.</span>

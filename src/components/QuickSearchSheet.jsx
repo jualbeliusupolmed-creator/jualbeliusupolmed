@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import BottomSheet from "./BottomSheet";
 import { Icon } from "./Icons";
 import { hapticLight } from "@/lib/haptics";
+import { buildSlug } from "@/lib/slug";
+import { rupiah } from "@/lib/fees";
 import {
   SKALA_TEKS,
   bacaSkala,
@@ -39,6 +41,8 @@ export default function QuickSearchSheet({ isOpen, onClose }) {
   const router = useRouter();
   const inputRef = useRef(null);
   const [q, setQ] = useState("");
+  const [quickResults, setQuickResults] = useState({ listings: [], openPo: [], mading: [] });
+  const [quickLoading, setQuickLoading] = useState(false);
   const [riwayat, setRiwayat] = useState([]);
   const [tema, setTema] = useState("sistem");
   const [skala, setSkala] = useState("normal");
@@ -53,6 +57,43 @@ export default function QuickSearchSheet({ isOpen, onClose }) {
     const t = setTimeout(() => inputRef.current?.focus(), 140);
     return () => clearTimeout(t);
   }, [isOpen]);
+
+  useEffect(() => {
+    const trimmed = q.trim();
+    if (!isOpen || trimmed.length < 2) {
+      setQuickResults({ listings: [], openPo: [], mading: [] });
+      setQuickLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setQuickLoading(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/search/quick?q=${encodeURIComponent(trimmed)}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error("search failed");
+        const data = await res.json();
+        setQuickResults({
+          listings: Array.isArray(data?.listings) ? data.listings : [],
+          openPo: Array.isArray(data?.openPo) ? data.openPo : [],
+          mading: Array.isArray(data?.mading) ? data.mading : [],
+        });
+      } catch (err) {
+        if (err?.name !== "AbortError") {
+          setQuickResults({ listings: [], openPo: [], mading: [] });
+        }
+      } finally {
+        if (!controller.signal.aborted) setQuickLoading(false);
+      }
+    }, 250);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [q, isOpen]);
 
   const cari = (istilah) => {
     const term = (istilah ?? q).trim();
@@ -100,6 +141,77 @@ export default function QuickSearchSheet({ isOpen, onClose }) {
           Cari
         </button>
       </form>
+
+      {q.trim().length >= 2 && (
+        <div className="rounded-2xl border border-black/[0.08] bg-black/[0.02] dark:border-white/[0.1] dark:bg-white/[0.04] p-2 max-h-64 overflow-y-auto space-y-2">
+          {quickLoading ? (
+            <p className="px-2 py-3 text-center text-xs text-gray-500 dark:text-slate-400">
+              Mencari di Barang, Open PO &amp; Mading…
+            </p>
+          ) : quickResults.listings.length + quickResults.openPo.length + quickResults.mading.length === 0 ? (
+            <p className="px-2 py-3 text-center text-xs text-gray-500 dark:text-slate-400">
+              Tidak ada hasil instan. Tekan &ldquo;Cari&rdquo; untuk pencarian penuh.
+            </p>
+          ) : (
+            <>
+              {quickResults.listings.length > 0 && (
+                <div>
+                  <p className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                    Barang Jualan
+                  </p>
+                  {quickResults.listings.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => buka(`/produk/${buildSlug(item.title, item.id)}`)}
+                      className="w-full flex items-center justify-between gap-2 px-2 py-2 rounded-xl text-left hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                    >
+                      <span className="text-xs font-semibold text-[#1d1d1f] dark:text-white truncate">{item.title}</span>
+                      <span className="text-[11px] font-bold text-[#134e35] dark:text-[#34d399] shrink-0">{rupiah(item.price)}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {quickResults.openPo.length > 0 && (
+                <div>
+                  <p className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                    Open PO
+                  </p>
+                  {quickResults.openPo.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => buka(`/open-po?batch=${item.id}`)}
+                      className="w-full flex items-center justify-between gap-2 px-2 py-2 rounded-xl text-left hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                    >
+                      <span className="text-xs font-semibold text-[#1d1d1f] dark:text-white truncate">{item.title}</span>
+                      <span className="text-[11px] font-bold text-[#134e35] dark:text-[#34d399] shrink-0">{rupiah(item.price_idr)}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {quickResults.mading.length > 0 && (
+                <div>
+                  <p className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                    Mading &amp; Berita
+                  </p>
+                  {quickResults.mading.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => buka(`/mading/${item.id}`)}
+                      className="w-full flex items-center justify-between gap-2 px-2 py-2 rounded-xl text-left hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                    >
+                      <span className="text-xs font-semibold text-[#1d1d1f] dark:text-white truncate">{item.title || "Postingan Mading"}</span>
+                      <span className="text-[10px] text-gray-400 capitalize shrink-0">{item.type}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
 
       {riwayat.length > 0 && (
         <div>

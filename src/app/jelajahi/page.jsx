@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import JelajahiHubClient from "./JelajahiHubClient";
 
 export const metadata = {
@@ -7,5 +8,9 @@ export const metadata = {
 };
 
 export default function JelajahiPage() {
-  return <JelajahiHubClient />;
+  return (
+    <Suspense fallback={null}>
+      <JelajahiHubClient />
+    </Suspense>
+  );
 }

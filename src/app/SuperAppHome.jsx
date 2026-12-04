@@ -180,6 +180,7 @@ export default function SuperAppHome({
       const next = { ...prev, [id]: !prev[id] };
       try {
         localStorage.setItem("kk_favorites", JSON.stringify(next));
+        window.dispatchEvent(new Event("favorites-changed"));
       } catch {}
       return next;
     });
@@ -287,14 +288,18 @@ export default function SuperAppHome({
                 </div>
               )}
             </Link>
-            <div className="flex items-center justify-center gap-0.5 mt-1">
+            <div className="absolute bottom-2 right-3 flex items-center gap-1 z-10">
               {promoSlides.map((slide, idx) => (
                 <button
                   key={slide.key}
                   type="button"
-                  onClick={() => setActiveSlide(idx)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setActiveSlide(idx);
+                  }}
                   aria-label={`Slide ${idx + 1}: ${slide.title}`}
-                  className="min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] rounded-full"
+                  className="p-1 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] rounded-full"
                 >
                   <span
                     className={cn(

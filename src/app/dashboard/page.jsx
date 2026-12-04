@@ -17,6 +17,7 @@ import PushNotificationButton from "@/components/PushNotificationButton";
 import BagikanIklan from "@/components/BagikanIklan";
 import BlogPenulisPanel from "@/components/BlogPenulisPanel";
 import UnifiedProfilePanel from "@/components/dashboard/UnifiedProfilePanel";
+import OnboardingChecklistBanner from "@/components/dashboard/OnboardingChecklistBanner";
 import SellerAnalyticsView from "@/components/dashboard/SellerAnalyticsView";
 import UkmDashboardView from "@/components/dashboard/UkmDashboardView";
 import OprecPengurusPanel from "@/components/oprec/OprecPengurusPanel";
@@ -78,6 +79,7 @@ function DashboardInner() {
 
   // Config from API (for dynamic admin WA number)
   const [cfg, setCfg] = useState(null);
+  const [campuses, setCampuses] = useState([]);
 
   // Modal state
   const [soldModal, setSoldModal] = useState(null);
@@ -110,10 +112,17 @@ function DashboardInner() {
       router.push(tab === "jual" ? "/dashboard" : `/dashboard?tab=${tab}`, { scroll: false });
     }
     if (anchorId && typeof window !== "undefined") {
-      setTimeout(() => {
+      const tryScroll = (attemptsLeft) => {
         const el = document.getElementById(anchorId);
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 60);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        if (attemptsLeft > 0) {
+          setTimeout(() => tryScroll(attemptsLeft - 1), 150);
+        }
+      };
+      setTimeout(() => tryScroll(10), 60);
     }
   }
 
@@ -122,6 +131,12 @@ function DashboardInner() {
     fetch("/api/config")
       .then((r) => r.json())
       .then((d) => setCfg(d))
+      .catch(() => {});
+    fetch("/api/kampus", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (Array.isArray(d?.campuses)) setCampuses(d.campuses);
+      })
       .catch(() => {});
   }, []);
 
@@ -209,7 +224,7 @@ function DashboardInner() {
         // Nama kolomnya `avatar_url`; `photo_url` dipertahankan di sini karena
         // itulah yang dibaca header dashboard dan beberapa komponen lain.
         photo_url: p.avatar_url || p.teman?.photo_url || "",
-        campus: p.campus || "Umum",
+        campus: p.campus || "",
         faculty: p.faculty || "Umum",
         bio: p.bio || "",
       };
@@ -726,6 +741,14 @@ function DashboardInner() {
       <div className="lg:grid lg:grid-cols-12 lg:gap-7 lg:items-start">
         {/* Desktop Left Sidebar */}
         <aside className="hidden lg:block lg:col-span-3 bg-[var(--bg-surface-1)] rounded-[18px] p-4 border border-[var(--border-hairline)] sticky top-24 space-y-1">
+          <Link
+            href={isUkmAccount ? "/jual?type=danus" : "/jual"}
+            className="mb-3 w-full min-h-11 flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#134e35] hover:bg-[#0b3826] text-white transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+          >
+            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">add</span>
+            <span>{isUkmAccount ? "+ Danus / Merch" : "+ Jual Barang"}</span>
+          </Link>
+
           {[
             { id: "jual", label: isUkmAccount ? "Danus & Barang" : "Barang Jualan", icon: "shopping_bag", count: active.length, anchor: "dashboard-workspace-panel" },
             { id: "open-po", label: "Open PO", icon: "calendar_today", anchor: "dashboard-workspace-panel" },
@@ -832,6 +855,22 @@ function DashboardInner() {
               )}
             </div>
           </header>
+
+          {loaded && (
+            <OnboardingChecklistBanner
+              profil={sellerProfile}
+              wa={wa}
+              campuses={campuses}
+              onOpenProfil={(anchorId) => selectTab("profil", anchorId || "tautkan-wa")}
+              onCampusSaved={(newCampus, updatedProfil) => {
+                setSellerProfile((prev) => ({
+                  ...(prev || {}),
+                  ...(updatedProfil || {}),
+                  campus: newCampus,
+                }));
+              }}
+            />
+          )}
 
           {/* Store Profile Card */}
           <section className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] mb-5 rounded-[18px] p-4 sm:p-5">
@@ -1108,6 +1147,51 @@ function DashboardInner() {
               </button>
             ))}
           </nav>
+
+          {/* Quick 1-tap sub-workspace switcher on mobile */}
+          <div
+            role="group"
+            aria-label="Akses cepat sub-workspace"
+            className="lg:hidden mb-4 flex min-w-0 items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {[
+              { id: "dicari", label: "Dicari (WTB)", IconComponent: Icon.Search, count: wantedItems.length },
+              { id: "pro", label: "PRO", IconComponent: Icon.Star, highlight: true },
+              { id: "referral", label: "Referral", IconComponent: Icon.Share },
+              { id: "blog", label: "Blog", IconComponent: Icon.Edit2 },
+            ].map((item) => {
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => selectTab(item.id, "dashboard-workspace-panel")}
+                  aria-pressed={isActive}
+                  className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] ${
+                    isActive
+                      ? "border-[#134e35] bg-[#134e35] text-white dark:border-[#34d399] dark:bg-[#34d399] dark:text-[#0b1914]"
+                      : item.highlight
+                        ? "border-amber-200 bg-amber-50/80 text-amber-800 hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-300"
+                        : "border-[var(--border-hairline)] bg-[var(--bg-surface-1)] text-[var(--text-muted)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-ink)]"
+                  }`}
+                >
+                  <item.IconComponent className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{item.label}</span>
+                  {typeof item.count === "number" && item.count > 0 && (
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                        isActive
+                          ? "bg-white/20 text-white dark:bg-black/15 dark:text-[#0b1914]"
+                          : "bg-[var(--bg-surface-2)] text-[var(--text-ink)]"
+                      }`}
+                    >
+                      {item.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
           {/* SUB-TABS ROW (Contextual inside active category) */}
           <div id="dashboard-workspace-panel" />

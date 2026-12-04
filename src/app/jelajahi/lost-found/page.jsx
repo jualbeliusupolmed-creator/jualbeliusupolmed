@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
+import { useSesi } from "@/components/SesiProvider";
 
 const LOCATIONS = [
   "Semua Lokasi Kampus",
@@ -25,6 +27,7 @@ function formatTimeAgo(iso) {
 }
 
 export default function LostFoundPage() {
+  const { wa: sesiWa } = useSesi();
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -118,14 +121,47 @@ export default function LostFoundPage() {
   };
 
   const handleToggleResolved = async (report) => {
+    if (!sesiWa) {
+      toast.error("Silakan masuk terlebih dahulu untuk mengubah status laporan.");
+      return;
+    }
+    if (
+      report.is_owner === false ||
+      (report.reporter_wa && report.reporter_wa !== sesiWa)
+    ) {
+      toast.error("Hanya pelapor yang dapat mengubah status laporan ini.");
+      return;
+    }
+
+    const previousStatus = report.status;
     const nextStatus = report.status === "selesai" ? "aktif" : "selesai";
     setReports((prev) => prev.map((r) => (r.id === report.id ? { ...r, status: nextStatus } : r)));
     setSelectedReport((cur) => (cur?.id === report.id ? { ...cur, status: nextStatus } : cur));
-    await fetch("/api/jelajahi/lost-found", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: report.id, status: nextStatus }),
-    }).catch(() => {});
+
+    try {
+      const res = await fetch("/api/jelajahi/lost-found", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: report.id, status: nextStatus }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Gagal memperbarui status laporan.");
+      }
+      toast.success(
+        nextStatus === "selesai"
+          ? "Laporan ditandai selesai."
+          : "Laporan ditandai masih aktif."
+      );
+    } catch (err) {
+      setReports((prev) =>
+        prev.map((r) => (r.id === report.id ? { ...r, status: previousStatus } : r))
+      );
+      setSelectedReport((cur) =>
+        cur?.id === report.id ? { ...cur, status: previousStatus } : cur
+      );
+      toast.error(err instanceof Error ? err.message : "Gagal memperbarui status laporan.");
+    }
   };
 
   const filtered = reports.filter((r) => {
@@ -271,6 +307,38 @@ export default function LostFoundPage() {
 
           {/* Right List */}
           <div className="lg:col-span-9 space-y-3.5">
+            {/* Mobile Location Filter & Reset */}
+            <div className="lg:hidden flex items-center gap-2">
+              <div className="flex-1">
+                <label htmlFor="lf-filter-location-mobile" className="sr-only">
+                  Lokasi Kampus
+                </label>
+                <select
+                  id="lf-filter-location-mobile"
+                  value={locationFilter}
+                  onChange={(e) => setLocationFilter(e.target.value)}
+                  className="w-full min-h-11 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] focus:border-[#134e35] dark:focus:border-[#34d399]"
+                >
+                  {LOCATIONS.map((loc) => (
+                    <option key={loc} value={loc}>
+                      {loc}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab("Semua");
+                  setLocationFilter("Semua Lokasi Kampus");
+                  setSearch("");
+                }}
+                className="min-h-11 px-3.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-xs font-medium text-[#134e35] dark:text-[#34d399] hover:bg-[var(--bg-surface-2)] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+              >
+                Reset
+              </button>
+            </div>
+
             <div className="relative">
               <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[18px]" aria-hidden="true">
                 search
@@ -546,6 +614,11 @@ export default function LostFoundPage() {
                 <b>Kontak / Titik Klaim:</b> {selectedReport.contact_info}
               </p>
             </div>
+            {!sesiWa && (
+              <p className="text-[11px] text-[var(--text-subtle)]">
+                Masuk ke akun terlebih dahulu untuk mengubah status penyelesaian laporan.
+              </p>
+            )}
             <div className="flex items-center gap-2">
               <button
                 type="button"

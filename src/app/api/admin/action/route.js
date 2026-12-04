@@ -5,7 +5,8 @@ import { getAdminSession, isAdmin } from "@/lib/auth";
 import { getAdminActor } from "@/lib/admin-access";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import { formatWa } from "@/lib/constants";
-import { getSettings } from "@/lib/settings";
+import { getSettings, invalidateSettingsCache } from "@/lib/settings";
+import { normalizeShortLinks } from "@/lib/shortLinks";
 import { approveWantedContactUnlock, updateAdminPayment } from "@/lib/admin-finance-actions";
 import { notifyAdminNewListing, notifySellerListingLive, postToGroup, resolveWhatsAppChannelJid, sendWa } from "@/lib/fonnte";
 import { pushListingBaru } from "@/lib/webpush";
@@ -520,6 +521,13 @@ export async function POST(req) {
             instagramDmSuccessMessage: String(value.instagramDmSuccessMessage || "").trim().slice(0, 900),
           };
         }
+        if (key === "shortLinks") {
+          try {
+            value = normalizeShortLinks(value);
+          } catch (err) {
+            return NextResponse.json({ error: err.message || "Direct link tidak valid." }, { status: 400 });
+          }
+        }
         if (key === "admin" && Object.hasOwn(value, "channelJid")) {
           value = { ...value, channelJid: await resolveWhatsAppChannelJid(value.channelJid) };
         }
@@ -530,6 +538,7 @@ export async function POST(req) {
             { onConflict: "key" }
           );
         if (error) throw new Error(error.message);
+        invalidateSettingsCache();
         break;
       }
 

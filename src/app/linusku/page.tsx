@@ -105,6 +105,7 @@ export default function LinuskuPage() {
   const [focusPoint, setFocusPoint] = useState<{ lat: number; lng: number; zoom?: number; label?: string } | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [selectedStop, setSelectedStop] = useState<BusStop | null>(null);
+  const [stopSearch, setStopSearch] = useState("");
 
   // Mode Penumpang Aktif ("Saya di Dalam Linus")
   const [passengerSharing, setPassengerSharing] = useState(false);
@@ -412,6 +413,16 @@ export default function LinuskuPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [fullscreen]);
 
+  const filteredStops = useMemo(() => {
+    const q = stopSearch.trim().toLowerCase();
+    if (!q) return stops;
+    return stops.filter(
+      (s) =>
+        s.name.toLowerCase().includes(q) ||
+        String(s.area || "").toLowerCase().includes(q)
+    );
+  }, [stops, stopSearch]);
+
   const averageSpeed = useMemo(() => {
     const speeds = buses.map((b) => Number(b.speedKmh || 0)).filter((v) => v > 0);
     if (!speeds.length) return null;
@@ -518,9 +529,18 @@ export default function LinuskuPage() {
             </h2>
           </div>
           {selectedStop && (
-            <span className="text-[10px] font-bold text-[#134e35] dark:text-[#34d399] bg-[#134e35]/10 dark:bg-[#10b981]/15 px-2 py-0.5 rounded">
-              @{selectedStop.name}
-            </span>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] font-bold text-[#134e35] dark:text-[#34d399] bg-[#134e35]/10 dark:bg-[#10b981]/15 px-2 py-0.5 rounded">
+                @{selectedStop.name}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedStop(null)}
+                className="text-[10px] font-semibold text-[var(--text-subtle)] hover:text-[var(--text-ink)] underline"
+              >
+                Reset Pilihan
+              </button>
+            </div>
           )}
         </div>
 
@@ -728,152 +748,254 @@ export default function LinuskuPage() {
           </button>
         </div>
 
-        {/* 2. Live Campus Bus Map Widget */}
-        <section className="relative w-full rounded-2xl bg-[var(--bg-surface-2)] dark:bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] overflow-hidden shadow-sm flex flex-col">
-          <CartoLinusMap
-            buses={buses}
-            stops={stops}
-            routePoints={routePoints}
-            tileProvider={settings.map.tileProvider}
-            focusPoint={focusPoint}
-            fullscreen={fullscreen}
-            compact
-            onToggleFullscreen={() => setFullscreen((v) => !v)}
-            onSelectStop={(stop) => setSelectedStop(stop)}
-          />
-          <div className="bg-[var(--bg-surface-1)] px-3.5 py-2.5 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-6 h-6 rounded-full bg-[#134e35] text-white flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-[15px]">campaign</span>
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-bold text-[var(--text-ink)] truncate leading-tight">
-                  {settings.features.maintenanceMode
-                    ? "Layanan dalam pemeliharaan sementara"
-                    : selectedStop
-                      ? nearestBusEstimate
-                        ? `${selectedStop.name}: ${nearestBusEstimate.bus.name || nearestBusEstimate.bus.busId} ± ${nearestBusEstimate.estStops} halte (~${nearestBusEstimate.estMin} mnt)`
-                        : `${selectedStop.name}: Belum ada bus aktif`
-                      : averageSpeed !== null
-                        ? `Lalu lintas kampus: Lancar (${averageSpeed} km/jam)`
-                        : "Menunggu armada aktif"}
-                </p>
-                <p className="text-[10px] text-[var(--text-subtle)] truncate leading-tight">
-                  Pembaruan {liveClock} • {stops.length} Halte aktif
-                </p>
-              </div>
+        {/* 2. Mobile Tab Content: Rute / Halte / Peta Live */}
+        {activeNav === "routes" ? (
+          <section className="flex flex-col gap-2.5" aria-label="Daftar Rute dan Koridor">
+            <div className="flex items-center justify-between px-0.5">
+              <h2 className="text-[14px] font-bold text-[var(--text-ink)] tracking-tight">
+                Rute &amp; Koridor ({POPULAR_ROUTES.length})
+              </h2>
+              <button
+                type="button"
+                onClick={() => setActiveNav("map")}
+                className="min-h-11 px-2 text-[11px] font-semibold text-[#134e35] dark:text-[#34d399] hover:underline"
+              >
+                Lihat Peta Live
+              </button>
             </div>
-          </div>
-        </section>
-
-        {/* 3. Bus Status Stats Grid (3 Quick Stat Cards) */}
-        <section className="grid grid-cols-3 gap-2.5">
-          <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-3 flex flex-col items-center text-center border border-[var(--border-hairline)] shadow-xs">
-            <div className="w-7 h-7 rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)] flex items-center justify-center mb-1">
-              <span className="material-symbols-outlined text-[17px]">directions_bus</span>
-            </div>
-            <span className="text-[10px] font-medium text-[var(--text-subtle)]">Bus Aktif</span>
-            <span className="text-[14px] font-bold text-[var(--text-ink)] mt-0.5">{buses.length} unit</span>
-          </div>
-          <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-3 flex flex-col items-center text-center border border-[var(--border-hairline)] shadow-xs">
-            <div className="w-7 h-7 rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)] flex items-center justify-center mb-1">
-              <span className="material-symbols-outlined text-[17px]">alt_route</span>
-            </div>
-            <span className="text-[10px] font-medium text-[var(--text-subtle)]">Rute Aktif</span>
-            <span className="text-[14px] font-bold text-[var(--text-ink)] mt-0.5">{POPULAR_ROUTES.length} Koridor</span>
-          </div>
-          <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-3 flex flex-col items-center text-center border border-[var(--border-hairline)] shadow-xs">
-            <div className="w-7 h-7 rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)] flex items-center justify-center mb-1">
-              <span className="material-symbols-outlined text-[17px]">schedule</span>
-            </div>
-            <span className="text-[10px] font-medium text-[var(--text-subtle)]">Operasional</span>
-            <span className="text-[12px] font-bold text-[var(--text-ink)] mt-0.5 whitespace-nowrap">
-              {settings.service.openingTime} - {settings.service.closingTime}
-            </span>
-          </div>
-        </section>
-
-        {/* Crowdsourcing & Global Feed (Mobile) */}
-        {renderCrowdAndFeedSection()}
-
-        {/* 4. CTA Button: Lihat Detail Rute */}
-        <section>
-          <button
-            type="button"
-            onClick={() => setActiveNav(activeNav === "routes" ? "map" : "routes")}
-            className="w-full py-3 px-4 rounded-xl bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-[13px] font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
-          >
-            <span>{activeNav === "routes" ? "Kembali ke Peta Live" : "Lihat Detail Rute"}</span>
-          </button>
-        </section>
-
-        {/* Dynamic Rute Panel on Mobile */}
-        {activeNav === "routes" && (
-          <section className="flex flex-col gap-2">
             {POPULAR_ROUTES.map((route) => (
               <button
                 key={route.id}
                 type="button"
                 onClick={() => handleFocusRoute(route.center, route.zoom, route.name)}
-                className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-3.5 border border-[var(--border-hairline)] shadow-xs text-left flex items-center justify-between gap-3"
+                className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] hover:border-[#134e35]/40 rounded-2xl p-3.5 shadow-xs text-left flex items-center justify-between gap-3 transition-colors"
               >
-                <div className="min-w-0">
-                  <p className="text-[13px] font-bold text-[var(--text-ink)] truncate">{route.name}</p>
-                  <p className="text-[11px] text-[var(--text-subtle)] truncate">{route.stopsText}</p>
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-[var(--bg-surface-2)] text-[#134e35] dark:text-[#34d399] flex items-center justify-center shrink-0 border border-[var(--border-hairline)]">
+                    <span className="material-symbols-outlined text-[20px]">alt_route</span>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-bold text-[var(--text-ink)] truncate">{route.name}</p>
+                    <p className="text-[11px] text-[var(--text-subtle)] truncate">{route.stopsText}</p>
+                  </div>
                 </div>
-                <span className="text-[11px] font-bold text-[#134e35] dark:text-[#34d399] shrink-0">Fokus</span>
+                <span className="text-[11px] font-bold text-[#134e35] dark:text-[#34d399] shrink-0">Fokus Peta</span>
               </button>
             ))}
           </section>
-        )}
+        ) : activeNav === "stops" ? (
+          <section className="flex flex-col gap-2.5" aria-label="Daftar Semua Halte">
+            <div className="flex items-center justify-between px-0.5">
+              <h2 className="text-[14px] font-bold text-[var(--text-ink)] tracking-tight">
+                Semua Halte ({filteredStops.length})
+              </h2>
+              <button
+                type="button"
+                onClick={() => setActiveNav("map")}
+                className="min-h-11 px-2 text-[11px] font-semibold text-[#134e35] dark:text-[#34d399] hover:underline"
+              >
+                Lihat Peta Live
+              </button>
+            </div>
 
-        {/* 5. Halte Terdekat Kamu List */}
-        <section className="flex flex-col gap-2.5 pt-1">
-          <div className="flex items-center justify-between px-0.5">
-            <h2 className="text-[14px] font-bold text-[var(--text-ink)] tracking-tight">
-              {activeNav === "stops" ? `Semua Halte (${stops.length})` : "Halte Terdekat Kamu"}
-            </h2>
-            <button
-              type="button"
-              onClick={() => setActiveNav(activeNav === "stops" ? "map" : "stops")}
-              className="min-h-11 px-2 text-[11px] font-semibold text-[#134e35] dark:text-[#34d399] hover:underline flex items-center gap-0.5"
-            >
-              <span>{activeNav === "stops" ? "Ringkas" : "Semua Halte"}</span>
-              <span className="material-symbols-outlined text-[13px]">chevron_right</span>
-            </button>
-          </div>
-          {(activeNav === "stops" ? stops : stops.slice(0, 3)).map((stop, idx) => (
-            <button
-              key={stop.id}
-              type="button"
-              onClick={() => handleFocusStop(stop)}
-              className="w-full text-left bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-3.5 border border-[var(--border-hairline)] shadow-xs flex items-center justify-between hover:border-[#134e35]/30 transition-all"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[var(--bg-surface-2)] text-[var(--text-ink)] flex items-center justify-center shrink-0 border border-[var(--border-hairline)]">
-                  <span className="material-symbols-outlined text-[20px]">departure_board</span>
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="text-[13px] font-bold text-[var(--text-ink)] truncate">{stop.name}</h3>
-                    <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#134e35]/10 dark:bg-[#10b981]/15 text-[var(--text-ink)]">
-                      #{stop.sequenceOrder || idx + 1}
+            <div className="relative">
+              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[18px]" aria-hidden="true">
+                search
+              </span>
+              <input
+                type="search"
+                aria-label="Cari nama halte atau area"
+                value={stopSearch}
+                onChange={(e) => setStopSearch(e.target.value)}
+                placeholder="Cari halte atau fakultas..."
+                className="w-full min-h-11 pl-9 pr-3 py-2 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-xs text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+              />
+            </div>
+
+            {filteredStops.length === 0 ? (
+              <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-2xl p-6 text-center space-y-2">
+                <p className="text-xs text-[var(--text-subtle)]">Tidak ada halte yang cocok dengan &ldquo;{stopSearch}&rdquo;.</p>
+                <button
+                  type="button"
+                  onClick={() => setStopSearch("")}
+                  className="text-xs font-bold text-[#134e35] dark:text-[#34d399] hover:underline"
+                >
+                  Reset pencarian
+                </button>
+              </div>
+            ) : (
+              filteredStops.map((stop, idx) => (
+                <button
+                  key={stop.id}
+                  type="button"
+                  onClick={() => handleFocusStop(stop)}
+                  className="w-full text-left bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-2xl p-3.5 shadow-xs flex items-center justify-between hover:border-[#134e35]/30 transition-all"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-[var(--bg-surface-2)] text-[var(--text-ink)] flex items-center justify-center shrink-0 border border-[var(--border-hairline)]">
+                      <span className="material-symbols-outlined text-[20px]">departure_board</span>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <h3 className="text-[13px] font-bold text-[var(--text-ink)] truncate">{stop.name}</h3>
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#134e35]/10 dark:bg-[#10b981]/15 text-[var(--text-ink)]">
+                          #{stop.sequenceOrder || idx + 1}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[var(--text-subtle)] mt-0.5 truncate">{stop.area}</p>
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-end shrink-0 pl-2">
+                    <span className="text-[12px] font-bold text-[#134e35] dark:text-[#34d399]">
+                      ± {settings.schedule.headwayMinutes} mnt
+                    </span>
+                    <span className="text-[10px] font-medium text-[var(--text-ink)] bg-[var(--bg-surface-2)] px-1.5 py-0.5 rounded">
+                      Fokus Peta
                     </span>
                   </div>
-                  <p className="text-[11px] text-[var(--text-subtle)] mt-0.5 truncate">{stop.area}</p>
+                </button>
+              ))
+            )}
+          </section>
+        ) : (
+          <>
+            {/* 2. Live Campus Bus Map Widget */}
+            <section className="relative w-full rounded-2xl bg-[var(--bg-surface-2)] dark:bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] overflow-hidden shadow-sm flex flex-col">
+              <CartoLinusMap
+                buses={buses}
+                stops={stops}
+                routePoints={routePoints}
+                tileProvider={settings.map.tileProvider}
+                focusPoint={focusPoint}
+                fullscreen={fullscreen}
+                compact
+                onToggleFullscreen={() => setFullscreen((v) => !v)}
+                onSelectStop={(stop) => setSelectedStop(stop)}
+              />
+              <div className="bg-[var(--bg-surface-1)] px-3.5 py-2.5 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-6 h-6 rounded-full bg-[#134e35] text-white flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-[15px]">campaign</span>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold text-[var(--text-ink)] truncate leading-tight">
+                      {settings.features.maintenanceMode
+                        ? "Layanan dalam pemeliharaan sementara"
+                        : selectedStop
+                          ? nearestBusEstimate
+                            ? `${selectedStop.name}: ${nearestBusEstimate.bus.name || nearestBusEstimate.bus.busId} ± ${nearestBusEstimate.estStops} halte (~${nearestBusEstimate.estMin} mnt)`
+                            : `${selectedStop.name}: Belum ada bus aktif`
+                          : averageSpeed !== null
+                            ? `Lalu lintas kampus: Lancar (${averageSpeed} km/jam)`
+                            : "Menunggu armada aktif"}
+                    </p>
+                    <p className="text-[10px] text-[var(--text-subtle)] truncate leading-tight">
+                      Pembaruan {liveClock} • {stops.length} Halte aktif
+                    </p>
+                  </div>
                 </div>
+                {selectedStop && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedStop(null)}
+                    className="shrink-0 min-h-9 px-2.5 py-1 rounded-full bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-[10px] font-bold text-[#134e35] dark:text-[#34d399] hover:bg-[var(--bg-surface-3)]"
+                  >
+                    Reset Pilihan
+                  </button>
+                )}
               </div>
-              <div className="flex flex-col items-end shrink-0 pl-2">
-                <span className="text-[12px] font-bold text-[#134e35] dark:text-[#34d399]">
-                  ± {settings.schedule.headwayMinutes} mnt
-                </span>
-                <span className="text-[10px] font-medium text-[var(--text-ink)] bg-[var(--bg-surface-2)] px-1.5 py-0.5 rounded">
-                  Fokus Peta
+            </section>
+
+            {/* 3. Bus Status Stats Grid (3 Quick Stat Cards) */}
+            <section className="grid grid-cols-3 gap-2.5">
+              <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-3 flex flex-col items-center text-center border border-[var(--border-hairline)] shadow-xs">
+                <div className="w-7 h-7 rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)] flex items-center justify-center mb-1">
+                  <span className="material-symbols-outlined text-[17px]">directions_bus</span>
+                </div>
+                <span className="text-[10px] font-medium text-[var(--text-subtle)]">Bus Aktif</span>
+                <span className="text-[14px] font-bold text-[var(--text-ink)] mt-0.5">{buses.length} unit</span>
+              </div>
+              <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-3 flex flex-col items-center text-center border border-[var(--border-hairline)] shadow-xs">
+                <div className="w-7 h-7 rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)] flex items-center justify-center mb-1">
+                  <span className="material-symbols-outlined text-[17px]">alt_route</span>
+                </div>
+                <span className="text-[10px] font-medium text-[var(--text-subtle)]">Rute Aktif</span>
+                <span className="text-[14px] font-bold text-[var(--text-ink)] mt-0.5">{POPULAR_ROUTES.length} Koridor</span>
+              </div>
+              <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-3 flex flex-col items-center text-center border border-[var(--border-hairline)] shadow-xs">
+                <div className="w-7 h-7 rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)] flex items-center justify-center mb-1">
+                  <span className="material-symbols-outlined text-[17px]">schedule</span>
+                </div>
+                <span className="text-[10px] font-medium text-[var(--text-subtle)]">Operasional</span>
+                <span className="text-[12px] font-bold text-[var(--text-ink)] mt-0.5 whitespace-nowrap">
+                  {settings.service.openingTime} - {settings.service.closingTime}
                 </span>
               </div>
-            </button>
-          ))}
-        </section>
+            </section>
+
+            {/* Crowdsourcing & Global Feed (Mobile) */}
+            {renderCrowdAndFeedSection()}
+
+            {/* 4. CTA Button: Lihat Detail Rute */}
+            <section>
+              <button
+                type="button"
+                onClick={() => setActiveNav("routes")}
+                className="w-full py-3 px-4 rounded-xl bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-[13px] font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
+              >
+                <span>Lihat Detail Rute</span>
+              </button>
+            </section>
+
+            {/* 5. Halte Terdekat Kamu List */}
+            <section className="flex flex-col gap-2.5 pt-1">
+              <div className="flex items-center justify-between px-0.5">
+                <h2 className="text-[14px] font-bold text-[var(--text-ink)] tracking-tight">
+                  Halte Terdekat Kamu
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setActiveNav("stops")}
+                  className="min-h-11 px-2 text-[11px] font-semibold text-[#134e35] dark:text-[#34d399] hover:underline flex items-center gap-0.5"
+                >
+                  <span>Semua Halte</span>
+                  <span className="material-symbols-outlined text-[13px]">chevron_right</span>
+                </button>
+              </div>
+              {stops.slice(0, 3).map((stop, idx) => (
+                <button
+                  key={stop.id}
+                  type="button"
+                  onClick={() => handleFocusStop(stop)}
+                  className="w-full text-left bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-3.5 border border-[var(--border-hairline)] shadow-xs flex items-center justify-between hover:border-[#134e35]/30 transition-all"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-[var(--bg-surface-2)] text-[var(--text-ink)] flex items-center justify-center shrink-0 border border-[var(--border-hairline)]">
+                      <span className="material-symbols-outlined text-[20px]">departure_board</span>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <h3 className="text-[13px] font-bold text-[var(--text-ink)] truncate">{stop.name}</h3>
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#134e35]/10 dark:bg-[#10b981]/15 text-[var(--text-ink)]">
+                          #{stop.sequenceOrder || idx + 1}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[var(--text-subtle)] mt-0.5 truncate">{stop.area}</p>
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-end shrink-0 pl-2">
+                    <span className="text-[12px] font-bold text-[#134e35] dark:text-[#34d399]">
+                      ± {settings.schedule.headwayMinutes} mnt
+                    </span>
+                    <span className="text-[10px] font-medium text-[var(--text-ink)] bg-[var(--bg-surface-2)] px-1.5 py-0.5 rounded">
+                      Fokus Peta
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </section>
+          </>
+        )}
       </div>
 
       {/* DESKTOP VIEW (lg+) — 100% STITCH linusku/code.html */}
@@ -1085,16 +1207,27 @@ export default function LinuskuPage() {
                         : "Menunggu armada aktif"}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setFullscreen((v) => !v)}
-                  className="min-h-11 px-2 text-[11px] text-[var(--text-ink)] dark:text-[#34d399] font-bold hover:underline flex items-center gap-1"
-                >
-                  <span>{fullscreen ? "Tutup layar penuh" : "Buka tampilan layar penuh"}</span>
-                  <span className="material-symbols-outlined text-[14px]">
-                    {fullscreen ? "close_fullscreen" : "open_in_full"}
-                  </span>
-                </button>
+                <div className="flex items-center gap-2">
+                  {selectedStop && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedStop(null)}
+                      className="min-h-11 px-2.5 text-[11px] text-[#134e35] dark:text-[#34d399] font-bold hover:underline"
+                    >
+                      Reset Pilihan
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setFullscreen((v) => !v)}
+                    className="min-h-11 px-2 text-[11px] text-[var(--text-ink)] dark:text-[#34d399] font-bold hover:underline flex items-center gap-1"
+                  >
+                    <span>{fullscreen ? "Tutup layar penuh" : "Buka tampilan layar penuh"}</span>
+                    <span className="material-symbols-outlined text-[14px]">
+                      {fullscreen ? "close_fullscreen" : "open_in_full"}
+                    </span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -1102,27 +1235,84 @@ export default function LinuskuPage() {
             {renderCrowdAndFeedSection()}
 
             {/* Dynamic Sub-Panel when user selects Halte / Rute / Info */}
-            {activeNav === "stops" && (
-              <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] p-5 rounded-2xl shadow-sm space-y-3">
-                <h2 className="text-[16px] font-bold text-[var(--text-ink)]">Daftar Halte Resmi USU</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {stops.map((stop) => (
+            {activeNav === "routes" && (
+              <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-5 rounded-2xl shadow-sm space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-[16px] font-bold text-[var(--text-ink)]">Rute &amp; Koridor LINUSKU</h2>
+                  <span className="text-[11px] font-semibold text-[#134e35] dark:text-[#34d399]">
+                    {POPULAR_ROUTES.length} Koridor Aktif
+                  </span>
+                </div>
+                <div className="space-y-2.5">
+                  {POPULAR_ROUTES.map((route) => (
                     <button
-                      key={stop.id}
+                      key={route.id}
                       type="button"
-                      onClick={() => handleFocusStop(stop)}
-                      className="p-3 rounded-xl bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] text-left flex items-center gap-2.5 transition-colors"
+                      onClick={() => handleFocusRoute(route.center, route.zoom, route.name)}
+                      className="w-full p-3.5 rounded-xl bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] border border-[var(--border-hairline)] text-left flex items-center justify-between gap-3 transition-colors"
                     >
-                      <span className="w-7 h-7 rounded-lg bg-[#134e35] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">
-                        {stop.sequenceOrder}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-[13px] font-bold text-[var(--text-ink)] truncate">{stop.name}</p>
-                        <p className="text-[11px] text-[var(--text-subtle)] truncate">{stop.area}</p>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="w-8 h-8 rounded-lg bg-[#134e35] text-white flex items-center justify-center shrink-0">
+                          <span className="material-symbols-outlined text-[18px]">alt_route</span>
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-bold text-[var(--text-ink)] truncate">{route.name}</p>
+                          <p className="text-[11px] text-[var(--text-subtle)] truncate">{route.stopsText}</p>
+                        </div>
                       </div>
+                      <span className="text-[11px] font-bold text-[#134e35] dark:text-[#34d399] shrink-0">
+                        Fokus Peta
+                      </span>
                     </button>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {activeNav === "stops" && (
+              <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-5 rounded-2xl shadow-sm space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <h2 className="text-[16px] font-bold text-[var(--text-ink)]">
+                    Daftar Halte Resmi USU ({filteredStops.length})
+                  </h2>
+                  <div className="relative w-full sm:w-64">
+                    <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[16px]" aria-hidden="true">
+                      search
+                    </span>
+                    <input
+                      type="search"
+                      aria-label="Cari nama halte atau area"
+                      value={stopSearch}
+                      onChange={(e) => setStopSearch(e.target.value)}
+                      placeholder="Cari halte atau fakultas..."
+                      className="w-full min-h-10 pl-8 pr-3 py-1.5 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-xs text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                    />
+                  </div>
+                </div>
+                {filteredStops.length === 0 ? (
+                  <p className="text-xs text-[var(--text-subtle)] py-2">
+                    Tidak ada halte yang cocok dengan &ldquo;{stopSearch}&rdquo;.
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {filteredStops.map((stop) => (
+                      <button
+                        key={stop.id}
+                        type="button"
+                        onClick={() => handleFocusStop(stop)}
+                        className="p-3 rounded-xl bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] text-left flex items-center gap-2.5 transition-colors"
+                      >
+                        <span className="w-7 h-7 rounded-lg bg-[#134e35] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">
+                          {stop.sequenceOrder}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-bold text-[var(--text-ink)] truncate">{stop.name}</p>
+                          <p className="text-[11px] text-[var(--text-subtle)] truncate">{stop.area}</p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 

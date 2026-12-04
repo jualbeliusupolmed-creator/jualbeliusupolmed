@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import WebpImageField from "@/components/WebpImageField";
 
 export default function GroupBroadcastPanel() {
   const [groups, setGroups] = useState([]);
@@ -229,14 +230,12 @@ export default function GroupBroadcastPanel() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium dark:text-gray-300">URL Gambar (Opsional)</label>
-            <input
-              type="url"
-              className="input"
-              placeholder="https://contoh.com/gambar.jpg"
+            <WebpImageField
+              label="Gambar Broadcast (Opsional — otomatis WebP)"
               value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
+              onChange={setImageUrl}
               disabled={sending}
+              alt="Preview gambar broadcast"
             />
           </div>
 

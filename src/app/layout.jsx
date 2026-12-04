@@ -7,6 +7,7 @@ import AdSenseScript from "@/components/AdSenseScript";
 import { Toaster } from "sonner";
 import Script from "next/script";
 import { getSettings } from "@/lib/settings";
+import { buildOgImageUrl } from "@/lib/og";
 import { cn } from "@/lib/utils";
 import { skripJsonLd } from "@/lib/jsonLd";
 
@@ -47,6 +48,12 @@ export async function generateMetadata() {
 
   const faviconUrl = site.faviconUrl;
 
+  const defaultOgImage = buildOgImageUrl({
+    title: baseTitle,
+    subtitle: "Jual Beli, Open PO, Mading & LINUSKU Mahasiswa",
+    category: "Ekosistem Digital Mahasiswa",
+  });
+
   const metadataObj = {
     title: {
       default: baseTitle,
@@ -69,11 +76,13 @@ export async function generateMetadata() {
       url: "/",
       siteName,
       locale: "id_ID",
+      images: [{ url: defaultOgImage, width: 1200, height: 630, alt: baseTitle }],
     },
     twitter: {
       card: "summary_large_image",
       title: baseTitle,
       description: baseDesc,
+      images: [defaultOgImage],
     },
     robots: {
       index: true,

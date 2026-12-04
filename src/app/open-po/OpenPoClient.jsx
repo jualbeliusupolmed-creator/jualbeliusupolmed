@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 import { getOpenPoBatchMetrics } from "@/lib/openPoDisplay";
 import { toast } from "sonner";
 
+const OPEN_PO_DRAFT_KEY = "open_po_reservation_draft";
+
 const CATEGORIES = [
   { id: "Semua", label: "Semua", desktopLabel: "Semua Kategori", icon: "apps" },
   { id: "Makanan", label: "Makanan", desktopLabel: "Makanan & Minuman", icon: "restaurant" },
@@ -33,12 +35,11 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
   const [query, setQuery] = useState("");
   const [campusFilter, setCampusFilter] = useState("Semua");
   const [category, setCategory] = useState("Semua");
-  const [statusTab, setStatusTab] = useState("all"); // all | active | closing
+  const [statusTab, setStatusTab] = useState("all"); // all | active | today | closing
   const [sortBy, setSortBy] = useState("newest");
   const [selected, setSelected] = useState(null);
   const [buyerName, setBuyerName] = useState("");
   const [quantity, setQuantity] = useState(1);
-  const [contactConsent, setContactConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(initialError);
   const [success, setSuccess] = useState(null);
@@ -106,6 +107,24 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
   }, [selected, success, closeReservation]);
 
   useEffect(() => {
+    if (!isAuthenticated || !initialBatches.length) return;
+    try {
+      const raw = sessionStorage.getItem(OPEN_PO_DRAFT_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      const matched = initialBatches.find((b) => String(b.id) === String(draft?.batchId));
+      if (matched) {
+        if (typeof draft.buyerName === "string") setBuyerName(draft.buyerName);
+        if (Number(draft.qty) >= 1) setQuantity(Math.min(20, Math.max(1, Number(draft.qty))));
+        setSelected(matched);
+      }
+      sessionStorage.removeItem(OPEN_PO_DRAFT_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  }, [isAuthenticated, initialBatches]);
+
+  useEffect(() => {
     try {
       const saved = localStorage.getItem("preferred_campus");
       if (saved && saved !== "Semua") {
@@ -132,6 +151,13 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
         const cat = String(batch.category || "").toLowerCase();
         if (!cat.includes(category.toLowerCase())) return false;
       }
+      if (statusTab === "today") {
+        const closeAt = new Date(batch.closes_at || "").getTime();
+        const now = Date.now();
+        const endOfToday = new Date();
+        endOfToday.setHours(23, 59, 59, 999);
+        if (!Number.isFinite(closeAt) || closeAt <= now || closeAt > endOfToday.getTime()) return false;
+      }
       if (statusTab === "closing") {
         const closeAt = new Date(batch.closes_at || "").getTime();
         const diff = closeAt - Date.now();
@@ -152,6 +178,18 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
     event.preventDefault();
     if (!selected) return;
     if (!isAuthenticated) {
+      try {
+        sessionStorage.setItem(
+          OPEN_PO_DRAFT_KEY,
+          JSON.stringify({
+            batchId: selected.id,
+            buyerName,
+            qty: quantity,
+          })
+        );
+      } catch {
+        // ignore storage errors
+      }
       window.location.href = `/dashboard/login?next=${encodeURIComponent("/open-po")}`;
       return;
     }
@@ -161,7 +199,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
       const response = await fetch("/api/open-po/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ batchId: selected.id, buyerName, quantity, contactConsent }),
+        body: JSON.stringify({ batchId: selected.id, buyerName, quantity, contactConsent: true }),
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Reservasi gagal dibuat.");
@@ -170,7 +208,6 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
       setSelected(null);
       setBuyerName("");
       setQuantity(1);
-      setContactConsent(false);
     } catch (cause) {
       setError(cause.message);
       toast.error(cause.message);
@@ -516,6 +553,7 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
               {[
                 { id: "all", label: "Semua PO" },
                 { id: "active", label: "Sedang Berjalan" },
+                { id: "today", label: "Tutup Hari Ini" },
                 { id: "closing", label: "Segera Ditutup" },
               ].map((t) => (
                 <button
@@ -738,16 +776,9 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                   className="w-full min-h-11 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] px-3.5 py-2.5 text-sm text-[var(--text-ink)] focus:border-[#134e35] dark:focus:border-[#34d399] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
                 />
               </div>
-              <label className="flex items-start gap-2.5 text-xs text-[var(--text-subtle)] cursor-pointer">
-                <input
-                  type="checkbox"
-                  required
-                  checked={contactConsent}
-                  onChange={(e) => setContactConsent(e.target.checked)}
-                  className="mt-0.5 rounded accent-[#134e35]"
-                />
-                <span>Saya setuju kontak saya diteruskan ke penyelenggara PO untuk koordinasi pickup.</span>
-              </label>
+              <p className="text-xs text-[var(--text-subtle)]">
+                Dengan mengonfirmasi pesanan, kontak kamu diteruskan ke penyelenggara PO untuk koordinasi pickup.
+              </p>
               <button
                 type="submit"
                 disabled={submitting}

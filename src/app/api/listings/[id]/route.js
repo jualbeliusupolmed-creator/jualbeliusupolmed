@@ -83,18 +83,20 @@ export async function PATCH(req, { params }) {
       const digitalKeywords = ["jasa", "digital", "akun", "voucher", "premium"];
 
       if (body.title !== undefined) {
-        if (oldListing?.status !== "active") {
-          updates.title = String(body.title).trim();
-          const isNewTitleDigital = digitalKeywords.some(term => updates.title.toLowerCase().includes(term));
-          const isOldTitleDigital = oldListing?.title ? digitalKeywords.some(term => oldListing.title.toLowerCase().includes(term)) : false;
+        const nextTitle = String(body.title).trim();
+        if (nextTitle) {
+          updates.title = nextTitle;
+          const isNewTitleDigital = digitalKeywords.some((term) => nextTitle.toLowerCase().includes(term));
+          const isOldTitleDigital = oldListing?.title ? digitalKeywords.some((term) => oldListing.title.toLowerCase().includes(term)) : false;
           if (isNewTitleDigital && !isOldTitleDigital) titleChangedToDigital = true;
         }
       }
       if (body.category !== undefined) {
-        if (oldListing?.status !== "active") {
-          updates.category = body.category;
-          const isNewCatDigital = digitalKeywords.some(term => updates.category.toLowerCase().includes(term));
-          const isOldCatDigital = oldListing?.category ? digitalKeywords.some(term => oldListing.category.toLowerCase().includes(term)) : false;
+        const nextCategory = String(body.category || "").trim();
+        if (nextCategory) {
+          updates.category = nextCategory;
+          const isNewCatDigital = digitalKeywords.some((term) => nextCategory.toLowerCase().includes(term));
+          const isOldCatDigital = oldListing?.category ? digitalKeywords.some((term) => oldListing.category.toLowerCase().includes(term)) : false;
           if (isNewCatDigital && !isOldCatDigital) categoryChangedToDigital = true;
         }
       }

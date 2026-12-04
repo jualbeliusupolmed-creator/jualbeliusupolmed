@@ -86,8 +86,8 @@ export function TabAntrean() {
 
   const warnaStatus = (s) =>
     s === "terkirim" ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
-    : s === "tertunda" ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-    : "bg-gray-100 text-gray-500 dark:bg-slate-800 dark:text-gray-600 dark:text-slate-300";
+      : s === "tertunda" ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
+        : "bg-gray-100 text-gray-500 dark:bg-slate-800 dark:text-gray-600 dark:text-slate-300";
 
   return (
     <div className="space-y-5">
@@ -169,11 +169,10 @@ export function TabAntrean() {
       </div>
 
       {pesan && (
-        <div className={`rounded-xl border p-3 text-sm ${
-          pesan.buruk
-            ? "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/50 dark:bg-rose-900/20 dark:text-rose-300"
-            : "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-900/20 dark:text-emerald-300"
-        }`}>
+        <div className={`rounded-xl border p-3 text-sm ${pesan.buruk
+          ? "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/50 dark:bg-rose-900/20 dark:text-rose-300"
+          : "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-900/20 dark:text-emerald-300"
+          }`}>
           {pesan.teks}
         </div>
       )}
@@ -216,7 +215,7 @@ export function TabAntrean() {
             </div>
 
             <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-gray-50 p-3 text-[13px] leading-relaxed text-gray-600 dark:bg-slate-800/60 dark:text-gray-300">
-{it.message}
+              {it.message}
             </pre>
 
             <div className="mt-3 flex flex-wrap items-center gap-2">

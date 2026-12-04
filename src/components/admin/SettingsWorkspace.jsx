@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, LoaderCircle, Save, Settings2, MapPin } from "lucide-react";
+import WebpImageField from "@/components/WebpImageField";
 
 const EMPTY = {
   admin: {
@@ -145,8 +146,8 @@ export default function SettingsWorkspace() {
         <label className="text-xs font-bold text-slate-700 md:col-span-2">Tagline footer<input maxLength={300} value={form.site.footerTagline} onChange={(event) => updateSite("footerTagline", event.target.value)} className={inputClass} /></label>
         <label className="text-xs font-bold text-slate-700">Judul hasil pencarian<input maxLength={160} value={form.site.metaTitle} onChange={(event) => updateSite("metaTitle", event.target.value)} className={inputClass} /></label>
         <label className="text-xs font-bold text-slate-700">Deskripsi hasil pencarian<textarea rows={2} maxLength={320} value={form.site.metaDescription} onChange={(event) => updateSite("metaDescription", event.target.value)} className="mt-1.5 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" /></label>
-        <label className="text-xs font-bold text-slate-700">URL logo<input type="url" value={form.site.logoUrl} onChange={(event) => updateSite("logoUrl", event.target.value)} placeholder="https://..." className={inputClass} /></label>
-        <label className="text-xs font-bold text-slate-700">URL favicon<input type="url" value={form.site.faviconUrl} onChange={(event) => updateSite("faviconUrl", event.target.value)} placeholder="https://..." className={inputClass} /></label>
+        <WebpImageField label="Logo situs (otomatis WebP)" value={form.site.logoUrl} onChange={(url) => updateSite("logoUrl", url)} alt="Preview logo situs" />
+        <WebpImageField label="Favicon situs (otomatis WebP)" value={form.site.faviconUrl} onChange={(url) => updateSite("faviconUrl", url)} alt="Preview favicon situs" />
       </div></section>
       <section className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
@@ -185,10 +186,12 @@ export default function SettingsWorkspace() {
             Link Tujuan (Path / URL)
             <input maxLength={500} value={form.site.promoBannerHref || ""} onChange={(event) => updateSite("promoBannerHref", event.target.value)} placeholder="/open-po atau https://..." className={inputClass} />
           </label>
-          <label className="text-xs font-bold text-slate-700">
-            Gambar Banner (Opsional, URL)
-            <input type="url" value={form.site.promoBannerImageUrl || ""} onChange={(event) => updateSite("promoBannerImageUrl", event.target.value)} placeholder="Kosongkan untuk banner teks otomatis" className={inputClass} />
-          </label>
+          <WebpImageField
+            label="Gambar Banner (Opsional — otomatis WebP; kosongkan untuk banner teks otomatis)"
+            value={form.site.promoBannerImageUrl || ""}
+            onChange={(url) => updateSite("promoBannerImageUrl", url)}
+            alt="Preview banner beranda"
+          />
         </div>
       </section>
       {form.organizationManagedRelationally ? <section className="rounded-2xl border border-slate-200/80 bg-emerald-50 p-4 sm:p-5"><h3 className="text-sm font-black text-emerald-950">Katalog provinsi dan universitas dipindahkan</h3><p className="mt-1 text-xs leading-relaxed text-emerald-900">Kelola provinsi, kanal sosial, universitas, dan unit/cabang melalui <Link href="/admin/organization" className="font-extrabold underline">Struktur wilayah</Link>. Pemisahan ini mencegah pengaturan umum menimpa data organisasi nasional.</p></section> : <section className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">

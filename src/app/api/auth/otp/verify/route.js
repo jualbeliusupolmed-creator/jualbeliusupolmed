@@ -32,13 +32,16 @@ export async function POST(req) {
 
     const { wa, otp, referral, pin } = await req.json();
     const normalizedWa = formatWa(wa);
-    if (!normalizedWa || !otp || !pin) {
-      return NextResponse.json({ error: "Data tidak lengkap" }, { status: 400 });
+    const trimmedPin = typeof pin === "string" ? pin.trim() : "";
+    if (!normalizedWa || !otp) {
+      return NextResponse.json({ error: "Nomor WA dan kode OTP wajib diisi" }, { status: 400 });
     }
-    
-    const salahPin = validasiPin(pin);
-    if (salahPin) {
-      return NextResponse.json({ error: salahPin }, { status: 400 });
+
+    if (trimmedPin) {
+      const salahPin = validasiPin(trimmedPin);
+      if (salahPin) {
+        return NextResponse.json({ error: salahPin }, { status: 400 });
+      }
     }
 
     // Akun Testing — hanya aktif jika TEST_ACCOUNT_ENABLED=true di env
@@ -102,17 +105,20 @@ export async function POST(req) {
         }
       }
 
-      await tulisProfil(supa, {
+      const newUserPayload = {
         wa: normalizedWa,
         name: `User ${normalizedWa.slice(-4)}`,
         slug: `user-${normalizedWa.slice(-4)}`,
         referral_code: newRefCode,
         free_bumps: freeBumps,
-        pin: hashPin(pin),
         // Lewat jalur ini nomornya terbukti dipegang si pendaftar — kode tadi
         // hanya bisa dibaca dari WhatsApp nomor itu sendiri.
-        wa_verified: true
-      });
+        wa_verified: true,
+      };
+      if (trimmedPin) {
+        newUserPayload.pin = hashPin(trimmedPin);
+      }
+      await tulisProfil(supa, newUserPayload);
 
       if (referrerWa) {
         await supa.from("referrals").insert({
@@ -122,12 +128,10 @@ export async function POST(req) {
         });
       }
     } else {
-      // Update PIN — WAJIB di-hash. Bug lama: menyimpan `pin` mentah di sini
-      // men-downgrade PIN yang tadinya bcrypt jadi plaintext tiap login OTP.
-      // wa_verified ikut TRUE di sini, dan itu yang membuat "Lupa PIN" jadi jalan
-      // pulang: akun yang lahir tanpa OTP (pendaftaran biasa, tanpa bukti nomor)
-      // direbut kembali oleh siapa pun yang benar-benar memegang nomornya.
-      const updatePayload = { pin: hashPin(pin), wa_verified: true };
+      const updatePayload = { wa_verified: true };
+      if (trimmedPin) {
+        updatePayload.pin = hashPin(trimmedPin);
+      }
       if (!profile.referral_code) {
         updatePayload.referral_code = Math.random().toString(36).substring(2, 8).toUpperCase();
       }
@@ -136,7 +140,10 @@ export async function POST(req) {
 
     await setSellerCookie(normalizedWa);
 
-    return NextResponse.json({ success: true, message: "Login berhasil dan PIN telah diset!" });
+    return NextResponse.json({
+      success: true,
+      message: trimmedPin ? "Login berhasil dan kata sandi telah diset!" : "Login berhasil!",
+    });
   } catch (e) {
     return jawabGalat(e);
   }

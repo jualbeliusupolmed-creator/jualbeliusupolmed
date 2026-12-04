@@ -259,7 +259,7 @@ export default function KeranjangPage() {
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
                       {activeItems.map((item) => (
                         <div key={item.id} className="relative">
-                          <ProductCard listing={item} />
+                          <ProductCard listing={item} hideCartButton />
                           <button
                             type="button"
                             onClick={() => removeItem(item)}
@@ -282,7 +282,7 @@ export default function KeranjangPage() {
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 opacity-65">
                       {inactiveItems.map((item) => (
                         <div key={item.id} className="relative">
-                          <ProductCard listing={item} />
+                          <ProductCard listing={item} hideCartButton />
                           <button
                             type="button"
                             onClick={() => removeItem(item)}

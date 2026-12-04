@@ -63,7 +63,7 @@ export function TabStatus() {
     setMembukaKunci(true);
     const r = await apiPost("sesi/buka-kunci");
     setMsg(r.ok ? { ok: true, text: `${r.message || "Kunci dibuka. Bot restart dan akan menampilkan QR."}` }
-                : { ok: false, text: `${r.error || "Gagal membuka kunci."}` });
+      : { ok: false, text: `${r.error || "Gagal membuka kunci."}` });
     setTimeout(() => { setMembukaKunci(false); segarkan(); }, 6000);
   }
 

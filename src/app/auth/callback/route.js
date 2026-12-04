@@ -22,6 +22,12 @@ import {
 
 export const dynamic = "force-dynamic";
 
+function safeNextPath(raw) {
+  const t = String(raw || "").trim();
+  if (!t.startsWith("/") || t.startsWith("//")) return "/";
+  return t;
+}
+
 function googleLinkRedirect(request, status) {
   const response = NextResponse.redirect(
     new URL(`/dashboard?tab=profil&google_link=${status}`, request.url)
@@ -242,7 +248,7 @@ async function handleAdminGoogleCallback(request) {
       hasActiveMembership = !!membership;
     }
 
-    const role = resolveAdminLoginRole(userId, superadminId, hasActiveMembership);    if (!role) {
+    const role = resolveAdminLoginRole(userId, superadminId, hasActiveMembership); if (!role) {
       return finishAdminGoogleCallback(request, "/admin?auth_error=not_authorized", pendingCookies);
     }
 
@@ -292,7 +298,7 @@ export async function GET(request) {
     return googleLinkRedirect(request, "failed");
   }
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/";
+  const next = safeNextPath(searchParams.get("next"));
 
   // Jika kita menerima implicit flow, Supabase meletakkan access_token di URL fragment (#).
   // Fragment tidak pernah dikirim ke server. Jadi kita render HTML untuk memprosesnya
@@ -324,10 +330,10 @@ export async function GET(request) {
               fetch("${origin}/auth/callback", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ access_token: accessToken, next: "${next}", google_link: ${isGoogleLinkFlow}, admin_invite: ${isAdminInvite} })
+                body: JSON.stringify({ access_token: accessToken, next: ${JSON.stringify(next)}, google_link: ${isGoogleLinkFlow}, admin_invite: ${isAdminInvite} })
               }).then(res => res.json()).then(data => {
                 if (data.success) {
-                  window.location.href = data.redirectUrl || "${origin}${next}";
+                  window.location.href = data.redirectUrl || (${JSON.stringify(origin)} + ${JSON.stringify(next)});
                 } else {
                   window.location.href = data.redirectUrl || "${origin}/?error=oauth_sync_failed";
                 }
@@ -398,7 +404,7 @@ export async function POST(request) {
     );
 
     const { data, error: userErr } = await supabase.auth.getUser(access_token);
-    
+
     if (userErr || !data?.user) {
       console.error("[auth/callback] getUser error:", userErr?.message);
       return NextResponse.json({ success: false, error: "Invalid token" }, { status: 401 });
@@ -440,8 +446,8 @@ export async function POST(request) {
       return response;
     }
 
-    const result = await syncUserAndSetSession(data.user, origin, next || "/");
-    
+    const result = await syncUserAndSetSession(data.user, origin, safeNextPath(next));
+
     // Ekstrak URL dari redirect response
     const redirectUrl = result.headers.get("Location") || `${origin}/`;
     return NextResponse.json({
@@ -479,7 +485,7 @@ async function syncUserAndSetSession(user, origin, next) {
         .eq("user_id", user.id)
         .maybeSingle();
       existing = byUserId;
-    } catch (_) {}
+    } catch (_) { }
   }
 
   // Fallback 1: cek email_google
@@ -491,7 +497,7 @@ async function syncUserAndSetSession(user, origin, next) {
         .ilike("email_google", emailPattern)
         .maybeSingle();
       existing = byGoogleEmail;
-    } catch (_) {}
+    } catch (_) { }
   }
 
   // Fallback 2: cek kolom email jika tidak ditemukan via email_google
@@ -503,7 +509,7 @@ async function syncUserAndSetSession(user, origin, next) {
         .ilike("email", emailPattern)
         .maybeSingle();
       existing = byEmail;
-    } catch (_) {}
+    } catch (_) { }
   }
 
   let waIdentifier;
@@ -544,7 +550,8 @@ async function syncUserAndSetSession(user, origin, next) {
   const sessionWa = formatWa(existing?.phone_wa || waIdentifier) || waIdentifier;
   await setSellerCookie(sessionWa);
 
-  const redirectUrl = new URL(`${origin}${next || "/"}`);
+  const safeNext = safeNextPath(next);
+  const redirectUrl = new URL(`${origin}${safeNext}`);
   redirectUrl.searchParams.set("_gwa", sessionWa);
   const response = NextResponse.redirect(redirectUrl.toString());
   response._wa = sessionWa;

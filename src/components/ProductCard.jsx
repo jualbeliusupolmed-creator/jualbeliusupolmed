@@ -1,4 +1,6 @@
-import { memo } from "react";
+"use client";
+
+import { memo, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { rupiah } from "@/lib/fees";
@@ -15,9 +17,38 @@ import { isListingAvailable } from "@/lib/listingAvailability";
  *
  * @param {object} listing - Objek data iklan produk
  * @param {boolean} tanpaPenjual - Sembunyikan nama penjual jika di halaman profil toko
+ * @param {boolean} hideCartButton - Sembunyikan tombol keranjang (mis. di halaman /favorit & /keranjang)
  */
-function ProductCard({ listing, tanpaPenjual = false }) {
+function ProductCard({ listing, tanpaPenjual = false, hideCartButton = false }) {
+  const [isFavorited, setIsFavorited] = useState(false);
+
+  useEffect(() => {
+    if (!listing?.id) return;
+    try {
+      const raw = JSON.parse(localStorage.getItem("kk_favorites") || "{}");
+      setIsFavorited(Boolean(raw[listing.id]));
+    } catch {
+      setIsFavorited(false);
+    }
+  }, [listing?.id]);
+
   if (!listing) return null;
+
+  function toggleFavorite(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    try {
+      const raw = JSON.parse(localStorage.getItem("kk_favorites") || "{}");
+      const next = !raw[listing.id];
+      if (next) raw[listing.id] = true;
+      else delete raw[listing.id];
+      localStorage.setItem("kk_favorites", JSON.stringify(raw));
+      setIsFavorited(next);
+      window.dispatchEvent(new Event("favorites-changed"));
+    } catch {
+      // ignore storage errors
+    }
+  }
 
   const isAvailable = isListingAvailable(listing);
   const unavailableLabel = listing.status === "sold"
@@ -181,11 +212,31 @@ function ProductCard({ listing, tanpaPenjual = false }) {
           </a>
         )}
       </div>
-      {isAvailable && (
-        <CartButton
-          listing={listing}
-          className="!absolute !right-2 !top-2 !z-10 !flex !h-11 !w-11 !items-center !justify-center !shadow-sm text-slate-700 backdrop-blur-sm transition-transform duration-150 motion-reduce:transition-none active:scale-95 [&_svg]:!h-5 [&_svg]:!w-5"
-        />
+      {isAvailable && !hideCartButton && (
+        <div className="absolute right-2 top-2 z-10 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={toggleFavorite}
+            aria-label={isFavorited ? "Hapus dari favorit" : "Simpan ke favorit"}
+            title={isFavorited ? "Hapus dari favorit" : "Simpan ke favorit"}
+            className={`flex h-10 w-10 items-center justify-center rounded-full shadow-sm backdrop-blur-sm transition-transform duration-150 motion-reduce:transition-none active:scale-95 ${
+              isFavorited
+                ? "bg-rose-500 text-white"
+                : "bg-white/90 text-slate-700 hover:text-rose-500 dark:bg-slate-900/90 dark:text-slate-200"
+            }`}
+          >
+            <span
+              className={`material-symbols-outlined text-[18px] ${isFavorited ? "material-symbols-fill" : ""}`}
+              aria-hidden="true"
+            >
+              favorite
+            </span>
+          </button>
+          <CartButton
+            listing={listing}
+            className="!flex !h-10 !w-10 !items-center !justify-center !shadow-sm text-slate-700 backdrop-blur-sm transition-transform duration-150 motion-reduce:transition-none active:scale-95 [&_svg]:!h-5 [&_svg]:!w-5"
+          />
+        </div>
       )}
     </article>
   );

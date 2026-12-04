@@ -61,7 +61,7 @@ export function TabStatistik() {
                 <div key={h} title={`${h}: ${nilai[i]} pesan masuk`} className="flex min-w-[24px] flex-1 flex-col items-center justify-end gap-1">
                   <span className="text-[10px] text-gray-600 dark:text-slate-300">{nilai[i] || ""}</span>
                   <div className="w-full rounded-t bg-emerald-400 dark:bg-emerald-500"
-                       style={{ height: `${Math.round((nilai[i] / maks) * 100)}%`, minHeight: nilai[i] ? "3px" : "1px" }} />
+                    style={{ height: `${Math.round((nilai[i] / maks) * 100)}%`, minHeight: nilai[i] ? "3px" : "1px" }} />
                   <span className="text-[10px] text-gray-600 dark:text-slate-300">{h.slice(8)}</span>
                 </div>
               ))}

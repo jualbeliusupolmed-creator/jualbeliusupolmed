@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { rupiah } from "@/lib/fees";
 import { buildSlug } from "@/lib/slug";
 import { toast } from "sonner";
@@ -13,6 +14,7 @@ export default function OfferButton({ listing, className, children }) {
   const [offerPrice, setOfferPrice] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [campusError, setCampusError] = useState("");
   const router = useRouter();
   const { isWaMode } = useTransactionMode();
 
@@ -28,6 +30,7 @@ export default function OfferButton({ listing, className, children }) {
       return;
     }
     setBusy(true);
+    setCampusError("");
 
     // MODE 1: DIRECT WHATSAPP
     if (isWaMode) {
@@ -80,6 +83,18 @@ export default function OfferButton({ listing, className, children }) {
           router.push("/dashboard/login");
           return;
         }
+        if (res.status === 409 && /universitas|profil|kampus|provinsi/i.test(data.error || "")) {
+          const errMsg = data.error || "Pilih universitas acuan di profil sebelum menghubungi penjual.";
+          setCampusError(errMsg);
+          toast.error(errMsg, {
+            duration: 6000,
+            action: {
+              label: "Atur Kampus",
+              onClick: () => router.push("/dashboard?tab=profil"),
+            },
+          });
+          return;
+        }
         throw new Error(data.error || "Gagal memulai chat");
       }
 
@@ -114,6 +129,18 @@ export default function OfferButton({ listing, className, children }) {
             </div>
 
             <form onSubmit={submit} className="p-5 space-y-3.5">
+              {campusError && (
+                <div role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200 space-y-2">
+                  <p className="font-semibold">{campusError}</p>
+                  <Link
+                    href="/dashboard?tab=profil"
+                    onClick={() => setOpen(false)}
+                    className="inline-flex items-center justify-center rounded-full bg-[#134e35] px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#0b3826] transition-colors"
+                  >
+                    Atur Kampus di Profil
+                  </Link>
+                </div>
+              )}
               <p className="text-xs text-[#404943] dark:text-[#9db8a2]">
                 Harga listing: <strong className="text-[#003622] dark:text-[#ceeb7a]">{rupiah(listing.price)}</strong>
               </p>

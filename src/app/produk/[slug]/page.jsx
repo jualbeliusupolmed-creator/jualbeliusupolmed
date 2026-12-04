@@ -303,16 +303,25 @@ export default async function ProdukPage({ params }) {
       />
       <ViewTracker listingId={listing.id} />
       <RecentlyViewedSaver listing={listing} slug={slug} />
-      {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 min-w-0 text-xs font-semibold text-[var(--text-muted)] dark:text-slate-400">
-        <Link href="/" className="hover:text-[var(--text-ink)] dark:hover:text-white shrink-0">Beranda</Link>
-        <span className="shrink-0">/</span>
-        <Link href={`/?cat=${listing.category}`} className="hover:text-[var(--text-ink)] dark:hover:text-white shrink-0">
-          {listing.category}
+      {/* Breadcrumb & Back Button */}
+      <div className="flex items-center gap-2.5 min-w-0">
+        <Link
+          href={listing.type === "jasa" ? "/jasa" : "/jual-beli"}
+          className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border border-[#e2f0e6] bg-white px-3 py-1.5 text-xs font-bold text-[#101f15] hover:bg-[var(--bg-surface-2)] dark:border-white/15 dark:bg-[var(--bg-surface-1)] dark:text-[var(--text-ink)] dark:hover:bg-white/5 transition-colors"
+        >
+          <Icon.ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Kembali</span>
         </Link>
-        <span className="shrink-0">/</span>
-        <span className="truncate text-[var(--text-ink)]">{listing.title}</span>
-      </nav>
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 min-w-0 text-xs font-semibold text-[var(--text-muted)] dark:text-slate-400">
+          <Link href="/" className="hover:text-[var(--text-ink)] dark:hover:text-white shrink-0">Beranda</Link>
+          <span className="shrink-0">/</span>
+          <Link href={`/?cat=${listing.category}`} className="hover:text-[var(--text-ink)] dark:hover:text-white shrink-0">
+            {listing.category}
+          </Link>
+          <span className="shrink-0">/</span>
+          <span className="truncate text-[var(--text-ink)]">{listing.title}</span>
+        </nav>
+      </div>
 
       {/* 12-Column Grid */}
       <div className="mt-3.5 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">

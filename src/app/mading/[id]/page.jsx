@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import MadingDetailClient from "./MadingDetailClient";
 import { skripJsonLd } from "@/lib/jsonLd";
+import { buildOgImageUrl } from "@/lib/og";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 60;
@@ -46,7 +47,14 @@ export async function generateMetadata({ params }) {
   const rawSnippet = (post.content || "").replace(/\n+/g, " ").trim();
   const description = rawSnippet.slice(0, 160) + (rawSnippet.length > 160 ? "..." : "");
   const url = `${baseUrl}/mading/${post.id}`;
-  const ogImageUrl = `${baseUrl}/api/mading/${post.id}/instagram-image?ratio=landscape`;
+  const ogImageUrl = buildOgImageUrl({
+    title: titleText,
+    subtitle: description.slice(0, 95),
+    category: post.type === "info" ? "Info Kampus" : "Mading & Menfess",
+    seller: post.type === "info" ? post.faculty || "Info Kampus" : post.sender_name || "Mahasiswa",
+    type: "mading",
+    image: post.image_url || "",
+  });
 
   return {
     title: `${titleText} — Mading & Menfess Kampus`,
@@ -64,7 +72,7 @@ export async function generateMetadata({ params }) {
         {
           url: ogImageUrl,
           width: 1200,
-          height: 675,
+          height: 630,
           alt: titleText,
         },
       ],

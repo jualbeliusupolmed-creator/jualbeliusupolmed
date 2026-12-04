@@ -58,7 +58,7 @@ async function getInitialData(marketplaceScope) {
       .range(0, PAGE_SIZE - 1);
     query = applyViewerScope(query, marketplaceScope);
     if (!query) return { listings: [], total: 0 };
-      
+
     const { data, count } = await fetchListingsWithProfiles(query);
     return { listings: data || [], total: count || 0 };
   } catch (e) {
@@ -80,7 +80,7 @@ async function getFeatured(marketplaceScope) {
       .limit(6);
     query = applyViewerScope(query, marketplaceScope);
     if (!query) return [];
-      
+
     const { data } = await fetchListingsWithProfiles(query);
     return data || [];
   } catch {
@@ -101,7 +101,7 @@ async function getTrending(marketplaceScope) {
       .limit(8);
     query = applyViewerScope(query, marketplaceScope);
     if (!query) return [];
-      
+
     const { data } = await fetchListingsWithProfiles(query);
     return data || [];
   } catch {

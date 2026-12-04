@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import { getAdminClient } from "@/lib/supabaseAdmin";
+import { buildOgImageUrl } from "@/lib/og";
 import { skripJsonLd } from "@/lib/jsonLd";
 import BlogArticleTools from "../BlogArticleTools";
 import BlogArticleContent from "./BlogArticleContent";
@@ -137,8 +138,14 @@ export async function generateMetadata({ params }) {
   const url = `${baseUrl}/blog/${blog.slug}`;
   const description = getDescription(blog);
   const keywords = getTags(blog.keywords);
-  const ogParams = new URLSearchParams({ title: blog.title, type: "blog", ...(blog.image_url ? { image: blog.image_url } : {}) });
-  const ogImageUrl = blog.image_url || `${baseUrl}/api/og?${ogParams.toString()}`;
+  const ogImageUrl = buildOgImageUrl({
+    title: blog.title,
+    subtitle: description.slice(0, 95),
+    category: "Berita Kampus",
+    seller: blog.author || "Redaksi Kampus Kita",
+    type: "blog",
+    image: blog.image_url || "",
+  });
 
   return {
     title: `${blog.title} | ${siteName}`,

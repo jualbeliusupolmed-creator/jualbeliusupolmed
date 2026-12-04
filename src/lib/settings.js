@@ -115,6 +115,8 @@ export const DEFAULT_SETTINGS = {
   // /api/organisasi/daftar benar-benar membacanya.
   ukmInviteCode: DEFAULT_INVITE_CODE,
 
+  shortLinks: [],
+
   areas: [
     "Medan Baru",
     "Medan Selayang",

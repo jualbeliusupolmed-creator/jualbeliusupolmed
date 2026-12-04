@@ -69,6 +69,17 @@ export default function MinatButton({ listing, className, children }) {
           router.push("/dashboard/login");
           return;
         }
+        if (res.status === 409 && /universitas|profil|kampus|provinsi/i.test(data.error || "")) {
+          toast.error(data.error || "Pilih universitas acuan di profil sebelum menghubungi penjual.", {
+            duration: 6000,
+            action: {
+              label: "Atur Kampus",
+              onClick: () => router.push("/dashboard?tab=profil"),
+            },
+          });
+          setBusy(false);
+          return;
+        }
         throw new Error(data.error || "Gagal memulai chat");
       }
 

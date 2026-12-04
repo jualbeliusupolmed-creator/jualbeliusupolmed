@@ -10,6 +10,7 @@ import { toPublicListing } from "@/lib/dbHelpers";
 import { getSellerSessionAsync } from "@/lib/auth";
 import { loadMarketplaceRegion, loadSellerMarketplaceRegion } from "@/lib/marketplaceRegion";
 import { cn } from "@/lib/utils";
+import { buildOgImageUrl } from "@/lib/og";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -101,6 +102,14 @@ export async function generateMetadata({ params }) {
   const gambar = profil.banner_url || profil.logo_url || aktif[0]?.image_url || null;
   const ringkas = profil.tagline
     || `${aktif.length} barang siap dibeli dari ${nama}. Pesan langsung lewat WhatsApp.`;
+  const ogImageUrl = buildOgImageUrl({
+    title: nama,
+    subtitle: ringkas.slice(0, 95),
+    category: "Toko Mahasiswa",
+    seller: profil.campus || "",
+    type: "toko",
+    image: gambar || "",
+  });
 
   return {
     title: `${nama}: Toko Online`,
@@ -111,13 +120,13 @@ export async function generateMetadata({ params }) {
       description: ringkas,
       url: alamat,
       type: "website",
-      ...(gambar && { images: [{ url: gambar, width: 1200, height: 630, alt: nama }] }),
+      images: [{ url: ogImageUrl, width: 1200, height: 630, alt: nama }],
     },
     twitter: {
-      card: gambar ? "summary_large_image" : "summary",
+      card: "summary_large_image",
       title: nama,
       description: ringkas,
-      ...(gambar && { images: [gambar] }),
+      images: [ogImageUrl],
     },
   };
 }

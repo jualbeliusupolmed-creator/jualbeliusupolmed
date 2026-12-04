@@ -41,6 +41,7 @@ export default function FavoritPage() {
       delete raw[id];
       localStorage.setItem("kk_favorites", JSON.stringify(raw));
       setItems((prev) => prev.filter((item) => item.id !== id));
+      window.dispatchEvent(new Event("favorites-changed"));
       toast.success("Dihapus dari favorit");
     } catch {
       // ignore
@@ -82,7 +83,7 @@ export default function FavoritPage() {
             </div>
             <h2 className="text-lg font-extrabold text-[var(--text-ink)]">Belum ada barang favorit</h2>
             <p className="mt-1 max-w-xs text-xs leading-relaxed text-[var(--text-subtle)] dark:text-slate-400">
-              Ketuk ikon hati pada kartu produk di halaman Jual Beli untuk menyimpannya di sini.
+              Simpan barang dari halaman Open PO atau ketuk ikon keranjang pada produk di halaman Jual Beli untuk menyimpannya di Keranjang.
             </p>
             <Link
               href="/jual-beli"
@@ -96,7 +97,7 @@ export default function FavoritPage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {items.map((item) => (
               <div key={item.id} className="relative">
-                <ProductCard listing={item} />
+                <ProductCard listing={item} hideCartButton />
                 <button
                   type="button"
                   onClick={() => removeFavorite(item.id)}

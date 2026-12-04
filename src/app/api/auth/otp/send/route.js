@@ -5,16 +5,11 @@ import { hashOtp } from "@/lib/otp";
 import { formatWa } from "@/lib/constants";
 import { sendWa as send } from "@/lib/fonnte";
 import { jawabGalat } from "@/lib/jawabGalat";
-import { findSellerProfileByPhone } from "@/lib/seller-profile-identity";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Kirim OTP — hanya untuk MENGEMBALIKAN akun yang sandinya lupa.
- *
- * Pendaftaran tidak lewat sini lagi (lihat /api/auth/daftar-langsung). Yang
- * tersisa cuma satu pertanyaan yang benar-benar butuh bukti: "nomor ini memang
- * milikmu?" — dan itu baru berarti kalau ada akun yang mau direbut kembali.
+ * Kirim OTP via WhatsApp — mendukung login/daftar dengan OTP maupun reset sandi.
  */
 export async function POST(req) {
   try {
@@ -61,22 +56,6 @@ export async function POST(req) {
 
     const supa = getAdminClient();
 
-    // Ada yang bisa dikembalikan? Profil apa pun, atau iklan atas nama nomor itu
-    // (akun lama yang sandinya dihapus admin tetap punya iklan). Kalau dua-duanya
-    // kosong, yang dibutuhkan si pengetik bukan OTP — tapi mendaftar.
-    const { data: profil, error: profileError } = await findSellerProfileByPhone(supa, normalizedWa, "wa");
-    if (profileError) return jawabGalat(profileError, { pesan: "Akun belum dapat diperiksa." });
-    if (!profil) {
-      const { count } = await supa
-        .from("listings").select("id", { count: "exact", head: true }).eq("seller_wa", normalizedWa);
-      if (!count) {
-        return NextResponse.json(
-          { error: "Nomor ini belum punya akun. Daftar dulu, sekarang tidak perlu kode OTP." },
-          { status: 404 }
-        );
-      }
-    }
-
     // Generate 6 digit OTP
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
@@ -92,9 +71,8 @@ export async function POST(req) {
     }
 
     // Send via Fonnte
-    const msg = `*Kampus Kita* \n\nKode untuk mengatur ulang PIN / sandi kamu: *${otp}*\n\n`
-      + `Berlaku 5 menit. Kalau kamu tidak sedang mengatur ulang sandi, abaikan pesan ini `
-      + `dan jangan berikan kodenya kepada siapa pun.`;
+    const msg = `*Kampus Kita*\n\nKode verifikasi WhatsApp kamu: *${otp}*\n\n`
+      + `Berlaku 5 menit. Jangan berikan kode ini kepada siapa pun.`;
     // 300 detik: kode ini kedaluwarsa sendiri di sisi kita, jadi tidak ada gunanya
     // bot menyimpannya lebih lama. Umur pendek juga yang membuat bot menolak cepat
     // saat sesinya terkunci — dan penolakan cepat itulah yang membuka jalur Fonnte,

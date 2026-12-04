@@ -346,63 +346,77 @@ export default function ProductDetailInteractive({
             </div>
           </div>
 
-          {/* INTERACTIVE TITIK KUMPUL COD PICKER (SCREEN_15 Standard) */}
-          <div className="flex flex-col gap-2.5 lg:gap-1">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                <Icon.MapPin className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
-                Pilih Titik Kumpul COD Favorit:
-              </span>
-              <span className="text-[10px] text-slate-400 font-semibold lg:hidden">Klik untuk pilih</span>
+          {/* INTERACTIVE TITIK KUMPUL COD PICKER / STATIC COD INFO */}
+          {defaultCodPoints.length === 1 ? (
+            <div className="rounded-xl p-3 bg-[var(--bg-canvas)] dark:bg-white/5 border border-[#e2f0e6] dark:border-white/10 flex items-start gap-2.5">
+              <Icon.MapPin className="w-4 h-4 mt-0.5 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-slate-900 dark:text-white">
+                  Titik COD: {defaultCodPoints[0].title}
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  {defaultCodPoints[0].desc}
+                </p>
+              </div>
             </div>
+          ) : (
+            <div className="flex flex-col gap-2.5 lg:gap-1">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <Icon.MapPin className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+                  Pilih Titik Kumpul COD Favorit:
+                </span>
+                <span className="text-[10px] text-slate-400 font-semibold lg:hidden">Klik untuk pilih</span>
+              </div>
 
-            <div className="flex flex-col gap-2">
-              {defaultCodPoints.map((point) => {
-                const isSelected = selectedCodPoint.id === point.id;
-                return (
-                  <button
-                    key={point.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedCodPoint(point);
-                      toast.success(`Titik COD dipilih: ${point.title}`);
-                    }}
-                    className={`text-left p-3 rounded-xl border transition-colors active:translate-y-px flex items-start gap-2.5 lg:p-2 focus-visible:outline-2 focus-visible:outline-[#003622] disabled:opacity-50 ${
-                      isSelected
-                        ? "bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 border-[#134e35] shadow-xs"
-                        : "bg-[var(--bg-canvas)] dark:bg-white/5 border-[#e2f0e6] dark:border-white/5 hover:border-[#134e35]"
-                    }`}
-                  >
-                    <Icon.MapPin
-                      className={`w-4 h-4 mt-0.5 shrink-0 ${
-                        isSelected ? "text-emerald-700 dark:text-emerald-400" : "text-slate-400"
+              <div className="flex flex-col gap-2">
+                {defaultCodPoints.map((point) => {
+                  const isSelected = selectedCodPoint.id === point.id;
+                  return (
+                    <button
+                      key={point.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCodPoint(point);
+                        toast.success(`Titik COD dipilih: ${point.title}`);
+                      }}
+                      className={`text-left p-3 rounded-xl border transition-colors active:translate-y-px flex items-start gap-2.5 lg:p-2 focus-visible:outline-2 focus-visible:outline-[#003622] disabled:opacity-50 ${
+                        isSelected
+                          ? "bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 border-[#134e35] shadow-xs"
+                          : "bg-[var(--bg-canvas)] dark:bg-white/5 border-[#e2f0e6] dark:border-white/5 hover:border-[#134e35]"
                       }`}
-                      aria-hidden="true"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                          {point.title}
-                        </span>
-                        <span
-                          className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full ${
-                            isSelected
-                              ? "bg-[#134e35] text-white"
-                              : "bg-[#e2f0e6] text-[#404943] dark:bg-white/10 dark:text-[#9db8a2]"
-                          }`}
-                        >
-                          {point.tag}
+                    >
+                      <Icon.MapPin
+                        className={`w-4 h-4 mt-0.5 shrink-0 ${
+                          isSelected ? "text-emerald-700 dark:text-emerald-400" : "text-slate-400"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                            {point.title}
+                          </span>
+                          <span
+                            className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full ${
+                              isSelected
+                                ? "bg-[#134e35] text-white"
+                                : "bg-[#e2f0e6] text-[#404943] dark:bg-white/10 dark:text-[#9db8a2]"
+                            }`}
+                          >
+                            {point.tag}
+                          </span>
+                        </div>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5 lg:hidden">
+                          {point.desc}
                         </span>
                       </div>
-                      <span className="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5 lg:hidden">
-                        {point.desc}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* VERIFIED SELLER PROFILE CARD */}
           <div className="p-4 rounded-xl bg-[var(--bg-canvas)] dark:bg-white/5 border border-[#e2f0e6] dark:border-white/10 flex flex-col gap-3 lg:gap-2 lg:p-3">
@@ -468,6 +482,15 @@ export default function ProductDetailInteractive({
             <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
               Barang ini sudah tidak tersedia atau stoknya habis.
             </p>
+          )}
+
+          {/* MOBILE QUICK UTILITY ACTIONS (Simpan, Salin Link, Bagikan) */}
+          {available && (
+            <div className="grid grid-cols-3 gap-2 pt-1 md:hidden">
+              <CartButton listing={listing} className="!w-full !h-11 !rounded-xl border border-[#e2f0e6] dark:border-white/15 justify-center" />
+              <CopyLinkButton listing={listing} className="!w-full !h-11 !rounded-xl justify-center" />
+              <ShareModal listing={listing} isIconOnly />
+            </div>
           )}
 
           {/* DESKTOP ACTIONS */}

@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, CalendarClock, Check, CirclePlus, LoaderCircle, MapPin, Package, Pause, Play, RefreshCw, ShoppingBag } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, CalendarClock, Check, CirclePlus, Copy, ImagePlus, LoaderCircle, MapPin, Package, Pause, Play, RefreshCw, Share2, ShoppingBag, X } from "lucide-react";
 import { rupiah } from "@/lib/fees";
+import { compressImage, validateImageFile } from "@/lib/image";
+import { uploadMedia } from "@/lib/upload";
 
 const CATEGORIES = ["Makanan", "Minuman", "Merchandise", "Jastip", "Lainnya"];
 const EMPTY_FORM = { name: "", title: "", description: "", category: "Makanan", unit: "pcs", campus: "", price: "", quota: "", closesAt: "", pickupPoint: "", pickupNote: "", imageUrl: "", shareContact: false };
@@ -39,12 +41,48 @@ function statusLabel(status) {
   }[status] || status;
 }
 
+function buildSellerWaMessage(order, batch, product, title) {
+  const unit = product.unit || "pcs";
+  const pickup = batch.pickup_point || "sesuai detail batch";
+  const summary = `${order.quantity} ${unit}, total ${rupiah(order.total_idr)}`;
+  if (order.status === "confirmed") {
+    return `Halo ${order.buyer_name}, pesanan Open PO *${title}* (${summary}) sudah dikonfirmasi! Pengambilan di: ${pickup}.`;
+  }
+  if (order.status === "fulfilled") {
+    return `Halo ${order.buyer_name}, terima kasih sudah mengambil pesanan Open PO *${title}* (${summary}).`;
+  }
+  if (order.status === "cancelled") {
+    return `Halo ${order.buyer_name}, mohon maaf pesanan Open PO *${title}* (${summary}) tidak dapat diproses dan telah dibatalkan.`;
+  }
+  return `Halo ${order.buyer_name}, mengenai pesanan Open PO *${title}* (${summary}) dengan pengambilan di ${pickup}.`;
+}
+
+function buildBatchPromoText(batch, product) {
+  const title = batch.title || product.name || "Open PO Kampus";
+  const unit = product.unit || "unit";
+  const pickup = batch.pickup_point || "sesuai detail batch";
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const url = `${origin}/open-po?batch=${encodeURIComponent(batch.id)}`;
+  return [
+    `[Open PO] *${title}*`,
+    `Harga: ${rupiah(batch.price_idr)}/${unit}`,
+    `Titik pickup: ${pickup}`,
+    `Tutup PO: ${safeDate(batch.closes_at)}`,
+    `Pesan di sini: ${url}`,
+  ].join("\n");
+}
+
 function OrderRow({ order, kind, onStatus, busy }) {
   const batch = order.batch || {};
   const product = batch.product || {};
   const isSeller = kind === "incoming";
   const contact = isSeller ? order.buyer_wa : order.seller_wa;
   const title = batch.title || product.name || "Open PO";
+  const waHref = contact && isSeller
+    ? `https://wa.me/${contact}?text=${encodeURIComponent(buildSellerWaMessage(order, batch, product, title))}`
+    : contact
+      ? `https://wa.me/${contact}`
+      : "";
   const actionsClass =
     "inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-bold transition-colors active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-60";
 
@@ -75,7 +113,7 @@ function OrderRow({ order, kind, onStatus, busy }) {
         {contact ? (
           <a
             className="mt-2 inline-flex min-h-11 items-center font-bold text-emerald-900 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-emerald-300"
-            href={`https://wa.me/${contact}`}
+            href={waHref}
             target="_blank"
             rel="noreferrer"
           >
@@ -145,10 +183,44 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
   const [showCreate, setShowCreate] = useState(false);
   const [loading, setLoading] = useState(true);
   const [sessionBlocked, setSessionBlocked] = useState(false);
+  const [sessionStatus, setSessionStatus] = useState(0);
+  const [linkPhone, setLinkPhone] = useState("");
+  const [linkOtp, setLinkOtp] = useState("");
+  const [linkOtpSent, setLinkOtpSent] = useState(false);
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [linkMsg, setLinkMsg] = useState("");
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [imageError, setImageError] = useState("");
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [copiedId, setCopiedId] = useState("");
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => () => window.clearTimeout(copyTimerRef.current), []);
+
+  async function copyBatchLink(batch) {
+    if (typeof window === "undefined" || !batch?.id) return;
+    const url = `${window.location.origin}/open-po?batch=${encodeURIComponent(batch.id)}`;
+    try {
+      await navigator.clipboard?.writeText(url);
+      setCopiedId(batch.id);
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopiedId(""), 2000);
+    } catch {
+      setError("Gagal menyalin link Open PO.");
+    }
+  }
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("create") === "1") {
+      setShowCreate(true);
+      setActiveTab("batches");
+    }
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -162,10 +234,12 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
       const campusData = await campusResponse.json().catch(() => ({}));
       if (!mineResponse.ok) {
         setSessionBlocked(mineResponse.status === 401 || mineResponse.status === 403);
+        setSessionStatus(mineResponse.status);
         setShowCreate(false);
         throw new Error(mine.error || "Data PO gagal dimuat.");
       }
       setSessionBlocked(false);
+      setSessionStatus(0);
       setProfile(mine.profile);
       setBatches(mine.batches || []);
       setIncoming(mine.incoming || []);
@@ -179,6 +253,75 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
   useEffect(() => { load(); }, [load]);
 
   const openBatches = useMemo(() => batches.filter((batch) => batch.status === "open"), [batches]);
+
+  async function requestInlineWaOtp() {
+    if (!linkPhone.trim()) return;
+    setLinkBusy(true);
+    setLinkMsg("");
+    try {
+      const response = await fetch("/api/auth/phone-link/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: linkPhone }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Kode verifikasi belum dapat dikirim.");
+      setLinkOtpSent(true);
+      setLinkMsg("Kode OTP dikirim ke WhatsApp Anda.");
+    } catch (cause) {
+      setLinkMsg(cause.message || "Gagal mengirim kode OTP.");
+    } finally {
+      setLinkBusy(false);
+    }
+  }
+
+  async function verifyInlineWaOtp(event) {
+    event.preventDefault();
+    if (!linkPhone.trim() || linkOtp.length !== 6) return;
+    setLinkBusy(true);
+    setLinkMsg("");
+    try {
+      const response = await fetch("/api/auth/phone-link/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: linkPhone, otp: linkOtp }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "WhatsApp belum dapat ditautkan.");
+      setLinkPhone("");
+      setLinkOtp("");
+      setLinkOtpSent(false);
+      setNotice("WhatsApp berhasil dihubungkan! Sekarang Anda bisa mengelola Open PO.");
+      await load();
+    } catch (cause) {
+      setLinkMsg(cause.message || "Gagal memverifikasi OTP.");
+    } finally {
+      setLinkBusy(false);
+    }
+  }
+
+  async function handleImageUpload(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setImageError("");
+    const err = validateImageFile(file);
+    if (err) {
+      setImageError(err);
+      return;
+    }
+    setUploadingImage(true);
+    try {
+      const webpFile = await compressImage(file);
+      const [url] = await uploadMedia([{ file: webpFile }]);
+      if (!url) throw new Error("Upload foto gagal.");
+      setForm((current) => ({ ...current, imageUrl: url }));
+    } catch (cause) {
+      setImageError(cause.message || "Gagal mengunggah foto.");
+    } finally {
+      setUploadingImage(false);
+    }
+  }
 
   async function createBatch(event) {
     event.preventDefault();
@@ -315,17 +458,92 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
         {error ? (
           <div
             role="alert"
-            className="flex flex-col gap-3 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-950 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-100 sm:flex-row sm:items-center sm:justify-between"
+            className="space-y-3 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-950 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-100"
           >
-            <span>{error}</span>
-            <button
-              type="button"
-              onClick={load}
-              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 font-bold underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-800"
-            >
-              <RefreshCw className="h-4 w-4" aria-hidden="true" />
-              Coba lagi
-            </button>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <span>{error}</span>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                {sessionStatus === 403 ? (
+                  <Link
+                    href="/dashboard?tab=profil#tautkan-wa"
+                    className="inline-flex min-h-10 items-center justify-center rounded-lg border border-emerald-700/30 bg-white px-3 text-xs font-bold text-emerald-900 hover:bg-emerald-50 dark:bg-slate-900 dark:text-emerald-300"
+                  >
+                    Buka Profil
+                  </Link>
+                ) : sessionStatus === 401 ? (
+                  <Link
+                    href="/dashboard/login?next=%2Fdashboard%3Ftab%3Dopen-po"
+                    className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#134e35] px-4 text-xs font-extrabold text-white hover:bg-[#0a2e1f] transition-colors"
+                  >
+                    Masuk kembali
+                  </Link>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={load}
+                  className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 font-bold underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-800"
+                >
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  Coba lagi
+                </button>
+              </div>
+            </div>
+
+            {sessionStatus === 403 ? (
+              <form
+                onSubmit={verifyInlineWaOtp}
+                className="flex flex-col gap-2 border-t border-rose-200 pt-3 dark:border-rose-800/60 sm:flex-row sm:items-center"
+              >
+                <input
+                  type="tel"
+                  inputMode="tel"
+                  value={linkPhone}
+                  onChange={(e) => {
+                    setLinkPhone(e.target.value);
+                    setLinkOtpSent(false);
+                    setLinkOtp("");
+                  }}
+                  placeholder="Nomor WhatsApp (08...)"
+                  aria-label="Nomor WhatsApp"
+                  disabled={linkBusy}
+                  className="min-h-10 flex-1 rounded-lg border border-rose-200 bg-white px-3 text-xs text-slate-900 outline-none focus:border-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                />
+                {!linkOtpSent ? (
+                  <button
+                    type="button"
+                    onClick={requestInlineWaOtp}
+                    disabled={linkBusy || !linkPhone.trim()}
+                    className="min-h-10 shrink-0 rounded-lg bg-[#134e35] px-4 text-xs font-extrabold text-white hover:bg-[#0a2e1f] disabled:opacity-50"
+                  >
+                    {linkBusy ? "Mengirim…" : "Kirim OTP WA"}
+                  </button>
+                ) : (
+                  <>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={linkOtp}
+                      onChange={(e) => setLinkOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                      placeholder="Kode 6 digit"
+                      aria-label="Kode OTP WhatsApp"
+                      disabled={linkBusy}
+                      className="min-h-10 w-full rounded-lg border border-rose-200 bg-white px-3 text-xs text-slate-900 outline-none focus:border-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-white sm:w-32"
+                    />
+                    <button
+                      type="submit"
+                      disabled={linkBusy || linkOtp.length !== 6}
+                      className="min-h-10 shrink-0 rounded-lg bg-[#134e35] px-4 text-xs font-extrabold text-white hover:bg-[#0a2e1f] disabled:opacity-50"
+                    >
+                      {linkBusy ? "Memverifikasi…" : "Hubungkan WhatsApp"}
+                    </button>
+                  </>
+                )}
+                {linkMsg ? (
+                  <p className="text-xs font-semibold text-rose-800 dark:text-rose-200 sm:ml-2">{linkMsg}</p>
+                ) : null}
+              </form>
+            ) : null}
           </div>
         ) : null}
         {notice ? (
@@ -508,16 +726,42 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
                     className={fieldClass}
                   />
                 </label>
-                <label className={`${labelClass} sm:col-span-2`}>
-                  URL foto HTTPS (opsional)
-                  <input
-                    type="url"
-                    value={form.imageUrl}
-                    onChange={(event) => setForm({ ...form, imageUrl: event.target.value })}
-                    placeholder="https://..."
-                    className={fieldClass}
-                  />
-                </label>
+                <div className={`${labelClass} sm:col-span-2`}>
+                  <span>Foto produk (opsional — otomatis dikonversi ke WebP)</span>
+                  <div className="mt-2 flex flex-wrap items-center gap-3">
+                    {form.imageUrl ? (
+                      <div className="relative h-20 w-20 overflow-hidden rounded-xl border border-slate-300 dark:border-slate-700">
+                        <img src={form.imageUrl} alt="Preview produk Open PO" className="h-full w-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => setForm({ ...form, imageUrl: "" })}
+                          aria-label="Hapus foto produk"
+                          className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ) : null}
+                    <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-emerald-700/40 bg-emerald-50/50 px-4 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-50 dark:border-emerald-500/40 dark:bg-emerald-950/30 dark:text-emerald-200">
+                      {uploadingImage ? (
+                        <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <ImagePlus className="h-4 w-4" aria-hidden="true" />
+                      )}
+                      <span>{uploadingImage ? "Mengonversi ke WebP…" : form.imageUrl ? "Ganti foto" : "Pilih foto dari perangkat"}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={uploadingImage || saving}
+                        onChange={handleImageUpload}
+                        className="sr-only"
+                      />
+                    </label>
+                  </div>
+                  {imageError ? (
+                    <p className="mt-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400">{imageError}</p>
+                  ) : null}
+                </div>
               </div>
             </fieldset>
 
@@ -651,26 +895,56 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
                           {batch.pickup_point}
                         </p>
                       </div>
-                      {batch.status === "open" || batch.status === "closed" ? (
+                      <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
                         <button
                           type="button"
-                          disabled={busy}
-                          onClick={() => setBatchStatus(batch, batch.status === "open" ? "closed" : "open")}
-                          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 self-start rounded-lg border border-slate-400 px-4 text-sm font-bold text-slate-900 transition-colors hover:bg-slate-100 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800 sm:self-center"
+                          onClick={() => copyBatchLink(batch)}
+                          aria-label={copiedId === batch.id ? `Link ${batch.title} tersalin` : `Salin link ${batch.title}`}
+                          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-400 px-3.5 text-sm font-bold text-slate-900 transition-colors hover:bg-slate-100 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800"
                         >
-                          {batch.status === "open" ? (
+                          {copiedId === batch.id ? (
                             <>
-                              <Pause className="h-4 w-4" aria-hidden="true" />
-                              Tutup batch
+                              <Check className="h-4 w-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+                              Tersalin!
                             </>
                           ) : (
                             <>
-                              <Play className="h-4 w-4" aria-hidden="true" />
-                              Buka lagi
+                              <Copy className="h-4 w-4" aria-hidden="true" />
+                              Salin Link
                             </>
                           )}
                         </button>
-                      ) : null}
+                        <a
+                          href={`https://wa.me/?text=${encodeURIComponent(buildBatchPromoText(batch, product))}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`Bagikan ${batch.title} ke WhatsApp`}
+                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#134e35] px-3.5 text-sm font-bold text-white transition-colors hover:bg-[#0a2e1f] active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                        >
+                          <Share2 className="h-4 w-4" aria-hidden="true" />
+                          Bagikan ke WA
+                        </a>
+                        {batch.status === "open" || batch.status === "closed" ? (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => setBatchStatus(batch, batch.status === "open" ? "closed" : "open")}
+                            className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-400 px-4 text-sm font-bold text-slate-900 transition-colors hover:bg-slate-100 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800"
+                          >
+                            {batch.status === "open" ? (
+                              <>
+                                <Pause className="h-4 w-4" aria-hidden="true" />
+                                Tutup batch
+                              </>
+                            ) : (
+                              <>
+                                <Play className="h-4 w-4" aria-hidden="true" />
+                                Buka lagi
+                              </>
+                            )}
+                          </button>
+                        ) : null}
+                      </div>
                     </article>
                   );
                 })}
@@ -680,6 +954,8 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
                 title="Belum ada batch PO"
                 detail={sessionBlocked ? "Open PO memerlukan nomor WhatsApp pada akun." : "Terbitkan batch pertama agar pembeli bisa memesan."}
                 action={sessionBlocked ? null : () => setShowCreate(true)}
+                actionHref={sessionStatus === 403 ? "/dashboard?tab=profil#tautkan-wa" : sessionStatus === 401 ? "/dashboard/login?next=%2Fdashboard%3Ftab%3Dopen-po" : ""}
+                actionLabel={sessionStatus === 403 ? "Hubungkan WhatsApp" : sessionStatus === 401 ? "Masuk kembali" : ""}
               />
             )
           ) : activeTab === "incoming" ? (
@@ -719,7 +995,7 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
   );
 }
 
-function Empty({ title, detail, action }) {
+function Empty({ title, detail, action, actionHref = "", actionLabel = "" }) {
   return (
     <div className="grid min-h-52 place-items-center px-5 py-9 text-center">
       <div>
@@ -734,6 +1010,13 @@ function Empty({ title, detail, action }) {
           >
             Buat batch
           </button>
+        ) : actionHref ? (
+          <Link
+            href={actionHref}
+            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#134e35] px-4 text-sm font-extrabold text-white transition-colors hover:bg-[#0a2e1f]"
+          >
+            {actionLabel || "Lanjutkan"}
+          </Link>
         ) : null}
       </div>
     </div>

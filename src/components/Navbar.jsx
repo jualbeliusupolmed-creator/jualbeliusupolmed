@@ -10,6 +10,8 @@ import { getCartItems } from "@/lib/cart";
 import { fetchCampusesCached } from "@/lib/cachedKampus";
 import { KampusKitaMark } from "@/components/KampusKitaLogo";
 import { terapkanTema } from "@/lib/tampilan";
+import { buildSlug } from "@/lib/slug";
+import { rupiah } from "@/lib/fees";
 
 const OTPModal = dynamic(() => import("@/components/OTPModal"), { ssr: false });
 const NotificationCenter = dynamic(() => import("@/components/NotificationCenter"), { ssr: false });
@@ -84,13 +86,18 @@ export default function Navbar() {
   const [selectedCampus, setSelectedCampus] = useState("Universitas Sumatera Utara");
   const [unreadChat, setUnreadChat] = useState(0);
   const [cartCount, setCartCount] = useState(0);
+  const [favCount, setFavCount] = useState(0);
   const [notifTerbuka, setNotifTerbuka] = useState(false);
   const [cariTerbuka, setCariTerbuka] = useState(false);
   const [showOtp, setShowOtp] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [quickResults, setQuickResults] = useState({ listings: [], openPo: [], mading: [] });
+  const [quickLoading, setQuickLoading] = useState(false);
+  const [quickOpen, setQuickOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [isDark, setIsDark] = useState(false);
   const userMenuRef = useRef(null);
+  const desktopSearchRef = useRef(null);
 
   useEffect(() => {
     setIsDark(document.documentElement.classList.contains("dark"));
@@ -112,12 +119,25 @@ export default function Navbar() {
 
   useEffect(() => {
     const updateCartCount = () => setCartCount(getCartItems().length);
+    const updateFavCount = () => {
+      try {
+        const raw = JSON.parse(localStorage.getItem("kk_favorites") || "{}");
+        setFavCount(Object.keys(raw).filter((k) => raw[k]).length);
+      } catch {
+        setFavCount(0);
+      }
+    };
     updateCartCount();
+    updateFavCount();
     window.addEventListener("cart-changed", updateCartCount);
+    window.addEventListener("favorites-changed", updateFavCount);
     window.addEventListener("storage", updateCartCount);
+    window.addEventListener("storage", updateFavCount);
     return () => {
       window.removeEventListener("cart-changed", updateCartCount);
+      window.removeEventListener("favorites-changed", updateFavCount);
       window.removeEventListener("storage", updateCartCount);
+      window.removeEventListener("storage", updateFavCount);
     };
   }, []);
 
@@ -142,6 +162,9 @@ export default function Navbar() {
       if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
         setUserMenuOpen(false);
       }
+      if (desktopSearchRef.current && !desktopSearchRef.current.contains(e.target)) {
+        setQuickOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
@@ -157,16 +180,66 @@ export default function Navbar() {
   }, [profil]);
 
   useEffect(() => {
-    if (!userMenuOpen) return;
+    if (!userMenuOpen && !quickOpen) return;
     const onKeyDown = (e) => {
-      if (e.key === "Escape") setUserMenuOpen(false);
+      if (e.key === "Escape") {
+        setUserMenuOpen(false);
+        setQuickOpen(false);
+      }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [userMenuOpen]);
+  }, [userMenuOpen, quickOpen]);
+
+  useEffect(() => {
+    setQuickOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (q.length < 2) {
+      setQuickResults({ listings: [], openPo: [], mading: [] });
+      setQuickLoading(false);
+      setQuickOpen(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setQuickLoading(true);
+    setQuickOpen(true);
+
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/search/quick?q=${encodeURIComponent(q)}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error("search failed");
+        const data = await res.json();
+        setQuickResults({
+          listings: Array.isArray(data?.listings) ? data.listings : [],
+          openPo: Array.isArray(data?.openPo) ? data.openPo : [],
+          mading: Array.isArray(data?.mading) ? data.mading : [],
+        });
+      } catch (err) {
+        if (err?.name !== "AbortError") {
+          setQuickResults({ listings: [], openPo: [], mading: [] });
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setQuickLoading(false);
+        }
+      }
+    }, 250);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchQuery]);
 
   const handleDesktopSearch = (e) => {
     e.preventDefault();
+    setQuickOpen(false);
     const q = searchQuery.trim();
     if (!q) {
       setCariTerbuka(true);
@@ -239,19 +312,151 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-1.5 justify-end flex-1 max-w-md">
-            <form onSubmit={handleDesktopSearch} className="relative w-full max-w-[230px]">
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[16px] pointer-events-none" aria-hidden="true">
-                search
-              </span>
-              <input
-                type="search"
-                aria-label="Cari barang, PO, atau berita"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari barang, PO, berita..."
-                className="w-full pl-8 pr-3 py-1.5 bg-[var(--bg-surface-1)] hover:bg-[var(--bg-surface-2)] focus:bg-[var(--bg-canvas)] text-[var(--text-ink)] text-[12px] rounded-full border border-[var(--border-hairline)] focus:border-[#134e35] dark:focus:border-[#34d399] transition-colors placeholder:text-[var(--text-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
-              />
-            </form>
+            <div ref={desktopSearchRef} className="relative w-full max-w-[230px]">
+              <form onSubmit={handleDesktopSearch} className="relative w-full">
+                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-subtle)] text-[16px] pointer-events-none" aria-hidden="true">
+                  search
+                </span>
+                <input
+                  type="search"
+                  aria-label="Cari barang, PO, atau berita"
+                  value={searchQuery}
+                  onFocus={() => {
+                    if (searchQuery.trim().length >= 2) setQuickOpen(true);
+                  }}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Cari barang, PO, berita..."
+                  className="w-full pl-8 pr-3 py-1.5 bg-[var(--bg-surface-1)] hover:bg-[var(--bg-surface-2)] focus:bg-[var(--bg-canvas)] text-[var(--text-ink)] text-[12px] rounded-full border border-[var(--border-hairline)] focus:border-[#134e35] dark:focus:border-[#34d399] transition-colors placeholder:text-[var(--text-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                />
+              </form>
+
+              {quickOpen && searchQuery.trim().length >= 2 && (
+                <div
+                  role="region"
+                  aria-label="Hasil pencarian cepat"
+                  className="absolute right-0 mt-2 w-[360px] max-h-[75vh] overflow-y-auto rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] shadow-xl p-2 z-50"
+                >
+                  {quickLoading &&
+                  quickResults.listings.length === 0 &&
+                  quickResults.openPo.length === 0 &&
+                  quickResults.mading.length === 0 ? (
+                    <div className="px-3 py-4 text-center text-xs text-[var(--text-subtle)]">
+                      Mencari &ldquo;{searchQuery.trim()}&rdquo;...
+                    </div>
+                  ) : quickResults.listings.length === 0 &&
+                    quickResults.openPo.length === 0 &&
+                    quickResults.mading.length === 0 ? (
+                    <div className="px-3 py-4 text-center text-xs text-[var(--text-subtle)]">
+                      Tidak ada hasil untuk &ldquo;{searchQuery.trim()}&rdquo;
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {quickResults.listings.length > 0 && (
+                        <div>
+                          <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
+                            Barang Jualan
+                          </p>
+                          <div className="space-y-0.5">
+                            {quickResults.listings.map((item) => (
+                              <Link
+                                key={item.id}
+                                href={`/produk/${buildSlug(item.title, item.id)}`}
+                                onClick={() => setQuickOpen(false)}
+                                className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-[var(--bg-surface-1)] transition-colors"
+                              >
+                                {item.image_url ? (
+                                  <img
+                                    src={item.image_url}
+                                    alt=""
+                                    className="w-8 h-8 rounded-lg object-cover shrink-0 bg-[var(--bg-surface-1)]"
+                                  />
+                                ) : (
+                                  <div className="w-8 h-8 rounded-lg bg-[var(--bg-surface-1)] flex items-center justify-center shrink-0 text-[var(--text-subtle)]">
+                                    <span className="material-symbols-outlined text-[16px]" aria-hidden="true">shopping_bag</span>
+                                  </div>
+                                )}
+                                <div className="min-w-0 flex-1">
+                                  <p className="text-xs font-medium text-[var(--text-ink)] truncate">
+                                    {item.title}
+                                  </p>
+                                  <p className="text-[11px] text-[var(--text-subtle)] truncate">
+                                    <span className="font-semibold text-[#134e35] dark:text-[#34d399]">{rupiah(item.price)}</span>
+                                    {item.campus ? ` · ${item.campus}` : ""}
+                                  </p>
+                                </div>
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {quickResults.openPo.length > 0 && (
+                        <div>
+                          <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
+                            Open PO
+                          </p>
+                          <div className="space-y-0.5">
+                            {quickResults.openPo.map((item) => (
+                              <Link
+                                key={item.id}
+                                href={`/open-po?batch=${item.id}`}
+                                onClick={() => setQuickOpen(false)}
+                                className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-[var(--bg-surface-1)] transition-colors"
+                              >
+                                <div className="w-8 h-8 rounded-lg bg-[var(--bg-surface-1)] flex items-center justify-center shrink-0 text-[#134e35] dark:text-[#34d399]">
+                                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">inventory_2</span>
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <p className="text-xs font-medium text-[var(--text-ink)] truncate">
+                                    {item.title}
+                                  </p>
+                                  <p className="text-[11px] text-[var(--text-subtle)] truncate">
+                                    <span className="font-semibold text-[#134e35] dark:text-[#34d399]">{rupiah(item.price_idr)}</span>
+                                    {item.product_name && item.product_name !== item.title ? ` · ${item.product_name}` : ""}
+                                    {item.campus ? ` · ${item.campus}` : ""}
+                                  </p>
+                                </div>
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {quickResults.mading.length > 0 && (
+                        <div>
+                          <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
+                            Mading &amp; Berita
+                          </p>
+                          <div className="space-y-0.5">
+                            {quickResults.mading.map((item) => (
+                              <Link
+                                key={item.id}
+                                href={`/mading/${item.id}`}
+                                onClick={() => setQuickOpen(false)}
+                                className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-[var(--bg-surface-1)] transition-colors"
+                              >
+                                <div className="w-8 h-8 rounded-lg bg-[var(--bg-surface-1)] flex items-center justify-center shrink-0 text-[var(--text-subtle)]">
+                                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">newspaper</span>
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <p className="text-xs font-medium text-[var(--text-ink)] truncate">
+                                    {item.title || "Postingan Mading"}
+                                  </p>
+                                  <p className="text-[11px] text-[var(--text-subtle)] truncate capitalize">
+                                    {item.type}
+                                    {item.faculty ? ` · ${item.faculty}` : ""}
+                                  </p>
+                                </div>
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
 
             <button
               type="button"
@@ -265,18 +470,33 @@ export default function Navbar() {
               </span>
             </button>
 
-            {cartCount > 0 && (
-              <Link
-                href="/keranjang"
-                aria-label="Keranjang"
-                className="relative w-8 h-8 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] hover:border-[var(--border-strong)] flex items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
-              >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_cart</span>
+            <Link
+              href="/favorit"
+              aria-label="Wishlist / Favorit"
+              title="Favorit"
+              className="relative w-8 h-8 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-rose-500 hover:border-[var(--border-strong)] flex items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+              {favCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">
+                  {favCount}
+                </span>
+              )}
+            </Link>
+
+            <Link
+              href="/keranjang"
+              aria-label="Keranjang"
+              title="Keranjang"
+              className="relative w-8 h-8 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:border-[var(--border-strong)] flex items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_cart</span>
+              {cartCount > 0 && (
                 <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#134e35] text-white text-[9px] font-bold flex items-center justify-center">
                   {cartCount}
                 </span>
-              </Link>
-            )}
+              )}
+            </Link>
 
             <Link
               href="/chat"
@@ -415,18 +635,30 @@ export default function Navbar() {
                   {isDark ? "light_mode" : "dark_mode"}
                 </span>
               </button>
-              {cartCount > 0 && (
-                <Link
-                  href="/keranjang"
-                  aria-label="Keranjang"
-                  className="relative w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-ink)] hover:bg-[var(--bg-surface-1)] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
-                >
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_cart</span>
-                  <span className="absolute top-1.5 right-1.5 min-w-[14px] h-3.5 px-0.5 rounded-full bg-[#134e35] text-white text-[9px] font-bold flex items-center justify-center">
+              <Link
+                href="/favorit"
+                aria-label="Wishlist / Favorit"
+                className="relative w-10 h-11 rounded-full flex items-center justify-center text-[var(--text-subtle)] hover:text-rose-500 hover:bg-[var(--bg-surface-1)] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                {favCount > 0 && (
+                  <span className="absolute top-1.5 right-1 min-w-[14px] h-3.5 px-0.5 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">
+                    {favCount}
+                  </span>
+                )}
+              </Link>
+              <Link
+                href="/keranjang"
+                aria-label="Keranjang"
+                className="relative w-10 h-11 rounded-full flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-surface-1)] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_cart</span>
+                {cartCount > 0 && (
+                  <span className="absolute top-1.5 right-1 min-w-[14px] h-3.5 px-0.5 rounded-full bg-[#134e35] text-white text-[9px] font-bold flex items-center justify-center">
                     {cartCount}
                   </span>
-                </Link>
-              )}
+                )}
+              </Link>
               <Link
                 href="/chat"
                 aria-label="Pesan Masuk"

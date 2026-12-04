@@ -4,10 +4,93 @@ import { rateLimit, getClientIp } from "@/lib/rateLimit";
 import { isListingAvailable } from "@/lib/listingAvailability";
 import { getSellerSessionAsync } from "@/lib/auth";
 import { loadListingSellerProvince, loadMarketplaceRegion } from "@/lib/marketplaceRegion";
+import { buildSlug } from "@/lib/slug";
 
 export const dynamic = "force-dynamic";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function escapeHtml(text) {
+  return String(text || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function htmlErrorResponse({ status, title, message, primaryHref, primaryLabel, secondaryHref, secondaryLabel }) {
+  const html = `<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${escapeHtml(title)} — Kampus Kita</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f6faf7;
+      color: #101f15;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: #0b140f; color: #e8f3ec; }
+      .card { background: #122118 !important; border-color: rgba(255,255,255,0.12) !important; }
+      .muted { color: #a7c0b0 !important; }
+      .btn-sec { background: rgba(255,255,255,0.08) !important; color: #e8f3ec !important; border-color: rgba(255,255,255,0.14) !important; }
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border: 1px solid #d9ebe0;
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 12px 32px -12px rgba(19,78,53,0.14);
+      text-align: center;
+    }
+    h1 { margin: 0 0 8px; font-size: 18px; font-weight: 800; line-height: 1.3; }
+    .muted { margin: 0 0 22px; font-size: 13.5px; line-height: 1.55; color: #404943; }
+    .actions { display: flex; flex-direction: column; gap: 10px; }
+    a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .btn-pri { background: #134e35; color: #ffffff; }
+    .btn-sec { background: #f3f7f4; color: #101f15; border: 1px solid #d9ebe0; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>${escapeHtml(title)}</h1>
+    <p class="muted">${escapeHtml(message)}</p>
+    <div class="actions">
+      ${primaryHref ? `<a class="btn-pri" href="${escapeHtml(primaryHref)}">${escapeHtml(primaryLabel)}</a>` : ""}
+      ${secondaryHref ? `<a class="btn-sec" href="${escapeHtml(secondaryHref)}">${escapeHtml(secondaryLabel)}</a>` : ""}
+    </div>
+  </main>
+</body>
+</html>`;
+  return new NextResponse(html, {
+    status,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
+  });
+}
 
 function normalisasiNomorWa(wa) {
   if (!wa || typeof wa !== "string") return null;
@@ -68,25 +151,58 @@ async function contactListing(request, params, requestedMessage, isPost) {
       return new NextResponse("Produk tidak ditemukan atau sudah tidak tersedia.", { status: 404 });
     }
 
+    const productPath = `/produk/${buildSlug(listing.title, listing.id)}`;
     if (!isListingAvailable(listing)) {
-      return new NextResponse("Produk ini sudah terjual atau tidak tersedia. Buka halaman produk untuk melihat statusnya.", { status: 410 });
+      return htmlErrorResponse({
+        status: 410,
+        title: "Produk Sudah Tidak Tersedia",
+        message: "Produk ini sudah terjual atau stoknya habis. Kamu bisa melihat detail atau mencari barang serupa lainnya.",
+        primaryHref: productPath,
+        primaryLabel: "Lihat Halaman Produk",
+        secondaryHref: "/jual-beli",
+        secondaryLabel: "Jelajahi Marketplace",
+      });
     }
 
     const sessionIdentity = await getSellerSessionAsync();
     if (sessionIdentity) {
       const buyerRegion = await loadMarketplaceRegion(supa, sessionIdentity);
       if (!buyerRegion.province) {
-        return new NextResponse("Pilih universitas acuan di profil sebelum menghubungi penjual.", { status: 409 });
+        return htmlErrorResponse({
+          status: 409,
+          title: "Pilih Kampus di Profil Dulu",
+          message: "Pilih universitas acuan di profil sebelum menghubungi penjual via WhatsApp.",
+          primaryHref: "/dashboard?tab=profil",
+          primaryLabel: "Atur Kampus di Profil",
+          secondaryHref: productPath,
+          secondaryLabel: "Kembali ke Produk",
+        });
       }
       const sellerProvince = await loadListingSellerProvince(supa, listing);
       if (!sellerProvince || sellerProvince !== buyerRegion.province) {
-        return new NextResponse("Kontak transaksi hanya tersedia untuk pengguna dari provinsi yang sama.", { status: 403 });
+        return htmlErrorResponse({
+          status: 403,
+          title: "Beda Provinsi dengan Penjual",
+          message: "Kontak transaksi hanya tersedia untuk pengguna dari provinsi yang sama dengan penjual.",
+          primaryHref: productPath,
+          primaryLabel: "Kembali ke Produk",
+          secondaryHref: "/jual-beli",
+          secondaryLabel: "Jelajahi Marketplace",
+        });
       }
     }
 
     const normalizedWa = normalisasiNomorWa(listing.seller_wa);
     if (!normalizedWa || normalizedWa.length < 10) {
-      return new NextResponse("Kontak WhatsApp penjual belum valid. Silakan gunakan obrolan dalam aplikasi atau laporkan produk ini.", { status: 409 });
+      return htmlErrorResponse({
+        status: 409,
+        title: "Nomor WhatsApp Penjual Belum Valid",
+        message: "Kontak WhatsApp penjual belum dapat dihubungi. Silakan gunakan obrolan dalam aplikasi atau kembali ke halaman produk.",
+        primaryHref: productPath,
+        primaryLabel: "Kembali ke Produk",
+        secondaryHref: "/jual-beli",
+        secondaryLabel: "Jelajahi Marketplace",
+      });
     }
 
     // Ambil opsi titik COD jika ada dalam query param

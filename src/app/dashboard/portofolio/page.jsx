@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useId } from "react";
+import { useState, useEffect, useId, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useSesi } from "@/components/SesiProvider";
 import { compressImage, validateImageFile } from "@/lib/image";
 
@@ -301,7 +302,8 @@ const BUILDER_TABS = [
 ];
 
 export default function DashboardPortofolioBuilderPage() {
-  const { wa: sesiWa, nama: sesiNama } = useSesi();
+  const router = useRouter();
+  const { wa: sesiWa, nama: sesiNama, siap: sesiSiap } = useSesi();
   const [activeTab, setActiveTab] = useState("identity");
   const [form, setForm] = useState(DEFAULT_FORM);
   const [savedVisibility, setSavedVisibility] = useState(false);
@@ -311,6 +313,8 @@ export default function DashboardPortofolioBuilderPage() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [bulkUploadingGallery, setBulkUploadingGallery] = useState(false);
+  const draftReadyRef = useRef(false);
+  const skipNextDraftSaveRef = useRef(false);
 
   const effectiveWa =
     sesiWa ||
@@ -319,10 +323,19 @@ export default function DashboardPortofolioBuilderPage() {
     "";
 
   useEffect(() => {
+    if (!sesiSiap) return;
+    if (!sesiWa) {
+      router.replace("/dashboard/login?next=%2Fdashboard%2Fportofolio");
+    }
+  }, [sesiSiap, sesiWa, router]);
+
+  useEffect(() => {
     if (typeof window === "undefined") return;
+    if (!sesiSiap || !sesiWa) return;
 
     const applyPortfolio = (p) => {
       if (!p || p.is_demo === true) return;
+      skipNextDraftSaveRef.current = true;
       const mergedMosaic = {
         ...DEFAULT_FORM.mosaic,
         ...(p.mosaic || {}),
@@ -394,19 +407,42 @@ export default function DashboardPortofolioBuilderPage() {
     const localWa = (sesiWa || window.localStorage.getItem("seller_wa") || "").trim();
     const localName = (sesiNama || window.localStorage.getItem("seller_name") || "").trim();
     let ignoredDemoCache = false;
+    let restoredLocalDraft = false;
 
     try {
-      const cachedRaw = window.localStorage.getItem("kk_my_portfolio_cache");
-      if (cachedRaw) {
-        const cached = JSON.parse(cachedRaw);
-        if (cached?.is_demo === true) {
-          ignoredDemoCache = true;
-        } else if (cached && (!urlUsername || cached.username === urlUsername)) {
-          applyPortfolio(cached);
+      const draftRaw = window.localStorage.getItem("kk_my_portfolio_draft");
+      if (draftRaw) {
+        const parsedDraft = JSON.parse(draftRaw);
+        const draftOwner = String(parsedDraft?.owner_wa || "").trim();
+        const draftForm = parsedDraft?.form;
+        if (
+          draftForm &&
+          draftForm.is_demo !== true &&
+          (!draftOwner || draftOwner === localWa) &&
+          (!urlUsername || draftForm.username === urlUsername)
+        ) {
+          applyPortfolio(draftForm);
+          restoredLocalDraft = true;
         }
       }
     } catch {
       // ignore
+    }
+
+    if (!restoredLocalDraft) {
+      try {
+        const cachedRaw = window.localStorage.getItem("kk_my_portfolio_cache");
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw);
+          if (cached?.is_demo === true) {
+            ignoredDemoCache = true;
+          } else if (cached && (!urlUsername || cached.username === urlUsername)) {
+            applyPortfolio(cached);
+          }
+        }
+      } catch {
+        // ignore
+      }
     }
 
     let query = "";
@@ -419,14 +455,16 @@ export default function DashboardPortofolioBuilderPage() {
     }
 
     if (!query) {
-      if (localName) {
+      if (!restoredLocalDraft && localName) {
         const slugFromName = localName.toLowerCase().replace(/[^a-z0-9]/g, "");
+        skipNextDraftSaveRef.current = true;
         setForm((prev) => ({
           ...prev,
           username: !prev.username && slugFromName.length >= 3 ? slugFromName : prev.username,
           full_name: prev.full_name || localName,
         }));
       }
+      draftReadyRef.current = true;
       return;
     }
 
@@ -439,7 +477,9 @@ export default function DashboardPortofolioBuilderPage() {
       })
       .then(async (data) => {
         if (data?.portfolio && data.portfolio.is_demo !== true) {
-          applyPortfolio(data.portfolio);
+          if (!restoredLocalDraft) {
+            applyPortfolio(data.portfolio);
+          }
           try {
             window.localStorage.setItem("kk_my_portfolio_username", data.portfolio.username);
             window.localStorage.setItem("kk_my_portfolio_cache", JSON.stringify(data.portfolio));
@@ -455,12 +495,15 @@ export default function DashboardPortofolioBuilderPage() {
           ).catch(() => null);
           const fallbackData = fallbackRes?.ok ? await fallbackRes.json().catch(() => null) : null;
           if (fallbackData?.portfolio && fallbackData.portfolio.is_demo !== true) {
-            applyPortfolio(fallbackData.portfolio);
+            if (!restoredLocalDraft) {
+              applyPortfolio(fallbackData.portfolio);
+            }
             return;
           }
         }
-        if (localName || localWa) {
+        if (!restoredLocalDraft && (localName || localWa)) {
           const slugFromName = localName.toLowerCase().replace(/[^a-z0-9]/g, "");
+          skipNextDraftSaveRef.current = true;
           setForm((prev) => ({
             ...prev,
             username:
@@ -480,9 +523,27 @@ export default function DashboardPortofolioBuilderPage() {
         setLoadError("Gagal memuat data portofolio dari server. Perubahan lokal tetap aman.");
       })
       .finally(() => {
+        draftReadyRef.current = true;
         setLoadingInitial(false);
       });
-  }, [sesiWa, sesiNama]);
+  }, [sesiSiap, sesiWa, sesiNama]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!sesiSiap || !sesiWa || !draftReadyRef.current) return;
+    if (skipNextDraftSaveRef.current) {
+      skipNextDraftSaveRef.current = false;
+      return;
+    }
+    try {
+      window.localStorage.setItem(
+        "kk_my_portfolio_draft",
+        JSON.stringify({ owner_wa: sesiWa, form })
+      );
+    } catch {
+      // ignore
+    }
+  }, [form, sesiSiap, sesiWa]);
 
   const handleBulkGalleryUpload = async (e) => {
     const files = Array.from(e.target.files || []);
@@ -595,6 +656,7 @@ export default function DashboardPortofolioBuilderPage() {
         try {
           window.localStorage.setItem("kk_my_portfolio_username", data.portfolio.username);
           window.localStorage.setItem("kk_my_portfolio_cache", JSON.stringify(data.portfolio));
+          window.localStorage.removeItem("kk_my_portfolio_draft");
         } catch {
           // ignore
         }
@@ -633,6 +695,27 @@ export default function DashboardPortofolioBuilderPage() {
         },
       },
     }));
+
+  if (!sesiSiap || !sesiWa) {
+    return (
+      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] flex items-center justify-center p-4">
+        <div className="w-full max-w-sm rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] p-6 text-center shadow-xs space-y-3">
+          <div className="mx-auto h-8 w-8 rounded-full border-2 border-[#134e35] dark:border-[#34d399] border-t-transparent animate-spin" />
+          <p className="text-sm font-semibold text-[var(--text-ink)]">
+            {!sesiSiap ? "Memeriksa sesi masuk..." : "Mengarahkan ke halaman login..."}
+          </p>
+          {sesiSiap && !sesiWa && (
+            <Link
+              href="/dashboard/login?next=%2Fdashboard%2Fportofolio"
+              className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#134e35] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0b3826] transition-colors"
+            >
+              Masuk untuk Edit Portofolio
+            </Link>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="portfolio-editor min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] pb-32 lg:pb-20">

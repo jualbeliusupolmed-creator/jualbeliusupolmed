@@ -7,9 +7,16 @@ import SuperAppHome from "./SuperAppHome";
 import { skripJsonLd } from "@/lib/jsonLd";
 import { getSellerSessionAsync } from "@/lib/auth";
 import { applyMarketplaceProvinceScope, loadSessionMarketplaceScope } from "@/lib/marketplaceRegion";
+import { buildOgImageUrl } from "@/lib/og";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+
+const homeOgImage = buildOgImageUrl({
+  title: "Kampus Kita: Ekosistem Digital Mahasiswa",
+  subtitle: "Marketplace preloved, Open PO kampus, Mading & LINUSKU.",
+  category: "Marketplace Mahasiswa",
+});
 
 export const metadata = {
   title: "Kampus Kita: Ekosistem Digital Mahasiswa",
@@ -36,11 +43,13 @@ export const metadata = {
     siteName: "Kampus Kita",
     locale: "id_ID",
     type: "website",
+    images: [{ url: homeOgImage, width: 1200, height: 630, alt: "Kampus Kita: Ekosistem Digital Mahasiswa" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Kampus Kita: Ekosistem Digital Mahasiswa",
     description: "Ekosistem digital mahasiswa lintas kampus dengan marketplace, open PO, mading, dan chat.",
+    images: [homeOgImage],
   },
 };
 

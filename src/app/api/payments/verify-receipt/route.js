@@ -144,7 +144,7 @@ export async function POST(req) {
       // membayar Rp49.000 lalu disambut kesunyian. Gagal kirim sengaja tidak
       // membatalkan apa pun: langganannya sudah sah, notifikasi cuma kabar.
       if (waPro) {
-        await notifySellerProActivated(waPro, profilPro?.name, until).catch(() => {});
+        await notifySellerProActivated(waPro, profilPro?.name, until).catch(() => { });
       }
     } else if (payment.meta?.unlock_wanted_id) {
       await supa.from("wanted_unlocks").insert({
@@ -185,6 +185,7 @@ export async function POST(req) {
               `Silakan langsung hubungi pembeli di atas melalui link berikut:\n` +
               ` https://wa.me/${buyerWaIntl}?text=${encodeURIComponent(`Halo ${wanted.buyer_name}, saya melihat postingan Anda di Kampus Kita mencari "${wanted.title}". Saya ada barangnya.`)}\n\n` +
               `Terima kasih telah menggunakan Kampus Kita!`;
+            sendWa(payment.meta.requester_wa, msg).catch(console.error);
             await registerBackgroundTask(sendWa(payment.meta.requester_wa, msg).catch(console.error));
           }
         } else {
@@ -193,6 +194,13 @@ export async function POST(req) {
           unlockContact = { pending: true, title: wanted.title };
           const adminWa = process.env.ADMIN_WA || process.env.SUPER_ADMIN_WA;
           if (adminWa) {
+            sendWa(adminWa,
+              ` *UNLOCK KONTAK TERTAHAN (LID)*\n\n` +
+              `Pembayaran Rp ${serverAmount.toLocaleString("id-ID")} sudah lunas untuk buka kontak "${wanted.title}", ` +
+              `tapi buyer_wa postingan masih LID (${wanted.buyer_wa}) dan belum ada nomornya di wa_state.\n` +
+              `Pemohon: ${payment.meta?.requester_wa || (payment.meta?.requester_wa_diklaim ? payment.meta.requester_wa_diklaim + " (diketik sendiri, belum terverifikasi)" : "(tanpa WA)")} — order ${transactionId}.\n` +
+              `Tolong tindak lanjuti manual (cari nomornya / refund).`
+            ).catch(console.error);
             await registerBackgroundTask(
               sendWa(adminWa,
                 ` *UNLOCK KONTAK TERTAHAN (LID)*\n\n` +
@@ -212,6 +220,7 @@ export async function POST(req) {
         .eq("id", payment.meta.wanted_id)
         .select()
         .single();
+      if (wanted) postWantedToGroup(wanted).catch(console.error);
       if (wanted) await registerBackgroundTask(postWantedToGroup(wanted).catch(console.error));
     } else if (payment.listing_id) {
       if (payment.type === "iklan" || payment.type === "bump") {
@@ -277,16 +286,16 @@ export async function POST(req) {
           : null;
 
         const typeMessages = {
-          iklan:    ` *Iklan Kamu Sudah Tayang!* \n\n *${ls.title}*\n${expDate ? ` Aktif hingga: *${expDate}*\n` : ""} Kode: *${ls.listing_code || "-"}*\n\nIklan sudah disebarkan ke grup WA marketplace!\n\n${productUrl ? ` ${productUrl}` : ""}`,
-          bump:     ` *Iklan Berhasil Disundul!*\n\n *${ls.title}* sudah naik ke atas.\n\n${productUrl ? ` ${productUrl}` : ""}`,
-          renewal:  ` *Iklan Diperpanjang!*\n\n *${ls.title}*\n${expDate ? ` Aktif hingga: *${expDate}*` : ""}`,
+          iklan: ` *Iklan Kamu Sudah Tayang!* \n\n *${ls.title}*\n${expDate ? ` Aktif hingga: *${expDate}*\n` : ""} Kode: *${ls.listing_code || "-"}*\n\nIklan sudah disebarkan ke grup WA marketplace!\n\n${productUrl ? ` ${productUrl}` : ""}`,
+          bump: ` *Iklan Berhasil Disundul!*\n\n *${ls.title}* sudah naik ke atas.\n\n${productUrl ? ` ${productUrl}` : ""}`,
+          renewal: ` *Iklan Diperpanjang!*\n\n *${ls.title}*\n${expDate ? ` Aktif hingga: *${expDate}*` : ""}`,
           featured: `⭐ *Featured Aktif!*\n\n *${ls.title}* sekarang tampil sebagai Featured.\n\n${productUrl ? ` ${productUrl}` : ""}`,
           autobump: ` *AutoBump Aktif!*\n\n *${ls.title}* akan otomatis disundul setiap hari.`,
         };
         const message = typeMessages[payment.type]
           || ` *Pembayaran Sukses*\n\nLayanan untuk *"${ls.title}"* sudah diaktifkan! `;
 
-        await registerBackgroundTask(sendWa(ls.seller_wa, message).catch(console.error));
+        sendWa(ls.seller_wa, message).catch(console.error);
       }
     }
 

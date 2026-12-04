@@ -61,4 +61,24 @@ describe("OpenPoClient", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(reserveButton).toHaveFocus();
   });
+
+  it("filters batches closing today with the Tutup Hari Ini tab", () => {
+    const soonToday = new Date(Date.now() + 60 * 60 * 1000);
+    const endOfToday = new Date();
+    endOfToday.setHours(23, 59, 0, 0);
+    const todayIso = (soonToday.getTime() <= endOfToday.getTime() ? soonToday : endOfToday).toISOString();
+
+    const batches = [
+      { ...batch, id: "today-batch", title: "PO Hari Ini", closes_at: todayIso },
+      { ...batch, id: "future-batch", title: "PO Tahun Depan", closes_at: "2027-01-01T10:00:00.000Z" },
+      { ...batch, id: "past-batch", title: "PO Lewat", closes_at: new Date(Date.now() - 3600000).toISOString() },
+    ];
+
+    render(<OpenPoClient initialBatches={batches} />);
+    fireEvent.click(screen.getByRole("button", { name: "Tutup Hari Ini" }));
+
+    expect(screen.getAllByText("PO Hari Ini").length).toBeGreaterThan(0);
+    expect(screen.queryByText("PO Tahun Depan")).not.toBeInTheDocument();
+    expect(screen.queryByText("PO Lewat")).not.toBeInTheDocument();
+  });
 });

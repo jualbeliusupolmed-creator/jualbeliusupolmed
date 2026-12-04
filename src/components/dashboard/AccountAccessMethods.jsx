@@ -197,7 +197,7 @@ export default function AccountAccessMethods({ profil }) {
         </div>
       </div>
       {!hasWhatsApp && isGoogleOnly && (
-        <div className="space-y-2 border-t border-black/[0.05] bg-gray-50/70 px-4 py-3 dark:border-white/[0.08] dark:bg-black/10">
+        <div id="tautkan-wa" className="space-y-2 border-t border-black/[0.05] bg-gray-50/70 px-4 py-3 dark:border-white/[0.08] dark:bg-black/10">
           <p className="text-[11px] leading-relaxed text-gray-500 dark:text-slate-400">
             Masukkan nomor dan kode OTP. Jika nomor memiliki profil lama, data kedua akun akan disatukan ke profil WhatsApp; Google tetap menjadi metode masuk.
           </p>

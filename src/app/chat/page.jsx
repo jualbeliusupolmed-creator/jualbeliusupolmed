@@ -259,7 +259,7 @@ function ChatContent() {
       const res = await fetch("/api/chat/anon/thread", { cache: "no-store" });
       if (res.status === 401) {
         toast.error("Masuk dulu ya untuk membuka obrolan.");
-        router.push("/profil");
+        router.push("/dashboard/login?next=%2Fchat");
         return;
       }
       const data = await res.json();
@@ -356,7 +356,7 @@ function ChatContent() {
         const data = await res.json();
         if (res.status === 401) {
           toast.error("Masuk dulu ya untuk membuka obrolan ini.");
-          router.push("/profil");
+          router.push("/dashboard/login?next=%2Fchat");
           return;
         }
         if (!res.ok || !data.room) {
@@ -441,7 +441,7 @@ function ChatContent() {
 
       if (res.status === 401) {
         toast.error("Masuk dulu ya untuk mulai mengobrol.");
-        window.location.href = "/profil";
+        router.push("/dashboard/login?next=%2Fchat");
         return;
       }
       if (res.status === 403 || res.status === 429) {
@@ -1291,11 +1291,14 @@ function ChatContent() {
                 <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 p-3 sm:px-4 flex items-center justify-between shrink-0">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <button
+                      type="button"
                       onClick={() => router.push("/chat")}
-                      className="md:hidden p-1.5 -ml-1 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded-full"
+                      aria-label="Kembali ke daftar obrolan"
+                      className="inline-flex items-center gap-1 px-2 py-1.5 -ml-1 text-xs font-semibold text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 rounded-full transition-colors"
                       title="Kembali"
                     >
-                      <Icon.ChevronLeft className="w-5 h-5" />
+                      <Icon.ChevronLeft className="w-5 h-5 md:w-4 md:h-4" />
+                      <span className="hidden md:inline">Kembali</span>
                     </button>
 
                     <div className="relative shrink-0">
@@ -1542,11 +1545,14 @@ function ChatContent() {
                     <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 p-3 sm:px-4 flex items-center justify-between shrink-0">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <button
+                          type="button"
                           onClick={() => router.push("/chat")}
-                          className="md:hidden p-1.5 -ml-1 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded-full"
+                          aria-label="Kembali ke daftar obrolan"
+                          className="inline-flex items-center gap-1 px-2 py-1.5 -ml-1 text-xs font-semibold text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 rounded-full transition-colors"
                           title="Kembali"
                         >
-                          <Icon.ChevronLeft className="w-5 h-5" />
+                          <Icon.ChevronLeft className="w-5 h-5 md:w-4 md:h-4" />
+                          <span className="hidden md:inline">Kembali</span>
                         </button>
 
                         <div className="relative shrink-0">

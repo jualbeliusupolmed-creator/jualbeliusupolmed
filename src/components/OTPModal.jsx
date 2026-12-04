@@ -39,16 +39,23 @@ function KolomSandi({ nilai, onChange, placeholder, autoFocus = false, autoCompl
   );
 }
 
-export default function OTPModal({ isOpen, onClose, onSuccess, initialWa = "" }) {
+function safeInternalNext(raw) {
+  const t = String(raw || "").trim();
+  if (!t.startsWith("/") || t.startsWith("//")) return "";
+  return t;
+}
+
+export default function OTPModal({ isOpen, onClose, onSuccess, initialWa = "", nextUrl = "" }) {
   const [loginMode, setLoginMode] = useState("wa"); // "wa" | "email"
 
   // WA States
   const [wa, setWa] = useState("");
+  const [waSubMode, setWaSubMode] = useState("password"); // "password" | "otp"
   const [referral, setReferral] = useState("");
   const [otp, setOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
   const [pin, setPin] = useState("");
-  // 1: nomor WA · 2: OTP + sandi baru (lupa sandi) · 3: masuk pakai sandi
-  // · 4: daftar, buat sandi
+  // 1: layar utama WA (sandi atau OTP) · 2: OTP + sandi baru (lupa sandi)
   const [step, setStep] = useState(1);
 
   // Email States
@@ -70,9 +77,11 @@ export default function OTPModal({ isOpen, onClose, onSuccess, initialWa = "" })
   useEffect(() => {
     if (isOpen) {
       setLoginMode("wa");
+      setWaSubMode("password");
       setStep(1);
       setWa(initialWa || "");
       setOtp("");
+      setOtpSent(false);
       setPin("");
       setEmail("");
       setPassword("");
@@ -113,17 +122,15 @@ export default function OTPModal({ isOpen, onClose, onSuccess, initialWa = "" })
     onSuccess?.(nomor);
   }
 
-  // Nomor diketik → satu pertanyaan ke server: nomor ini sudah punya akun?
-  //   punya sandi          → masuk
-  //   belum punya apa-apa  → daftar langsung, tanpa OTP
-  //   punya iklan, tanpa sandi → akun lama yang sandinya hilang; itu bukan
-  //     pendaftaran melainkan pengembalian akun, dan di situlah OTP masih
-  //     diperlukan. Server menolak jalur daftar untuk nomor seperti ini, jadi
-  //     layar tidak boleh menawarkannya.
+  // Nomor + Kata Sandi langsung diisi di layar awal:
+  //   punya sandi              → langsung verifikasi & masuk (1 klik)
+  //   belum punya akun         → langsung daftar tanpa OTP (1 klik)
+  //   punya iklan, tanpa sandi → kirim OTP untuk pemulihan akun (step 2)
   async function handleCheckWA(e) {
     e.preventDefault();
     setError("");
     if (!wa.trim()) return setError("Nomor WA wajib diisi.");
+    if (!pin) return setError("Kata sandi wajib diisi.");
 
     setBusy(true);
     try {
@@ -133,21 +140,36 @@ export default function OTPModal({ isOpen, onClose, onSuccess, initialWa = "" })
         body: JSON.stringify({ wa }),
       });
       const data = await res.json();
-      // Tanpa ini, /check yang galat (data kosong) jatuh ke cabang terakhir dan
-      // si pengetik disuruh menunggu OTP untuk nomor yang bahkan belum diperiksa.
       if (!res.ok) throw new Error(data.error || "Gagal mengecek nomor WA.");
 
       if (data.hasPin) {
-        setPin("");
-        setStep(3);
+        const verifyRes = await fetch("/api/auth/pin/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ wa, pin }),
+        });
+        const verifyData = await verifyRes.json();
+        if (!verifyRes.ok) throw new Error(verifyData.error || "Kata sandi salah.");
+        selesai(wa);
       } else if (data.nomorBaru) {
-        setPin("");
-        setStep(4);
+        const salah = validasiPin(pin);
+        if (salah) {
+          setError(salah);
+          return;
+        }
+        const regRes = await fetch("/api/auth/daftar-langsung", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ wa, pin, referral }),
+        });
+        const regData = await regRes.json();
+        if (!regRes.ok) throw new Error(regData.error || "Gagal mendaftar.");
+        selesai(regData.wa || wa);
       } else {
         await handleSendOTP(null);
       }
     } catch (err) {
-      setError(err.message || "Gagal mengecek nomor WA.");
+      setError(err.message || "Gagal memproses login WhatsApp.");
     } finally {
       setBusy(false);
     }
@@ -198,6 +220,55 @@ export default function OTPModal({ isOpen, onClose, onSuccess, initialWa = "" })
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal mendaftar");
       selesai(data.wa || wa);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSendOTPLogin(e) {
+    if (e) e.preventDefault();
+    setError("");
+    if (!wa.trim()) return setError("Nomor WA wajib diisi.");
+
+    setBusy(true);
+    try {
+      const res = await fetch("/api/auth/otp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ wa }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal mengirim OTP");
+
+      setOtp("");
+      setOtpSent(true);
+      setCountdown(60);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleVerifyOTPLogin(e) {
+    e.preventDefault();
+    setError("");
+    if (!wa.trim()) return setError("Nomor WA wajib diisi.");
+    if (!otp.trim()) return setError("Kode OTP wajib diisi.");
+
+    setBusy(true);
+    try {
+      const res = await fetch("/api/auth/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ wa, otp, referral }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal verifikasi OTP");
+
+      selesai(wa);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -314,11 +385,19 @@ export default function OTPModal({ isOpen, onClose, onSuccess, initialWa = "" })
         const result = await cleanup.json().catch(() => ({}));
         throw new Error(result.error || "Tidak dapat menyiapkan login Google.");
       }
+      const queryNext = safeInternalNext(new URLSearchParams(window.location.search).get("next"));
+      const propNext = safeInternalNext(nextUrl);
+      const currentPath = window.location.pathname;
+      const fallbackNext = currentPath.startsWith("/dashboard/login")
+        ? "/dashboard"
+        : safeInternalNext(`${currentPath}${window.location.search}`) || "/";
+      const targetNext = propNext || queryNext || fallbackNext;
+
       const supabase = getSupabase();
       const { error: oauthErr } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(targetNext)}`,
           queryParams: { access_type: "offline", prompt: "consent" },
         },
       });
@@ -539,41 +618,171 @@ export default function OTPModal({ isOpen, onClose, onSuccess, initialWa = "" })
         ) : (
           /* WA Mode */
           step === 1 ? (
-            <form onSubmit={handleCheckWA} className="space-y-4">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">
-                  Nomor WhatsApp
-                </label>
-                <input
-                  type="tel"
-                  placeholder="Contoh: 081234567890"
-                  value={wa}
-                  onChange={(e) => setWa(e.target.value)}
-                  className={KELAS_INPUT}
-                  required
-                />
+            <div className="space-y-4">
+              {/* Sub-Toggle Kata Sandi vs Kode OTP */}
+              <div className="flex rounded-xl bg-gray-100 p-1 dark:bg-slate-800 text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={() => { setWaSubMode("password"); setError(""); }}
+                  className={`flex-1 py-1.5 rounded-lg transition-all ${
+                    waSubMode === "password"
+                      ? "bg-white text-gray-900 shadow-sm dark:bg-slate-700 dark:text-white"
+                      : "text-gray-500 hover:text-gray-900 dark:text-slate-400"
+                  }`}
+                >
+                  Kata Sandi
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setWaSubMode("otp"); setError(""); }}
+                  className={`flex-1 py-1.5 rounded-lg transition-all ${
+                    waSubMode === "otp"
+                      ? "bg-white text-gray-900 shadow-sm dark:bg-slate-700 dark:text-white"
+                      : "text-gray-500 hover:text-gray-900 dark:text-slate-400"
+                  }`}
+                >
+                  Kode OTP
+                </button>
               </div>
-              <div>
-                <label className="mb-1 flex justify-between text-sm font-medium text-gray-700 dark:text-slate-300">
-                  <span>Kode Referral</span>
-                  <span className="text-gray-400 text-xs font-normal">Opsional</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="Masukkan kode (jika ada)"
-                  value={referral}
-                  onChange={(e) => setReferral(e.target.value.toUpperCase())}
-                  className={KELAS_INPUT}
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={busy || !wa.trim()}
-                className="btn-primary w-full py-2.5 flex justify-center items-center gap-2"
-              >
-                {busy ? "Memproses..." : "Lanjut"}
-              </button>
-            </form>
+
+              {waSubMode === "password" ? (
+                <form onSubmit={handleCheckWA} className="space-y-4">
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">
+                      Nomor WhatsApp
+                    </label>
+                    <input
+                      type="tel"
+                      placeholder="Contoh: 081234567890"
+                      value={wa}
+                      onChange={(e) => setWa(e.target.value)}
+                      className={KELAS_INPUT}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <div className="mb-1 flex items-center justify-between">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-slate-300">
+                        Kata Sandi
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => handleSendOTP(null)}
+                        disabled={busy || !wa.trim()}
+                        className="text-xs font-semibold text-[#134e35] hover:underline disabled:opacity-40 dark:text-emerald-400"
+                      >
+                        Lupa kata sandi?
+                      </button>
+                    </div>
+                    <KolomSandi
+                      nilai={pin}
+                      onChange={setPin}
+                      placeholder="Masukkan atau buat kata sandi"
+                    />
+                    <p className="mt-1 text-[11px] text-gray-500 dark:text-slate-400">
+                      Akun baru otomatis terdaftar dengan sandi ini (min. {PIN_MIN} karakter).
+                    </p>
+                  </div>
+                  <div>
+                    <label className="mb-1 flex justify-between text-sm font-medium text-gray-700 dark:text-slate-300">
+                      <span>Kode Referral</span>
+                      <span className="text-gray-400 text-xs font-normal">Opsional</span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Masukkan kode (jika ada)"
+                      value={referral}
+                      onChange={(e) => setReferral(e.target.value.toUpperCase())}
+                      className={KELAS_INPUT}
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={busy || !wa.trim() || !pin}
+                    className="btn-primary w-full py-2.5 flex justify-center items-center gap-2"
+                  >
+                    {busy ? "Memproses..." : "Masuk / Daftar"}
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={otpSent ? handleVerifyOTPLogin : handleSendOTPLogin} className="space-y-4">
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">
+                      Nomor WhatsApp
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="tel"
+                        placeholder="Contoh: 081234567890"
+                        value={wa}
+                        onChange={(e) => { setWa(e.target.value); setOtpSent(false); }}
+                        className={KELAS_INPUT}
+                        required
+                      />
+                      {otpSent && (
+                        <button
+                          type="button"
+                          onClick={handleSendOTPLogin}
+                          disabled={busy || countdown > 0}
+                          className="shrink-0 rounded-lg border border-gray-300 px-3 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                        >
+                          {countdown > 0 ? `${countdown}s` : "Kirim Ulang"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {otpSent && (
+                    <>
+                      <div>
+                        <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">
+                          Kode OTP (6 digit)
+                        </label>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          autoComplete="one-time-code"
+                          placeholder="Masukkan 6 digit OTP"
+                          value={otp}
+                          onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                          className={`${KELAS_INPUT} text-center text-lg tracking-widest font-mono`}
+                          maxLength={6}
+                          autoFocus
+                          required
+                        />
+                        <p className="mt-1 text-[11px] text-gray-500 dark:text-slate-400">
+                          Kode verifikasi sudah dikirim ke WhatsApp {wa}.
+                        </p>
+                      </div>
+                      <div>
+                        <label className="mb-1 flex justify-between text-sm font-medium text-gray-700 dark:text-slate-300">
+                          <span>Kode Referral</span>
+                          <span className="text-gray-400 text-xs font-normal">Opsional</span>
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Masukkan kode (jika ada)"
+                          value={referral}
+                          onChange={(e) => setReferral(e.target.value.toUpperCase())}
+                          className={KELAS_INPUT}
+                        />
+                      </div>
+                    </>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={busy || !wa.trim() || (otpSent && otp.length < 6)}
+                    className="btn-primary w-full py-2.5 flex justify-center items-center gap-2"
+                  >
+                    {busy
+                      ? "Memproses..."
+                      : otpSent
+                        ? "Verifikasi & Masuk"
+                        : "Kirim Kode OTP"}
+                  </button>
+                </form>
+              )}
+            </div>
           ) : step === 3 ? (
             <form onSubmit={handleVerifyPIN} className="space-y-4">
               <p className="mb-2 text-sm text-gray-500 dark:text-slate-400">
