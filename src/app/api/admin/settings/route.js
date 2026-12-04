@@ -232,7 +232,13 @@ export async function PUT(req) {
   if (!rows.length) return NextResponse.json({ error: "Tidak ada pengaturan yang berubah." }, { status: 400 });
   const supa = getAdminClient();
   const { error } = await supa.from("settings").upsert(rows, { onConflict: "key" });
-  if (error) return NextResponse.json({ error: "Pengaturan gagal disimpan." }, { status: 503 });
+  if (error) {
+    console.error("[admin/settings PUT] upsert failed:", error.code, error.message);
+    return NextResponse.json(
+      { error: `Pengaturan gagal disimpan (${error.code || "db"}): ${error.message || "Coba lagi."}` },
+      { status: 503 }
+    );
+  }
   invalidateSettingsCache();
   await supa.from("admin_audit_events").insert({ actor_id: actor.userId, action: "platform_settings_updated", target_id: "settings", metadata: { keys: rows.map((row) => row.key) } });
   return NextResponse.json({ ok: true });

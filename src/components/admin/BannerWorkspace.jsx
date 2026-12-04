@@ -99,16 +99,30 @@ export default function BannerWorkspace() {
     setError("");
     setNotice("");
     try {
-      const response = await fetch("/api/admin/settings", {
-        method: "PUT",
+      const resSlides = await fetch("/api/admin/action", {
+        method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          promoSlides: slides,
-          shortLinks,
+          action: "save_settings",
+          key: "promoSlides",
+          value: slides,
         }),
       });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || "Gagal menyimpan banner.");
+      const dataSlides = await resSlides.json().catch(() => ({}));
+      if (!resSlides.ok) throw new Error(dataSlides.error || "Gagal menyimpan slide banner.");
+
+      const resLinks = await fetch("/api/admin/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "save_settings",
+          key: "shortLinks",
+          value: shortLinks,
+        }),
+      });
+      const dataLinks = await resLinks.json().catch(() => ({}));
+      if (!resLinks.ok) throw new Error(dataLinks.error || "Gagal menyimpan direct link kustom.");
+
       setNotice("Semua banner beranda dan direct link kustom berhasil disimpan.");
       await load();
     } catch (cause) {
