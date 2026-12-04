@@ -124,6 +124,153 @@ export async function GET(request) {
   const highlightColor = type === "jasa" ? "#38bdf8" : "#6ee7b7";
   const priceText = price ? rupiah(price) : null;
 
+  if (imgSrc) {
+    return new ImageResponse(
+      (
+        <div
+          style={{
+            display: "flex",
+            width: "100%",
+            height: "100%",
+            position: "relative",
+            background: "#071e14",
+            fontFamily: "sans-serif",
+            overflow: "hidden",
+          }}
+        >
+          {/* Full-bleed hero photo */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={imgSrc}
+            alt=""
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+            }}
+          />
+
+          {/* Top & bottom gradient scrims for crisp readability */}
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              background:
+                "linear-gradient(180deg, rgba(7,30,20,0.55) 0%, rgba(7,30,20,0.05) 38%, rgba(7,30,20,0.88) 100%)",
+              display: "flex",
+            }}
+          />
+
+          {/* Foreground overlay */}
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              width: "100%",
+              height: "100%",
+              padding: "40px 48px",
+              position: "relative",
+              zIndex: 1,
+            }}
+          >
+            {/* Top row: Brand pill + Category pill */}
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  background: "rgba(7, 30, 20, 0.78)",
+                  border: "1px solid rgba(110, 231, 183, 0.35)",
+                  padding: "8px 18px 8px 10px",
+                  borderRadius: 100,
+                }}
+              >
+                <div
+                  style={{
+                    width: 30,
+                    height: 30,
+                    borderRadius: 999,
+                    background: "#134e35",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <span style={{ color: "#6ee7b7", fontSize: 17, fontWeight: 900 }}>K</span>
+                </div>
+                <span style={{ color: "#ffffff", fontSize: 18, fontWeight: 800 }}>
+                  Kampus Kita
+                </span>
+              </div>
+
+              {category && (
+                <div
+                  style={{
+                    display: "flex",
+                    background: "rgba(19, 78, 53, 0.9)",
+                    border: "1px solid rgba(110, 231, 183, 0.45)",
+                    color: "#6ee7b7",
+                    padding: "8px 18px",
+                    borderRadius: 100,
+                    fontSize: 17,
+                    fontWeight: 700,
+                  }}
+                >
+                  {category}
+                </div>
+              )}
+            </div>
+
+            {/* Bottom row: Bold headline + price/seller badge */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: title.length > 60 ? 38 : title.length > 36 ? 46 : 54,
+                  fontWeight: 800,
+                  color: "#ffffff",
+                  lineHeight: 1.15,
+                  textShadow: "0 2px 14px rgba(0,0,0,0.45)",
+                }}
+              >
+                {title}
+              </p>
+
+              {(priceText || seller) && (
+                <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+                  {priceText && (
+                    <span
+                      style={{
+                        background: "#10b981",
+                        color: "#052e1b",
+                        padding: "8px 20px",
+                        borderRadius: 12,
+                        fontSize: 30,
+                        fontWeight: 900,
+                      }}
+                    >
+                      {priceText}
+                    </span>
+                  )}
+                  {seller && (
+                    <span style={{ fontSize: 21, fontWeight: 600, color: "rgba(255,255,255,0.88)" }}>
+                      {seller}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      ),
+      { width: 1200, height: 630 }
+    );
+  }
+
   return new ImageResponse(
     (
       <div
@@ -138,68 +285,53 @@ export async function GET(request) {
         }}
       >
         {/* Decorative circle */}
-        <div style={{ position: "absolute", top: -120, right: imgSrc ? 300 : -80, width: 500, height: 500, borderRadius: "50%", background: `${accentColor}24`, display: "flex" }} />
+        <div style={{ position: "absolute", top: -120, right: -80, width: 500, height: 500, borderRadius: "50%", background: `${accentColor}24`, display: "flex" }} />
         <div style={{ position: "absolute", bottom: -100, left: -80, width: 350, height: 350, borderRadius: "50%", background: `${accentColor}14`, display: "flex" }} />
 
-        {/* Left content */}
-        <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "56px 60px", justifyContent: "space-between", zIndex: 1 }}>
+        {/* Content */}
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "56px 64px", justifyContent: "space-between", zIndex: 1 }}>
           {/* Top: site brand */}
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: "#134e35", border: "1px solid rgba(110, 231, 183, 0.35)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <span style={{ color: "#6ee7b7", fontSize: 22, fontWeight: 900 }}>K</span>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <div style={{ width: 42, height: 42, borderRadius: 10, background: "#134e35", border: "1px solid rgba(110, 231, 183, 0.35)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <span style={{ color: "#6ee7b7", fontSize: 22, fontWeight: 900 }}>K</span>
+              </div>
+              <span style={{ color: "rgba(255,255,255,0.92)", fontSize: 24, fontWeight: 800, letterSpacing: -0.5 }}>Kampus Kita</span>
             </div>
-            <span style={{ color: "rgba(255,255,255,0.92)", fontSize: 22, fontWeight: 800, letterSpacing: -0.5 }}>Kampus Kita</span>
+            {category && (
+              <span style={{ background: "rgba(16, 185, 129, 0.18)", color: highlightColor, border: "1px solid rgba(110, 231, 183, 0.35)", padding: "8px 18px", borderRadius: 100, fontSize: 18, fontWeight: 700 }}>
+                {category}
+              </span>
+            )}
           </div>
 
           {/* Middle: content */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            {/* Category badge */}
-            {category && (
-              <div style={{ display: "flex" }}>
-                <span style={{ background: "rgba(16, 185, 129, 0.18)", color: highlightColor, border: "1px solid rgba(110, 231, 183, 0.35)", padding: "6px 16px", borderRadius: 100, fontSize: 16, fontWeight: 700 }}>
-                  {category}
-                </span>
-              </div>
-            )}
-            {/* Title */}
-            <p style={{ margin: 0, fontSize: title.length > 55 ? 36 : title.length > 35 ? 44 : 52, fontWeight: 800, color: "white", lineHeight: 1.15, maxWidth: imgSrc ? 640 : 960 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <p style={{ margin: 0, fontSize: title.length > 55 ? 42 : title.length > 35 ? 50 : 58, fontWeight: 800, color: "white", lineHeight: 1.15, maxWidth: 980 }}>
               {title}
             </p>
-            {/* Subtitle */}
             {subtitle && (
-              <p style={{ margin: 0, fontSize: 22, color: "rgba(255,255,255,0.75)", lineHeight: 1.35, maxWidth: imgSrc ? 640 : 940 }}>
+              <p style={{ margin: 0, fontSize: 24, color: "rgba(255,255,255,0.78)", lineHeight: 1.35, maxWidth: 940 }}>
                 {subtitle}
               </p>
             )}
-            {/* Price */}
             {priceText && (
-              <p style={{ margin: 0, fontSize: 40, fontWeight: 800, color: highlightColor }}>
+              <p style={{ margin: 0, fontSize: 44, fontWeight: 900, color: highlightColor }}>
                 {priceText}
-              </p>
-            )}
-            {/* Seller / Author */}
-            {seller && (
-              <p style={{ margin: 0, fontSize: 20, color: "rgba(255,255,255,0.62)" }}>
-                oleh {seller}
               </p>
             )}
           </div>
 
           {/* Bottom: URL */}
-          <p style={{ margin: 0, fontSize: 18, color: "rgba(255,255,255,0.45)", letterSpacing: 0.5 }}>
-            kampuskita.my.id
-          </p>
-        </div>
-
-        {/* Right: context image */}
-        {imgSrc && (
-          <div style={{ display: "flex", width: 380, position: "relative", overflow: "hidden", flexShrink: 0 }}>
-            {/* gradient overlay */}
-            <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to right, #0d3624 0%, transparent 38%)", zIndex: 1, display: "flex" }} />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={imgSrc} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <span style={{ fontSize: 20, color: "rgba(255,255,255,0.55)" }}>
+              {seller ? `oleh ${seller}` : "Marketplace & Komunitas Mahasiswa"}
+            </span>
+            <span style={{ fontSize: 20, fontWeight: 700, color: highlightColor }}>
+              kampuskita.my.id
+            </span>
           </div>
-        )}
+        </div>
       </div>
     ),
     { width: 1200, height: 630 }
