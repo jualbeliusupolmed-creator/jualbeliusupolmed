@@ -483,31 +483,25 @@ export default function MadingDetailClient({ post: initialPost }) {
           {/* Berita Terkait */}
           <section className="pt-4 border-t border-[var(--border-hairline)] space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[var(--text-ink)]">Berita Terkait</h3>
+              <h3 className="text-base font-extrabold text-[var(--text-ink)]">Berita &amp; Menfess Lainnya</h3>
               <Link href="/mading" className="text-xs font-bold text-[#134e35] dark:text-[#34d399]">
                 Semua
               </Link>
             </div>
-            <div className="space-y-2.5">
-              {POPULAR_NEWS.map((item) => (
-                <Link
-                  key={item.rank}
-                  href={item.href}
-                  className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-[var(--border-hairline)] bg-white dark:bg-white/5 hover:bg-[var(--bg-canvas)] transition"
-                >
-                  <div className="space-y-1 min-w-0">
-                    <span className="inline-block text-[10px] font-bold text-[#134e35] dark:text-[#34d399] bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 px-2 py-0.5 rounded-full">
-                      {item.tag}
-                    </span>
-                    <h4 className="text-xs font-bold text-[var(--text-ink)] line-clamp-2 leading-snug">
-                      {item.title}
-                    </h4>
-                    <span className="text-[10px] text-[var(--text-subtle)] block">{item.views}</span>
-                  </div>
-                  <span className="material-symbols-outlined text-[var(--text-subtle)] text-[18px] shrink-0">chevron_right</span>
-                </Link>
-              ))}
-            </div>
+            <Link
+              href="/mading"
+              className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-[var(--border-hairline)] bg-white dark:bg-white/5 hover:bg-[var(--bg-canvas)] transition"
+            >
+              <div className="space-y-1 min-w-0">
+                <span className="inline-block text-[10px] font-bold text-[#134e35] dark:text-[#34d399] bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 px-2 py-0.5 rounded-full">
+                  Mading Kampus
+                </span>
+                <h4 className="text-xs font-bold text-[var(--text-ink)] leading-snug">
+                  Jelajahi info kampus &amp; menfess terbaru lainnya
+                </h4>
+              </div>
+              <span className="material-symbols-outlined text-[var(--text-subtle)] text-[18px] shrink-0" aria-hidden="true">chevron_right</span>
+            </Link>
           </section>
         </main>
       </div>

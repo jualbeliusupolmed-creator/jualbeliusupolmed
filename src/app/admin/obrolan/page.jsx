@@ -55,10 +55,10 @@ export default async function AuditCariTemanPage({ searchParams }) {
   if (listingIds.length > 0) {
     const { data: listings } = await supa
       .from("listings")
-      .select("id, title, price, images, slug, is_sold")
+      .select("id, title, price, images, listing_code, status")
       .in("id", listingIds);
     (listings || []).forEach((item) => {
-      if (item.id) listingMap[item.id] = item;
+      if (item.id) listingMap[item.id] = { ...item, is_sold: item.status === "sold" };
     });
   }
 

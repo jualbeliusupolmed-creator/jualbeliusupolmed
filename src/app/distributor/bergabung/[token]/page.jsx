@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 
-export default function BergabungDistributorPage({ params }) {
-  const { token } = params;
+export default function BergabungDistributorPage() {
+  const { token } = useParams();
   const [state, setState] = useState("loading"); // loading | ready | confirming | done | error
   const [info, setInfo] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");

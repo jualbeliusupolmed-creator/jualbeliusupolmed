@@ -1,8 +1,8 @@
 export const metadata = {
-  title: "Keranjang Saya",
+  title: "Barang Favorit",
   description:
-    "Barang yang disimpan dan progres pesanan Open PO di Kampus Kita.",
-  alternates: { canonical: "/keranjang" },
+    "Daftar barang dan jasa yang kamu simpan di Kampus Kita.",
+  alternates: { canonical: "/favorit" },
   robots: { index: false, follow: true },
 };
 

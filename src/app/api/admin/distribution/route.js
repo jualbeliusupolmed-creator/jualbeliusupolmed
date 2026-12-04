@@ -37,7 +37,7 @@ async function getListingScope(supa, listing) {
 
 async function loadAuthorizedListing(supa, actor, listingId) {
   const { data: listing, error } = await supa.from("listings")
-    .select("id,title,description,price,category,condition,campus,university_id,image_url,images,status,universities(id,code,province_id)")
+    .select("id,title,description,price,category,condition,campus,university_id,image_url,images,status,universities!listings_university_id_fkey(id,code,province_id)")
     .eq("id", listingId)
     .maybeSingle();
   if (error || !listing) return { listing: null, response: NextResponse.json({ error: "Listing tidak ditemukan." }, { status: 404 }) };
@@ -108,7 +108,7 @@ export async function GET(req) {
         external_reference_id,
         created_at,
         updated_at,
-        listings(id, title, price, campus, category, image_url, university_id, universities(id, code, province_id)),
+        listings(id, title, price, campus, category, image_url, university_id, universities!listings_university_id_fkey(id, code, province_id)),
         provinces(id, name),
         universities(id, code, name)
       `)
@@ -240,7 +240,7 @@ export async function POST(req) {
       }
       const supa = getAdminClient();
       const { data: job, error } = await supa.from("omnichannel_distributions")
-        .select("id,status,listings(id,campus,university_id,universities(id,code,province_id))")
+        .select("id,status,listings(id,campus,university_id,universities!listings_university_id_fkey(id,code,province_id))")
         .eq("id", distributionId).maybeSingle();
       if (error || !job?.listings) return NextResponse.json({ error: "Pekerjaan distribusi tidak ditemukan." }, { status: 404 });
       if (job.status !== "failed") return NextResponse.json({ error: "Hanya pekerjaan yang gagal yang dapat dicoba ulang." }, { status: 409 });
@@ -255,7 +255,7 @@ export async function POST(req) {
       const { distributionId } = body;
       const supa = getAdminClient();
       const { data: job, error: lookupError } = await supa.from("omnichannel_distributions")
-        .select("id,channel_type,status,listings(id,campus,university_id,universities(id,code,province_id))")
+        .select("id,channel_type,status,listings(id,campus,university_id,universities!listings_university_id_fkey(id,code,province_id))")
         .eq("id", distributionId).maybeSingle();
       if (lookupError || !job?.listings) return NextResponse.json({ error: "Pekerjaan distribusi tidak ditemukan." }, { status: 404 });
       const scope = await getListingScope(supa, job.listings);

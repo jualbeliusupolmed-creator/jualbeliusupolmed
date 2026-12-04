@@ -17,7 +17,7 @@ export async function GET(req) {
   const supa = getAdminClient();
   let query = supa
     .from("listings")
-    .select("id, status, price, title, stock, image_url, category, seller_name, campus, type, condition, rental_period, created_at, featured, sponsored_until, seller_profiles(name, verified, avatar_url, subscription_tier, trusted_seller)")
+    .select("id, status, price, title, stock, image_url, category, seller_name, campus, type, condition, rental_period, created_at, featured, sponsored_until, seller_profiles(name, wa_verified, student_verified, avatar_url, subscription_tier, trusted_seller)")
     .in("id", ids);
 
   const sessionIdentity = await getSellerSessionAsync();

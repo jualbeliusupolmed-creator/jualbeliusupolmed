@@ -30,7 +30,7 @@ async function getInitialOprecs() {
     const supa = getAdminClient();
     const { data: oprecs, error } = await supa
       .from("oprec_events")
-      .select("id, ukm_name, ukm_wa, title, description, campus, faculty, banner_url, divisions, wa_group_link, deadline, status, submissions_count, created_at")
+      .select("id, ukm_name, ukm_wa, title, description, campus, faculty, banner_url, divisions, wa_group_link, deadline, status, created_at")
       .eq("status", "active")
       .order("created_at", { ascending: false });
 

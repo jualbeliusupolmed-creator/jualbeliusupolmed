@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminBlogEditPage({ params }) {
   if (!(await isAdmin())) notFound();
 
-  const { id } = params;
+  const { id } = await params;
   let blog = null;
 
   if (id !== "new") {

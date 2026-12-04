@@ -32,7 +32,7 @@ async function getInitialWantedItems() {
     const supa = getAdminClient();
     const { data: wanted, error } = await supa
       .from("wanted_listings")
-      .select("id, title, description, budget, category, campus, area, item_condition, buyer_name, buyer_wa, status, unlock_count, created_at")
+      .select("id, title, description, budget, category, campus, area, buyer_name, buyer_wa, status, created_at")
       .eq("status", "active")
       .order("created_at", { ascending: false })
       .limit(30);

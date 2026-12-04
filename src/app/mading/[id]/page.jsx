@@ -20,7 +20,7 @@ async function getPost(id) {
 
     const { data: comments } = await supa
       .from("mading_comments")
-      .select("id, post_id, parent_id, sender_name, faculty, content, is_op, created_at")
+      .select("id, post_id, parent_id, sender_name, faculty, content, created_at")
       .eq("post_id", id)
       .order("created_at", { ascending: true });
 

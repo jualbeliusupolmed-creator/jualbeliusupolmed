@@ -20,9 +20,9 @@ export default async function ModerasiPage() {
       .order("created_at", { ascending: true }),
     supa
       .from("profile_change_requests")
-      .select("id, seller_wa, field, current_value, requested_value, created_at")
+      .select("id, seller_wa, field, current_value, requested_value, requested_at")
       .eq("status", "pending")
-      .order("created_at", { ascending: true }),
+      .order("requested_at", { ascending: true }),
     supa
       .from("payments")
       .select("id, amount, listing_id, created_at, listings(title, seller_wa)")
