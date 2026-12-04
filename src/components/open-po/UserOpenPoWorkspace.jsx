@@ -6,8 +6,9 @@ import { ArrowLeft, CalendarClock, Check, CirclePlus, Copy, ImagePlus, LoaderCir
 import { rupiah } from "@/lib/fees";
 import { compressImage, validateImageFile } from "@/lib/image";
 import { uploadMedia } from "@/lib/upload";
+import DownloadPosterButton from "@/components/DownloadPosterButton";
 
-const CATEGORIES = ["Makanan", "Minuman", "Merchandise", "Jastip", "Lainnya"];
+const CATEGORIES = ["Makanan", "Minuman", "Danus Kampus", "Merchandise", "Jastip", "Lainnya"];
 const EMPTY_FORM = { name: "", title: "", description: "", category: "Makanan", unit: "pcs", campus: "", price: "", quota: "", closesAt: "", pickupPoint: "", pickupNote: "", imageUrl: "", shareContact: false };
 
 function localDateTime(daysAhead = 1) {
@@ -924,6 +925,18 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
                           <Share2 className="h-4 w-4" aria-hidden="true" />
                           Bagikan ke WA
                         </a>
+                        <DownloadPosterButton
+                          badge={product.category === "Danus Kampus" ? "DANUS KAMPUS" : "OPEN PO"}
+                          title={batch.title || product.name || "Open PO"}
+                          priceText={rupiah(batch.price_idr)}
+                          metaLine={`Pickup: ${batch.pickup_point || "Kampus"} · ${product.campus || "Kampus Kita"}`}
+                          sellerName={profile?.name || ""}
+                          imageUrl={product.image_url || ""}
+                          linkPath={`/open-po?batch=${batch.id}`}
+                          filename={`poster-po-${batch.id}.png`}
+                          label="Poster"
+                          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-400 px-3.5 text-sm font-bold text-slate-900 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800"
+                        />
                         {batch.status === "open" || batch.status === "closed" ? (
                           <button
                             type="button"

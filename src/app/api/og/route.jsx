@@ -36,30 +36,81 @@ function isAllowedImageHost(raw) {
   );
 }
 
+const SATORI_SUPPORTED_MIME = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/jpg",
+  "image/gif",
+]);
+
+function normalizeSatoriMime(rawContentType, url) {
+  const mime = String(rawContentType || "").split(";")[0].trim().toLowerCase();
+  if (SATORI_SUPPORTED_MIME.has(mime)) {
+    return mime === "image/jpg" ? "image/jpeg" : mime;
+  }
+  const cleanUrl = String(url || "").split("?")[0].toLowerCase();
+  if (cleanUrl.endsWith(".png")) return "image/png";
+  if (cleanUrl.endsWith(".jpg") || cleanUrl.endsWith(".jpeg")) return "image/jpeg";
+  if (cleanUrl.endsWith(".gif")) return "image/gif";
+  return null;
+}
+
+async function fetchSatoriSafeDataUrl(imageUrl) {
+  const lower = imageUrl.split("?")[0].toLowerCase();
+  const isWebpOrAvif = lower.endsWith(".webp") || lower.endsWith(".avif");
+
+  // Satori (ImageResponse) hanya mendukung PNG, JPEG, dan GIF — tidak mendukung WebP/AVIF.
+  const targetUrl = isWebpOrAvif
+    ? `https://wsrv.nl/?url=${encodeURIComponent(imageUrl)}&output=png&w=640&q=85`
+    : imageUrl;
+
+  try {
+    const res = await fetch(targetUrl, { signal: AbortSignal.timeout(4000) });
+    if (!res.ok) return null;
+    const rawMime = res.headers.get("content-type") || "";
+    const safeMime = normalizeSatoriMime(rawMime, targetUrl);
+
+    if (!safeMime) {
+      // Jika server mengembalikan WebP tanpa ekstensi .webp, konversi ulang via wsrv.nl
+      if (!isWebpOrAvif && /webp|avif/i.test(rawMime)) {
+        const proxyUrl = `https://wsrv.nl/?url=${encodeURIComponent(imageUrl)}&output=png&w=640&q=85`;
+        const proxyRes = await fetch(proxyUrl, { signal: AbortSignal.timeout(4000) });
+        if (!proxyRes.ok) return null;
+        const proxyMime = normalizeSatoriMime(proxyRes.headers.get("content-type"), proxyUrl);
+        if (!proxyMime) return null;
+        const proxyBuf = await proxyRes.arrayBuffer();
+        return `data:${proxyMime};base64,${Buffer.from(proxyBuf).toString("base64")}`;
+      }
+      return null;
+    }
+
+    const buf = await res.arrayBuffer();
+    if (!buf.byteLength) return null;
+    return `data:${safeMime};base64,${Buffer.from(buf).toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
+
 export async function GET(request) {
-  const { searchParams } = new URL(request.url);
+  const reqUrl = new URL(request.url);
+  const { searchParams } = reqUrl;
   const title    = (searchParams.get("title")    || "Kampus Kita").slice(0, 90);
   const subtitle = (searchParams.get("subtitle") || "").slice(0, 110);
   const price    = searchParams.get("price")    || "";
-  const image    = searchParams.get("image")    || "";
+  const rawImage = searchParams.get("image")    || "";
+  const image    = rawImage.startsWith("/") && !rawImage.startsWith("//")
+    ? `${reqUrl.origin}${rawImage}`
+    : rawImage;
   const seller   = (searchParams.get("seller")   || "").slice(0, 40);
   const category = (searchParams.get("category") || "").slice(0, 30);
   const type     = searchParams.get("type")     || "jual"; // jual | jasa | open-po | blog | mading | toko | profil
 
-  // Fetch product image as base64 so Satori can render it.
-  // Anti-SSRF: hanya izinkan gambar dari host tepercaya (Supabase storage / domain
-  // sendiri). Tanpa ini, ?image=http://169.254.169.254/... memaksa server fetch
-  // endpoint internal/metadata.
+  // Fetch product/news image as base64 (PNG/JPEG only so Satori never crashes).
+  // Anti-SSRF: hanya izinkan gambar dari host tepercaya (Supabase storage / R2 / domain sendiri).
   let imgSrc = null;
   if (image && isAllowedImageHost(image)) {
-    try {
-      const r = await fetch(image, { signal: AbortSignal.timeout(4000) });
-      if (r.ok) {
-        const buf = await r.arrayBuffer();
-        const mime = r.headers.get("content-type") || "image/jpeg";
-        imgSrc = `data:${mime};base64,${Buffer.from(buf).toString("base64")}`;
-      }
-    } catch { /* skip if slow/unavailable */ }
+    imgSrc = await fetchSatoriSafeDataUrl(image);
   }
 
   const accentColor =

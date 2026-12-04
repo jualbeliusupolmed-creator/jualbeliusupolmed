@@ -1,4 +1,5 @@
 import ShareProfileButton from "@/components/ShareProfileButton";
+import DownloadPosterButton from "@/components/DownloadPosterButton";
 
 /*
  * Kepala halaman toko.
@@ -176,6 +177,18 @@ export default function TokoHero({ profil, nama, warna, waLink, statistik }) {
               </a>
             )}
             <ShareProfileButton nama={nama} warna={warna} />
+            <DownloadPosterButton
+              badge="TOKO MAHASISWA"
+              title={nama}
+              priceText={statistik?.aktif ? `${statistik.aktif} Produk Aktif` : "Katalog Toko"}
+              metaLine={profil.tagline || "Pesan langsung lewat WhatsApp di Kampus Kita"}
+              sellerName={profil.campus || ""}
+              imageUrl={profil.banner_url || profil.logo_url || ""}
+              linkPath={`/toko/${profil.slug || ""}`}
+              filename={`poster-toko-${profil.slug || "kampuskita"}.png`}
+              label="Poster"
+              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-[#e2f0e6] bg-white px-4 py-2 text-xs font-bold text-[#101f15] hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-white"
+            />
           </div>
         </div>
 

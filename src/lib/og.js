@@ -19,8 +19,13 @@ export function buildOgImageUrl({
   if (seller) params.set("seller", String(seller).slice(0, 40));
   if (category) params.set("category", String(category).slice(0, 30));
   if (type) params.set("type", String(type));
-  if (image && /^https:\/\//i.test(String(image))) {
-    params.set("image", String(image));
+  if (image) {
+    const rawImg = String(image).trim();
+    if (/^https:\/\//i.test(rawImg)) {
+      params.set("image", rawImg);
+    } else if (rawImg.startsWith("/") && !rawImg.startsWith("//")) {
+      params.set("image", `${baseUrl}${rawImg}`);
+    }
   }
   return `${baseUrl}/api/og?${params.toString()}`;
 }

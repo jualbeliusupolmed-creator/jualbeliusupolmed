@@ -6,6 +6,7 @@ import { rupiah } from "@/lib/fees";
 import { cn } from "@/lib/utils";
 import { getOpenPoBatchMetrics } from "@/lib/openPoDisplay";
 import { toast } from "sonner";
+import DownloadPosterButton from "@/components/DownloadPosterButton";
 
 const OPEN_PO_DRAFT_KEY = "open_po_reservation_draft";
 
@@ -13,6 +14,7 @@ const CATEGORIES = [
   { id: "Semua", label: "Semua", desktopLabel: "Semua Kategori", icon: "apps" },
   { id: "Makanan", label: "Makanan", desktopLabel: "Makanan & Minuman", icon: "restaurant" },
   { id: "Minuman", label: "Minuman", desktopLabel: "Minuman", icon: "local_cafe" },
+  { id: "Danus Kampus", label: "Danus", desktopLabel: "Danus Kampus", icon: "volunteer_activism" },
   { id: "Merchandise", label: "Merch", desktopLabel: "Merchandise", icon: "checkroom" },
   { id: "Snack", label: "Snack", desktopLabel: "Snack & Kue", icon: "bakery_dining" },
   { id: "Jastip", label: "Jastip", desktopLabel: "Jastip", icon: "shopping_bag" },
@@ -732,6 +734,18 @@ export default function OpenPoClient({ initialBatches = [], isAuthenticated = fa
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
+                <DownloadPosterButton
+                  badge={selected.category === "Danus Kampus" ? "DANUS KAMPUS" : "OPEN PO"}
+                  title={selected.title || selected.name || "Open PO"}
+                  priceText={rupiah(selected.price)}
+                  metaLine={`Pickup: ${selected.pickup_point || selected.campus || "Kampus"}`}
+                  sellerName={selected.seller_name || ""}
+                  imageUrl={selected.image_url || ""}
+                  linkPath={`/open-po?batch=${selected.id}`}
+                  filename={`poster-po-${selected.id}.png`}
+                  label=""
+                  className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full border border-[#d2d2d7] bg-white text-[#1d1d1f] hover:border-[#134e35] hover:text-[#134e35] dark:border-[#38383d] dark:bg-[#272729] dark:text-white transition-colors"
+                />
                 <button
                   type="button"
                   onClick={(event) => handleShareBatch(selected, event)}

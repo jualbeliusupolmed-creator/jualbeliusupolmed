@@ -15,7 +15,9 @@ import NativeShareButton from "@/components/NativeShareButton";
 import OwnerFastActions from "@/components/OwnerFastActions";
 import RatingWidget from "@/components/RatingWidget";
 import ReportButton from "@/components/ReportButton";
+import DownloadPosterButton from "@/components/DownloadPosterButton";
 import { toast } from "sonner";
+import { buildSlug } from "@/lib/slug";
 
 export default function ProductDetailInteractive({
   listing,
@@ -321,11 +323,11 @@ export default function ProductDetailInteractive({
               </div>
             )}
 
-            <div className="flex items-baseline gap-3 pt-3">
-              <span className="text-2xl sm:text-3xl font-extrabold text-[#003622] dark:text-[#bef264]">
+            <div className="flex items-baseline gap-3 pt-2.5">
+              <span className="text-2xl sm:text-3xl font-extrabold text-[#003622] dark:text-[#bef264] tracking-tight">
                 {rupiah(listing.price)}
               </span>
-              <span className="text-xs font-bold text-[#134e35] bg-[#134e35] text-white dark:bg-[#10b981] px-2.5 py-1 rounded-full">
+              <span className="text-[11px] font-bold bg-emerald-100 text-[#134e35] dark:bg-emerald-950/60 dark:text-[#6ee7b7] px-2.5 py-1 rounded-full">
                 Nego saat COD
               </span>
             </div>
@@ -484,11 +486,23 @@ export default function ProductDetailInteractive({
             </p>
           )}
 
-          {/* MOBILE QUICK UTILITY ACTIONS (Simpan, Salin Link, Bagikan) */}
+          {/* MOBILE QUICK UTILITY ACTIONS (Simpan, Salin Link, Poster, Bagikan) */}
           {available && (
-            <div className="grid grid-cols-3 gap-2 pt-1 md:hidden">
+            <div className="grid grid-cols-4 gap-2 pt-1 md:hidden">
               <CartButton listing={listing} className="!w-full !h-11 !rounded-xl border border-[#e2f0e6] dark:border-white/15 justify-center" />
               <CopyLinkButton listing={listing} className="!w-full !h-11 !rounded-xl justify-center" />
+              <DownloadPosterButton
+                badge={listing.category || "JUAL BELI"}
+                title={listing.title}
+                priceText={rupiah(listing.price)}
+                metaLine={selectedCodPoint.title}
+                sellerName={listing.seller_name || ""}
+                imageUrl={listing.image_url || listing.images?.[0] || ""}
+                linkPath={`/produk/${buildSlug(listing.title, listing.id)}`}
+                filename={`poster-${listing.id}.png`}
+                label=""
+                className="!w-full !h-11 !rounded-xl border border-[#e2f0e6] dark:border-white/15 bg-emerald-50/70 text-[#134e35] dark:bg-emerald-950/30 dark:text-[#34d399] inline-flex items-center justify-center"
+              />
               <ShareModal listing={listing} isIconOnly />
             </div>
           )}
@@ -500,7 +514,7 @@ export default function ProductDetailInteractive({
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-3 px-5 rounded-full bg-[#134e35] hover:bg-[#134e35] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-xs transition-colors"
+                className="w-full py-3 px-5 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-xs transition-colors"
               >
                 <Icon.MessageCircle className="w-4 h-4" aria-hidden="true" />
                 <span>Janjian COD via WhatsApp</span>
@@ -513,10 +527,22 @@ export default function ProductDetailInteractive({
                 <span>Tawar Harga Mahasiswa</span>
               </OfferButton>
 
-              <div className="grid grid-cols-4 gap-2 pt-1">
+              <div className="grid grid-cols-5 gap-2 pt-1">
                 <CartButton listing={listing} className="col-span-1 !w-full justify-center" />
                 <CopyLinkButton listing={listing} className="col-span-1 !w-full justify-center" />
                 <QRButton listing={listing} className="col-span-1 !w-full justify-center" />
+                <DownloadPosterButton
+                  badge={listing.category || "JUAL BELI"}
+                  title={listing.title}
+                  priceText={rupiah(listing.price)}
+                  metaLine={selectedCodPoint.title}
+                  sellerName={listing.seller_name || ""}
+                  imageUrl={listing.image_url || listing.images?.[0] || ""}
+                  linkPath={`/produk/${buildSlug(listing.title, listing.id)}`}
+                  filename={`poster-${listing.id}.png`}
+                  label=""
+                  className="col-span-1 !w-full min-h-10 rounded-xl border border-[#e2f0e6] dark:border-white/15 bg-emerald-50/70 hover:bg-emerald-100 text-[#134e35] dark:bg-emerald-950/30 dark:text-[#34d399] inline-flex items-center justify-center transition-colors"
+                />
                 <div className="col-span-1">
                   <ShareModal listing={listing} />
                 </div>
