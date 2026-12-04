@@ -46,6 +46,7 @@ function moduleForPath(pathname) {
   if (
     pathname === "/admin/settings" || pathname.startsWith("/admin/settings/") ||
     pathname === "/admin/pengaturan" || pathname.startsWith("/admin/pengaturan/") ||
+    pathname === "/admin/banner" || pathname.startsWith("/admin/banner/") ||
     pathname === "/admin/ai" || pathname.startsWith("/admin/ai/")
   ) return "settings";
   if (pathname === "/admin/audit" || pathname.startsWith("/admin/audit/")) return "audit";

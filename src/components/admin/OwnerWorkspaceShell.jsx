@@ -47,6 +47,7 @@ const ADMIN_GROUPS = [
     { key: "organization", label: "Struktur wilayah", href: "/admin/organization", superadmin: true, roles: ["province_admin"] },
     { key: "owners", label: "Akses owner", href: "/admin/owners", superadmin: true },
     { key: "admin_requests", label: "Permintaan admin kampus", href: "/admin/admin-requests", superadmin: true, roles: ["province_admin"] },
+    { key: "banner", label: "Banner & Direct Link", href: "/admin/banner", permission: "settings" },
     { key: "settings", label: "Pengaturan platform", href: "/admin/settings", permission: "settings" },
     { key: "audit", label: "Jejak perubahan", href: "/admin/audit", superadmin: true },
     { key: "roles", label: "Role & Akses Admin", href: "/admin/roles", superadmin: true },

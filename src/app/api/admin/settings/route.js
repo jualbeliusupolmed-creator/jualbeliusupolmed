@@ -3,6 +3,7 @@ import { getAdminActor } from "@/lib/admin-access";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import { getSettings, invalidateSettingsCache } from "@/lib/settings";
 import { normalizeShortLinks } from "@/lib/shortLinks";
+import { buildDefaultPromoSlides, normalizePromoSlides } from "@/lib/bannerSlides";
 
 export const dynamic = "force-dynamic";
 
@@ -75,6 +76,17 @@ export async function GET() {
     },
     areas: Array.isArray(settings.areas) ? settings.areas : [],
     shortLinks: Array.isArray(settings.shortLinks) ? settings.shortLinks : [],
+    promoSlides: Array.isArray(settings.promoSlides)
+      ? settings.promoSlides
+      : buildDefaultPromoSlides({
+          enabled: settings.site?.promoBannerEnabled !== false,
+          badge: settings.site?.promoBannerBadge,
+          title: settings.site?.promoBannerTitle,
+          subtitle: settings.site?.promoBannerSubtitle,
+          cta: settings.site?.promoBannerCta,
+          href: settings.site?.promoBannerHref,
+          imageUrl: settings.site?.promoBannerImageUrl,
+        }),
     organizationManagedRelationally: !organizationCatalogError,
     campuses: (Array.isArray(settings.campuses) ? settings.campuses : []).map((campus) => ({
       id: campus.id || String(campus.shortName || "").toLowerCase(),
@@ -98,6 +110,9 @@ export async function PUT(req) {
   try {
     if (body.shortLinks !== undefined) {
       rows.push({ key: "shortLinks", value: normalizeShortLinks(body.shortLinks), updated_at: new Date().toISOString() });
+    }
+    if (body.promoSlides !== undefined) {
+      rows.push({ key: "promoSlides", value: normalizePromoSlides(body.promoSlides), updated_at: new Date().toISOString() });
     }
     if (body.campuses !== undefined) {
       const admin = getAdminClient();
@@ -175,6 +190,9 @@ export async function PUT(req) {
     }
     if (body.shortLinks !== undefined) {
       rows.push({ key: "shortLinks", value: normalizeShortLinks(body.shortLinks), updated_at: new Date().toISOString() });
+    }
+    if (body.promoSlides !== undefined) {
+      rows.push({ key: "promoSlides", value: normalizePromoSlides(body.promoSlides), updated_at: new Date().toISOString() });
     }
     if (body.campuses !== undefined) {
       if (!Array.isArray(body.campuses) || body.campuses.length < 1 || body.campuses.length > 100) throw new Error("Katalog harus memiliki 1 sampai 100 kampus.");

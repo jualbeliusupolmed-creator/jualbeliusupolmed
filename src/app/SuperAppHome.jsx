@@ -38,6 +38,7 @@ export default function SuperAppHome({
   latestListings = [],
   initialPoBatches = [],
   promoBanner = {},
+  promoSlides: customPromoSlides = null,
 }) {
   const banner = {
     enabled: promoBanner?.enabled !== false,
@@ -48,8 +49,32 @@ export default function SuperAppHome({
     href: promoBanner?.href || "/open-po",
     imageUrl: promoBanner?.imageUrl || "",
   };
-  const promoSlides = useMemo(
-    () => [
+  const promoSlides = useMemo(() => {
+    const themeBg = (theme) => {
+      if (theme === "emerald") return "bg-[#0a2e1f] border border-emerald-800 text-white";
+      if (theme === "dark") return "bg-slate-900 border border-slate-700 text-white";
+      if (theme === "amber") return "bg-amber-50 border border-amber-200 text-amber-950";
+      return "bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)]";
+    };
+
+    if (Array.isArray(customPromoSlides)) {
+      return customPromoSlides
+        .filter((s) => s && s.enabled !== false)
+        .map((s, idx) => ({
+          key: s.id || `custom-${idx}`,
+          badge: s.badge || "",
+          title: s.title || "",
+          subtitle: s.subtitle || "",
+          cta: s.cta || "",
+          href: s.href || "/",
+          imageUrl: s.imageUrl || "",
+          icon: "campaign",
+          bg: themeBg(s.theme),
+          darkText: s.theme === "emerald" || s.theme === "dark",
+        }));
+    }
+
+    return [
       {
         key: "promo-main",
         badge: banner.badge,
@@ -59,7 +84,8 @@ export default function SuperAppHome({
         href: banner.href,
         imageUrl: banner.imageUrl,
         icon: "campaign",
-        bg: "bg-[var(--bg-surface-1)] border border-[var(--border-hairline)]",
+        bg: themeBg("default"),
+        darkText: false,
       },
       {
         key: "promo-linusku",
@@ -70,7 +96,8 @@ export default function SuperAppHome({
         href: "/linusku",
         imageUrl: "",
         icon: "directions_bus",
-        bg: "bg-[var(--bg-surface-1)] border border-[var(--border-hairline)]",
+        bg: themeBg("default"),
+        darkText: false,
       },
       {
         key: "promo-wtb",
@@ -81,20 +108,23 @@ export default function SuperAppHome({
         href: "/dicari",
         imageUrl: "",
         icon: "manage_search",
-        bg: "bg-[var(--bg-surface-1)] border border-[var(--border-hairline)]",
+        bg: themeBg("default"),
+        darkText: false,
       },
-    ],
-    [banner.badge, banner.title, banner.subtitle, banner.cta, banner.href, banner.imageUrl]
-  );
+    ];
+  }, [customPromoSlides, banner.badge, banner.title, banner.subtitle, banner.cta, banner.href, banner.imageUrl]);
   const [activeSlide, setActiveSlide] = useState(0);
+  const safeActiveSlide = promoSlides.length > 0 ? activeSlide % promoSlides.length : 0;
+  const showBannerCarousel =
+    Array.isArray(customPromoSlides) ? promoSlides.length > 0 : banner.enabled && promoSlides.length > 0;
   useEffect(() => {
-    if (!banner.enabled) return undefined;
+    if (!showBannerCarousel || promoSlides.length <= 1) return undefined;
     const timer = setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % promoSlides.length);
     }, 5500);
     return () => clearInterval(timer);
-  }, [banner.enabled, promoSlides.length]);
-  const currentSlide = promoSlides[activeSlide] || promoSlides[0];
+  }, [showBannerCarousel, promoSlides.length]);
+  const currentSlide = promoSlides[safeActiveSlide] || promoSlides[0] || { href: "/", title: "", subtitle: "", badge: "", cta: "", imageUrl: "", bg: "" };
   const { nama: sesiNama, profil } = useSesi();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -261,14 +291,14 @@ export default function SuperAppHome({
         </section>
 
         {/* 2. Promo Banner Carousel */}
-        {banner.enabled && (
+        {showBannerCarousel && (
           <section className="w-full relative">
             <Link
               href={currentSlide.href}
               className={
                 currentSlide.imageUrl
                   ? "block w-full overflow-hidden rounded-[18px] border border-[var(--border-hairline)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
-                  : `flex items-center justify-between gap-3 px-4 py-3.5 rounded-[18px] ${currentSlide.bg} text-[var(--text-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]`
+                  : `flex items-center justify-between gap-3 px-4 py-3.5 rounded-[18px] ${currentSlide.bg} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]`
               }
             >
               {currentSlide.imageUrl ? (
@@ -276,40 +306,46 @@ export default function SuperAppHome({
                 <img src={currentSlide.imageUrl} alt={currentSlide.title} width={960} height={224} className="w-full h-28 object-cover block" />
               ) : (
                 <div className="flex flex-col gap-1 min-w-0">
-                  <span className="px-2 py-0.5 rounded-full bg-[#134e35] text-white text-[9px] font-semibold uppercase w-fit">
-                    {currentSlide.badge}
-                  </span>
+                  {currentSlide.badge ? (
+                    <span className="px-2 py-0.5 rounded-full bg-[#134e35] text-white text-[9px] font-semibold uppercase w-fit">
+                      {currentSlide.badge}
+                    </span>
+                  ) : null}
                   <span className="text-[12.5px] font-semibold leading-snug line-clamp-1">
                     {currentSlide.title}
                   </span>
-                  <span className="text-[10.5px] text-[var(--text-subtle)] line-clamp-1">
-                    {currentSlide.subtitle}
-                  </span>
+                  {currentSlide.subtitle ? (
+                    <span className={`text-[10.5px] line-clamp-1 ${currentSlide.darkText ? "text-white/80" : "text-[var(--text-subtle)]"}`}>
+                      {currentSlide.subtitle}
+                    </span>
+                  ) : null}
                 </div>
               )}
             </Link>
-            <div className="absolute bottom-2 right-3 flex items-center gap-1 z-10">
-              {promoSlides.map((slide, idx) => (
-                <button
-                  key={slide.key}
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setActiveSlide(idx);
-                  }}
-                  aria-label={`Slide ${idx + 1}: ${slide.title}`}
-                  className="p-1 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] rounded-full"
-                >
-                  <span
-                    className={cn(
-                      "h-1.5 rounded-full transition-all block",
-                      idx === activeSlide ? "w-4 bg-[#134e35] dark:bg-[#34d399]" : "w-1.5 bg-[#d2d2d7] dark:bg-white/30"
-                    )}
-                  />
-                </button>
-              ))}
-            </div>
+            {promoSlides.length > 1 && (
+              <div className="absolute bottom-2 right-3 flex items-center gap-1 z-10">
+                {promoSlides.map((slide, idx) => (
+                  <button
+                    key={slide.key}
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setActiveSlide(idx);
+                    }}
+                    aria-label={`Slide ${idx + 1}: ${slide.title}`}
+                    className="p-1 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] rounded-full"
+                  >
+                    <span
+                      className={cn(
+                        "h-1.5 rounded-full transition-all block",
+                        idx === safeActiveSlide ? "w-4 bg-[#134e35] dark:bg-[#34d399]" : "w-1.5 bg-[#d2d2d7] dark:bg-white/30"
+                      )}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </section>
         )}
 
@@ -732,7 +768,7 @@ export default function SuperAppHome({
           {/* KONTEN TENGAH UTAMA (Lebar Maksimal untuk Katalog Jualan) */}
           <section className="flex-1 flex flex-col gap-3 min-w-0">
             {/* Banner Iklan / Promo Carousel */}
-            {banner.enabled && (
+            {showBannerCarousel && (
               <div className="relative group">
                 {currentSlide.imageUrl ? (
                   <Link
@@ -743,24 +779,30 @@ export default function SuperAppHome({
                     <img src={currentSlide.imageUrl} alt={currentSlide.title} width={1200} height={144} className="w-full h-36 object-cover block" />
                   </Link>
                 ) : (
-                  <div className={`w-full relative overflow-hidden ${currentSlide.bg} rounded-[18px] px-5 py-4 text-[var(--text-ink)] flex items-center justify-between gap-4`}>
+                  <div className={`w-full relative overflow-hidden ${currentSlide.bg} rounded-[18px] px-5 py-4 flex items-center justify-between gap-4`}>
                     <div className="flex flex-col gap-1.5 z-10 max-w-md">
-                      <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#134e35] text-white text-[10px] font-semibold w-fit">
-                        <span className="material-symbols-outlined text-[12px]" aria-hidden="true">{currentSlide.icon}</span>
-                        {currentSlide.badge}
-                      </div>
-                      <h2 className="text-[16px] font-semibold text-[var(--text-ink)] tracking-[-0.02em] leading-snug">{currentSlide.title}</h2>
-                      <p className="text-[11.5px] text-[var(--text-subtle)] leading-snug line-clamp-2">
-                        {currentSlide.subtitle}
-                      </p>
-                      <div className="pt-1">
-                        <Link
-                          href={currentSlide.href}
-                          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
-                        >
-                          <span>{currentSlide.cta}</span>
-                        </Link>
-                      </div>
+                      {currentSlide.badge ? (
+                        <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#134e35] text-white text-[10px] font-semibold w-fit">
+                          <span className="material-symbols-outlined text-[12px]" aria-hidden="true">{currentSlide.icon}</span>
+                          {currentSlide.badge}
+                        </div>
+                      ) : null}
+                      <h2 className="text-[16px] font-semibold tracking-[-0.02em] leading-snug">{currentSlide.title}</h2>
+                      {currentSlide.subtitle ? (
+                        <p className={`text-[11.5px] leading-snug line-clamp-2 ${currentSlide.darkText ? "text-white/80" : "text-[var(--text-subtle)]"}`}>
+                          {currentSlide.subtitle}
+                        </p>
+                      ) : null}
+                      {currentSlide.cta ? (
+                        <div className="pt-1">
+                          <Link
+                            href={currentSlide.href}
+                            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                          >
+                            <span>{currentSlide.cta}</span>
+                          </Link>
+                        </div>
+                      ) : null}
                     </div>
                     <div className="hidden sm:flex items-center justify-center z-10 shrink-0 pr-6">
                       <div className="w-14 h-14 rounded-[14px] bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] flex items-center justify-center text-[#134e35] dark:text-[#34d399]">
@@ -769,40 +811,44 @@ export default function SuperAppHome({
                     </div>
                   </div>
                 )}
-                <button
-                  type="button"
-                  onClick={() => setActiveSlide((prev) => (prev - 1 + promoSlides.length) % promoSlides.length)}
-                  aria-label="Banner sebelumnya"
-                  className="absolute left-2 top-1/2 -translate-y-1/2 min-h-11 min-w-11 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-[#1d1d1f] border border-[#e0e0e0] flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] transition-opacity z-20"
-                >
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveSlide((prev) => (prev + 1) % promoSlides.length)}
-                  aria-label="Banner berikutnya"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 min-h-11 min-w-11 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-[#1d1d1f] border border-[#e0e0e0] flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] transition-opacity z-20"
-                >
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
-                </button>
-                <div className="absolute bottom-1 right-4 flex items-center gap-0.5 z-20">
-                  {promoSlides.map((slide, idx) => (
+                {promoSlides.length > 1 && (
+                  <>
                     <button
-                      key={slide.key}
                       type="button"
-                      onClick={() => setActiveSlide(idx)}
-                      aria-label={`Slide ${idx + 1}: ${slide.title}`}
-                      className="min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] rounded-full"
+                      onClick={() => setActiveSlide((prev) => (prev - 1 + promoSlides.length) % promoSlides.length)}
+                      aria-label="Banner sebelumnya"
+                      className="absolute left-2 top-1/2 -translate-y-1/2 min-h-11 min-w-11 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-[#1d1d1f] border border-[#e0e0e0] flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] transition-opacity z-20"
                     >
-                      <span
-                        className={cn(
-                          "h-1.5 rounded-full transition-all block",
-                          idx === activeSlide ? "w-4 bg-[#134e35] dark:bg-[#34d399]" : "w-1.5 bg-[#d2d2d7] hover:bg-[#a1a1a6]"
-                        )}
-                      />
+                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
                     </button>
-                  ))}
-                </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveSlide((prev) => (prev + 1) % promoSlides.length)}
+                      aria-label="Banner berikutnya"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 min-h-11 min-w-11 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-[#1d1d1f] border border-[#e0e0e0] flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] transition-opacity z-20"
+                    >
+                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+                    </button>
+                    <div className="absolute bottom-1 right-4 flex items-center gap-0.5 z-20">
+                      {promoSlides.map((slide, idx) => (
+                        <button
+                          key={slide.key}
+                          type="button"
+                          onClick={() => setActiveSlide(idx)}
+                          aria-label={`Slide ${idx + 1}: ${slide.title}`}
+                          className="min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] rounded-full"
+                        >
+                          <span
+                            className={cn(
+                              "h-1.5 rounded-full transition-all block",
+                              idx === safeActiveSlide ? "w-4 bg-[#134e35] dark:bg-[#34d399]" : "w-1.5 bg-[#d2d2d7] hover:bg-[#a1a1a6]"
+                            )}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
             )}
 

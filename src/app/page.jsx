@@ -152,6 +152,7 @@ export default async function HomePage() {
           href: settings.site?.promoBannerHref || "/open-po",
           imageUrl: settings.site?.promoBannerImageUrl || "",
         }}
+        promoSlides={Array.isArray(settings.promoSlides) ? settings.promoSlides : null}
       />
     </>
   );

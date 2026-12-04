@@ -100,6 +100,7 @@ export const GROUPS = [
   {
     label: "Sistem",
     items: [
+      { key: "banner", label: "Banner & Direct Link", href: "/admin/banner" },
       { key: "pengaturan", label: "Pengaturan sistem", href: "/admin/settings" },
       { key: "ai", label: "AI & memori" },
     ],

@@ -116,6 +116,7 @@ export const DEFAULT_SETTINGS = {
   ukmInviteCode: DEFAULT_INVITE_CODE,
 
   shortLinks: [],
+  promoSlides: null,
 
   areas: [
     "Medan Baru",

@@ -7,6 +7,7 @@ import { getAdminClient } from "@/lib/supabaseAdmin";
 import { formatWa } from "@/lib/constants";
 import { getSettings, invalidateSettingsCache } from "@/lib/settings";
 import { normalizeShortLinks } from "@/lib/shortLinks";
+import { normalizePromoSlides } from "@/lib/bannerSlides";
 import { approveWantedContactUnlock, updateAdminPayment } from "@/lib/admin-finance-actions";
 import { notifyAdminNewListing, notifySellerListingLive, postToGroup, resolveWhatsAppChannelJid, sendWa } from "@/lib/fonnte";
 import { pushListingBaru } from "@/lib/webpush";
@@ -526,6 +527,13 @@ export async function POST(req) {
             value = normalizeShortLinks(value);
           } catch (err) {
             return NextResponse.json({ error: err.message || "Direct link tidak valid." }, { status: 400 });
+          }
+        }
+        if (key === "promoSlides") {
+          try {
+            value = normalizePromoSlides(value);
+          } catch (err) {
+            return NextResponse.json({ error: err.message || "Slide banner tidak valid." }, { status: 400 });
           }
         }
         if (key === "admin" && Object.hasOwn(value, "channelJid")) {
