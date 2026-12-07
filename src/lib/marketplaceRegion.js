@@ -6,11 +6,26 @@ const FILTER_VALUE = /^[a-zA-Z0-9_-]+$/;
 export async function loadMarketplaceRegion(supa, sessionIdentity) {
   if (!sessionIdentity) return { profile: null, province: null, university: null };
 
-  const { data: profile, error: profileError } = await findSellerProfileBySession(
+  let { data: profile, error: profileError } = await findSellerProfileBySession(
     supa,
     sessionIdentity,
-    "wa, user_id, home_university_id, verified_university_id, affiliation_status, student_verified, campus, student_campus"
+    "wa, user_id, home_university_id, verified_university_id, affiliation_status, student_verified, campus, student_campus, fyp_province_id"
   );
+  if (profileError) {
+    // Fallback jika kolom opsional (mis. student_campus) belum ada atau ada >1 baris (PGRST116)
+    try {
+      const cleanId = String(sessionIdentity || "").trim();
+      const query = supa
+        .from("seller_profiles")
+        .select("wa, user_id, home_university_id, verified_university_id, affiliation_status, student_verified, campus, fyp_province_id")
+        .eq("wa", cleanId);
+      const retry = typeof query?.limit === "function" ? await query.limit(1).maybeSingle() : await query.maybeSingle();
+      if (!retry?.error) {
+        profile = retry?.data || null;
+        profileError = null;
+      }
+    } catch {}
+  }
   if (profileError) throw new Error("Acuan kampus akun belum dapat diperiksa.");
 
   return loadProfileMarketplaceRegion(supa, profile);
@@ -107,12 +122,13 @@ export async function loadUniversityProvince(supa, universityId) {
         c.shortName?.toLowerCase() === lowerId ||
         c.name?.toLowerCase() === lowerId
     );
-    if (matched?.provinceId) {
+    const provId = matched ? (matched.provinceId || matched.province_id || getCampusProvinceId(matched)) : "";
+    if (provId) {
       return {
         id: matched.id?.toLowerCase() || lowerId,
         code: matched.shortName || cleanId.toUpperCase(),
         name: matched.name,
-        province_id: matched.provinceId,
+        province_id: provId,
         status: "active",
       };
     }
@@ -172,6 +188,40 @@ export function isCampusInMarketplaceScope(campus, scope) {
     ...(scope?.universityIds || []),
   ].map((key) => String(key || "").trim().toLowerCase()));
   return keys.has(value);
+}
+
+export function resolveMarketplaceUniversityIds(values, scope) {
+  const requested = Array.isArray(values) ? values : [];
+  if (requested.length > 50) return { valid: false, ids: [] };
+
+  const universitiesByKey = new Map();
+  for (const university of scope?.universities || []) {
+    const id = String(university?.id || "").trim();
+    if (!id) continue;
+    universitiesByKey.set(id.toLowerCase(), id);
+    const code = String(university?.code || "").trim();
+    if (code) universitiesByKey.set(code.toLowerCase(), id);
+  }
+
+  const ids = [];
+  for (const value of requested) {
+    const id = universitiesByKey.get(String(value || "").trim().toLowerCase());
+    if (!id) return { valid: false, ids: [] };
+    if (!ids.includes(id)) ids.push(id);
+  }
+
+  return { valid: true, ids };
+}
+
+export function applyMarketplaceUniversityScope(query, values, scope) {
+  const selected = resolveMarketplaceUniversityIds(values, scope);
+  if (!selected.valid) return { valid: false, empty: false, query: null };
+  if (selected.ids.length === 0) return { valid: true, empty: true, query: null };
+  return {
+    valid: true,
+    empty: false,
+    query: query.in("seller_university_id", selected.ids),
+  };
 }
 
 export function applyMarketplaceProvinceScope(query, scope) {

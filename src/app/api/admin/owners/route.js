@@ -3,6 +3,7 @@ import { getAdminActor } from "@/lib/admin-access";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import { getSettings, getActiveCampuses, getCampusProvinceId } from "@/lib/settings";
 import { findOrInviteOwner } from "@/lib/admin-owner-invite";
+import { getSuperadminIds, isSuperadminIdentity } from "@/lib/admin-auth-policy";
 
 export const dynamic = "force-dynamic";
 
@@ -167,7 +168,7 @@ export async function PUT(req) {
     return NextResponse.json({ error: error.message || "Akun Auth tidak dapat disiapkan." }, { status });
   }
   const { user, invitationSent } = invited;
-  if (user.id.toLowerCase() === String(process.env.SUPERADMIN_AUTH_USER_ID || "").toLowerCase()) {
+  if (isSuperadminIdentity(user.id, user.email, process.env.SUPERADMIN_AUTH_USER_ID)) {
     return NextResponse.json({ error: "Akun superadmin utama tidak dapat diubah sebagai admin cakupan." }, { status: 400 });
   }
   const { error: saveError } = await admin.rpc("replace_admin_membership", {
@@ -190,7 +191,7 @@ export async function PATCH(req) {
   if (!UUID.test(String(body.userId || "")) || !["active", "suspended"].includes(body.status)) {
     return NextResponse.json({ error: "Perubahan status tidak valid." }, { status: 400 });
   }
-  if (body.userId.toLowerCase() === String(process.env.SUPERADMIN_AUTH_USER_ID || "").toLowerCase()) {
+  if (isSuperadminIdentity(body.userId, "", process.env.SUPERADMIN_AUTH_USER_ID)) {
     return NextResponse.json({ error: "Status superadmin utama tidak dapat diubah dari sini." }, { status: 400 });
   }
   const admin = getAdminClient();
@@ -209,7 +210,7 @@ export async function DELETE(req) {
   const actor = await superadmin();
   if (!actor) return NextResponse.json({ error: "Tidak berwenang." }, { status: 403 });
   const { userId } = await req.json().catch(() => ({}));
-  if (!UUID.test(String(userId || "")) || userId.toLowerCase() === String(process.env.SUPERADMIN_AUTH_USER_ID || "").toLowerCase()) {
+  if (!UUID.test(String(userId || "")) || getSuperadminIds().has(userId.toLowerCase())) {
     return NextResponse.json({ error: "Akun owner tidak valid." }, { status: 400 });
   }
   const admin = getAdminClient();

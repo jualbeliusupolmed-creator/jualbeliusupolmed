@@ -127,8 +127,8 @@ export async function POST(request) {
       console.error("[phone-link] Failed to clean up verified OTP record.", deleteError.code || "database_error");
     }
 
-    await setSellerCookie(phone);
-    return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+    const token = await setSellerCookie(phone);
+    return NextResponse.json({ ok: true, token }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return jawabGalat(error);
   }

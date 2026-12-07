@@ -1,0 +1,24 @@
+{
+  "appId": "id.my.kampuskita.app",
+  "appName": "Kampus Kita",
+  "webDir": "public",
+  "server": {
+    "url": "https://www.kampuskita.my.id",
+    "cleartext": false,
+    "allowNavigation": [
+      "kampuskita.my.id",
+      "*.kampuskita.my.id",
+      "accounts.google.com",
+      "*.supabase.co"
+    ]
+  },
+  "android": {
+    "backgroundColor": "#134e35",
+    "allowMixedContent": false,
+    "captureInput": true
+  },
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#134e35"
+  }
+}

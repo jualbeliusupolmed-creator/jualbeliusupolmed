@@ -11,6 +11,7 @@ import { AKSEN, statusToko } from "@/lib/toko";
 import { normalizeTemanIntent } from "@/lib/temanIntents";
 import StudentVerificationModal from "@/components/student/StudentVerificationModal";
 import AccountAccessMethods from "@/components/dashboard/AccountAccessMethods";
+import { useSesi } from "@/components/SesiProvider";
 
 /*
  * Satu pintu untuk profil.
@@ -206,6 +207,7 @@ function Pilih({ nilai, ubah, opsi, disabled = false }) {
 }
 
 export default function UnifiedProfilePanel({ onProfileUpdated }) {
+  const { segarkan: segarkanSesi } = useSesi();
   const [profil, setProfil] = useState(null);
   const [f, setF] = useState(null);
   const [memuat, setMemuat] = useState(true);
@@ -301,13 +303,13 @@ export default function UnifiedProfilePanel({ onProfileUpdated }) {
             const provId = current?.fyp_province_id || matchedCampus?.provinceId || data.campuses[0]?.provinceId || "sumatera-utara";
             setSelectedProvince(provId);
             if (!activeCampusName || !data.campuses.some((campus) => campus.shortName === activeCampusName)) {
-              const defaultCampus = data.campuses[0];
+              const fallbackCampus = matchedCampus || data.campuses[0];
               return {
                 ...current,
-                campus: defaultCampus.shortName,
-                home_university_id: defaultCampus.id,
-                fyp_province_id: defaultCampus.provinceId || provId,
-                faculty: "",
+                campus: fallbackCampus.shortName,
+                home_university_id: fallbackCampus.id,
+                fyp_province_id: fallbackCampus.provinceId || provId,
+                faculty: matchedCampus ? current.faculty : "",
               };
             }
             return {
@@ -366,6 +368,7 @@ export default function UnifiedProfilePanel({ onProfileUpdated }) {
 
       setProfil(data.profil);
       onProfileUpdated?.(data.profil);
+      void segarkanSesi?.();
       try {
         const provToSave = f.fyp_province_id || selectedProvince || "sumatera-utara";
         localStorage.setItem("preferred_campus", f.campus);

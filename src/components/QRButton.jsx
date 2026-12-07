@@ -9,7 +9,7 @@ import { Icon } from "@/components/Icons";
 
 // Membuat poster QR untuk satu iklan. Cocok dicetak & ditempel di area yang disepakati —
 // orang scan langsung ke halaman produk (offline → online).
-export default function QRButton({ listing }) {
+export default function QRButton({ listing, className = "", compact = false }) {
   const ref = useRef(null);
   const [open, setOpen] = useState(false);
   const [qr, setQr] = useState("");
@@ -67,12 +67,23 @@ export default function QRButton({ listing }) {
       <button
         type="button"
         onClick={openModal}
-        className="btn-outline transition-colors active:translate-y-px focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:opacity-50"
+        title="Buat QR Poster"
+        className={
+          className ||
+          "btn-outline transition-colors active:translate-y-px focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:opacity-50"
+        }
       >
-        <span className="inline-flex items-center gap-2">
-          <Icon.QrCode className="h-4 w-4" aria-hidden="true" />
-          QR Poster
-        </span>
+        {compact ? (
+          <>
+            <Icon.QrCode className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>QR</span>
+          </>
+        ) : (
+          <span className="inline-flex items-center gap-2">
+            <Icon.QrCode className="h-4 w-4" aria-hidden="true" />
+            QR Poster
+          </span>
+        )}
       </button>
 
       {open && mounted && createPortal(

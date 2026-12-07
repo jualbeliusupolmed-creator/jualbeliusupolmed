@@ -1,12 +1,37 @@
 import { getAdminClient } from "@/lib/supabaseAdmin";
-import { daftarGrup, sendWa, sendChannelWa } from "@/lib/fonnte";
+import { daftarGrup, sendWa, sendChannelWa, resolveWhatsAppChannelJid } from "@/lib/fonnte";
+import { loadUniversityProvince } from "@/lib/marketplaceRegion";
+
+const resolvedChannelCache = new Map();
+
+async function resolveChannelTargetJid(rawValue) {
+  const value = String(rawValue || "").trim();
+  if (!value) return "";
+  if (/^[a-zA-Z0-9._-]+@newsletter$/.test(value)) return value;
+  if (resolvedChannelCache.has(value)) return resolvedChannelCache.get(value);
+  if (/^https:\/\/(www\.)?whatsapp\.com\/channel\/[a-zA-Z0-9_-]+\/?$/i.test(value)) {
+    try {
+      const jid = await resolveWhatsAppChannelJid(value);
+      if (jid) {
+        resolvedChannelCache.set(value, jid);
+        return jid;
+      }
+    } catch {
+      return "";
+    }
+  }
+  return "";
+}
 
 /**
  * Resolusi target distribusi WhatsApp (Channels dan Groups) secara hierarkis:
  * Kampus (Universitas) -> Provinsi -> Nasional/Fallback.
  */
 export async function resolveListingWhatsAppTargets(listing, adminSettings = {}) {
-  const universityId = listing?.university_id || (listing?.campus && listing.campus !== "Semua" ? listing.campus.toLowerCase() : null);
+  const universityId =
+    listing?.university_id ||
+    listing?.seller_university_id ||
+    (listing?.campus && listing.campus !== "Semua" ? String(listing.campus).trim().toLowerCase() : null);
   const supa = getAdminClient();
 
   const targets = {
@@ -14,7 +39,7 @@ export async function resolveListingWhatsAppTargets(listing, adminSettings = {})
     groups: new Set(),
     resolvedCampus: listing?.campus || "Semua",
     universityId: universityId || null,
-    provinceId: null,
+    provinceId: listing?.seller_province_id || null,
     sources: [],
   };
 
@@ -29,8 +54,23 @@ export async function resolveListingWhatsAppTargets(listing, adminSettings = {})
 
       if (univ) {
         targets.universityId = univ.id;
-        targets.provinceId = univ.province_id;
-        targets.resolvedCampus = univ.code;
+        targets.provinceId = univ.province_id || targets.provinceId;
+        targets.resolvedCampus = univ.code || targets.resolvedCampus;
+      }
+    } catch {
+      // Fallback non-fatal
+    }
+  }
+
+  if (!targets.provinceId && (universityId || listing?.campus)) {
+    try {
+      const fallbackUniv = await loadUniversityProvince(supa, universityId || listing.campus);
+      if (fallbackUniv) {
+        targets.universityId = targets.universityId || fallbackUniv.id;
+        targets.provinceId = fallbackUniv.province_id || targets.provinceId;
+        if (!targets.resolvedCampus || targets.resolvedCampus === "Semua") {
+          targets.resolvedCampus = fallbackUniv.code || targets.resolvedCampus;
+        }
       }
     } catch {
       // Fallback non-fatal
@@ -46,7 +86,7 @@ export async function resolveListingWhatsAppTargets(listing, adminSettings = {})
 
       let query = supa
         .from("organization_social_accounts")
-        .select("provider, handle, external_account_id, scope_type, university_id, province_id, status")
+        .select("id, provider, handle, external_account_id, scope_type, university_id, province_id, status")
         .in("provider", ["whatsapp_channel", "whatsapp_group"])
         .neq("status", "inactive");
 
@@ -57,7 +97,18 @@ export async function resolveListingWhatsAppTargets(listing, adminSettings = {})
       const { data: socialAccounts } = await query;
 
       for (const acc of socialAccounts || []) {
-        const jid = acc.external_account_id || (acc.handle.includes("@") ? acc.handle : null);
+        const rawHandle = String(acc?.handle || "").trim();
+        let jid = String(acc?.external_account_id || (rawHandle.includes("@") ? rawHandle : "")).trim();
+
+        if (!jid && acc?.provider === "whatsapp_channel" && rawHandle) {
+          jid = await resolveChannelTargetJid(rawHandle);
+          if (jid && acc?.id) {
+            try {
+              const q = supa.from("organization_social_accounts").update({ external_account_id: jid }).eq("id", acc.id);
+              Promise.resolve(q).catch(() => {});
+            } catch {}
+          }
+        }
         if (!jid) continue;
 
         if (acc.provider === "whatsapp_channel" && /^[a-zA-Z0-9._-]+@newsletter$/.test(jid)) {
@@ -73,12 +124,12 @@ export async function resolveListingWhatsAppTargets(listing, adminSettings = {})
     }
   }
 
-  // 3. Fallback ke konfigurasi legacy / global adminSettings jika belum ada target khusus
-  if (targets.channels.size === 0 && adminSettings?.channelJid) {
-    const raw = String(adminSettings.channelJid).trim();
-    if (/^[a-zA-Z0-9._-]+@newsletter$/.test(raw)) {
-      targets.channels.add(raw);
-      targets.sources.push({ type: "channel", scope: "legacy_global", jid: raw });
+  // 3. Fallback / tambahan dari konfigurasi adminSettings jika belum tercakup
+  if (adminSettings?.channelJid) {
+    const channelJid = await resolveChannelTargetJid(adminSettings.channelJid);
+    if (channelJid && !targets.channels.has(channelJid)) {
+      targets.channels.add(channelJid);
+      targets.sources.push({ type: "channel", scope: "legacy_global", jid: channelJid });
     }
   }
 

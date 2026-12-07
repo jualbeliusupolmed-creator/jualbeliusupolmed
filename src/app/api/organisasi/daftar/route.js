@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import { formatWa } from "@/lib/constants";
 import { rateLimit, getClientIp } from "@/lib/rateLimit";
-import { setSellerCookie } from "@/lib/auth";
+import { getSellerSessionAsync, setSellerCookie } from "@/lib/auth";
 import { hashPin } from "@/lib/pin";
-import { validateOrganisasiForm, DEFAULT_INVITE_CODE } from "@/lib/organisasi";
+import { validateOrganisasiForm, validateOrganisasiCredentials, isVerifiedOrganisasiInvite } from "@/lib/organisasi";
 import { getSettings } from "@/lib/settings";
 import { simpanProfil } from "@/lib/simpanProfil";
 import { jawabGalat } from "@/lib/jawabGalat";
@@ -38,6 +38,23 @@ export async function POST(req) {
       invite_code,
     } = body;
 
+    const sessionWa = formatWa((await getSellerSessionAsync()) || "");
+    if (!sessionWa) {
+      return NextResponse.json({ error: "Masuk dengan WhatsApp sebelum mendaftarkan organisasi." }, { status: 401 });
+    }
+
+    if (contact_wa && formatWa(String(contact_wa)) !== sessionWa) {
+      return NextResponse.json(
+        { error: "Nomor narahubung harus sama dengan akun yang sedang masuk." },
+        { status: 403 }
+      );
+    }
+
+    const credentialError = validateOrganisasiCredentials(email, password);
+    if (credentialError) {
+      return NextResponse.json({ error: credentialError }, { status: 400 });
+    }
+
     // Validasi kelengkapan data
     const setelan = await getSettings();
     const kampusAktif = (setelan.campuses || []).filter((item) => item?.active !== false);
@@ -47,7 +64,7 @@ export async function POST(req) {
       campus,
       ukm_instagram,
       contact_name,
-      contact_wa,
+      contact_wa: sessionWa,
       bio,
       validCampuses: kampusAktif.map((item) => item.shortName),
     });
@@ -56,18 +73,19 @@ export async function POST(req) {
       return NextResponse.json({ error: validationError }, { status: 400 });
     }
 
-    const formattedWa = formatWa(contact_wa);
-    if (!formattedWa) {
-      return NextResponse.json({ error: "Format nomor WhatsApp narahubung tidak valid." }, { status: 400 });
-    }
+    const formattedWa = sessionWa;
 
     // Bersihkan Instagram handle
     const cleanIg = ukm_instagram
-      ? ukm_instagram.replace(/^@/, "").replace(/https?:\/\/(www\.)?instagram\.com\//i, "").trim()
+      ? ukm_instagram
+          .replace(/^@/, "")
+          .replace(/https?:\/\/(www\.)?instagram\.com\//i, "")
+          .trim()
       : "";
 
-    const cleanEmail = email ? email.toLowerCase().trim() : null;
-    const hashedPassword = password && password.length >= 6 ? hashPin(password) : null;
+    const cleanEmail = email?.trim() ? email.toLowerCase().trim() : null;
+    const cleanPassword = password?.trim() || "";
+    const hashedPassword = cleanPassword ? hashPin(cleanPassword) : null;
 
     const supa = getAdminClient();
 
@@ -86,10 +104,7 @@ export async function POST(req) {
     // Kolomnya sudah lama ada di panel (dan panel bahkan membuatkan tautan
     // undangan dari nilainya), tapi tidak ada rute yang pernah membacanya —
     // menggantinya di sana tidak mengubah apa pun. Sekarang mengubahnya berarti.
-    const kodeSah = String(setelan.ukmInviteCode || DEFAULT_INVITE_CODE).trim().toUpperCase();
-    const isVerified = Boolean(
-      invite_code && String(invite_code).trim().toUpperCase() === kodeSah
-    );
+    const isVerified = isVerifiedOrganisasiInvite(invite_code, setelan.ukmInviteCode);
 
     // Profilnya ditulis lewat penulis bersama (lib/simpanProfil.js), bukan
     // dengan payload rakitan sendiri. Rute ini dulu merakit dua payload —
@@ -103,16 +118,20 @@ export async function POST(req) {
     // satu-satunya yang memeriksa kode undangan — dan ia melakukannya di
     // langkah terpisah di bawah, sesudah profilnya tersimpan.
     const kampusPilihan = campus || kampusAktif[0]?.shortName || "Kampus";
-    const hasil = await simpanProfil(formattedWa, {
-      name: ukm_name,
-      ukm_name,
-      ukm_category: ukm_category || "bem_hima",
-      ukm_instagram: cleanIg,
-      campus: kampusPilihan,
-      faculty: faculty ? faculty.trim() : "Universitas",
-      bio: bio ? bio.trim() : `Akun Resmi ${ukm_name.trim()} (${kampusPilihan}).`,
-      avatar_url: photo_url || undefined,
-    }, { supa });
+    const hasil = await simpanProfil(
+      formattedWa,
+      {
+        name: ukm_name,
+        ukm_name,
+        ukm_category: ukm_category || "bem_hima",
+        ukm_instagram: cleanIg,
+        campus: kampusPilihan,
+        faculty: faculty ? faculty.trim() : "Universitas",
+        bio: bio ? bio.trim() : `Akun Resmi ${ukm_name.trim()} (${kampusPilihan}).`,
+        avatar_url: photo_url || undefined,
+      },
+      { supa }
+    );
 
     if (hasil.pesanPengguna) {
       return NextResponse.json({ error: hasil.pesanPengguna }, { status: hasil.status || 400 });
@@ -124,8 +143,7 @@ export async function POST(req) {
     const lanjutan = { account_type: "ukm", ukm_verified: isVerified };
     if (cleanEmail) lanjutan.email = cleanEmail;
     if (hashedPassword) lanjutan.pin = hashedPassword;
-    const { error: galatLanjutan } = await supa
-      .from("seller_profiles").update(lanjutan).eq("wa", formattedWa);
+    const { error: galatLanjutan } = await supa.from("seller_profiles").update(lanjutan).eq("wa", formattedWa);
     if (galatLanjutan) {
       return jawabGalat(galatLanjutan, { pesan: "Gagal menyimpan akun organisasi." });
     }

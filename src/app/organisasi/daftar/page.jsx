@@ -4,7 +4,7 @@ import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { UKM_CATEGORIES, DEFAULT_INVITE_CODE } from "@/lib/organisasi";
+import { UKM_CATEGORIES } from "@/lib/organisasi";
 import { toast } from "sonner";
 import imageCompression from "browser-image-compression";
 import { useSesi } from "@/components/SesiProvider";
@@ -47,7 +47,7 @@ function DaftarOrganisasiForm() {
   }, []);
 
   useEffect(() => {
-    const invite = searchParams.get("invite") || searchParams.get("code") || DEFAULT_INVITE_CODE;
+    const invite = searchParams.get("invite") || searchParams.get("code") || "";
     const campus = searchParams.get("campus");
     setForm((prev) => ({
       ...prev,

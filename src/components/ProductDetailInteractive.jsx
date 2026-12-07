@@ -527,10 +527,22 @@ export default function ProductDetailInteractive({
                 <span>Tawar Harga Mahasiswa</span>
               </OfferButton>
 
-              <div className="grid grid-cols-5 gap-2 pt-1">
-                <CartButton listing={listing} className="col-span-1 !w-full justify-center" />
-                <CopyLinkButton listing={listing} className="col-span-1 !w-full justify-center" />
-                <QRButton listing={listing} className="col-span-1 !w-full justify-center" />
+              <div className="grid grid-cols-5 gap-1.5 pt-1">
+                <CartButton
+                  listing={listing}
+                  label="Simpan"
+                  className="!flex !h-14 !w-full flex-col items-center justify-center gap-1 !rounded-xl border border-[#e2f0e6] dark:border-white/15 bg-white dark:bg-slate-900 hover:bg-[#f3f8f4] dark:hover:bg-white/5 text-[#003622] dark:text-slate-100 !text-[10.5px] font-semibold leading-none whitespace-nowrap !shadow-none hover:!scale-100 px-1"
+                />
+                <CopyLinkButton
+                  listing={listing}
+                  compact
+                  className="flex h-14 w-full flex-col items-center justify-center gap-1 rounded-xl border border-[#e2f0e6] dark:border-white/15 bg-white dark:bg-slate-900 hover:bg-[#f3f8f4] dark:hover:bg-white/5 text-[#003622] dark:text-slate-100 text-[10.5px] font-semibold leading-none whitespace-nowrap px-1 transition-colors"
+                />
+                <QRButton
+                  listing={listing}
+                  compact
+                  className="flex h-14 w-full flex-col items-center justify-center gap-1 rounded-xl border border-[#e2f0e6] dark:border-white/15 bg-white dark:bg-slate-900 hover:bg-[#f3f8f4] dark:hover:bg-white/5 text-[#003622] dark:text-slate-100 text-[10.5px] font-semibold leading-none whitespace-nowrap px-1 transition-colors"
+                />
                 <DownloadPosterButton
                   badge={listing.category || "JUAL BELI"}
                   title={listing.title}
@@ -540,12 +552,10 @@ export default function ProductDetailInteractive({
                   imageUrl={listing.image_url || listing.images?.[0] || ""}
                   linkPath={`/produk/${buildSlug(listing.title, listing.id)}`}
                   filename={`poster-${listing.id}.png`}
-                  label=""
-                  className="col-span-1 !w-full min-h-10 rounded-xl border border-[#e2f0e6] dark:border-white/15 bg-emerald-50/70 hover:bg-emerald-100 text-[#134e35] dark:bg-emerald-950/30 dark:text-[#34d399] inline-flex items-center justify-center transition-colors"
+                  label="Poster"
+                  className="flex h-14 w-full flex-col items-center justify-center gap-1 rounded-xl border border-emerald-700/20 dark:border-emerald-500/30 bg-emerald-50/70 hover:bg-emerald-100 text-[#134e35] dark:bg-emerald-950/30 dark:text-[#34d399] text-[10.5px] font-semibold leading-none whitespace-nowrap px-1 transition-colors"
                 />
-                <div className="col-span-1">
-                  <ShareModal listing={listing} />
-                </div>
+                <ShareModal listing={listing} compact />
               </div>
             </div>
           )}

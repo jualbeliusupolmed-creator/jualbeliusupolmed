@@ -9,6 +9,13 @@ export async function registerBackgroundTask(task) {
 
   if (process.env.NEXTJS_ENV !== "production") return;
 
-  const { getCloudflareContext } = await import("@opennextjs/cloudflare");
-  getCloudflareContext().ctx.waitUntil(task);
+  try {
+    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+    const cf = getCloudflareContext();
+    if (typeof cf?.ctx?.waitUntil === "function") {
+      cf.ctx.waitUntil(task);
+    }
+  } catch (err) {
+    console.warn("[backgroundTasks] waitUntil skipped:", err?.message || err);
+  }
 }

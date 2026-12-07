@@ -15,7 +15,18 @@ export const UKM_CATEGORIES = [
 
 export const KAMPUS_OPTIONS = [];
 
-export const DEFAULT_INVITE_CODE = "KAMPUS_USU_POLMED_2026";
+export const LEGACY_PUBLIC_INVITE_CODES = ["KAMPUS_USU_POLMED_2026", "KAMPUS_KITA_2026"];
+
+export function isVerifiedOrganisasiInvite(inviteCode, configuredCode) {
+  const configured = String(configuredCode || "")
+    .trim()
+    .toUpperCase();
+  const submitted = String(inviteCode || "")
+    .trim()
+    .toUpperCase();
+
+  return Boolean(configured && !LEGACY_PUBLIC_INVITE_CODES.includes(configured) && submitted === configured);
+}
 
 /**
  * Validasi form pendaftaran organisasi
@@ -45,5 +56,26 @@ export function validateOrganisasiForm({
   if (!contact_wa || contact_wa.trim().length < 9) {
     return "Nomor WhatsApp narahubung/PIC tidak valid.";
   }
+  return null;
+}
+
+export function validateOrganisasiCredentials(email, password) {
+  if (email != null && typeof email !== "string") {
+    return "Format email organisasi tidak valid.";
+  }
+  if (password != null && typeof password !== "string") {
+    return "Password akun minimal 6 karakter.";
+  }
+
+  const cleanEmail = email?.trim() || "";
+  const cleanPassword = password?.trim() || "";
+
+  if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    return "Format email organisasi tidak valid.";
+  }
+  if (cleanPassword && cleanPassword.length < 6) {
+    return "Password akun minimal 6 karakter.";
+  }
+
   return null;
 }

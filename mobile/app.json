@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "Kampus Kita",
+    "slug": "kampuskita",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "kampuskita",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/icon.png",
+      "backgroundColor": "#134e35",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "id.my.kampuskita.app"
+    },
+    "android": {
+      "package": "id.my.kampuskita.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#134e35"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_MEDIA_IMAGES"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Izinkan Kampus Kita mengakses galeri untuk memilih foto produk, logo organisasi, atau banner kegiatan.",
+          "cameraPermission": "Izinkan Kampus Kita mengakses kamera untuk memotret produk."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Izinkan Kampus Kita membagikan lokasi secara anonim saat kamu mengaktifkan mode penumpang LINUSKU."
+        }
+      ],
+      "@maplibre/maplibre-react-native",
+      "expo-font",
+      "expo-web-browser"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

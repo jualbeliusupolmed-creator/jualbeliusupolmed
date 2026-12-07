@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
-import { isAdmin } from "@/lib/auth";
+import { getAdminActor, hasAdminPermission } from "@/lib/admin-access";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import { jawabGalat } from "@/lib/jawabGalat";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req) {
-  if (!(await isAdmin())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const actor = await getAdminActor();
+  if (!actor || !hasAdminPermission(actor, "content", "manage")) {
+    return NextResponse.json({ error: actor ? "Tidak berwenang." : "Unauthorized" }, { status: actor ? 403 : 401 });
   }
   
   try {

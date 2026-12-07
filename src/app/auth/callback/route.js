@@ -232,8 +232,8 @@ async function handleAdminGoogleCallback(request) {
 
     const userId = user.id.toLowerCase();
     const superadminId = String(process.env.SUPERADMIN_AUTH_USER_ID || "").toLowerCase();
-    const { getSuperadminIds } = await import("@/lib/admin-auth-policy");
-    const isSuperadmin = getSuperadminIds().has(userId) || (superadminId && userId === superadminId);
+    const { isSuperadminIdentity } = await import("@/lib/admin-auth-policy");
+    const isSuperadmin = isSuperadminIdentity(userId, user.email, superadminId);
     let hasActiveMembership = false;
     if (!isSuperadmin) {
       const { data: membership, error: membershipError } = await getAdminClient()
@@ -248,7 +248,7 @@ async function handleAdminGoogleCallback(request) {
       hasActiveMembership = !!membership;
     }
 
-    const role = resolveAdminLoginRole(userId, superadminId, hasActiveMembership); if (!role) {
+    const role = resolveAdminLoginRole(userId, superadminId, hasActiveMembership, user.email); if (!role) {
       return finishAdminGoogleCallback(request, "/admin?auth_error=not_authorized", pendingCookies);
     }
 
@@ -299,12 +299,16 @@ export async function GET(request) {
   }
   const code = searchParams.get("code");
   const next = safeNextPath(searchParams.get("next"));
+  const isMobile =
+    searchParams.get("mobile") === "1" ||
+    request.cookies?.get("kk_mobile_oauth")?.value === "1";
 
   // Jika kita menerima implicit flow, Supabase meletakkan access_token di URL fragment (#).
   // Fragment tidak pernah dikirim ke server. Jadi kita render HTML untuk memprosesnya
   // dan mengirimkannya ke endpoint POST kita sendiri.
   if (!code) {
     const isAdminInvite = searchParams.get("admin_invite") === "1";
+    const failRedirect = isMobile ? "kampuskita://akun#error=" : `${origin}/?error=`;
     return new NextResponse(`
       <!DOCTYPE html>
       <html lang="id">
@@ -330,22 +334,22 @@ export async function GET(request) {
               fetch("${origin}/auth/callback", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ access_token: accessToken, next: ${JSON.stringify(next)}, google_link: ${isGoogleLinkFlow}, admin_invite: ${isAdminInvite} })
+                body: JSON.stringify({ access_token: accessToken, next: ${JSON.stringify(next)}, google_link: ${isGoogleLinkFlow}, admin_invite: ${isAdminInvite}, mobile: ${isMobile} })
               }).then(res => res.json()).then(data => {
                 if (data.success) {
                   window.location.href = data.redirectUrl || (${JSON.stringify(origin)} + ${JSON.stringify(next)});
                 } else {
-                  window.location.href = data.redirectUrl || "${origin}/?error=oauth_sync_failed";
+                  window.location.href = data.redirectUrl || "${failRedirect}oauth_sync_failed";
                 }
               }).catch(() => {
-                window.location.href = "${origin}/?error=oauth_sync_error";
+                window.location.href = "${failRedirect}oauth_sync_error";
               });
             } else {
-              window.location.href = "${origin}/?error=oauth_invalid_hash";
+              window.location.href = "${failRedirect}oauth_invalid_hash";
             }
           } else {
             // Coba redirect fallback jika tidak ada hash
-            window.location.href = "${origin}/?error=oauth_no_code_or_hash";
+            window.location.href = "${failRedirect}oauth_no_code_or_hash";
           }
         </script>
       </body>
@@ -366,7 +370,7 @@ export async function GET(request) {
     if (exchangeErr || !data?.user) {
       console.error("[auth/callback] exchange error:", exchangeErr?.message);
       if (isGoogleLinkFlow) return googleLinkRedirect(request, "failed");
-      return NextResponse.redirect(`${origin}/?error=oauth_failed`);
+      return NextResponse.redirect(isMobile ? "kampuskita://akun#error=oauth_failed" : `${origin}/?error=oauth_failed`);
     }
 
     if (isGoogleLinkFlow) {
@@ -379,7 +383,7 @@ export async function GET(request) {
 
     if (searchParams.get("admin_invite") === "1") return finishAdminInviteGet(request, data.user);
 
-    return await syncUserAndSetSession(data.user, origin, next);
+    return await syncUserAndSetSession(data.user, origin, next, isMobile);
   } catch (err) {
     console.error("[auth/callback GET] error:", err.message);
     if (isGoogleLinkFlow) return googleLinkRedirect(request, "failed");
@@ -391,7 +395,7 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     const { origin } = new URL(request.url);
-    const { access_token, next, google_link: requestedGoogleLinkFlow, admin_invite: requestedAdminInvite } = await request.json();
+    const { access_token, next, google_link: requestedGoogleLinkFlow, admin_invite: requestedAdminInvite, mobile: requestedMobile } = await request.json();
 
     if (!access_token) {
       return NextResponse.json({ success: false, error: "No access token" }, { status: 400 });
@@ -446,10 +450,10 @@ export async function POST(request) {
       return response;
     }
 
-    const result = await syncUserAndSetSession(data.user, origin, safeNextPath(next));
+    const result = await syncUserAndSetSession(data.user, origin, safeNextPath(next), Boolean(requestedMobile));
 
     // Ekstrak URL dari redirect response
-    const redirectUrl = result.headers.get("Location") || `${origin}/`;
+    const redirectUrl = result._mobileRedirectUrl || result.headers.get("Location") || `${origin}/`;
     return NextResponse.json({
       success: true,
       wa: result._wa || null,
@@ -463,7 +467,7 @@ export async function POST(request) {
 }
 
 // Helper untuk menyinkronkan data pengguna dan membuat cookie HMAC
-async function syncUserAndSetSession(user, origin, next) {
+async function syncUserAndSetSession(user, origin, next, isMobile = false) {
   const email = String(user.email || "").trim().toLowerCase();
   const name = user.user_metadata?.full_name || user.user_metadata?.name || "";
   const avatar = user.user_metadata?.avatar_url || "";
@@ -548,7 +552,24 @@ async function syncUserAndSetSession(user, origin, next) {
   }
 
   const sessionWa = formatWa(existing?.phone_wa || waIdentifier) || waIdentifier;
-  await setSellerCookie(sessionWa);
+  const token = await setSellerCookie(sessionWa);
+
+  if (isMobile && token) {
+    const mobileRedirectUrl = `kampuskita://akun#token=${encodeURIComponent(token)}`;
+    const response = NextResponse.redirect(mobileRedirectUrl);
+    response.headers.set("Cache-Control", "no-store, max-age=0");
+    response.cookies.set("kk_mobile_oauth", "", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/auth/callback",
+      maxAge: 0,
+    });
+    response._wa = sessionWa;
+    response._name = name || existing?.name || email;
+    response._mobileRedirectUrl = mobileRedirectUrl;
+    return response;
+  }
 
   const safeNext = safeNextPath(next);
   const redirectUrl = new URL(`${origin}${safeNext}`);

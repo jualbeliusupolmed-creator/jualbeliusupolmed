@@ -15,7 +15,7 @@ const PLATFORMS = [
   { id: "fb", label: "Facebook", IconComponent: Icon.Share, action: "share", format: null, desc: "Bagikan link" },
 ];
 
-export default function ShareModal({ listing, isIconOnly = false }) {
+export default function ShareModal({ listing, isIconOnly = false, compact = false, className = "" }) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState("story");
   const [busy, setBusy] = useState(null);
@@ -111,6 +111,19 @@ export default function ShareModal({ listing, isIconOnly = false }) {
           aria-label="Bagikan produk ini"
         >
           <Icon.Share className="h-5 w-5" aria-hidden="true" />
+        </button>
+      ) : compact ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          title="Bagikan atau buat template share"
+          className={
+            className ||
+            "flex h-14 w-full flex-col items-center justify-center gap-1 rounded-xl border border-[#e2f0e6] bg-white px-1 text-[10.5px] font-semibold leading-none whitespace-nowrap text-[#003622] transition-colors hover:bg-[#f3f8f4] dark:border-white/15 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-white/5"
+          }
+        >
+          <Icon.Share className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>Share</span>
         </button>
       ) : (
         <button onClick={() => setOpen(true)} className="btn-outline w-full active:translate-y-px transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600">

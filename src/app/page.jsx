@@ -61,7 +61,7 @@ async function getInitialData(sessionIdentity) {
     let provinceId;
     let query = supa
       .from("listings")
-      .select("id, listing_code, title, description, price, image_url, images, campus, area, category, type, status, featured, bumped_at, created_at, condition, seller_name, seller_wa, views, stock, rental_period")
+      .select("id, listing_code, title, description, price, image_url, images, campus, area, category, type, status, featured, bumped_at, created_at, condition, seller_name, seller_wa, views, stock, rental_period", { count: "exact" })
       .eq("status", "active")
       .in("type", ["barang", "poster"])
       .order("featured", { ascending: false, nullsFirst: false })
@@ -102,17 +102,18 @@ async function getInitialData(sessionIdentity) {
 
     return {
       listings: dedupedListings,
+      totalCount: typeof listingsResult?.count === "number" ? listingsResult.count : dedupedListings.length,
       madingPosts: madingResult?.data || [],
       poBatches: poBatches || [],
     };
   } catch (e) {
-    return { listings: [], madingPosts: [], poBatches: [] };
+    return { listings: [], totalCount: 0, madingPosts: [], poBatches: [] };
   }
 }
 
 export default async function HomePage() {
   const sessionIdentity = await getSellerSessionAsync();
-  const [{ listings, madingPosts, poBatches }, settings] = await Promise.all([
+  const [{ listings, totalCount, madingPosts, poBatches }, settings] = await Promise.all([
     getInitialData(sessionIdentity),
     getSettings(),
   ]);
@@ -139,6 +140,8 @@ export default async function HomePage() {
       />
       <SuperAppHome
         latestListings={listings}
+        initialTotalCount={totalCount}
+        initialPageSize={PAGE_SIZE}
         madingPosts={madingPosts}
         initialPoBatches={poBatches}
         heroTitle={settings.site?.heroTitle}

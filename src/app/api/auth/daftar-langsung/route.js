@@ -120,9 +120,10 @@ export async function POST(req) {
     }
     if (galat) return jawabGalat(galat);
 
-    await setSellerCookie(normalizedWa);
+    const token = await setSellerCookie(normalizedWa);
     return NextResponse.json({
       success: true,
+      token,
       wa: normalizedWa,
       belumTerverifikasi: true,
       message: "Akun dibuat. Simpan PIN / sandimu baik-baik, kalau lupa, kode pemulihannya dikirim ke nomor ini.",

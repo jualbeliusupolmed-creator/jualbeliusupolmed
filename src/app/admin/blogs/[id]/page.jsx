@@ -1,12 +1,13 @@
 import { notFound } from "next/navigation";
-import { isAdmin } from "@/lib/auth";
+import { getAdminActor, hasAdminPermission } from "@/lib/admin-access";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import BlogEditor from "./BlogEditor";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminBlogEditPage({ params }) {
-  if (!(await isAdmin())) notFound();
+  const actor = await getAdminActor();
+  if (!actor || !hasAdminPermission(actor, "content", "read")) notFound();
 
   const { id } = await params;
   let blog = null;

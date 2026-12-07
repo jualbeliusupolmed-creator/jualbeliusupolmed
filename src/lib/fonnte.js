@@ -331,9 +331,16 @@ export async function resolveWhatsAppChannelJid(value) {
   return jid;
 }
 
-/** Kirim katalog teks ke saluran lewat endpoint khusus Baileys. */
+/** Kirim katalog teks ke saluran lewat endpoint khusus Baileys (dengan 1 retry cepat). */
 export async function sendChannelWa(jid, message, meta = null) {
-  const target = String(jid || "").trim();
+  let target = String(jid || "").trim();
+  if (/^https:\/\/(www\.)?whatsapp\.com\/channel\/[a-zA-Z0-9_-]+\/?$/i.test(target)) {
+    try {
+      target = await resolveWhatsAppChannelJid(target);
+    } catch (err) {
+      return { ok: false, error: err?.message || "Tautan saluran belum dapat diubah ke JID." };
+    }
+  }
   if (!/^[a-zA-Z0-9._-]{1,128}@newsletter$/.test(target)) {
     return { ok: false, error: "JID saluran harus berakhiran @newsletter." };
   }
@@ -347,21 +354,27 @@ export async function sendChannelWa(jid, message, meta = null) {
     return { ok: false, error, ditampung: true };
   }
   const baseUrl = baileysUrl.replace(/\/(send|story)\/?$/, "").replace(/\/$/, "");
-  let response = null;
-  let body = {};
   let error = "";
-  try {
-    response = await fetch(`${baseUrl}/channel/send`, {
-      method: "POST",
-      headers: { Authorization: token, "Content-Type": "application/json" },
-      body: JSON.stringify({ jid: target, message: String(message).trim() }),
-      signal: AbortSignal.timeout(20000),
-    });
-    body = await response.json().catch(() => ({}));
-    if (response.ok && body?.ok) return { ok: true, id: body.id || null };
-    error = body?.error || `Bot menolak pengiriman (HTTP ${response.status}).`;
-  } catch (cause) {
-    error = cause?.name === "TimeoutError" ? "Bot tidak menjawab dalam batas waktu." : "Bot tidak dapat dihubungi.";
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    let response = null;
+    let body = {};
+    try {
+      response = await fetch(`${baseUrl}/channel/send`, {
+        method: "POST",
+        headers: { Authorization: token, "Content-Type": "application/json" },
+        body: JSON.stringify({ jid: target, message: String(message).trim() }),
+        signal: AbortSignal.timeout(20000),
+      });
+      body = await response.json().catch(() => ({}));
+      if (response.ok && body?.ok) return { ok: true, id: body.id || null };
+      error = body?.error || `Bot menolak pengiriman (HTTP ${response.status}).`;
+      if (response.status >= 400 && response.status < 500) break;
+    } catch (cause) {
+      error = cause?.name === "TimeoutError" ? "Bot tidak menjawab dalam batas waktu." : "Bot tidak dapat dihubungi.";
+    }
+    if (attempt < 2) {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+    }
   }
   await tampungGagal(target, message, null, null, error, { ...meta, jenis: "saluran" });
   return { ok: false, error, ditampung: true };
@@ -412,13 +425,19 @@ export async function postToGroup(listing, adminSettings) {
   const msg = pesanGrupIklan(listing);
   const gambar = listing.image_url || null;
   const botDistribution = await getBotCatalogDistribution();
+  const siteGroups = daftarGrup(adminSettings);
+  const siteChannel = String(adminSettings?.channelJid || "").trim();
   const tujuan = botDistribution
-    ? (botDistribution.enabled ? (botDistribution.groupsConfigured ? botDistribution.groups : daftarGrup(adminSettings)) : [])
-    : daftarGrup(adminSettings);
+    ? (botDistribution.enabled
+        ? [...new Set([...(botDistribution.groupsConfigured ? botDistribution.groups : []), ...siteGroups])]
+        : [])
+    : siteGroups;
 
   const channelJids = botDistribution
-    ? (botDistribution.enabled ? botDistribution.channels : [])
-    : (String(adminSettings?.channelJid || "").trim() ? [String(adminSettings.channelJid).trim()] : []);
+    ? (botDistribution.enabled
+        ? [...new Set([...(botDistribution.channels || []), ...(siteChannel ? [siteChannel] : [])])]
+        : [])
+    : (siteChannel ? [siteChannel] : []);
 
   // Resolusi target multi-channel dinamis sesuai scope kampus/provinsi listing
   let finalTujuan = tujuan;
@@ -463,6 +482,9 @@ export async function postToGroup(listing, adminSettings) {
     ...hasil.filter((h) => !h.ok).map((h) => `${h.target}: ${h.error || "gagal"}`),
     ...saluran.filter((item) => !item.ok).map((item) => `saluran ${item.jid}: ${item.error || "gagal"}`),
   ];
+  if (errors.length > 0) {
+    console.warn(`[postToGroup] Sebagian target gagal (${listing?.id || "unknown"}):`, errors.join("; "));
+  }
   return {
     ok: semuaTujuan > 0 && semuaTerkirim === semuaTujuan,
     skipped: semuaTujuan === 0,

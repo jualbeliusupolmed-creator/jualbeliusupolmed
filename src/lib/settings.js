@@ -7,7 +7,6 @@ import { getAdminClient } from "@/lib/supabaseAdmin";
 // tidak selalu sama; yang menagih cuma yang di sini, jadi layar dan tagihan bisa
 // diam-diam berbeda. Sekarang satu definisi, dipakai dua-duanya.
 import { TARIF_BAWAAN, angkaSetelan, adFeeFrom, soldFeeFrom, featuredRateFrom } from "@/lib/fees";
-import { DEFAULT_INVITE_CODE } from "@/lib/organisasi";
 
 export { angkaSetelan, adFeeFrom, soldFeeFrom, featuredRateFrom };
 
@@ -110,10 +109,9 @@ export const DEFAULT_SETTINGS = {
   // itu diberesi lewat tombol di panel, bukan sebelumnya.
   autoExpire: false,
 
-  // Kode undangan organisasi. Panel admin sudah lama menulis kunci ini dan
-  // membuatkan tautan undangan dari nilainya; sejak 26 Agustus 2026
-  // /api/organisasi/daftar benar-benar membacanya.
-  ukmInviteCode: DEFAULT_INVITE_CODE,
+  // Kode undangan organisasi. Diisi dari panel admin saat ingin membuka jalur
+  // undangan terverifikasi (bawaan kosong agar kode publik lama tidak otomatis lolos).
+  ukmInviteCode: "",
 
   shortLinks: [],
   promoSlides: null,

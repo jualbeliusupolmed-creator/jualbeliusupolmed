@@ -11,6 +11,7 @@ import { toast } from "sonner";
 export default function OprecClient({ initialOprecs = [] }) {
   const [oprecs, setOprecs] = useState(initialOprecs);
   const [loading, setLoading] = useState(initialOprecs.length === 0);
+  const [loadError, setLoadError] = useState("");
   const [selectedCampus, setSelectedCampus] = useState("Semua");
   const [campuses, setCampuses] = useState([]);
   const [activeDaftarModal, setActiveDaftarModal] = useState(null);
@@ -36,15 +37,20 @@ export default function OprecClient({ initialOprecs = [] }) {
 
   const loadOprecs = useCallback(async () => {
     setLoading(true);
+    setLoadError("");
     try {
       const params = new URLSearchParams();
       if (selectedCampus !== "Semua") params.set("campus", selectedCampus);
 
       const res = await fetch(`/api/oprec?${params.toString()}`);
       const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error || "Data Oprec sementara tidak tersedia.");
+      }
       setOprecs(data.oprecs || []);
     } catch (err) {
       console.error("Gagal memuat oprec:", err);
+      setLoadError(err instanceof Error ? err.message : "Data Oprec sementara tidak tersedia.");
     } finally {
       setLoading(false);
     }
@@ -133,6 +139,18 @@ export default function OprecClient({ initialOprecs = [] }) {
               <div key={i} className="h-64 rounded-3xl bg-gray-200/70 dark:bg-slate-800/60" />
             ))}
           </div>
+        ) : loadError ? (
+          <div className="card mx-auto max-w-md space-y-4 p-8 text-center" role="alert">
+            <div>
+              <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                Oprec tidak dapat dimuat
+              </h3>
+              <p className="mt-1 text-sm text-gray-600 dark:text-slate-300">{loadError}</p>
+            </div>
+            <button onClick={loadOprecs} className="btn-primary inline-flex text-xs py-2 px-4">
+              Coba lagi
+            </button>
+          </div>
         ) : oprecs.length === 0 ? (
           <div className="card p-12 text-center max-w-md mx-auto space-y-4">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-3xl text-primary">
@@ -154,8 +172,7 @@ export default function OprecClient({ initialOprecs = [] }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {oprecs.map((op) => {
               const daysLeft = getDaysLeft(op.deadline);
-              // Contoh etalase (lihat SAMPLE_OPREC di /api/oprec): tak ada
-              // panitia di baliknya, jadi tombolnya tidak boleh mengundang.
+              // Older demo records may still exist; keep them non-actionable.
               const contoh = op.is_demo === true;
               const isClosed = daysLeft === "Ditutup" || contoh;
 

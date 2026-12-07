@@ -2,7 +2,11 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   createBusMarkerElement,
   createBusPopupElement,
+  createCompactBusMarkerElement,
+  createCompactBusPopupElement,
   createMapTooltip,
+  createStopMarkerElement,
+  createStopPopupElement,
 } from "./mapDom";
 
 describe("LINUSKU map DOM content", () => {
@@ -34,5 +38,25 @@ describe("LINUSKU map DOM content", () => {
     expect(marker.querySelector("img")?.getAttribute("src")).toBe("/linus-maskot.svg");
     expect(marker.querySelector("img")?.getAttribute("alt")).toBe(payload);
     expect(marker.textContent).toBe(payload);
+  });
+
+  it("renders Leaflet bus and stop values as text nodes", () => {
+    const payload = '<img src=x onerror="alert(1)"><script>alert(1)</script>';
+    const busMarker = createCompactBusMarkerElement(payload);
+    const busPopup = createCompactBusPopupElement(
+      { name: payload, busId: payload },
+      { label: payload, bg: "#d1fae5", color: "#065f46" },
+      payload
+    );
+    const stopMarker = createStopMarkerElement();
+    const stopPopup = createStopPopupElement({ name: payload, area: payload });
+
+    expect(busMarker.querySelector("img, script")).toBeNull();
+    expect(busMarker.textContent).toBe(payload);
+    expect(busPopup.querySelector("img, script")).toBeNull();
+    expect(busPopup.textContent).toContain(payload);
+    expect(stopMarker.querySelector("img, script")).toBeNull();
+    expect(stopPopup.querySelector("img, script")).toBeNull();
+    expect(stopPopup.textContent).toContain(payload);
   });
 });

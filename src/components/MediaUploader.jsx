@@ -43,6 +43,15 @@ export default function MediaUploader({
           }
           try {
             const c = await compressImage(f);
+            const stillHeic =
+              /image\/(heic|heif)/i.test(c?.type || "") ||
+              /\.(heic|heif)$/i.test(c?.name || "");
+            if (stillHeic) {
+              setError?.(
+                "Foto HEIC dari iPhone gagal dikonversi di browser ini. Pilih foto JPG/PNG atau aktifkan 'Paling Kompatibel' di Pengaturan Kamera."
+              );
+              return null;
+            }
             return { file: c, preview: URL.createObjectURL(c) };
           } catch {
             return { file: f, preview: URL.createObjectURL(f) };

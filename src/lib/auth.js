@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import crypto from "crypto";
 
 const COOKIE = "kk_admin_session";
@@ -92,11 +92,13 @@ function adminSessionSecret() {
   return crypto.createHmac("sha256", value).update("kampus-kita-admin-session-v1").digest();
 }
 
+const ADMIN_SESSION_TTL_SECONDS = 60 * 60 * 12;
+
 function buatTokenAdmin(userId) {
   const payload = {
     n: crypto.randomBytes(16).toString("base64url"),
     sub: userId,
-    exp: Date.now() + 1000 * 60 * 60, // satu jam; perubahan izin segera berlaku pada permintaan baru
+    exp: Date.now() + 1000 * ADMIN_SESSION_TTL_SECONDS, // 12 jam; perubahan izin tetap dicek di server per permintaan
   };
   const p = Buffer.from(JSON.stringify(payload)).toString("base64url");
   const sig = crypto.createHmac("sha256", adminSessionSecret()).update(p).digest("base64url");
@@ -131,7 +133,7 @@ export function setAdminCookie(userId) {
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60,
+    maxAge: ADMIN_SESSION_TTL_SECONDS,
   });
 }
 
@@ -141,7 +143,7 @@ export function setAdminCookieOnResponse(response, userId) {
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60,
+    maxAge: ADMIN_SESSION_TTL_SECONDS,
   });
   return response;
 }
@@ -208,14 +210,16 @@ function verifySellerToken(token) {
 }
 
 export async function setSellerCookie(wa) {
+  const token = signSellerToken(wa);
   const cookieStore = await cookies();
-  cookieStore.set(SELLER_COOKIE, signSellerToken(wa), {
+  cookieStore.set(SELLER_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: 60 * 60 * 24 * 30, // 30 days
   });
+  return token;
 }
 
 export async function clearSellerCookie() {
@@ -231,7 +235,20 @@ export function getSellerSession() {
 export async function getSellerSessionAsync() {
   const cookieStore = await cookies();
   const c = cookieStore.get(SELLER_COOKIE)?.value;
-  return verifySellerToken(c);
+  const fromCookie = verifySellerToken(c);
+  if (fromCookie) return fromCookie;
+
+  try {
+    const headerStore = await headers();
+    const authHeader = headerStore.get("authorization") || "";
+    if (authHeader.startsWith("Bearer ")) {
+      const bearerToken = authHeader.slice(7).trim();
+      if (bearerToken) return verifySellerToken(bearerToken);
+    }
+  } catch {
+    // headers() may be unavailable outside request scope
+  }
+  return null;
 }
 
 export function getUserSession() {

@@ -64,6 +64,8 @@ export async function PUT(req) {
   try { body = await req.json(); }
   catch { return NextResponse.json({ error: "Isian tidak terbaca" }, { status: 400 }); }
 
+  const supa = getAdminClient();
+
   // Menulis lewat penulis yang sama dengan /api/profil.
   //
   // Dulu blok ini merakit payload-nya sendiri, memvalidasi slug-nya sendiri,

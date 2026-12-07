@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "@/components/Icons";
 
-export default function CopyLinkButton({ listing }) {
+export default function CopyLinkButton({ listing, className = "", compact = false }) {
   const [copied, setCopied] = useState(false);
 
   const url =
@@ -40,13 +41,21 @@ export default function CopyLinkButton({ listing }) {
 
   return (
     <button
+      type="button"
       onClick={handleCopy}
-      className="btn-outline flex items-center justify-center gap-1.5 text-xs font-medium"
+      title="Salin link produk"
+      className={
+        className ||
+        "btn-outline flex items-center justify-center gap-1.5 text-xs font-medium"
+      }
     >
-      {copied ? (
-        <> Tersalin!</>
+      {compact ? (
+        <>
+          <Icon.Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{copied ? "Tersalin!" : "Salin"}</span>
+        </>
       ) : (
-        <> Salin Link</>
+        <>{copied ? "Tersalin!" : "Salin Link"}</>
       )}
     </button>
   );

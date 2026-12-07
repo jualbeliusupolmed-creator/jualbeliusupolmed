@@ -14,10 +14,9 @@ import { siteOriginFromRequest } from "@/lib/instagramQueue";
 import { registerBackgroundTask } from "@/lib/backgroundTasks";
 import { jawabGalat } from "@/lib/jawabGalat";
 import { sanitizeListingSpecs } from "@/lib/listingSpecs";
-import { checkProhibitedListing } from "@/lib/profanity";
-import { moderateListing } from "@/lib/moderationRules";
-import { listingInputSchema, normalizePriceInput, sanitizeListingTitle, validateElectronicsSpecs } from "@/lib/listingSchema";
-import { loadMarketplaceRegion } from "@/lib/marketplaceRegion";
+import { listingInputSchema, normalizePriceInput, sanitizeListingTitle } from "@/lib/listingSchema";
+import { loadMarketplaceRegion, loadUniversityProvince } from "@/lib/marketplaceRegion";
+import { findSellerProfileBySession } from "@/lib/seller-profile-identity";
 import { findRecentDuplicateListing } from "@/lib/listingDedupe";
 
 export const dynamic = "force-dynamic";
@@ -112,7 +111,12 @@ export async function POST(req) {
       );
     }
 
-    const body = await req.json();
+    let body;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: "Format permintaan tidak valid." }, { status: 400 });
+    }
 
     // Honeypot anti-spam check
     if (body.website || body.honeypot) {
@@ -166,65 +170,48 @@ export async function POST(req) {
 
     const cleanedTitle = sanitizeListingTitle(title);
 
-    // 3. Validasi spesifikasi elektronik untuk laptop/HP
-    validateElectronicsSpecs(category, cleanedTitle, specs);
-
-    // 4. Engine Moderasi (Deterministik + Gemini AI)
-    const moderation = await moderateListing({
-      title: cleanedTitle,
-      description,
-      price: normalizedPrice,
-      category,
-      type,
-      images,
-      seller_wa: normalizedWa,
-    });
-
     const supa = getAdminClient();
 
-    if (moderation.status === "rejected") {
-      // Simpan catatan iklan yang ditolak untuk audit (tanpa menghapus data pengguna)
-      try {
-        await supa.from("listings").insert({
-          seller_name: seller_name || "Penjual",
-          seller_wa: normalizedWa,
-          title: cleanedTitle,
-          description: description || "",
-          price: normalizedPrice,
-          category: category || "Elektronik",
-          status: "rejected",
-          moderation_reason: moderation.moderation_reason,
-          risk_score: moderation.risk_score,
-        });
-      } catch {}
-
-      return NextResponse.json(
-        {
-          error: `Iklan tidak dapat ditayangkan: ${moderation.moderation_reason}`,
-          status: "rejected",
-        },
-        { status: 422 }
-      );
-    }
-
     // Cek status distributor & profil akun yang sedang login
-    const region = await loadMarketplaceRegion(supa, sessionWa);
-    const profileCheck = region.profile || (await findSellerProfileBySession(
-      supa,
-      sessionWa,
-      "wa, phone_wa, distributor, name, subscription_tier, subscription_expires_at, user_id, home_university_id, verified_university_id, affiliation_status, campus, fyp_province_id"
-    ))?.data;
+    let region = { profile: null, province: null, university: null };
+    try {
+      region = await loadMarketplaceRegion(supa, sessionWa);
+    } catch (regionErr) {
+      console.warn("[POST /api/listings] loadMarketplaceRegion fallback:", regionErr?.message || regionErr);
+    }
+    let profileCheck = region.profile || null;
+    try {
+      const res = await findSellerProfileBySession(
+        supa,
+        sessionWa,
+        "wa, phone_wa, distributor, name, subscription_tier, subscription_expires_at, user_id, home_university_id, verified_university_id, affiliation_status, campus, fyp_province_id"
+      );
+      if (res?.data) {
+        profileCheck = res.data;
+      } else if (res?.error) {
+        const directQuery = supa
+          .from("seller_profiles")
+          .select("wa, phone_wa, distributor, name, subscription_tier, subscription_expires_at, user_id, home_university_id, verified_university_id, affiliation_status, campus, fyp_province_id")
+          .eq("wa", sessionWa);
+        const directRes = typeof directQuery?.maybeSingle === "function" ? await directQuery.maybeSingle() : null;
+        if (directRes?.data) profileCheck = directRes.data;
+      }
+    } catch {
+      profileCheck = region.profile || null;
+    }
 
     let sellerUniversityId = (profileCheck?.affiliation_status === "verified_student" || profileCheck?.student_verified) && profileCheck?.verified_university_id
       ? profileCheck.verified_university_id
       : (profileCheck?.home_university_id || region.university?.id);
 
     let sellerProvince = region.province || profileCheck?.fyp_province_id;
+    let resolvedFallbackUniv = null;
 
     // Fallback jika profil belum memiliki kampus tapi dikirimkan lewat form (campus / home_university_id)
     if ((!sellerUniversityId || !sellerProvince) && (body.campus || body.home_university_id)) {
       const fallbackUniv = await loadUniversityProvince(supa, body.home_university_id || body.campus);
       if (fallbackUniv) {
+        resolvedFallbackUniv = fallbackUniv;
         sellerUniversityId = sellerUniversityId || fallbackUniv.id;
         sellerProvince = sellerProvince || fallbackUniv.province_id;
       }
@@ -235,6 +222,7 @@ export async function POST(req) {
       const fallbackCampus = profileCheck?.campus || body.campus || "USU";
       const fallbackUniv = await loadUniversityProvince(supa, fallbackCampus);
       if (fallbackUniv) {
+        resolvedFallbackUniv = resolvedFallbackUniv || fallbackUniv;
         sellerUniversityId = sellerUniversityId || fallbackUniv.id;
         sellerProvince = sellerProvince || fallbackUniv.province_id;
       }
@@ -314,6 +302,7 @@ export async function POST(req) {
       profile = refreshedProfile;
     }
     const enforcedName = profile?.name || seller_name;
+    const canonicalSellerWa = profile?.wa || sessionWa || effectiveWa;
     const isPro = profile?.subscription_tier === "pro" && new Date(profile?.subscription_expires_at) > new Date();
 
     // Batas iklan aktif+pending untuk non-PRO (distributor tidak dibatasi seperti PRO)
@@ -392,11 +381,7 @@ export async function POST(req) {
 
     // Iklan langsung AKTIF seketika tanpa perlu persetujuan manual admin.
     // Hanya berstatus pending bila ada biaya tayang QRIS yang menunggu dibayar.
-    // Barang terlarang sudah otomatis ditolak di atas (status: rejected, HTTP 422).
     const initialStatus = requiresPayment ? "pending" : "active";
-    const modReason = requiresPayment
-      ? "Menunggu pembayaran biaya tayang."
-      : "Lolos moderasi otomatis & langsung aktif";
     const safeSpecs = sanitizeListingSpecs(category || "Elektronik", specs);
 
     // Hitung fee bagi hasil untuk distributor
@@ -410,7 +395,7 @@ export async function POST(req) {
     // Penjual tidak memilih kampus tujuan. Wilayah listing selalu mengikuti
     // universitas kanonikal akun; pembeli satu provinsi dapat menemukannya.
     // Gunakan fallback yang lebih robust untuk universitas/provinsi
-    const resolvedCampus = region.university?.code || profileCheck?.campus || body.campus || "USU";
+    const resolvedCampus = region.university?.code || resolvedFallbackUniv?.code || profileCheck?.campus || body.campus || "USU";
     const resolvedUniversityId = sellerUniversityId || region.university?.id || "usu";
     const resolvedProvinceId = sellerProvince || region.province || "sumatera-utara";
 
@@ -420,7 +405,7 @@ export async function POST(req) {
       seller_university_id: resolvedUniversityId,
       seller_province_id: resolvedProvinceId,
       seller_name: enforcedName,
-      seller_wa: effectiveWa,
+      seller_wa: canonicalSellerWa,
       title: cleanedTitle,
       description: description || "",
       price: finalPrice,
@@ -432,8 +417,6 @@ export async function POST(req) {
       image_url: image_url || null,
       images: Array.isArray(images) ? images : [],
       status: initialStatus,
-      moderation_reason: modReason,
-      risk_score: moderation.risk_score || 0.0,
       campus: resolvedCampus,
       area: (area && area.trim()) || (resolvedCampus ? `Sekitar Kampus ${resolvedCampus}` : "Sekitar Kampus"),
       condition: condition === "new" ? "new" : "used",
@@ -496,27 +479,97 @@ export async function POST(req) {
       .select()
       .single();
 
-    // Fallback otomatis jika kolom opsional (moderasi / images) belum ada di skema database produksi (PGRST204)
-    if (error && (error.code === "PGRST204" || String(error.message || "").includes("column"))) {
-      console.warn("[POST /api/listings] Kolom belum ada di skema database, fallback insert tanpa field opsional:", error.message);
-      const errMsg = String(error.message || "");
-      if (errMsg.includes("moderation_reason") || !errMsg.includes("images")) {
-        delete insertPayload.moderation_reason;
-        delete insertPayload.risk_score;
+    // Fallback otomatis jika kolom opsional belum ada di skema database produksi (PGRST204)
+    // atau foreign key opsional (user_id / university_id / seller_university_id / seller_province_id) belum ter-seed.
+    if (error) {
+      for (let retryAttempt = 0; retryAttempt < 5 && error; retryAttempt += 1) {
+        const errMsg = String(error.message || "");
+        const errCode = String(error.code || "");
+        let changed = false;
+
+        if (errCode === "PGRST204" || /column/i.test(errMsg)) {
+          const matchCol = errMsg.match(/'([a-zA-Z0-9_]+)' column/);
+          if (matchCol?.[1] && matchCol[1] in insertPayload) {
+            delete insertPayload[matchCol[1]];
+            changed = true;
+          } else {
+            for (const optionalKey of ["images", "distributor_fee", "rental_period", "seller_university_id", "seller_province_id", "user_id"]) {
+              if (errMsg.includes(optionalKey) && optionalKey in insertPayload) {
+                delete insertPayload[optionalKey];
+                changed = true;
+              }
+            }
+          }
+        } else if (errCode === "23514" || /check constraint/i.test(errMsg)) {
+          // Constraint CHECK lama di produksi (mis. listings_campus_check yang masih
+          // membatasi USU/POLMED/Semua, atau listings_type_check tanpa jasa/sewa).
+          // NULL lolos CHECK di Postgres, jadi kolom opsional dikosongkan, bukan dikarang.
+          const constraintName = (errMsg.match(/constraint "([^"]+)"/) || [])[1] || "";
+          const target = constraintName || errMsg;
+          if (/campus/i.test(target) && insertPayload.campus !== null) {
+            insertPayload.campus = null;
+            changed = true;
+          } else if (/rental/i.test(target) && insertPayload.rental_period !== null) {
+            insertPayload.rental_period = null;
+            changed = true;
+          } else if (/type/i.test(target) && insertPayload.type !== "barang") {
+            insertPayload.type = "barang";
+            insertPayload.rental_period = null;
+            changed = true;
+          } else if (/condition/i.test(target) && insertPayload.condition !== null) {
+            insertPayload.condition = null;
+            changed = true;
+          } else if (/area/i.test(target) && insertPayload.area !== null) {
+            insertPayload.area = null;
+            changed = true;
+          }
+          if (!changed) error.constraintName = constraintName;
+        } else if (errCode === "23503" || /foreign key/i.test(errMsg)) {
+          if ((errMsg.includes("seller_wa") || errMsg.includes("listings_seller_wa_fkey")) && sessionWa) {
+            if (insertPayload.seller_wa !== sessionWa) {
+              insertPayload.seller_wa = sessionWa;
+              changed = true;
+            } else {
+              // Pastikan baris seller_profiles untuk sessionWa benar-benar ada sebelum retry insert
+              const fallbackSlug = `user-${Math.random().toString(36).slice(2, 10)}`;
+              const { error: ensureErr } = await supa
+                .from("seller_profiles")
+                .upsert({ wa: sessionWa, name: enforcedName || "Penjual", slug: fallbackSlug }, { onConflict: "wa", ignoreDuplicates: true });
+              if (!ensureErr) changed = true;
+            }
+          } else if (errMsg.includes("user_id") && insertPayload.user_id !== null) {
+            insertPayload.user_id = null;
+            changed = true;
+          } else if (
+            (errMsg.includes("university") || errMsg.includes("province")) &&
+            (insertPayload.university_id || insertPayload.seller_university_id || insertPayload.seller_province_id)
+          ) {
+            insertPayload.university_id = null;
+            insertPayload.seller_university_id = null;
+            insertPayload.seller_province_id = null;
+            changed = true;
+          }
+        }
+
+        if (!changed) break;
+        console.warn(`[POST /api/listings] Retry insert (${errCode || "schema"}) attempt ${retryAttempt + 1}:`, errMsg);
+        const retry = await supa
+          .from("listings")
+          .insert(insertPayload)
+          .select()
+          .single();
+        listing = retry.data;
+        error = retry.error;
       }
-      if (errMsg.includes("images")) {
-        delete insertPayload.images;
-      }
-      const retry = await supa
-        .from("listings")
-        .insert(insertPayload)
-        .select()
-        .single();
-      listing = retry.data;
-      error = retry.error;
     }
 
-    if (error) throw new Error(error.message);
+    if (error) {
+      const dbErr = new Error(error.message || "Gagal menyimpan listing ke database.");
+      dbErr.code = error.code;
+      dbErr.constraintName =
+        error.constraintName || (String(error.message || "").match(/constraint "([^"]+)"/) || [])[1] || "";
+      throw dbErr;
+    }
 
     if (requiresPayment) {
       const orderId = `IKLAN-${listing.id.slice(0, 8)}-${Date.now()}`;
@@ -526,7 +579,7 @@ export async function POST(req) {
         amount,
         status: "pending",
         midtrans_order_id: orderId,
-        meta: { source: "web", moderation_status: moderation.status },
+        meta: { source: "web" },
       });
       if (paymentError) {
         console.error("[POST /api/listings] Payment record creation failed:", paymentError.code || "database_error");
@@ -550,21 +603,25 @@ export async function POST(req) {
     if (initialStatus === "active") {
       const origin = siteOriginFromRequest(req);
       // Daftarkan ke waitUntil (Cloudflare/Vercel) agar tidak terpotong saat response dikirim.
-      await registerBackgroundTask(
-        Promise.allSettled([
-          postToGroup(listing, settings?.admin).catch((err) => {
-            console.error("Fonnte postToGroup error:", err?.message);
-          }),
-          notifyCategorySubscribers(supa, listing).catch(() => {}),
-          notifyKeywordSubscribers(supa, listing).catch(() => {}),
-          pushListingBaru(supa, listing).catch(() => {}),
-          autoPublishListingInstagram({
-            origin,
-            listingId: listing.id,
-            timeoutMs: 0,
-          }).catch((err) => console.error("[POST /api/listings] IG publish error:", err?.message)),
-        ])
-      );
+      try {
+        await registerBackgroundTask(
+          Promise.allSettled([
+            postToGroup(listing, settings?.admin).catch((err) => {
+              console.error("Fonnte postToGroup error:", err?.message);
+            }),
+            notifyCategorySubscribers(supa, listing).catch(() => {}),
+            notifyKeywordSubscribers(supa, listing).catch(() => {}),
+            pushListingBaru(supa, listing).catch(() => {}),
+            autoPublishListingInstagram({
+              origin,
+              listingId: listing.id,
+              timeoutMs: 0,
+            }).catch((err) => console.error("[POST /api/listings] IG publish error:", err?.message)),
+          ])
+        );
+      } catch (bgErr) {
+        console.warn("[POST /api/listings] Background notify skipped:", bgErr?.message || bgErr);
+      }
 
       return NextResponse.json({
         listing,
@@ -577,20 +634,17 @@ export async function POST(req) {
       });
     }
 
-    // Response jika berstatus pending (antrean peninjauan moderasi kampus)
+    // Iklan berbayar menunggu pembayaran, bukan persetujuan moderator.
     return NextResponse.json({
       listing,
-      pending_review: true,
-      message: "Iklan berhasil dikirim dan masuk antrean peninjauan moderator kampus sebelum tayang dan disebarkan ke WhatsApp.",
+      pending_payment: true,
+      message: "Iklan tersimpan. Selesaikan pembayaran agar iklan langsung tayang.",
       isFreeMode: true,
     });
   } catch (e) {
     // Specific error handling for common failures
     const msg = e?.message || String(e);
     
-    if (msg.includes("moderation") || msg.includes("terlarang") || msg.includes("prohibited")) {
-      return NextResponse.json({ error: "Iklan tidak lolos moderasi: " + msg }, { status: 422 });
-    }
     if (msg.includes("universitas") || msg.includes("kampus") || msg.includes("provinsi") || msg.includes("region")) {
       return NextResponse.json({ error: "Pilih kampus di Profil terlebih dahulu sebelum memasang iklan." }, { status: 409 });
     }
@@ -609,8 +663,21 @@ export async function POST(req) {
     if (msg.includes("supabase") || msg.includes("Supabase") || msg.includes("database") || msg.includes("PGRST")) {
       return NextResponse.json({ error: "Koneksi database bermasalah. Coba lagi dalam beberapa saat." }, { status: 503 });
     }
-    
-    console.error("[POST /api/listings] Unhandled error:", e?.stack || msg);
+    const errCode = String(e?.code || "");
+    if (errCode === "23502" || errCode === "23514" || errCode === "22P02" || msg.includes("violates") || msg.includes("constraint")) {
+      console.error("[POST /api/listings] Constraint error:", errCode, msg);
+      const error = errCode === "23502"
+        ? "Ada data wajib iklan yang belum tersimpan. Lengkapi kembali informasi iklan."
+        : errCode === "22P02"
+          ? "Format harga atau stok tidak dapat dibaca. Gunakan angka rupiah dan jumlah barang."
+          : `Database menolak satu nilai iklan${e?.constraintName ? ` (${e.constraintName})` : ""}. Periksa jenis, kondisi, dan kategori iklan; bila berulang, hubungi Bantuan dengan kode DB-${errCode || "23514"}.`;
+      return NextResponse.json(
+        { error, errorCode: errCode || "LISTING_CONSTRAINT", constraint: e?.constraintName || null },
+        { status: 400 }
+      );
+    }
+
+    console.error("[POST /api/listings] Unhandled error:", errCode || "UNKNOWN", e?.stack || msg);
     return NextResponse.json({ error: "Terjadi kesalahan tidak terduga. Coba lagi atau hubungi bantuan." }, { status: 500 });
   }
 }

@@ -36,7 +36,7 @@ export const metadata = {
       "Marketplace untuk mahasiswa lintas kampus di Indonesia: barang, buku, kos, dan jasa.",
   },
 };
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 36;
 
 async function scopedQuery(supa, query, sessionIdentity) {
   if (!sessionIdentity) return query;

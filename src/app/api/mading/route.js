@@ -29,6 +29,39 @@ const POST_COLUMNS_WITH_PRODUK = POST_COLUMNS_WITH_TRAFFIC + PRODUK_TERTAUT;
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
+    const singleId = String(searchParams.get("id") || "").trim();
+    if (singleId) {
+      const supaSingle = getAdminClient();
+      const querySingle = (columns) =>
+        supaSingle
+          .from("mading_posts")
+          .select(columns)
+          .eq("id", singleId)
+          .eq("status", "active")
+          .maybeSingle();
+
+      let { data: singlePost, error: singleError } = await querySingle(POST_COLUMNS_WITH_PRODUK);
+      if (singleError && /listing_id|listings/i.test(singleError.message || "")) {
+        ({ data: singlePost, error: singleError } = await querySingle(POST_COLUMNS_WITH_TRAFFIC));
+      }
+      if (singleError && /views_count|shares_count/i.test(singleError.message || "")) {
+        ({ data: singlePost, error: singleError } = await querySingle(POST_COLUMNS_WITH_IMAGE));
+      }
+      if (singleError && /image_url/i.test(singleError.message || "")) {
+        ({ data: singlePost, error: singleError } = await querySingle(POST_COLUMNS));
+      }
+      if (singleError) {
+        return NextResponse.json({ error: "Gagal memuat postingan." }, { status: 500 });
+      }
+      if (!singlePost) {
+        return NextResponse.json({ error: "Postingan tidak ditemukan." }, { status: 404 });
+      }
+      return NextResponse.json(
+        { post: singlePost },
+        { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120" } }
+      );
+    }
+
     const type = searchParams.get("type") || "all"; // 'all' | 'menfess' | 'info' | 'organisasi'
     const faculty = searchParams.get("faculty");
     const province = searchParams.get("province"); // 'nasional' | 'sumatera-utara' | dll.

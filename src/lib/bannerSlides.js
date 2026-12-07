@@ -113,3 +113,23 @@ export function normalizePromoSlides(rawSlides) {
     };
   });
 }
+
+export function buildPublicPromoSlides(settings) {
+  const site = settings?.site || {};
+  const hasCustomSlides = Array.isArray(settings?.promoSlides);
+  if (!hasCustomSlides && site.promoBannerEnabled === false) return [];
+
+  const slides = hasCustomSlides
+    ? settings.promoSlides
+    : buildDefaultPromoSlides({
+        enabled: site.promoBannerEnabled !== false,
+        badge: site.promoBannerBadge,
+        title: site.promoBannerTitle,
+        subtitle: site.promoBannerSubtitle,
+        cta: site.promoBannerCta,
+        href: site.promoBannerHref,
+        imageUrl: site.promoBannerImageUrl,
+      });
+
+  return normalizePromoSlides(slides).filter((slide) => slide.enabled);
+}

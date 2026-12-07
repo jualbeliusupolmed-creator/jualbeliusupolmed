@@ -17,13 +17,7 @@ CREATE INDEX IF NOT EXISTS idx_campus_lost_found_created_at
   ON public.campus_lost_found_reports (created_at DESC);
 
 ALTER TABLE public.campus_lost_found_reports ENABLE ROW LEVEL SECURITY;
-
-DROP POLICY IF EXISTS "Public read lost found reports" ON public.campus_lost_found_reports;
-CREATE POLICY "Public read lost found reports"
-  ON public.campus_lost_found_reports
-  FOR SELECT
-  TO anon, authenticated
-  USING (true);
+-- Public reads go through the API, which controls the fields returned.
 
 CREATE TABLE IF NOT EXISTS public.campus_helpdesk_tickets (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

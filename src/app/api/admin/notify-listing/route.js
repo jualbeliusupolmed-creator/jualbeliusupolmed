@@ -1,6 +1,7 @@
 import { jawabGalat } from "@/lib/jawabGalat";
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
+import { getAdminActor, hasAdminPermission, getAdminScopeFilter } from "@/lib/admin-access";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import { getSettings } from "@/lib/settings";
 import { formatWaForBaileys } from "@/lib/constants";
@@ -40,7 +41,7 @@ export const dynamic = "force-dynamic";
 
 const LISTING_FIELDS =
   "id, title, description, price, category, type, rental_period, status, image_url, " +
-  "seller_name, seller_wa, listing_code, expires_at, campus";
+  "seller_name, seller_wa, listing_code, expires_at, campus, university_id, seller_university_id, seller_province_id";
 
 /** wa.me untuk satu nomor, lengkap dengan teksnya. */
 function tautanNomor(nomor, teks) {
@@ -50,7 +51,15 @@ function tautanNomor(nomor, teks) {
 }
 
 export async function POST(req) {
-  if (!(await isAdmin())) {
+  const legacyAdmin = await isAdmin();
+  const actor = legacyAdmin ? null : await getAdminActor();
+  const allowed =
+    legacyAdmin ||
+    (actor &&
+      (actor.role === "superadmin" ||
+        hasAdminPermission(actor, "marketplace", "manage") ||
+        hasAdminPermission(actor, "distribution", "manage")));
+  if (!allowed) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -68,8 +77,49 @@ export async function POST(req) {
     if (error) return jawabGalat(error);
     if (!listing) return NextResponse.json({ error: "Listing tidak ditemukan" }, { status: 404 });
 
+    if (actor && actor.role !== "superadmin") {
+      const scope = await getAdminScopeFilter(actor);
+      if (!scope?.isAll) {
+        const prov = String(listing.seller_province_id || "").toLowerCase();
+        const univ = String(listing.university_id || listing.seller_university_id || listing.campus || "").toLowerCase();
+        const allowedProvs = new Set([scope?.provinceId].filter(Boolean).map((v) => String(v).toLowerCase()));
+        const allowedUnivs = new Set([...(scope?.campusCodes || []), ...(scope?.universityIds || [])].map((v) => String(v).toLowerCase()));
+        const scopeOk = (prov && allowedProvs.has(prov)) || (univ && allowedUnivs.has(univ));
+        if (!scopeOk) {
+          return NextResponse.json({ error: "Listing di luar cakupan wilayah adminmu." }, { status: 403 });
+        }
+      }
+    }
+
     const settings = await getSettings().catch(() => null);
     const admin = settings?.admin || {};
+
+    if (mode === "regional_wa") {
+      const grup = (await postToGroup(listing, admin)) || {};
+      const saluran = Array.isArray(grup.saluran) ? grup.saluran : grup.saluran ? [grup.saluran] : [];
+      const rincian = Array.isArray(grup.rincian) ? grup.rincian : [];
+      const saluranTerkirim = saluran.filter((item) => item.ok).length;
+      const grupTerkirim = rincian.filter((item) => item.ok).length;
+      const totalTarget = rincian.length + saluran.length;
+      const totalTerkirim = grupTerkirim + saluranTerkirim;
+      const areaLabel = listing.campus || listing.seller_province_id || "daerah terkait";
+
+      return NextResponse.json({
+        ok: totalTarget > 0 && totalTerkirim === totalTarget,
+        mode: "regional_wa",
+        grupTerkirim,
+        grupTotal: rincian.length,
+        saluranTerkirim,
+        saluranTotal: saluran.length,
+        ringkas:
+          totalTarget === 0
+            ? `Belum ada grup atau saluran WA terdaftar untuk ${areaLabel}.`
+            : totalTerkirim === totalTarget
+              ? `Terkirim ke ${saluranTerkirim} saluran & ${grupTerkirim} grup WA (${areaLabel}).`
+              : `Sebagian terkirim (${totalTerkirim}/${totalTarget} target untuk ${areaLabel})${grup.error ? `: ${grup.error}` : ""}`,
+        error: grup.error || null,
+      });
+    }
 
     const teksGrup = pesanGrupIklan(listing);
     const teksPenjual = pesanPenjualTayang(listing);

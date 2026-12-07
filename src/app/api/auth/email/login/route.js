@@ -74,10 +74,11 @@ export async function POST(req) {
     }
 
     // 4. Set kuki sesi login (HMAC 30 hari)
-    await setSellerCookie(user.phone_wa || user.wa);
+    const token = await setSellerCookie(user.phone_wa || user.wa);
 
     return NextResponse.json({
       success: true,
+      token,
       wa: user.phone_wa || user.wa,
       name: user.name || user.wa,
       account_type: user.account_type || "personal",

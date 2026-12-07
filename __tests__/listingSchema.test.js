@@ -27,8 +27,8 @@ describe("listingSchema - Price & Field Validation", () => {
     expect(normalizePriceInput("0", "barang", "Hibah")).toBe(0);
   });
 
-  it("enforces maximum price limits per category", () => {
-    expect(() => normalizePriceInput(10000000, "barang", "Makanan")).toThrow(/maksimal untuk kategori Makanan/);
+  it("allows high category prices without artificial maximum limits per category", () => {
+    expect(normalizePriceInput(10000000, "barang", "Makanan")).toBe(10000000);
   });
 
   it("sanitizes titles: collapses spaces and formats ALL CAPS neatly while preserving acronyms", () => {

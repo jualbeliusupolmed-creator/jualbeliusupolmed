@@ -54,9 +54,10 @@ function isTabActive(tab, pathname) {
 export default function BottomNavbar() {
   const pathname = usePathname();
 
-  // Hide bottom nav on form/chat/admin routes so sticky form footers have full space
-  const hiddenRoutes = ["/admin", "/chat", "/jual", "/edit/"];
-  if (hiddenRoutes.some((r) => pathname?.startsWith(r))) {
+  // Hide bottom nav on form/chat/admin/product-detail routes so sticky footers have full space
+  const isSellForm = pathname === "/jual" || pathname?.startsWith("/jual/");
+  const hiddenRoutes = ["/admin", "/chat", "/edit/", "/produk/", "/c/"];
+  if (isSellForm || hiddenRoutes.some((r) => pathname?.startsWith(r))) {
     return null;
   }
 

@@ -33,7 +33,8 @@ export async function POST(req) {
     }
 
     const userId = data.user.id.toLowerCase();
-    const isSuperadmin = !!process.env.SUPERADMIN_AUTH_USER_ID && userId === process.env.SUPERADMIN_AUTH_USER_ID.toLowerCase();
+    const { isSuperadminIdentity } = await import("@/lib/admin-auth-policy");
+    const isSuperadmin = isSuperadminIdentity(userId, data.user.email, process.env.SUPERADMIN_AUTH_USER_ID);
     if (!isSuperadmin) {
       const admin = getAdminClient();
       const { data: member, error: memberError } = await admin

@@ -31,8 +31,8 @@ export async function POST(req) {
       const testWa = process.env.TEST_ACCOUNT_WA || "";
       const testPin = process.env.TEST_ACCOUNT_PIN || "";
       if (testWa && testPin && normalizedWa === testWa && pin === testPin) {
-        await setSellerCookie(normalizedWa);
-        return NextResponse.json({ success: true, message: "Login berhasil (Test Account)!" });
+        const token = await setSellerCookie(normalizedWa);
+        return NextResponse.json({ success: true, token, wa: normalizedWa, message: "Login berhasil (Test Account)!" });
       }
     }
 
@@ -53,9 +53,9 @@ export async function POST(req) {
     // plaintext tidak akan pernah sampai ke baris ini. Seluruh 41 PIN yang ada
     // di-bcrypt sekali jalan lewat BAGIAN 28 migrasi.
 
-    await setSellerCookie(normalizedWa);
+    const token = await setSellerCookie(normalizedWa);
 
-    return NextResponse.json({ success: true, message: "Login berhasil!" });
+    return NextResponse.json({ success: true, token, wa: normalizedWa, message: "Login berhasil!" });
   } catch (err) {
     return jawabGalat(err);
   }

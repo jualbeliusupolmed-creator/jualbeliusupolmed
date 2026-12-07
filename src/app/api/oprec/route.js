@@ -8,61 +8,6 @@ import { getSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
-// Dua oprec ini contoh etalase, bukan lowongan sungguhan: oprec_events kosong
-// di produksi, dan keduanya tayang setiap kali kosong. Sampai hari ini kartunya
-// tak terbedakan dari yang asli — tombol "Daftar Sekarang" menyala, tenggatnya
-// bergeser maju sendiri tiap hari (`Date.now() + 14 hari`), dan angka
-// "12 pendaftar" / "8 pendaftar" dikarang. Yang menekan tombolnya mengisi NIM
-// dan mengunggah KTM untuk kepanitiaan yang tidak ada.
-//
-// Sekarang keduanya membawa `is_demo`, kartunya berlabel "Contoh" dan tombolnya
-// mati; jumlah pendaftar palsu dan tautan grup WA-nya dibuang.
-const SAMPLE_OPREC = [
-  {
-    id: "demo-oprec-1",
-    ukm_wa: "62895429126232",
-    ukm_name: "PEMA USU (Pemerintahan Mahasiswa)",
-    campus: "USU",
-    faculty: "Universitas",
-    title: "Open Recruitment Panitia Konser Suara Mahasiswa USU 2026",
-    description: "Bergabunglah menjadi bagian dari perhelatan musik dan seni terbesar mahasiswa USU. Terbuka untuk seluruh mahasiswa aktif angkatan 2023, 2024, dan 2025.",
-    divisions: ["Acara & Talent", "Humas & Sponsorship", "Kreatif & Desain", "Perlengkapan & Sound", "Konsumsi", "Dokumentasi & Media"],
-    requirements: "1. Mahasiswa aktif USU (S1/D3)\n2. Berkomitmen dan bertanggung jawab\n3. Memiliki loyalitas untuk menyukseskan acara kampus",
-    custom_fields: [
-      { id: "ktm_foto", label: "Upload Foto KTM / Bukti Mahasiswa Aktif", type: "image", required: true },
-      { id: "ig_pribadi", label: "Username Instagram Pribadi", type: "text", placeholder: "@username", required: true },
-      { id: "alasan_detail", label: "Ide & Kontribusi yang ingin kamu bawa untuk divisi pilihan 1", type: "textarea", required: false }
-    ],
-    deadline: new Date(Date.now() + 14 * 864e5).toISOString(),
-    banner_url: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&auto=format&fit=crop&q=80",
-    status: "active",
-    is_demo: true,
-    created_at: new Date().toISOString(),
-    submissions_count: 0,
-  },
-  {
-    id: "demo-oprec-2",
-    ukm_wa: "62895429126232",
-    ukm_name: "UKM Robotika USU",
-    campus: "USU",
-    faculty: "Fasilkom-TI / Teknik",
-    title: "Penerimaan Anggota Baru & Tim Kontes Robot Nasional (KRI)",
-    description: "Ingin belajar pemrograman mikrokontroler, IoT, dan mekanik robot? Daftarkan dirimu ke divisi software, hardware, atau mekanik.",
-    divisions: ["Divisi Software & AI", "Divisi Hardware & IoT", "Divisi Mekanik & 3D Design", "Divisi Manajemen & Humas"],
-    requirements: "1. Mahasiswa aktif USU semua jurusan (terbuka untuk pemula)\n2. Memiliki kemauan belajar tinggi",
-    custom_fields: [
-      { id: "upload_ktm", label: "Foto KTM / Kartu Tanda Mahasiswa", type: "image", required: true },
-      { id: "link_github", label: "Link Portofolio / GitHub / Project (Opsional)", type: "url", required: false }
-    ],
-    deadline: new Date(Date.now() + 20 * 864e5).toISOString(),
-    banner_url: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&auto=format&fit=crop&q=80",
-    status: "active",
-    is_demo: true,
-    created_at: new Date().toISOString(),
-    submissions_count: 0,
-  },
-];
-
 // GET /api/oprec — Fetch daftar formulir Oprec aktif
 export async function GET(req) {
   try {
@@ -70,6 +15,20 @@ export async function GET(req) {
     const campus = searchParams.get("campus");
     const ukm_wa = searchParams.get("ukm_wa");
     const status = searchParams.get("status") || "active";
+
+    let ownerWa = null;
+    if (ukm_wa) {
+      const sessionWa = await getUserSessionAsync();
+      if (!sessionWa) {
+        return NextResponse.json({ error: "Silakan login terlebih dahulu." }, { status: 401 });
+      }
+
+      ownerWa = formatWa(sessionWa) || String(sessionWa).trim();
+      const requestedWa = formatWa(ukm_wa) || ukm_wa.trim();
+      if (requestedWa !== ownerWa) {
+        return NextResponse.json({ error: "Tidak memiliki akses ke Oprec akun ini." }, { status: 403 });
+      }
+    }
 
     const supa = getAdminClient();
 
@@ -80,19 +39,19 @@ export async function GET(req) {
 
     if (status !== "all") query = query.eq("status", status);
     if (campus && campus !== "Semua") query = query.eq("campus", campus);
-    if (ukm_wa) query = query.eq("ukm_wa", formatWa(ukm_wa) || ukm_wa);
+    if (ownerWa) query = query.eq("ukm_wa", ownerWa);
 
     const { data, error } = await query;
 
     if (error) {
-      // Jika tabel belum dimigrasikan, gunakan fallback sample data
-      console.warn("oprec_events fetch error, using fallback data:", error.message);
-      let fallback = SAMPLE_OPREC;
-      if (campus && campus !== "Semua") fallback = fallback.filter((o) => o.campus === campus);
-      return NextResponse.json({ oprecs: fallback, total: fallback.length });
+      console.error("GET /api/oprec database error:", error);
+      return NextResponse.json(
+        { error: "Data Oprec sementara tidak tersedia." },
+        { status: 503 }
+      );
     }
 
-    const oprecList = (data && data.length > 0) ? data : SAMPLE_OPREC;
+    const oprecList = data || [];
 
     return NextResponse.json({
       oprecs: oprecList,
@@ -192,17 +151,10 @@ export async function POST(req) {
 
     if (error) {
       console.error("Insert oprec error:", error.message);
-      // Fallback response if custom_fields column isn't created in DB yet
-      if (error.message.includes("custom_fields")) {
-        delete insertPayload.custom_fields;
-        const { data: retryData, error: retryErr } = await supa
-          .from("oprec_events")
-          .insert(insertPayload)
-          .select()
-          .single();
-        if (!retryErr) return NextResponse.json({ success: true, oprec: retryData });
-      }
-      return jawabGalat(error, { pesan: "Gagal menyimpan formulir Oprec." });
+      return jawabGalat(error, {
+        status: 503,
+        pesan: "Formulir Oprec belum dapat disimpan. Coba lagi setelah layanan siap.",
+      });
     }
 
     return NextResponse.json({ success: true, oprec: data });

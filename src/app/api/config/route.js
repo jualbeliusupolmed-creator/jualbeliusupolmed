@@ -3,6 +3,7 @@ import { getSettings } from "@/lib/settings";
 import { getCategories } from "@/lib/categories";
 import { kontakDenganCadangan } from "@/lib/kontakAdmin";
 import { jawabGalat } from "@/lib/jawabGalat";
+import { buildPublicPromoSlides } from "@/lib/bannerSlides";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,7 @@ export async function GET() {
         categories,
         popupAd: settings.popupAd,
         mading: settings.mading,
+        promoSlides: buildPublicPromoSlides(settings),
       },
       {
         headers: {

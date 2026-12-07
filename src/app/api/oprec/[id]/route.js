@@ -21,7 +21,15 @@ export async function GET(req, { params }) {
       .eq("id", id)
       .maybeSingle();
 
-    if (error || !oprec) {
+    if (error) {
+      console.error("GET /api/oprec/[id] database error:", error);
+      return NextResponse.json(
+        { error: "Data Oprec sementara tidak tersedia." },
+        { status: 503 }
+      );
+    }
+
+    if (!oprec) {
       return NextResponse.json({ error: "Formulir Oprec tidak ditemukan." }, { status: 404 });
     }
 
@@ -43,9 +51,11 @@ export async function GET(req, { params }) {
       .order("created_at", { ascending: false });
 
     if (subErr) {
-      // Jika tabel belum dimigrasikan
-      console.warn("oprec_submissions fetch error:", subErr.message);
-      return NextResponse.json({ oprec, submissions: [], total: 0 });
+      console.error("GET /api/oprec/[id] submissions error:", subErr);
+      return NextResponse.json(
+        { error: "Data pendaftar Oprec sementara tidak tersedia." },
+        { status: 503 }
+      );
     }
 
     // Hitung statistik
@@ -165,14 +175,22 @@ export async function DELETE(req, { params }) {
     }
 
     const supa = getAdminClient();
-    const { error } = await supa
+    const { data: deleted, error } = await supa
       .from("oprec_events")
       .delete()
       .eq("id", id)
-      .eq("ukm_wa", wa);
+      .eq("ukm_wa", wa)
+      .select("id")
+      .maybeSingle();
 
     if (error) {
       return NextResponse.json({ error: "Gagal menghapus formulir." }, { status: 500 });
+    }
+    if (!deleted) {
+      return NextResponse.json(
+        { error: "Formulir Oprec tidak ditemukan atau akses ditolak." },
+        { status: 404 }
+      );
     }
 
     return NextResponse.json({ success: true });

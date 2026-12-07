@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getSupabaseClient, isSupabaseConfigured } from '@/lib/linuskuSupabase';
-import { getSupabaseAdminClient, isSupabaseAdminConfigured } from '@/lib/linuskuSupabaseServer';
+import { NextRequest, NextResponse } from "next/server";
+import { getClientIp, rateLimitDistributed } from "@/lib/rateLimit";
+import { getSupabaseAdminClient } from "@/lib/linuskuSupabaseServer";
 
 export interface LinusFeedPost {
   id: string;
@@ -14,151 +14,210 @@ export interface LinusFeedPost {
 }
 
 const ALLOWED_TAGS = new Set([
-  'Berangkat Pintu 1',
-  'Bus Penuh',
-  'Lagi Ngetem',
-  'Macet',
-  'Bus Kosong / Lega',
-  'Info Umum',
+  "Berangkat Pintu 1",
+  "Bus Penuh",
+  "Lagi Ngetem",
+  "Macet",
+  "Bus Kosong / Lega",
+  "Info Umum",
 ]);
 
-// In-memory fallback when DB table has not been migrated yet
-const memoryFeed: LinusFeedPost[] = [
-  {
-    id: 'seed-1',
-    author_label: 'Mahasiswa USU',
-    tag: 'Info Umum',
-    content: 'Laporkan posisi atau kepadatan Linus di sini agar teman sejurusan tahu kondisi terbaru.',
-    stop_id: 'pintu-1',
-    stop_name: 'Halte Pintu 1',
-    likes_count: 2,
-    created_at: new Date().toISOString(),
-  },
-];
+const FEED_COLUMNS = "id, author_label, tag, content, stop_id, stop_name, likes_count, created_at";
+const UNAVAILABLE_MESSAGE = "Feed kampus sementara tidak tersedia.";
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function databaseUnavailable(error: unknown, operation: string) {
+  console.error(`LINUS feed ${operation} failed:`, error);
+  return NextResponse.json({ error: UNAVAILABLE_MESSAGE }, { status: 503 });
+}
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const cursor = searchParams.get('cursor');
-  const limit = Math.min(30, Math.max(5, Number(searchParams.get('limit') || 15)));
+  const cursor = searchParams.get("cursor");
+  const rawLimit = searchParams.get("limit");
+  const requestedLimit = rawLimit === null ? 15 : Number(rawLimit);
+  if (!Number.isSafeInteger(requestedLimit)) {
+    return NextResponse.json({ error: "Parameter limit tidak valid." }, { status: 400 });
+  }
+  if (cursor && (cursor.length > 64 || !Number.isFinite(Date.parse(cursor)))) {
+    return NextResponse.json({ error: "Cursor feed tidak valid." }, { status: 400 });
+  }
 
-  const supabase = getSupabaseClient();
-  if (isSupabaseConfigured && supabase) {
+  const limit = Math.min(30, Math.max(5, requestedLimit));
+  const supabase = getSupabaseAdminClient();
+  if (!supabase) {
+    return NextResponse.json({ error: UNAVAILABLE_MESSAGE }, { status: 503 });
+  }
+
+  try {
     let query = supabase
-      .from('linus_feed_posts')
-      .select('id, author_label, tag, content, stop_id, stop_name, likes_count, created_at')
-      .order('created_at', { ascending: false })
+      .from("linus_feed_posts")
+      .select(FEED_COLUMNS)
+      .order("created_at", { ascending: false })
       .limit(limit + 1);
 
     if (cursor) {
-      query = query.lt('created_at', cursor);
+      query = query.lt("created_at", cursor);
     }
 
     const { data, error } = await query;
-    if (!error && Array.isArray(data)) {
-      const hasMore = data.length > limit;
-      const posts = hasMore ? data.slice(0, limit) : data;
-      const nextCursor = hasMore && posts.length > 0 ? posts[posts.length - 1].created_at : null;
-      return NextResponse.json({ posts, nextCursor, source: 'supabase' });
+    if (error) {
+      return databaseUnavailable(error, "GET");
     }
+    if (!Array.isArray(data)) {
+      return databaseUnavailable(new Error("Feed query returned an invalid result."), "GET");
+    }
+
+    const hasMore = data.length > limit;
+    const posts = hasMore ? data.slice(0, limit) : data;
+    const nextCursor = hasMore && posts.length > 0 ? posts[posts.length - 1].created_at : null;
+    return NextResponse.json({ posts, nextCursor, source: "supabase" });
+  } catch (error) {
+    return databaseUnavailable(error, "GET");
   }
-
-  const filtered = cursor
-    ? memoryFeed.filter((p) => p.created_at < cursor)
-    : memoryFeed;
-  const posts = filtered.slice(0, limit);
-  const hasMore = filtered.length > limit;
-  const nextCursor = hasMore && posts.length > 0 ? posts[posts.length - 1].created_at : null;
-
-  return NextResponse.json({ posts, nextCursor, source: 'memory' });
 }
 
 export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json().catch(() => ({}));
-    const rawTag = String(body.tag || 'Info Umum').trim();
-    const tag = ALLOWED_TAGS.has(rawTag) ? rawTag : 'Info Umum';
-    const content = String(body.content || '').trim().slice(0, 240);
-    const stopId = body.stopId ? String(body.stopId).trim().slice(0, 64) : null;
-    const stopName = body.stopName ? String(body.stopName).trim().slice(0, 80) : null;
-    const authorLabel = String(body.authorLabel || 'Mahasiswa USU').trim().slice(0, 40) || 'Mahasiswa USU';
-
-    if (!content && !stopName && tag === 'Info Umum') {
-      return NextResponse.json({ error: 'Isi laporan atau pilih tag cepat.' }, { status: 400 });
-    }
-
-    const newPost: LinusFeedPost = {
-      id: `feed-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      author_label: authorLabel,
-      tag,
-      content: content || (stopName ? `${tag} di sekitar ${stopName}` : tag),
-      stop_id: stopId,
-      stop_name: stopName,
-      likes_count: 0,
-      created_at: new Date().toISOString(),
-    };
-
-    const admin = getSupabaseAdminClient();
-    if (isSupabaseAdminConfigured && admin) {
-      const { data, error } = await admin
-        .from('linus_feed_posts')
-        .insert({
-          author_label: newPost.author_label,
-          tag: newPost.tag,
-          content: newPost.content,
-          stop_id: newPost.stop_id,
-          stop_name: newPost.stop_name,
-        })
-        .select('id, author_label, tag, content, stop_id, stop_name, likes_count, created_at')
-        .single();
-
-      if (!error && data) {
-        return NextResponse.json({ post: data, source: 'supabase' }, { status: 201 });
-      }
-    }
-
-    memoryFeed.unshift(newPost);
-    if (memoryFeed.length > 100) memoryFeed.length = 100;
-    return NextResponse.json({ post: newPost, source: 'memory' }, { status: 201 });
-  } catch (err) {
+  const rate = await rateLimitDistributed(`linus-feed:post:${getClientIp(request)}`, {
+    limit: 5,
+    windowMs: 60_000,
+  });
+  if (!rate.ok) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Gagal mengirim laporan.' },
-      { status: 500 }
+      { error: `Terlalu banyak laporan. Coba lagi dalam ${rate.retryAfter} detik.` },
+      { status: 429 }
     );
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Body JSON tidak valid." }, { status: 400 });
+  }
+  if (!isRecord(body)) {
+    return NextResponse.json({ error: "Body laporan tidak valid." }, { status: 400 });
+  }
+
+  const rawTag = body.tag === undefined ? "Info Umum" : body.tag;
+  const rawContent = body.content === undefined ? "" : body.content;
+  const rawStopId = body.stopId;
+  const rawStopName = body.stopName;
+  const rawAuthorLabel = body.authorLabel;
+  if (
+    typeof rawTag !== "string" ||
+    typeof rawContent !== "string" ||
+    (rawStopId !== undefined && rawStopId !== null && typeof rawStopId !== "string") ||
+    (rawStopName !== undefined && rawStopName !== null && typeof rawStopName !== "string") ||
+    (rawAuthorLabel !== undefined && typeof rawAuthorLabel !== "string")
+  ) {
+    return NextResponse.json({ error: "Format laporan tidak valid." }, { status: 400 });
+  }
+
+  const tag = rawTag.trim();
+  if (!ALLOWED_TAGS.has(tag)) {
+    return NextResponse.json({ error: "Tag laporan tidak valid." }, { status: 400 });
+  }
+  const content = rawContent.trim().slice(0, 240);
+  const stopId = typeof rawStopId === "string" ? rawStopId.trim().slice(0, 64) || null : null;
+  const stopName = typeof rawStopName === "string" ? rawStopName.trim().slice(0, 80) || null : null;
+  const authorLabel = (typeof rawAuthorLabel === "string" ? rawAuthorLabel.trim().slice(0, 40) : "") || "Mahasiswa USU";
+
+  if (!content && !stopName && tag === "Info Umum") {
+    return NextResponse.json({ error: "Isi laporan atau pilih tag cepat." }, { status: 400 });
+  }
+
+  const admin = getSupabaseAdminClient();
+  if (!admin) {
+    return NextResponse.json({ error: UNAVAILABLE_MESSAGE }, { status: 503 });
+  }
+
+  try {
+    const { data, error } = await admin
+      .from("linus_feed_posts")
+      .insert({
+        author_label: authorLabel,
+        tag,
+        content: content || (stopName ? `${tag} di sekitar ${stopName}` : tag),
+        stop_id: stopId,
+        stop_name: stopName,
+      })
+      .select(FEED_COLUMNS)
+      .single();
+
+    if (error || !data) {
+      return databaseUnavailable(error || new Error("Feed insert returned no post."), "POST");
+    }
+    return NextResponse.json({ post: data, source: "supabase" }, { status: 201 });
+  } catch (err) {
+    return databaseUnavailable(err, "POST");
   }
 }
 
 export async function PATCH(request: NextRequest) {
-  try {
-    const body = await request.json().catch(() => ({}));
-    const id = String(body.id || '').trim();
-    if (!id) {
-      return NextResponse.json({ error: 'id laporan wajib diisi.' }, { status: 400 });
-    }
-
-    const admin = getSupabaseAdminClient();
-    if (isSupabaseAdminConfigured && admin) {
-      const { data: existing } = await admin
-        .from('linus_feed_posts')
-        .select('likes_count')
-        .eq('id', id)
-        .single();
-      if (existing) {
-        const nextLikes = Number(existing.likes_count || 0) + 1;
-        await admin.from('linus_feed_posts').update({ likes_count: nextLikes }).eq('id', id);
-        return NextResponse.json({ id, likes_count: nextLikes });
-      }
-    }
-
-    const mem = memoryFeed.find((p) => p.id === id);
-    if (mem) {
-      mem.likes_count += 1;
-      return NextResponse.json({ id, likes_count: mem.likes_count });
-    }
-    return NextResponse.json({ error: 'Laporan tidak ditemukan.' }, { status: 404 });
-  } catch (err) {
+  const rate = await rateLimitDistributed(`linus-feed:like:${getClientIp(request)}`, {
+    limit: 60,
+    windowMs: 60_000,
+  });
+  if (!rate.ok) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Gagal menyukai laporan.' },
-      { status: 500 }
+      { error: `Terlalu banyak permintaan suka. Coba lagi dalam ${rate.retryAfter} detik.` },
+      { status: 429 }
     );
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Body JSON tidak valid." }, { status: 400 });
+  }
+  if (!isRecord(body) || typeof body.id !== "string") {
+    return NextResponse.json({ error: "id laporan wajib diisi." }, { status: 400 });
+  }
+
+  const id = body.id.trim();
+  if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) {
+    return NextResponse.json({ error: "id laporan tidak valid." }, { status: 400 });
+  }
+
+  const admin = getSupabaseAdminClient();
+  if (!admin) {
+    return NextResponse.json({ error: UNAVAILABLE_MESSAGE }, { status: 503 });
+  }
+
+  try {
+    const { data: existing, error: lookupError } = await admin
+      .from("linus_feed_posts")
+      .select("likes_count")
+      .eq("id", id)
+      .maybeSingle();
+    if (lookupError) {
+      return databaseUnavailable(lookupError, "PATCH");
+    }
+    if (!existing) {
+      return NextResponse.json({ error: "Laporan tidak ditemukan." }, { status: 404 });
+    }
+
+    const currentLikes = Number(existing.likes_count);
+    if (!Number.isSafeInteger(currentLikes) || currentLikes < 0) {
+      return databaseUnavailable(new Error("Stored likes_count is invalid."), "PATCH");
+    }
+
+    const { data, error } = await admin
+      .from("linus_feed_posts")
+      .update({ likes_count: currentLikes + 1 })
+      .eq("id", id)
+      .select("id, likes_count")
+      .single();
+    if (error || !data) {
+      return databaseUnavailable(error || new Error("Feed update returned no post."), "PATCH");
+    }
+    return NextResponse.json({ id: data.id, likes_count: data.likes_count });
+  } catch (error) {
+    return databaseUnavailable(error, "PATCH");
   }
 }

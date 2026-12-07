@@ -34,6 +34,7 @@
   ],
   "exclude": [
     "node_modules",
+    "mobile",
     "worker.ts",
     "worker/**/*.ts",
     "video-dokumentasi",

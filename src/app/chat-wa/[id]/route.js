@@ -113,10 +113,37 @@ export async function POST(request, { params }) {
 }
 
 async function contactListing(request, params, requestedMessage, isPost) {
+  const wantsJson = (() => {
+    try {
+      const { searchParams } = new URL(request.url);
+      if (searchParams.get("format") === "json") return true;
+      const accept = request.headers.get("accept") || "";
+      return accept.includes("application/json") && !accept.includes("text/html");
+    } catch {
+      return false;
+    }
+  })();
+
+  const respondError = ({ status, title, message, primaryHref, primaryLabel, secondaryHref, secondaryLabel }) => {
+    if (wantsJson) {
+      return NextResponse.json(
+        { ok: false, error: title || message, message },
+        { status, headers: { "Cache-Control": "no-store" } }
+      );
+    }
+    return htmlErrorResponse({ status, title, message, primaryHref, primaryLabel, secondaryHref, secondaryLabel });
+  };
+
   try {
     const routeParams = await params;
     const listingId = routeParams?.id;
     if (typeof listingId !== "string" || !UUID_PATTERN.test(listingId)) {
+      if (wantsJson) {
+        return NextResponse.json(
+          { ok: false, error: "Produk tidak ditemukan.", message: "Buka kembali produk dari marketplace." },
+          { status: 404, headers: { "Cache-Control": "no-store" } }
+        );
+      }
       return new NextResponse("Produk tidak ditemukan. Buka kembali produk dari marketplace.", {
         status: 404,
         headers: { "Cache-Control": "no-store" },
@@ -127,6 +154,12 @@ async function contactListing(request, params, requestedMessage, isPost) {
     const ip = getClientIp(request);
     const limiter = rateLimit(`chat-wa-redir:${ip}`, { limit: 30, windowMs: 60_000 });
     if (!limiter.ok) {
+      if (wantsJson) {
+        return NextResponse.json(
+          { ok: false, error: "Terlalu banyak permintaan kontak.", message: "Coba lagi dalam beberapa saat." },
+          { status: 429, headers: { "Retry-After": String(limiter.retryAfter || 60), "Cache-Control": "no-store" } }
+        );
+      }
       return new NextResponse("Terlalu banyak permintaan kontak. Coba lagi dalam beberapa saat.", {
         status: 429,
         headers: { "Retry-After": String(limiter.retryAfter || 60) },
@@ -142,18 +175,24 @@ async function contactListing(request, params, requestedMessage, isPost) {
 
     if (error) {
       console.error("[chat-wa] Listing lookup failed:", error.code || "unknown database error");
-      return new NextResponse("Kontak penjual sementara tidak dapat dibuka. Coba lagi nanti.", {
+      return respondError({
         status: 503,
+        title: "Kontak Penjual Sementara Tidak Dapat Dibuka",
+        message: "Kontak penjual sementara tidak dapat dibuka. Coba lagi nanti.",
       });
     }
 
     if (!listing) {
-      return new NextResponse("Produk tidak ditemukan atau sudah tidak tersedia.", { status: 404 });
+      return respondError({
+        status: 404,
+        title: "Produk Tidak Ditemukan",
+        message: "Produk tidak ditemukan atau sudah tidak tersedia.",
+      });
     }
 
     const productPath = `/produk/${buildSlug(listing.title, listing.id)}`;
     if (!isListingAvailable(listing)) {
-      return htmlErrorResponse({
+      return respondError({
         status: 410,
         title: "Produk Sudah Tidak Tersedia",
         message: "Produk ini sudah terjual atau stoknya habis. Kamu bisa melihat detail atau mencari barang serupa lainnya.",
@@ -168,7 +207,7 @@ async function contactListing(request, params, requestedMessage, isPost) {
     if (sessionIdentity) {
       const buyerRegion = await loadMarketplaceRegion(supa, sessionIdentity);
       if (!buyerRegion.province) {
-        return htmlErrorResponse({
+        return respondError({
           status: 409,
           title: "Pilih Kampus di Profil Dulu",
           message: "Pilih universitas acuan di profil sebelum menghubungi penjual via WhatsApp.",
@@ -180,7 +219,7 @@ async function contactListing(request, params, requestedMessage, isPost) {
       }
       const sellerProvince = await loadListingSellerProvince(supa, listing);
       if (!sellerProvince || sellerProvince !== buyerRegion.province) {
-        return htmlErrorResponse({
+        return respondError({
           status: 403,
           title: "Beda Provinsi dengan Penjual",
           message: "Kontak transaksi hanya tersedia untuk pengguna dari provinsi yang sama dengan penjual.",
@@ -192,9 +231,22 @@ async function contactListing(request, params, requestedMessage, isPost) {
       }
     }
 
-    const normalizedWa = normalisasiNomorWa(listing.seller_wa);
+    let rawSellerWa = listing.seller_wa;
+    let normalizedWa = normalisasiNomorWa(rawSellerWa);
     if (!normalizedWa || normalizedWa.length < 10) {
-      return htmlErrorResponse({
+      try {
+        const { data: sellerProf } = await supa
+          .from("seller_profiles")
+          .select("phone_wa")
+          .eq("wa", rawSellerWa)
+          .maybeSingle();
+        if (sellerProf?.phone_wa) {
+          normalizedWa = normalisasiNomorWa(sellerProf.phone_wa);
+        }
+      } catch {}
+    }
+    if (!normalizedWa || normalizedWa.length < 10) {
+      return respondError({
         status: 409,
         title: "Nomor WhatsApp Penjual Belum Valid",
         message: "Kontak WhatsApp penjual belum dapat dihubungi. Silakan gunakan obrolan dalam aplikasi atau kembali ke halaman produk.",
@@ -233,12 +285,33 @@ async function contactListing(request, params, requestedMessage, isPost) {
     }
 
     const targetWaUrl = `https://wa.me/${normalizedWa}?text=${encodeURIComponent(pesanText)}`;
+    if (wantsJson) {
+      return NextResponse.json(
+        { ok: true, whatsappUrl: targetWaUrl },
+        {
+          headers: {
+            "Cache-Control": "no-store",
+            "Referrer-Policy": "no-referrer",
+          },
+        }
+      );
+    }
     const redirect = NextResponse.redirect(targetWaUrl, { status: isPost ? 303 : 302 });
     redirect.headers.set("Referrer-Policy", "no-referrer");
     redirect.headers.set("Cache-Control", "no-store");
     return redirect;
   } catch (err) {
     console.error("/chat-wa/[id] failed:", err?.code || "unexpected_error");
+    if (wantsJson) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "WhatsApp belum dapat dibuka.",
+          message: "Coba lagi sebentar, atau buka halaman produk untuk menghubungi penjual.",
+        },
+        { status: 503, headers: { "Cache-Control": "no-store" } }
+      );
+    }
     return new NextResponse("WhatsApp belum dapat dibuka. Coba lagi sebentar, atau buka halaman produk untuk menghubungi penjual.", {
       status: 503,
       headers: { "Cache-Control": "no-store" },

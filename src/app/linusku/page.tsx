@@ -318,14 +318,27 @@ export default function LinuskuPage() {
   };
 
   const likeFeedPost = async (id: string) => {
-    setFeedPosts((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, likes_count: p.likes_count + 1 } : p))
-    );
-    await fetch("/linusku/api/feed", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id }),
-    }).catch(() => { });
+    try {
+      const response = await fetch("/linusku/api/feed", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || typeof data.likes_count !== "number") {
+        throw new Error(data.error || "Suka belum dapat disimpan. Coba lagi.");
+      }
+      setFeedPosts((previous) =>
+        previous.map((post) =>
+          post.id === id ? { ...post, likes_count: data.likes_count } : post
+        )
+      );
+      setFeedNotice("");
+    } catch (error) {
+      setFeedNotice(
+        error instanceof Error ? error.message : "Suka belum dapat disimpan. Coba lagi."
+      );
+    }
   };
 
   const nearestBusEstimate = useMemo(() => {

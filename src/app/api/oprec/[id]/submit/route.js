@@ -90,36 +90,17 @@ export async function POST(req, { params }) {
       created_at: new Date().toISOString(),
     };
 
-    let { data, error } = await supa
+    const { data, error } = await supa
       .from("oprec_submissions")
       .upsert(insertData, { onConflict: "oprec_id,applicant_wa" })
       .select()
       .single();
 
     if (error) {
-      console.warn("Submit oprec warning:", error.message);
-      // Fallback if custom_answers column not yet migrated
-      if (error.message.includes("custom_answers")) {
-        delete insertData.custom_answers;
-        const { data: retryData, error: retryErr } = await supa
-          .from("oprec_submissions")
-          .upsert(insertData, { onConflict: "oprec_id,applicant_wa" })
-          .select()
-          .single();
-        if (!retryErr) {
-          return NextResponse.json({
-            success: true,
-            message: "Pendaftaran berhasil dikirimkan!",
-            submission: retryData,
-            wa_group_link: oprec.wa_group_link,
-          });
-        }
-      }
-
-      // Sebelumnya di sini ada "fail-safe graceful success": simpan gagal, layar
-      // tetap bilang berhasil. Yang diselamatkan cuma perasaan sesaat; datanya
-      // hilang dan pelamarnya tidak tahu harus mendaftar ulang.
-      return jawabGalat(error, { pesan: "Pendaftaran gagal disimpan. Coba kirim ulang sebentar lagi." });
+      return jawabGalat(error, {
+        status: 503,
+        pesan: "Pendaftaran gagal disimpan. Coba kirim ulang sebentar lagi.",
+      });
     }
 
     return NextResponse.json({

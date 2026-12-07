@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { rupiah } from "@/lib/fees";
 import { buildSlug } from "@/lib/slug";
@@ -36,6 +36,8 @@ function getListingImage(item) {
 
 export default function SuperAppHome({
   latestListings = [],
+  initialTotalCount = null,
+  initialPageSize = 36,
   initialPoBatches = [],
   promoBanner = {},
   promoSlides: customPromoSlides = null,
@@ -114,16 +116,30 @@ export default function SuperAppHome({
     ];
   }, [customPromoSlides, banner.badge, banner.title, banner.subtitle, banner.cta, banner.href, banner.imageUrl]);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [isSlidePaused, setIsSlidePaused] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const safeActiveSlide = promoSlides.length > 0 ? activeSlide % promoSlides.length : 0;
   const showBannerCarousel =
     Array.isArray(customPromoSlides) ? promoSlides.length > 0 : banner.enabled && promoSlides.length > 0;
   useEffect(() => {
-    if (!showBannerCarousel || promoSlides.length <= 1) return undefined;
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = (event) => setPrefersReducedMotion(event.matches);
+    setPrefersReducedMotion(preference.matches);
+    preference.addEventListener("change", updatePreference);
+    return () => preference.removeEventListener("change", updatePreference);
+  }, []);
+  useEffect(() => {
+    if (
+      !showBannerCarousel ||
+      promoSlides.length <= 1 ||
+      isSlidePaused ||
+      prefersReducedMotion
+    ) return undefined;
     const timer = setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % promoSlides.length);
     }, 5500);
     return () => clearInterval(timer);
-  }, [showBannerCarousel, promoSlides.length]);
+  }, [showBannerCarousel, promoSlides.length, isSlidePaused, prefersReducedMotion]);
   const currentSlide = promoSlides[safeActiveSlide] || promoSlides[0] || { href: "/", title: "", subtitle: "", badge: "", cta: "", imageUrl: "", bg: "" };
   const { nama: sesiNama, profil } = useSesi();
 
@@ -135,7 +151,30 @@ export default function SuperAppHome({
   const [maxPrice, setMaxPrice] = useState(5000000);
   const [showMobileFilter, setShowMobileFilter] = useState(false);
   const [favorites, setFavorites] = useState({});
-  const [visibleCount, setVisibleCount] = useState(16);
+  const [allListings, setAllListings] = useState(latestListings);
+  const [browsePage, setBrowsePage] = useState(1);
+  const [hasMore, setHasMore] = useState(() =>
+    typeof initialTotalCount === "number"
+      ? latestListings.length < initialTotalCount
+      : latestListings.length >= initialPageSize
+  );
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState("");
+  const mobileSentinelRef = useRef(null);
+  const desktopSentinelRef = useRef(null);
+
+  useEffect(() => {
+    setAllListings(latestListings);
+    setBrowsePage(1);
+    setHasMore(
+      typeof initialTotalCount === "number"
+        ? latestListings.length < initialTotalCount
+        : latestListings.length >= initialPageSize
+    );
+    setLoadMoreError("");
+  }, [latestListings, initialTotalCount, initialPageSize]);
+
+  const [visibleCount, setVisibleCount] = useState(36);
 
   useEffect(() => {
     try {
@@ -146,18 +185,18 @@ export default function SuperAppHome({
 
   const campusOptions = useMemo(() => {
     const set = new Set(["Semua"]);
-    latestListings.forEach((l) => {
+    allListings.forEach((l) => {
       if (l.campus) set.add(l.campus);
     });
     return Array.from(set);
-  }, [latestListings]);
+  }, [allListings]);
 
   const [sortBy, setSortBy] = useState("terkait");
   const [mobileCols, setMobileCols] = useState(2);
 
   const filteredListings = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const list = latestListings.filter((item) => {
+    const list = allListings.filter((item) => {
       if (q) {
         const hay = `${item.title || ""} ${item.description || ""} ${item.category || ""} ${item.area || ""} ${item.seller_name || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -199,9 +238,68 @@ export default function SuperAppHome({
       return [...list].sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
     }
     return list;
-  }, [latestListings, searchQuery, selectedCategory, selectedCampus, condNew, condUsed, maxPrice, sortBy]);
+  }, [allListings, searchQuery, selectedCategory, selectedCampus, condNew, condUsed, maxPrice, sortBy]);
 
   const displayedListings = filteredListings.slice(0, visibleCount);
+
+  const loadMoreListings = useCallback(async () => {
+    const nextVisible = visibleCount + 24;
+    if (visibleCount < filteredListings.length) {
+      setVisibleCount(nextVisible);
+    }
+    if (!hasMore || loadingMore) return;
+    if (visibleCount < filteredListings.length && nextVisible < filteredListings.length) {
+      return;
+    }
+
+    setLoadingMore(true);
+    setLoadMoreError("");
+    const nextPage = browsePage + 1;
+    try {
+      const res = await fetch(`/api/listings/browse?page=${nextPage}&limit=36&sort=bumped`, {
+        credentials: "same-origin",
+      });
+      if (!res.ok) throw new Error("Gagal memuat barang tambahan.");
+      const data = await res.json();
+      const incoming = Array.isArray(data?.listings) ? data.listings : [];
+      setAllListings((prev) => {
+        const seenIds = new Set(prev.map((item) => item.id));
+        const merged = [...prev];
+        for (const item of incoming) {
+          if (item?.id && !seenIds.has(item.id)) {
+            seenIds.add(item.id);
+            merged.push(item);
+          }
+        }
+        return merged;
+      });
+      setBrowsePage(nextPage);
+      setHasMore(Boolean(data?.hasMore) && incoming.length > 0);
+      setVisibleCount((c) => c + Math.max(24, incoming.length));
+    } catch (err) {
+      setLoadMoreError(err instanceof Error ? err.message : "Gagal memuat barang tambahan.");
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [visibleCount, filteredListings.length, hasMore, loadingMore, browsePage]);
+
+  useEffect(() => {
+    if (!hasMore || loadingMore || loadMoreError) return undefined;
+    if (typeof IntersectionObserver === "undefined") return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          void loadMoreListings();
+        }
+      },
+      { rootMargin: "320px" }
+    );
+
+    if (mobileSentinelRef.current) observer.observe(mobileSentinelRef.current);
+    if (desktopSentinelRef.current) observer.observe(desktopSentinelRef.current);
+    return () => observer.disconnect();
+  }, [hasMore, loadingMore, loadMoreError, loadMoreListings]);
 
   const toggleFav = (e, id) => {
     e.preventDefault();
@@ -298,7 +396,7 @@ export default function SuperAppHome({
               className={
                 currentSlide.imageUrl
                   ? "block w-full overflow-hidden rounded-[18px] border border-[var(--border-hairline)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
-                  : `flex items-center justify-between gap-3 px-4 py-3.5 rounded-[18px] ${currentSlide.bg} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]`
+                  : `flex items-center justify-between gap-3 px-4 pt-3.5 ${promoSlides.length > 1 ? "pb-14" : "pb-3.5"} rounded-[18px] ${currentSlide.bg} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]`
               }
             >
               {currentSlide.imageUrl ? (
@@ -307,7 +405,7 @@ export default function SuperAppHome({
               ) : (
                 <div className="flex flex-col gap-1 min-w-0">
                   {currentSlide.badge ? (
-                    <span className="px-2 py-0.5 rounded-full bg-[#134e35] text-white text-[9px] font-semibold uppercase w-fit">
+                    <span className="max-w-[calc(100%-5.5rem)] truncate px-2 py-0.5 rounded-full bg-[#134e35] text-white text-[9px] font-semibold uppercase w-fit">
                       {currentSlide.badge}
                     </span>
                   ) : null}
@@ -323,6 +421,27 @@ export default function SuperAppHome({
               )}
             </Link>
             {promoSlides.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setIsSlidePaused((paused) => !paused)}
+                disabled={prefersReducedMotion}
+                aria-label={
+                  prefersReducedMotion
+                    ? "Putar otomatis dinonaktifkan sesuai preferensi gerakan"
+                    : isSlidePaused
+                      ? "Lanjutkan putar promo otomatis"
+                      : "Jeda putar promo otomatis"
+                }
+                aria-pressed={isSlidePaused}
+                className="absolute top-2 right-2 z-10 flex min-h-11 items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-white/95 px-2.5 text-[10px] font-semibold text-[#1d1d1f] disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+              >
+                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                  {prefersReducedMotion ? "motion_photos_off" : isSlidePaused ? "play_arrow" : "pause"}
+                </span>
+                {prefersReducedMotion ? "Gerak mati" : isSlidePaused ? "Putar" : "Jeda"}
+              </button>
+            )}
+            {promoSlides.length > 1 && (
               <div className="absolute bottom-2 right-3 flex items-center gap-1 z-10">
                 {promoSlides.map((slide, idx) => (
                   <button
@@ -334,7 +453,7 @@ export default function SuperAppHome({
                       setActiveSlide(idx);
                     }}
                     aria-label={`Slide ${idx + 1}: ${slide.title}`}
-                    className="p-1 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] rounded-full"
+                    className="min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] rounded-full"
                   >
                     <span
                       className={cn(
@@ -607,14 +726,18 @@ export default function SuperAppHome({
           </section>
         )}
 
-        {filteredListings.length > visibleCount && (
-          <div className="pt-1 flex justify-center">
+        {(filteredListings.length > visibleCount || hasMore || loadingMore || loadMoreError) && (
+          <div ref={mobileSentinelRef} className="pt-2 flex flex-col items-center gap-2">
+            {loadMoreError && (
+              <p className="text-[11px] font-medium text-[#ba1a1a]">{loadMoreError}</p>
+            )}
             <button
               type="button"
-              onClick={() => setVisibleCount((c) => c + 16)}
-              className="min-h-11 px-5 py-2 rounded-full bg-[var(--bg-canvas)] border border-[#d2d2d7] text-[11px] font-semibold text-[#1d1d1f] hover:border-[#134e35] hover:text-[#134e35] dark:border-[#38383d] dark:text-white dark:hover:border-[#34d399] dark:hover:text-[#34d399] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+              disabled={loadingMore}
+              onClick={() => void loadMoreListings()}
+              className="min-h-11 px-5 py-2 rounded-full bg-[var(--bg-canvas)] border border-[#d2d2d7] text-[11px] font-semibold text-[#1d1d1f] hover:border-[#134e35] hover:text-[#134e35] dark:border-[#38383d] dark:text-white dark:hover:border-[#34d399] dark:hover:text-[#34d399] transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
             >
-              Muat Lebih Banyak
+              {loadingMore ? "Memuat barang..." : loadMoreError ? "Coba Lagi" : "Muat Lebih Banyak"}
             </button>
           </div>
         )}
@@ -779,10 +902,10 @@ export default function SuperAppHome({
                     <img src={currentSlide.imageUrl} alt={currentSlide.title} width={1200} height={144} className="w-full h-36 object-cover block" />
                   </Link>
                 ) : (
-                  <div className={`w-full relative overflow-hidden ${currentSlide.bg} rounded-[18px] px-5 py-4 flex items-center justify-between gap-4`}>
+                  <div className={`w-full relative overflow-hidden ${currentSlide.bg} rounded-[18px] px-5 pt-4 ${promoSlides.length > 1 ? "pb-14" : "pb-4"} flex items-center justify-between gap-4`}>
                     <div className="flex flex-col gap-1.5 z-10 max-w-md">
                       {currentSlide.badge ? (
-                        <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#134e35] text-white text-[10px] font-semibold w-fit">
+                        <div className="inline-flex max-w-[calc(100%-5.5rem)] items-center gap-1 truncate px-2.5 py-0.5 rounded-full bg-[#134e35] text-white text-[10px] font-semibold w-fit">
                           <span className="material-symbols-outlined text-[12px]" aria-hidden="true">{currentSlide.icon}</span>
                           {currentSlide.badge}
                         </div>
@@ -813,6 +936,25 @@ export default function SuperAppHome({
                 )}
                 {promoSlides.length > 1 && (
                   <>
+                    <button
+                      type="button"
+                      onClick={() => setIsSlidePaused((paused) => !paused)}
+                      disabled={prefersReducedMotion}
+                      aria-label={
+                        prefersReducedMotion
+                          ? "Putar otomatis dinonaktifkan sesuai preferensi gerakan"
+                          : isSlidePaused
+                            ? "Lanjutkan putar promo otomatis"
+                            : "Jeda putar promo otomatis"
+                      }
+                      aria-pressed={isSlidePaused}
+                      className="absolute top-2 right-2 z-20 flex min-h-11 items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-white/95 px-2.5 text-[10px] font-semibold text-[#1d1d1f] disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                    >
+                      <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                        {prefersReducedMotion ? "motion_photos_off" : isSlidePaused ? "play_arrow" : "pause"}
+                      </span>
+                      {prefersReducedMotion ? "Gerak mati" : isSlidePaused ? "Putar" : "Jeda"}
+                    </button>
                     <button
                       type="button"
                       onClick={() => setActiveSlide((prev) => (prev - 1 + promoSlides.length) % promoSlides.length)}
@@ -1035,14 +1177,18 @@ export default function SuperAppHome({
                 </div>
               )}
 
-              {filteredListings.length > visibleCount && (
-                <div className="pt-2 flex justify-center">
+              {(filteredListings.length > visibleCount || hasMore || loadingMore || loadMoreError) && (
+                <div ref={desktopSentinelRef} className="pt-3 flex flex-col items-center gap-2">
+                  {loadMoreError && (
+                    <p className="text-xs font-medium text-[#ba1a1a]">{loadMoreError}</p>
+                  )}
                   <button
                     type="button"
-                    onClick={() => setVisibleCount((c) => c + 12)}
-                    className="px-6 py-2 rounded-full bg-[var(--bg-canvas)] border border-[#d2d2d7] text-xs font-semibold text-[#1d1d1f] hover:border-[#134e35] hover:text-[#134e35] dark:border-[#38383d] dark:text-white dark:hover:border-[#34d399] dark:hover:text-[#34d399] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                    disabled={loadingMore}
+                    onClick={() => void loadMoreListings()}
+                    className="px-6 py-2 rounded-full bg-[var(--bg-canvas)] border border-[#d2d2d7] text-xs font-semibold text-[#1d1d1f] hover:border-[#134e35] hover:text-[#134e35] dark:border-[#38383d] dark:text-white dark:hover:border-[#34d399] dark:hover:text-[#34d399] transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
                   >
-                    Muat Lebih Banyak Barang
+                    {loadingMore ? "Memuat barang..." : loadMoreError ? "Coba Lagi" : "Muat Lebih Banyak Barang"}
                   </button>
                 </div>
               )}

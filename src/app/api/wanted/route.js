@@ -289,17 +289,28 @@ export async function POST(req) {
     const amount = 1000;
     const orderId = `WNT-${listing.id.slice(0, 8)}-${Date.now()}`;
 
-    await supa.from("payments").insert({
+    const { error: paymentError } = await supa.from("payments").insert({
       listing_id: null,
       type: "iklan",
       amount,
       status: "pending",
       midtrans_order_id: orderId,
-      meta: { wanted_id: listing.id }
+      meta: { wanted_id: listing.id, buyer_wa: normalizedBuyerWa }
     });
+    if (paymentError) {
+      const { error: cleanupError } = await supa
+        .from("wanted_listings")
+        .delete()
+        .eq("id", listing.id)
+        .eq("status", "pending");
+      if (cleanupError) {
+        console.error("WTB payment setup cleanup failed:", cleanupError.message);
+      }
+      throw new Error(`Payment setup failed: ${paymentError.message}`);
+    }
 
     const paymentUrl = "/qris.png";
-    return NextResponse.json({ listing, paymentUrl, isFree: false });
+    return NextResponse.json({ listing, paymentUrl, orderId, amount, isFree: false });
   } catch (e) {
     return jawabGalat(e);
   }

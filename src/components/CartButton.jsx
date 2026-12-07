@@ -5,7 +5,7 @@ import { isInCart, toggleCartItem } from "@/lib/cart";
 import { Icon } from "@/components/Icons";
 import { hapticLight, hapticSuccess } from "@/lib/haptics";
 
-export default function CartButton({ listing, className = "", size = "md" }) {
+export default function CartButton({ listing, className = "", size = "md", label = "" }) {
   const [inCart, setInCart] = useState(false);
 
   useEffect(() => {
@@ -38,7 +38,8 @@ export default function CartButton({ listing, className = "", size = "md" }) {
         size === "lg" ? "h-10 w-10 text-xl" : "h-8 w-8 text-base"
       } relative ${inCart ? "!bg-emerald-800 text-white" : "text-gray-500"} ${className}`}
     >
-      <Icon.ShoppingCart aria-hidden="true" className={`h-5 w-5 ${inCart ? "text-white" : ""}`} />
+      <Icon.ShoppingCart aria-hidden="true" className={`${label ? "h-4 w-4" : "h-5 w-5"} ${inCart ? "text-white" : ""}`} />
+      {label ? <span>{inCart ? "Disimpan" : label}</span> : null}
     </button>
   );
 }

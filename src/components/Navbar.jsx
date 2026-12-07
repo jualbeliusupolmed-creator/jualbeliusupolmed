@@ -75,14 +75,14 @@ function getMobileHeaderMeta(pathname) {
     return { title: "Jelajahi", icon: "explore" };
   }
   if (pathname?.startsWith("/dashboard")) return { title: "Dashboard Saya", icon: "person", subtitle: "Kelola aktivitas Kampus Kita" };
-  if (pathname?.startsWith("/jual")) return { title: "Jual Barang", icon: "add_box" };
+  if (pathname === "/jual" || pathname?.startsWith("/jual/")) return { title: "Jual Barang", icon: "add_box" };
   return { title: "Jual Beli", icon: "school" };
 }
 
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { wa: sesiWa, nama: sesiNama, keluar, profil } = useSesi();
+  const { wa: sesiWa, nama: sesiNama, keluar, profil, segarkan } = useSesi();
   const [selectedCampus, setSelectedCampus] = useState("Universitas Sumatera Utara");
   const [unreadChat, setUnreadChat] = useState(0);
   const [cartCount, setCartCount] = useState(0);
@@ -259,7 +259,8 @@ export default function Navbar() {
   // Sub-pages like /jual or /mading/[id] render their own Stitch back header on mobile if desired,
   // while keeping the unified sticky top header on desktop.
   const isCustomMobileHeader =
-    pathname?.startsWith("/jual") ||
+    pathname === "/jual" ||
+    pathname?.startsWith("/jual/") ||
     pathname?.startsWith("/edit/") ||
     pathname?.startsWith("/blog/");
 
@@ -701,7 +702,16 @@ export default function Navbar() {
 
       {notifTerbuka && <NotificationCenter initialOpen={true} onClose={() => setNotifTerbuka(false)} />}
       {cariTerbuka && <QuickSearchSheet onClose={() => setCariTerbuka(false)} />}
-      {showOtp && <OTPModal onClose={() => setShowOtp(false)} />}
+      {showOtp && (
+        <OTPModal
+          isOpen={showOtp}
+          onClose={() => setShowOtp(false)}
+          onSuccess={() => {
+            setShowOtp(false);
+            void segarkan?.();
+          }}
+        />
+      )}
     </>
   );
 }

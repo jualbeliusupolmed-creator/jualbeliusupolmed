@@ -69,3 +69,65 @@ export function createBusPopupElement(bus, occupancyLabel, upcoming, eta) {
   root.append(title, details);
   return root;
 }
+
+export function createStopMarkerElement() {
+  const root = document.createElement("div");
+  root.style.cssText =
+    "width:20px;height:20px;border-radius:9999px;background:#ffffff;border:4px solid #003622;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,54,34,0.28);";
+
+  const center = document.createElement("div");
+  center.style.cssText = "width:6px;height:6px;border-radius:9999px;background:#506600;";
+  root.append(center);
+  return root;
+}
+
+export function createStopPopupElement(stop) {
+  const root = document.createElement("div");
+  root.style.cssText = "font-family:Plus Jakarta Sans,sans-serif;min-width:140px;";
+
+  const name = document.createElement("strong");
+  name.style.cssText = "color:#003622;font-size:13px;";
+  name.textContent = text(stop?.name, "Halte");
+
+  const area = document.createElement("div");
+  area.style.cssText = "color:#404943;font-size:11px;margin-top:2px;";
+  area.textContent = text(stop?.area, "Halte USU");
+
+  root.append(name, area);
+  return root;
+}
+
+export function createCompactBusMarkerElement(label) {
+  const marker = document.createElement("div");
+  marker.style.cssText =
+    "width:36px;height:36px;border-radius:9999px;background:#003622;border:3px solid #d1ee7c;color:#d1ee7c;font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,54,34,0.35);font-family:Plus Jakarta Sans,sans-serif;";
+  marker.textContent = text(label);
+  return marker;
+}
+
+export function createCompactBusPopupElement(bus, occupancy, speedLabel) {
+  const root = document.createElement("div");
+  root.style.cssText = "font-family:Plus Jakarta Sans,sans-serif;min-width:155px;";
+
+  const title = document.createElement("strong");
+  title.style.cssText = "color:#003622;font-size:13px;";
+  title.textContent = text(bus?.name || bus?.busId, "Bus");
+
+  const details = document.createElement("div");
+  details.style.cssText = "display:flex;align-items:center;gap:6px;margin-top:4px;";
+
+  const status = document.createElement("span");
+  status.style.cssText =
+    "padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;";
+  status.style.backgroundColor = occupancy.bg;
+  status.style.color = occupancy.color;
+  status.textContent = text(occupancy.label, "Sedang");
+
+  const speed = document.createElement("span");
+  speed.style.cssText = "color:#404943;font-size:11px;";
+  speed.textContent = text(speedLabel);
+
+  details.append(status, speed);
+  root.append(title, details);
+  return root;
+}

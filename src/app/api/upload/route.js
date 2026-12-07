@@ -63,6 +63,19 @@ export async function POST(req) {
   try {
     const formData = await req.formData();
     const file = formData.get("file");
+    const bucket = String(formData.get("bucket") || "")
+      .trim()
+      .toLowerCase();
+    if (bucket === "oprec") {
+      return NextResponse.json(
+        {
+          error:
+            "Unggah lampiran Oprec belum tersedia karena penyimpanan privat belum aktif. Jangan unggah KTM atau dokumen pribadi.",
+        },
+        { status: 503 }
+      );
+    }
+
     const folderRaw = String(formData.get("folder") || "listings").trim();
     const folder = folderRaw === "portfolios" ? "portfolios" : "listings";
     const ownerWaHint = String(formData.get("owner_wa") || "").replace(/\D+/g, "");
@@ -102,8 +115,7 @@ export async function POST(req) {
     if (!detectedMime) {
       return NextResponse.json(
         {
-          error:
-            "Format file tidak valid. Hanya gambar (JPG, PNG, WebP, GIF) atau dokumen PDF yang diizinkan.",
+          error: "Format file tidak valid. Hanya gambar (JPG, PNG, WebP, GIF) atau dokumen PDF yang diizinkan.",
         },
         { status: 400 }
       );
@@ -114,12 +126,12 @@ export async function POST(req) {
       detectedMime === "application/pdf"
         ? "pdf"
         : detectedMime === "image/webp"
-        ? "webp"
-        : detectedMime === "image/jpeg"
-        ? "jpg"
-        : detectedMime === "image/png"
-        ? "png"
-        : "gif";
+          ? "webp"
+          : detectedMime === "image/jpeg"
+            ? "jpg"
+            : detectedMime === "image/png"
+              ? "png"
+              : "gif";
     const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2)}.${detectedExtension}`;
 
     // Upload with retry logic for transient failures
@@ -131,7 +143,7 @@ export async function POST(req) {
       } catch (uploadErr) {
         console.error(`[api/upload] Upload attempt ${attempt} failed:`, uploadErr.message);
         if (attempt === 2) throw uploadErr;
-        await new Promise(r => setTimeout(r, 500));
+        await new Promise((r) => setTimeout(r, 500));
       }
     }
 

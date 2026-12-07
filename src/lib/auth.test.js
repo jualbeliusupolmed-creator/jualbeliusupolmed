@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const cookieJar = vi.hoisted(() => ({ value: undefined, options: undefined }));
+const headerJar = vi.hoisted(() => ({ authorization: "" }));
 
 vi.mock("next/headers", () => ({
   cookies: () => ({
@@ -11,9 +12,12 @@ vi.mock("next/headers", () => ({
       cookieJar.options = options;
     },
   }),
+  headers: () => ({
+    get: (name) => (name.toLowerCase() === "authorization" ? headerJar.authorization : null),
+  }),
 }));
 
-import { getSellerSession, setSellerCookie } from "./auth";
+import { getSellerSession, getSellerSessionAsync, setSellerCookie } from "./auth";
 
 const envKeys = ["SESSION_SECRET", "SESSION_SECRET_PREVIOUS", "ADMIN_PASSWORD"];
 const originalEnv = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
@@ -33,6 +37,7 @@ afterEach(() => {
   }
   cookieJar.value = undefined;
   cookieJar.options = undefined;
+  headerJar.authorization = "";
 });
 
 describe("seller session cookie", () => {
@@ -79,5 +84,19 @@ describe("seller session cookie", () => {
       .digest("base64url");
     cookieJar.value = `${payload}.${signature}`;
     expect(getSellerSession()).toBeNull();
+  });
+
+  it("returns the signed token from setSellerCookie and accepts Authorization Bearer tokens", async () => {
+    process.env.SESSION_SECRET = "current-session-secret";
+    const token = await setSellerCookie("6281234567890");
+    expect(typeof token).toBe("string");
+    expect(token.split(".")).toHaveLength(2);
+
+    cookieJar.value = undefined;
+    headerJar.authorization = `Bearer ${token}`;
+    await expect(getSellerSessionAsync()).resolves.toBe("6281234567890");
+
+    headerJar.authorization = "Bearer invalid.token";
+    await expect(getSellerSessionAsync()).resolves.toBeNull();
   });
 });

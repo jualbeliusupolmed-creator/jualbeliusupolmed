@@ -38,7 +38,7 @@ export default function OverviewView({ stats = {}, actor }) {
       hoverBorder: "hover:border-emerald-200",
     },
     {
-      label: "Menunggu review",
+      label: "Menunggu pembayaran",
       value: stats.pendingTotal ?? 0,
       href: `${basis}/marketplace`,
       icon: Clock,
@@ -104,8 +104,8 @@ export default function OverviewView({ stats = {}, actor }) {
 
   const activities = [
     {
-      title: "Listing baru menunggu review",
-      detail: `${stats.pendingTotal ?? 0} listing menunggu persetujuan moderasi`,
+      title: "Listing menunggu pembayaran",
+      detail: `${stats.pendingTotal ?? 0} listing menunggu pembayaran`,
       href: `${basis}/marketplace`,
       icon: FileText,
       iconBg: "bg-emerald-50 text-emerald-600",

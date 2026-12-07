@@ -6,6 +6,8 @@ import * as settingsLib from "@/lib/settings";
 
 const mockInsertedListings = [];
 const mockInsertedWanted = [];
+const mockInsertedPayments = [];
+let pastWantedCount = 0;
 
 vi.mock("@/lib/supabaseAdmin", () => ({
   getAdminClient: vi.fn(() => ({
@@ -52,7 +54,10 @@ vi.mock("@/lib/supabaseAdmin", () => ({
               })),
             })),
           })),
-          insert: vi.fn(() => Promise.resolve({ error: null })),
+          insert: vi.fn((payload) => {
+            mockInsertedPayments.push(payload);
+            return Promise.resolve({ error: null });
+          }),
         };
       }
       if (table === "listings") {
@@ -77,7 +82,7 @@ vi.mock("@/lib/supabaseAdmin", () => ({
       if (table === "wanted_listings") {
         return {
           select: vi.fn(() => ({
-            eq: vi.fn(() => Promise.resolve({ count: 0, data: [], error: null })),
+            eq: vi.fn(() => Promise.resolve({ count: pastWantedCount, data: [], error: null })),
           })),
           insert: vi.fn((payload) => {
             const row = { id: "new-wanted-uuid-9999", ...payload };
@@ -131,6 +136,8 @@ describe("Fase 3 & 4: Penyelarasan Transaksi & Katalog Produk Nasional", () => {
     vi.clearAllMocks();
     mockInsertedListings.length = 0;
     mockInsertedWanted.length = 0;
+    mockInsertedPayments.length = 0;
+    pastWantedCount = 0;
     vi.spyOn(authLib, "getSellerSessionAsync").mockResolvedValue("081234567890");
     vi.spyOn(settingsLib, "getSettings").mockResolvedValue({
       pricing: { freeMode: true, adFee: 0, listingDays: 14 },
@@ -272,5 +279,35 @@ describe("Fase 3 & 4: Penyelarasan Transaksi & Katalog Produk Nasional", () => {
     const res = await wantedPost(req);
     expect(res.status).toBe(403);
     expect(mockInsertedWanted).toHaveLength(0);
+  });
+
+  it("mengembalikan tagihan QRIS WTB berbayar beserta order ID", async () => {
+    pastWantedCount = 3;
+    const req = new Request("https://test.com/api/wanted", {
+      method: "POST",
+      body: JSON.stringify({
+        buyer_name: "Budi Santoso",
+        buyer_wa: "081234567890",
+        title: "Dicari Kalkulator Scientific",
+        budget: 250000,
+        category: "Elektronik",
+        campus: "Semua",
+      }),
+    });
+
+    const res = await wantedPost(req);
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(json).toMatchObject({
+      paymentUrl: "/qris.png",
+      amount: 1000,
+      isFree: false,
+    });
+    expect(json.orderId).toMatch(/^WNT-/);
+    expect(mockInsertedPayments[0].meta).toEqual({
+      wanted_id: mockInsertedWanted[0].id,
+      buyer_wa: "081234567890",
+    });
   });
 });

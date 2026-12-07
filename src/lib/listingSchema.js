@@ -6,7 +6,6 @@
 
 import { z } from "zod";
 import { CATEGORIES } from "@/lib/constants";
-import { CATEGORY_PRICE_LIMITS } from "@/lib/moderationRules";
 
 const VALID_CATEGORIES = CATEGORIES.map((c) => c.name);
 
@@ -46,11 +45,6 @@ export function normalizePriceInput(rawPrice, type = "barang", category = "") {
 
   if (isNaN(num) || num <= 0) {
     throw new Error("Harga barang harus lebih dari Rp 0. Jika ingin memberikan secara cuma-cuma, pilih tipe 'gratis'.");
-  }
-
-  const maxLimit = CATEGORY_PRICE_LIMITS[category] || 50_000_000;
-  if (num > maxLimit) {
-    throw new Error(`Harga maksimal untuk kategori ${category || "ini"} adalah Rp ${maxLimit.toLocaleString("id-ID")}.`);
   }
 
   return num;
@@ -122,13 +116,13 @@ export const listingInputSchema = z.object({
     .pipe(z.number().int().min(1, "Stok minimal 1 item.")),
   category: z.string().default(VALID_CATEGORIES[0] || "Elektronik"),
   type: z.enum(["barang", "sewa", "jasa", "gratis", "poster"]).default("barang"),
-  campus: z.string().default("Semua"),
-  area: z.string().default(""),
+  campus: z.string().nullable().optional().default("Semua"),
+  area: z.string().nullable().optional().default(""),
   condition: z.enum(["new", "used"]).default("used"),
-  rental_period: z.string().optional().default("harian"),
-  specs: z.record(z.any()).optional().default({}),
-  image_url: z.string().optional().default(""),
-  images: z.array(z.string()).optional().default([]),
+  rental_period: z.string().nullable().optional().default("harian"),
+  specs: z.record(z.any()).nullable().optional().default({}),
+  image_url: z.string().nullable().optional().default(""),
+  images: z.array(z.string()).nullable().optional().default([]),
   website: z.string().optional(), // Honeypot field
   honeypot: z.string().optional(), // Honeypot field
 });

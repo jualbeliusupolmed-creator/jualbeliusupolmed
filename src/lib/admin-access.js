@@ -1,7 +1,7 @@
 import { getAdminSession } from "@/lib/auth";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import { getSettings, getActiveCampuses, getCampusProvinceId } from "@/lib/settings";
-import { getSuperadminIds } from "@/lib/admin-auth-policy";
+import { getSuperadminIds, isSuperadminIdentity } from "@/lib/admin-auth-policy";
 
 const SUPERADMIN_ID = () => String(process.env.SUPERADMIN_AUTH_USER_ID || "").toLowerCase();
 const isMissingRoleAssignments = (error) => ["42P01", "PGRST205"].includes(error?.code);
@@ -21,20 +21,13 @@ export async function getAdminActor() {
       .select("role_code, province_id, university_id, status")
       .eq("user_id", userId)
       .eq("status", "active");
-    if (assignmentResult.error && !isMissingRoleAssignments(assignmentResult.error)) return null;
-    const assignments = assignmentResult.data || [];
+    const assignments = assignmentResult.error ? [] : (assignmentResult.data || []);
     const assignmentScopes = assignments.map((assignment) => assignment.role_code === "province_admin"
       ? { scope_type: "province", scope_id: assignment.province_id }
       : { scope_type: "campus", scope_id: assignment.university_id });
 
-    const SUPERADMIN_EMAILS = [
-      "jualbeliusupolmed@gmail.com",
-      "kampuskitaapp@gmail.com",
-    ];
-    const isSuperadminEmail = SUPERADMIN_EMAILS.includes(String(authUser.email || "").toLowerCase());
     const hasSuperadminRole = assignments.some((assignment) => assignment.role_code === "superadmin");
-    const isEnvSuperadmin = getSuperadminIds().has(userId) || (Boolean(SUPERADMIN_ID()) && userId === SUPERADMIN_ID());
-    const isSuperadmin = isSuperadminEmail || hasSuperadminRole || isEnvSuperadmin;
+    const isSuperadmin = isSuperadminIdentity(userId, authUser.email, SUPERADMIN_ID()) || hasSuperadminRole;
 
     if (isSuperadmin) {
       return {
@@ -50,6 +43,8 @@ export async function getAdminActor() {
         scopes: assignmentScopes.length ? assignmentScopes : [{ scope_type: "province", scope_id: "sumatera-utara" }],
       };
     }
+
+    if (assignmentResult.error && !isMissingRoleAssignments(assignmentResult.error)) return null;
 
     const { data: membership, error: membershipError } = await admin
       .from("admin_memberships")

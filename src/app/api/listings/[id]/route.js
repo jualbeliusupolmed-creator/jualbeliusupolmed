@@ -71,8 +71,6 @@ export async function PATCH(req, { params }) {
         }
       }
       const updates = {};
-      let titleChangedToDigital = false;
-      let categoryChangedToDigital = false;
 
       const { data: oldListing } = await supa
         .from("listings")
@@ -80,24 +78,16 @@ export async function PATCH(req, { params }) {
         .eq("id", id)
         .single();
 
-      const digitalKeywords = ["jasa", "digital", "akun", "voucher", "premium"];
-
       if (body.title !== undefined) {
         const nextTitle = String(body.title).trim();
         if (nextTitle) {
           updates.title = nextTitle;
-          const isNewTitleDigital = digitalKeywords.some((term) => nextTitle.toLowerCase().includes(term));
-          const isOldTitleDigital = oldListing?.title ? digitalKeywords.some((term) => oldListing.title.toLowerCase().includes(term)) : false;
-          if (isNewTitleDigital && !isOldTitleDigital) titleChangedToDigital = true;
         }
       }
       if (body.category !== undefined) {
         const nextCategory = String(body.category || "").trim();
         if (nextCategory) {
           updates.category = nextCategory;
-          const isNewCatDigital = digitalKeywords.some((term) => nextCategory.toLowerCase().includes(term));
-          const isOldCatDigital = oldListing?.category ? digitalKeywords.some((term) => oldListing.category.toLowerCase().includes(term)) : false;
-          if (isNewCatDigital && !isOldCatDigital) categoryChangedToDigital = true;
         }
       }
 
@@ -142,7 +132,6 @@ export async function PATCH(req, { params }) {
         updates.specs = sanitizeListingSpecs(updates.category || oldListing?.category || "Elektronik", body.specs);
       }
 
-      if (titleChangedToDigital || categoryChangedToDigital) updates.status = "pending";
 
       if (Object.keys(updates).length === 0) {
         return NextResponse.json({ error: "Tidak ada perubahan" }, { status: 400 });
@@ -159,7 +148,7 @@ export async function PATCH(req, { params }) {
       if (Array.isArray(body.images)) {
         await supa.from("listings").update({ images: body.images }).eq("id", id);
       }
-      return NextResponse.json({ listing: data, reVerify: (titleChangedToDigital || categoryChangedToDigital) });
+      return NextResponse.json({ listing: data });
     }
 
     // ── Update stok ────────────────────────────────────────────────────────

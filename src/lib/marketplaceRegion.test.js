@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { loadMarketplaceRegion } from "./marketplaceRegion";
 import {
+  applyMarketplaceUniversityScope,
   applyMarketplaceProvinceScope,
   isCampusInMarketplaceScope,
   loadListingSellerProvince,
+  resolveMarketplaceUniversityIds,
 } from "./marketplaceRegion";
 
 vi.mock("@/lib/settings", async (importOriginal) => {
@@ -49,6 +51,33 @@ describe("marketplace province scope", () => {
     expect(isCampusInMarketplaceScope("Semua", scope)).toBe(false);
     expect(isCampusInMarketplaceScope("UGM", scope)).toBe(false);
     expect(applyMarketplaceProvinceScope({ eq: vi.fn() }, {})).toBeNull();
+  });
+
+  it("resolves custom university filters only inside the authorized province", () => {
+    const scope = {
+      universities: [
+        { id: "usu-id", code: "USU" },
+        { id: "polmed-id", code: "POLMED" },
+      ],
+    };
+
+    expect(resolveMarketplaceUniversityIds(["POLMED", "usu-id", "USU"], scope))
+      .toEqual({ valid: true, ids: ["polmed-id", "usu-id"] });
+    expect(resolveMarketplaceUniversityIds(["UGM"], scope))
+      .toEqual({ valid: false, ids: [] });
+    expect(resolveMarketplaceUniversityIds(Array(51).fill("USU"), scope))
+      .toEqual({ valid: false, ids: [] });
+  });
+
+  it("applies validated custom university IDs to the listing query", () => {
+    const query = { in: vi.fn(() => "filtered-query") };
+    const scope = { universities: [{ id: "usu-id", code: "USU" }] };
+
+    expect(applyMarketplaceUniversityScope(query, ["USU"], scope))
+      .toEqual({ valid: true, empty: false, query: "filtered-query" });
+    expect(query.in).toHaveBeenCalledWith("seller_university_id", ["usu-id"]);
+    expect(applyMarketplaceUniversityScope(query, [], scope))
+      .toEqual({ valid: true, empty: true, query: null });
   });
 
   it("uses the listing's stored seller province for transaction checks", async () => {

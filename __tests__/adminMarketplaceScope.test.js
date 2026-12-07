@@ -62,7 +62,7 @@ describe("PATCH /api/admin/marketplace scope", () => {
       }),
       select: vi.fn(() => updateQuery),
       maybeSingle: vi.fn(async () => ({
-        data: { id: "listing-1", status: "rejected" },
+        data: { id: "listing-1", status: "suspended" },
         error: null,
       })),
     };
@@ -85,7 +85,7 @@ describe("PATCH /api/admin/marketplace scope", () => {
     const response = await PATCH(new Request("http://localhost/api/admin/marketplace", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: "listing-1", action: "reject" }),
+      body: JSON.stringify({ id: "listing-1", action: "suspend" }),
     }));
 
     expect(response.status).toBe(200);

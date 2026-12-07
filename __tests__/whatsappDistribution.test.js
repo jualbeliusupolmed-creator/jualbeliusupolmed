@@ -9,6 +9,7 @@ vi.mock("@/lib/fonnte", () => ({
   daftarGrup: vi.fn(() => ["120363000000000000@g.us"]),
   sendWa: vi.fn(async () => ({ ok: true, status: "sent" })),
   sendChannelWa: vi.fn(async () => ({ ok: true, id: "msg_123" })),
+  resolveWhatsAppChannelJid: vi.fn(async (val) => (String(val || "").includes("0029Vb6tc2BKLaHfF2UFeO1h") ? "120363555555555555@newsletter" : "")),
 }));
 
 vi.mock("@/lib/admin-access", () => ({
@@ -154,6 +155,58 @@ describe("Phase 4: WhatsApp Multi-Channel Architecture & Dynamic Distribution", 
         { type: "channel", scope: "legacy_global", jid: "120363999999999999@newsletter" },
         { type: "group", scope: "legacy_global", jid: "120363000000000000@g.us" },
       ]);
+    });
+
+    it("resolves Sumut channel invite link and survives null handle rows when university_id is null", async () => {
+      const mockSupabase = {
+        from: vi.fn((table) => {
+          if (table === "organization_social_accounts") {
+            return {
+              select: vi.fn().mockReturnThis(),
+              in: vi.fn().mockReturnThis(),
+              neq: vi.fn().mockReturnThis(),
+              or: vi.fn().mockResolvedValue({
+                data: [
+                  {
+                    id: "bad-row",
+                    provider: "whatsapp_group",
+                    handle: null,
+                    external_account_id: null,
+                    scope_type: "province",
+                    province_id: "sumatera-utara",
+                    status: "connected",
+                  },
+                  {
+                    id: "sumut-ch",
+                    provider: "whatsapp_channel",
+                    handle: "https://www.whatsapp.com/channel/0029Vb6tc2BKLaHfF2UFeO1h",
+                    external_account_id: null,
+                    scope_type: "province",
+                    province_id: "sumatera-utara",
+                    status: "connected",
+                  },
+                ],
+              }),
+              update: vi.fn().mockReturnThis(),
+              eq: vi.fn().mockResolvedValue({ error: null }),
+            };
+          }
+          return {};
+        }),
+      };
+
+      vi.mocked(getAdminClient).mockReturnValue(mockSupabase);
+
+      const res = await resolveListingWhatsAppTargets({
+        id: "prod-sumut",
+        title: "Jaket Himpunan",
+        price: 90000,
+        university_id: null,
+        seller_province_id: "sumatera-utara",
+      }, {});
+
+      expect(res.provinceId).toBe("sumatera-utara");
+      expect(res.channelJids).toContain("120363555555555555@newsletter");
     });
   });
 

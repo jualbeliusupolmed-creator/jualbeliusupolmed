@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo, useCallback } from "react";
+import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Icon } from "@/components/Icons";
@@ -60,8 +60,14 @@ export default function JualPage() {
   const [draftStatus, setDraftStatus] = useState("");
   const [hasRecoveredDraft, setHasRecoveredDraft] = useState(false);
   const [showCampusWarning, setShowCampusWarning] = useState(false);
+  const [campusServerRequired, setCampusServerRequired] = useState(false);
   const [campuses, setCampuses] = useState([]);
   const [selectedInlineCampus, setSelectedInlineCampus] = useState("");
+  const [inlineSavedCampus, setInlineSavedCampus] = useState("");
+  const [campusSaveError, setCampusSaveError] = useState("");
+  const [campusListError, setCampusListError] = useState("");
+  const [loadingCampuses, setLoadingCampuses] = useState(false);
+  const [checkedDirectProfil, setCheckedDirectProfil] = useState(false);
   const [savingInlineCampus, setSavingInlineCampus] = useState(false);
 
   const [cfg, setCfg] = useState(null);
@@ -136,16 +142,16 @@ export default function JualPage() {
   useEffect(() => {
     if (typeof window !== "undefined") {
       if (!sesiSiap) return;
-      const savedWa = sesiWa || "";
+      const savedWa = formatWa(profil?.phone_wa || sesiWa || "");
       const savedName = sesiNama || "";
-      if (savedWa || savedName) {
+      if (savedWa || savedName || sesiWa) {
         setForm((f) => ({
           ...f,
-          seller_wa: f.seller_wa || savedWa,
+          seller_wa: formatWa(f.seller_wa) ? f.seller_wa : savedWa,
           seller_name: f.seller_name || savedName,
         }));
-        if (savedWa) {
-          fetch(`/api/listings?seller_wa=${encodeURIComponent(savedWa)}`)
+        if (savedWa || sesiWa) {
+          fetch(`/api/listings?seller_wa=${encodeURIComponent(savedWa || sesiWa)}`)
             .then((r) => r.json())
             .then((d) => {
               setSellerIsDistributor(!!d.profile?.distributor);
@@ -160,29 +166,124 @@ export default function JualPage() {
       .then((r) => r.json())
       .then((d) => setCfg(d))
       .catch(() => { });
-  }, [sesiSiap, sesiWa, sesiNama]);
+  }, [sesiSiap, sesiWa, sesiNama, profil?.phone_wa]);
 
-  // Check campus requirement
+  const extractProfileCampus = useCallback((p) => {
+    const raw =
+      p?.campus ||
+      p?.marketplace_campus ||
+      p?.student_campus ||
+      p?.home_university_id ||
+      p?.verified_university_id ||
+      p?.marketplace_university_id ||
+      "";
+    const trimmed = String(raw || "").trim();
+    if (!trimmed || trimmed.toLowerCase() === "semua" || trimmed.toLowerCase() === "umum") return "";
+    return trimmed;
+  }, []);
+
+  const preferredProvinceRef = useRef("");
+  preferredProvinceRef.current =
+    profil?.fyp_province_id ||
+    (typeof window !== "undefined" ? localStorage.getItem("preferred_province") : "") ||
+    "";
+
+  const loadCampusesForWarning = useCallback(() => {
+    setCampusListError("");
+    setLoadingCampuses(true);
+    fetch("/api/kampus", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (Array.isArray(d?.campuses) && d.campuses.length > 0) {
+          setCampuses(d.campuses);
+          const prefProv = preferredProvinceRef.current;
+          const defaultCampus =
+            (prefProv && d.campuses.find((c) => c.provinceId === prefProv)) || d.campuses[0];
+          setSelectedInlineCampus((prev) => prev || defaultCampus.shortName);
+        } else {
+          setCampusListError("Daftar kampus belum tersedia.");
+        }
+      })
+      .catch(() => {
+        setCampusListError("Gagal memuat daftar kampus.");
+      })
+      .finally(() => {
+        setLoadingCampuses(false);
+      });
+  }, []);
+
+  // Pastikan daftar kampus selalu dimuat saat banner peringatan tampil (termasuk setelah error submit 409)
   useEffect(() => {
-    const hasCampus = profil?.campus || (typeof window !== "undefined" ? localStorage.getItem("preferred_campus") : "");
-    const needsCampus = !hasCampus || hasCampus === "Semua";
-    setShowCampusWarning(needsCampus);
-    if (needsCampus && campuses.length === 0) {
-      fetch("/api/kampus", { cache: "no-store" })
+    if (showCampusWarning && campuses.length === 0 && !loadingCampuses && !campusListError) {
+      loadCampusesForWarning();
+    }
+  }, [showCampusWarning, campuses.length, loadingCampuses, campusListError, loadCampusesForWarning]);
+
+  // Check campus requirement (checks all profile campus fields + fresh /api/profil fallback)
+  useEffect(() => {
+    if (!sesiSiap) return;
+
+    const storedCampus =
+      typeof window !== "undefined" ? String(localStorage.getItem("preferred_campus") || "").trim() : "";
+    const validStoredCampus =
+      storedCampus && storedCampus.toLowerCase() !== "semua" && storedCampus.toLowerCase() !== "umum"
+        ? storedCampus
+        : "";
+    const profileCampus = extractProfileCampus(profil);
+    const hasCampus = inlineSavedCampus || profileCampus || validStoredCampus;
+
+    if (hasCampus) {
+      if (!campusServerRequired) {
+        setShowCampusWarning(false);
+      }
+      if (profileCampus && profileCampus !== validStoredCampus && typeof window !== "undefined") {
+        try {
+          localStorage.setItem("preferred_campus", profileCampus);
+        } catch {}
+      }
+      return;
+    }
+
+    // Jika sesi login aktif tapi cache SesiProvider belum memuat campus terbaru, cek langsung ke /api/profil
+    if (sesiWa && !checkedDirectProfil) {
+      setCheckedDirectProfil(true);
+      fetch("/api/profil", { cache: "no-store", credentials: "same-origin" })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
-          if (Array.isArray(d?.campuses) && d.campuses.length > 0) {
-            setCampuses(d.campuses);
-            setSelectedInlineCampus((prev) => prev || d.campuses[0].shortName);
+          const freshCampus = extractProfileCampus(d?.profil);
+          if (freshCampus) {
+            setInlineSavedCampus(freshCampus);
+            setShowCampusWarning(false);
+            if (typeof window !== "undefined") {
+              try {
+                localStorage.setItem("preferred_campus", freshCampus);
+              } catch {}
+            }
+            void segarkanSesi?.();
+          } else {
+            setShowCampusWarning(true);
+            if (campuses.length === 0) loadCampusesForWarning();
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          setShowCampusWarning(true);
+          if (campuses.length === 0) loadCampusesForWarning();
+        });
+      return;
     }
-  }, [profil, campuses.length]);
+
+    setShowCampusWarning(true);
+    if (campuses.length === 0) {
+      loadCampusesForWarning();
+    }
+  }, [sesiSiap, sesiWa, profil, inlineSavedCampus, campusServerRequired, checkedDirectProfil, campuses.length, extractProfileCampus, loadCampusesForWarning, segarkanSesi]);
 
   async function saveInlineCampus() {
+    setCampusSaveError("");
     if (!selectedInlineCampus) {
-      toast.error("Pilih kampus terlebih dahulu.");
+      const msgText = "Pilih kampus terlebih dahulu.";
+      setCampusSaveError(msgText);
+      toast.error(msgText);
       return;
     }
     const matched = campuses.find((c) => c.shortName === selectedInlineCampus);
@@ -191,15 +292,33 @@ export default function JualPage() {
       if (sesiWa) {
         const res = await fetch("/api/profil", {
           method: "PUT",
+          credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ campus: selectedInlineCampus }),
+          body: JSON.stringify({
+            campus: selectedInlineCampus,
+            ...(matched?.id ? { home_university_id: matched.id } : {}),
+            ...(matched?.provinceId ? { fyp_province_id: matched.provinceId } : {}),
+          }),
         });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || "Gagal menyimpan kampus ke profil.");
+        const rawText = await res.text();
+        let data = {};
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch {}
+
+        if (res.status === 401) {
+          // Browser cookie belum aktif / login lewat OTP saat Terbitkan; simpan pilihan untuk sesi ini
+          setInlineSavedCampus(selectedInlineCampus);
+        } else if (!res.ok || !data.ok) {
+          throw new Error(data.error || `Gagal menyimpan kampus ke profil (HTTP ${res.status}).`);
+        } else {
+          setInlineSavedCampus(selectedInlineCampus);
+          void segarkanSesi?.();
         }
-        await segarkanSesi();
+      } else {
+        setInlineSavedCampus(selectedInlineCampus);
       }
+
       if (typeof window !== "undefined") {
         localStorage.setItem("preferred_campus", selectedInlineCampus);
         if (matched?.id) localStorage.setItem("preferred_university_id", matched.id);
@@ -213,10 +332,13 @@ export default function JualPage() {
           })
         );
       }
+      setCampusServerRequired(false);
       setShowCampusWarning(false);
       toast.success(`Kampus ${selectedInlineCampus} disimpan! Kamu bisa langsung terbitkan barang.`);
     } catch (err) {
-      toast.error(err.message || "Gagal menyimpan kampus.");
+      const errText = err.message || "Gagal menyimpan kampus.";
+      setCampusSaveError(errText);
+      toast.error(errText);
     } finally {
       setSavingInlineCampus(false);
     }
@@ -258,7 +380,7 @@ export default function JualPage() {
       return false;
     }
     const formatted = formatWa(form.seller_wa);
-    if (!formatted && !sesiWa) {
+    if (!formatted) {
       toast.error("Masukkan nomor WhatsApp yang valid (contoh: 081234567890).");
       return false;
     }
@@ -360,8 +482,23 @@ export default function JualPage() {
     try {
       const images = await uploadMedia(media);
       const image_url = images[0] || null;
-      const effectiveCampus = profil?.campus || (typeof window !== "undefined" ? localStorage.getItem("preferred_campus") : "") || "USU";
-      const effectiveUnivId = profil?.home_university_id || (typeof window !== "undefined" ? localStorage.getItem("preferred_university_id") : "") || "usu";
+      const storedCampus =
+        typeof window !== "undefined" ? String(localStorage.getItem("preferred_campus") || "").trim() : "";
+      const validStoredCampus =
+        storedCampus && storedCampus.toLowerCase() !== "semua" && storedCampus.toLowerCase() !== "umum"
+          ? storedCampus
+          : "";
+      const effectiveCampus =
+        inlineSavedCampus ||
+        extractProfileCampus(profil) ||
+        validStoredCampus ||
+        "USU";
+      const effectiveUnivId =
+        profil?.home_university_id ||
+        profil?.verified_university_id ||
+        profil?.marketplace_university_id ||
+        (typeof window !== "undefined" ? localStorage.getItem("preferred_university_id") : "") ||
+        "usu";
       const effectiveArea = form.area?.trim() || (effectiveCampus && effectiveCampus !== "Semua" ? `Sekitar Kampus ${effectiveCampus}` : "Sekitar Kampus");
 
       const res = await fetch("/api/listings", {
@@ -377,15 +514,29 @@ export default function JualPage() {
           images,
         }),
       });
-      const data = await res.json();
+      const rawBody = await res.text();
+      let data = {};
+      try {
+        data = rawBody ? JSON.parse(rawBody) : {};
+      } catch {
+        data = {};
+      }
 
       if (!res.ok) {
-        // Fix #6: Specific error messages
-        const errorMsg = data.error || "Gagal membuat listing";
-        if (errorMsg.includes("universitas") || errorMsg.includes("kampus") || errorMsg.includes("provinsi")) {
-          toast.error("Pilih kampus di Profil terlebih dahulu", { duration: 5000 });
+        // Fix #6: Tampilkan pesan error server apa adanya agar penyebab asli terlihat
+        const errorMsg = data.error || `Gagal membuat listing (HTTP ${res.status})`;
+        if (
+          res.status === 409 &&
+          (errorMsg.includes("universitas") || errorMsg.includes("kampus") || errorMsg.includes("provinsi"))
+        ) {
+          toast.error(errorMsg, { duration: 6000 });
+          setMsg(errorMsg);
+          setCampusServerRequired(true);
           setShowCampusWarning(true);
-        } else if (errorMsg.includes("session") || errorMsg.includes("login")) {
+          if (campuses.length === 0) {
+            loadCampusesForWarning();
+          }
+        } else if (res.status === 401 || errorMsg.includes("session") || errorMsg.includes("login")) {
           toast.error("Sesi berakhir, silakan login lagi");
           setShowAuthModal(true);
         } else {
@@ -402,9 +553,12 @@ export default function JualPage() {
       const productSlug = buildSlug(data.listing?.title || form.title, data.listing?.id);
       const goToProduct = (data.listing?.id) ? `/produk/${productSlug}` : `/dashboard?wa=${encodeURIComponent(sesiWa || formattedWa)}`;
 
-      if (data.pending_review || data.listing?.status === "pending") {
-        toast.success(data.message || "Iklan dikirim dan sedang menunggu peninjauan. Pantau statusnya di Dashboard.");
-        router.push(`/dashboard?wa=${encodeURIComponent(sesiWa || formattedWa)}`);
+      if (data.pending_payment || data.paymentUrl) {
+        setQrisUrl(data.paymentUrl || "/qris.png");
+        setQrisFinalAmount(data.finalAmount || data.amount || null);
+        setCreatedOrderId(data.orderId || data.paymentId || "");
+        setCreatedListing(data.listing || null);
+        setShowQRISModal(true);
         return;
       }
 
@@ -492,12 +646,15 @@ export default function JualPage() {
               <select
                 aria-label="Pilih kampus acuan"
                 value={selectedInlineCampus}
-                onChange={(e) => setSelectedInlineCampus(e.target.value)}
+                onChange={(e) => {
+                  setCampusSaveError("");
+                  setSelectedInlineCampus(e.target.value);
+                }}
                 disabled={savingInlineCampus || campuses.length === 0}
                 className="flex-1 min-h-10 rounded-xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-[var(--bg-surface-1)] px-3 py-2 text-xs font-semibold text-[var(--text-ink)] outline-none focus:ring-2 focus:ring-[#134e35]"
               >
                 {campuses.length === 0 ? (
-                  <option value="">Memuat daftar kampus…</option>
+                  <option value="">{loadingCampuses ? "Memuat daftar kampus…" : (campusListError || "Daftar kampus belum termuat")}</option>
                 ) : (
                   campuses.map((c) => (
                     <option key={c.id || c.shortName} value={c.shortName}>
@@ -506,15 +663,30 @@ export default function JualPage() {
                   ))
                 )}
               </select>
-              <button
-                type="button"
-                onClick={saveInlineCampus}
-                disabled={savingInlineCampus || !selectedInlineCampus}
-                className="min-h-10 px-4 py-2 rounded-xl bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-bold transition-colors disabled:opacity-50 shrink-0"
-              >
-                {savingInlineCampus ? "Menyimpan…" : "Simpan Kampus"}
-              </button>
+              {campuses.length === 0 && !loadingCampuses ? (
+                <button
+                  type="button"
+                  onClick={loadCampusesForWarning}
+                  className="min-h-10 px-4 py-2 rounded-xl border border-amber-400 bg-white text-amber-900 text-xs font-bold shrink-0"
+                >
+                  Muat Ulang
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={saveInlineCampus}
+                  disabled={savingInlineCampus || !selectedInlineCampus}
+                  className="min-h-10 px-4 py-2 rounded-xl bg-[#134e35] hover:bg-[#0b3826] text-white text-xs font-bold transition-colors disabled:opacity-50 shrink-0"
+                >
+                  {savingInlineCampus ? "Menyimpan…" : "Simpan Kampus"}
+                </button>
+              )}
             </div>
+            {campusSaveError ? (
+              <p role="alert" className="text-xs font-semibold text-[#ba1a1a] dark:text-rose-300">
+                {campusSaveError}
+              </p>
+            ) : null}
           </div>
         )}
 

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Check, Clock3, LoaderCircle, PackageSearch, RefreshCw, Search, X, SearchCheck, Trash2, Store, Layers, Pencil, ExternalLink, MessageCircle, ArrowUp, Sparkles } from "lucide-react";
+import { Check, Clock3, LoaderCircle, PackageSearch, RefreshCw, Search, X, SearchCheck, Trash2, Store, Layers, Pencil, ExternalLink, MessageCircle, ArrowUp, Send, Sparkles } from "lucide-react";
 import { rupiah } from "@/lib/fees";
 import { useAdmin } from "./AdminProvider";
 import OmnichannelPublishModal from "./OmnichannelPublishModal";
@@ -10,7 +10,7 @@ import OmnichannelPublishModal from "./OmnichannelPublishModal";
 const FILTERS = [
   ["active", "Aktif"],
   ["all", "Semua status"],
-  ["pending", "Menunggu review"],
+  ["pending", "Menunggu pembayaran"],
   ["sold", "Terjual"],
   ["suspended", "Ditangguhkan"],
   ["rejected", "Ditolak"],
@@ -129,6 +129,40 @@ export default function MarketplaceWorkspace({ initialMode = "listings", initial
     } else {
       confirmThen({ title: "Aktifkan toko?", message: "Toko yang disetujui memberi penjual hak memasang iklan tanpa biaya.", confirmLabel: "Aktifkan toko" }, execute);
     }
+  }
+
+  function sendRegionalWa(item) {
+    const areaLabel = item.campus || "daerah barang";
+    confirmThen(
+      {
+        title: "Kirim ke Grup & Saluran WA?",
+        message: `Kirim iklan “${item.title}” ke grup dan saluran WhatsApp terdaftar untuk wilayah ${areaLabel}?`,
+        confirmLabel: "Kirim Sekarang",
+      },
+      async () => {
+        setBusyId(String(item.id));
+        setError("");
+        setNotice("");
+        try {
+          const response = await fetch("/api/admin/notify-listing", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: item.id, mode: "regional_wa" }),
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.error || "Gagal mengirim ke grup/saluran WA.");
+          if (data.ok) {
+            setNotice(data.ringkas || "Terkirim ke grup & saluran WA.");
+          } else {
+            setError(data.ringkas || data.error || "Sebagian target WA gagal terkirim.");
+          }
+        } catch (cause) {
+          setError(cause.message || "Gagal mengirim ke grup/saluran WA.");
+        } finally {
+          setBusyId("");
+        }
+      }
+    );
   }
 
   async function review(item, action) {
@@ -319,7 +353,7 @@ export default function MarketplaceWorkspace({ initialMode = "listings", initial
           {pendingCount > 0 ? (
             <div className="inline-flex min-h-10 items-center gap-2 rounded-full bg-amber-50 px-3 text-xs font-extrabold text-amber-900">
               <Clock3 className="h-4 w-4" />
-              {pendingCount} menunggu review
+              {pendingCount} menunggu pembayaran
             </div>
           ) : (
             <div className="inline-flex min-h-10 items-center gap-2 rounded-full bg-emerald-50 px-3 text-xs font-extrabold text-emerald-900">
@@ -413,11 +447,8 @@ export default function MarketplaceWorkspace({ initialMode = "listings", initial
                   </>
                 )}
                 {canManage && <ActionButton busy={busy} onClick={() => setPublishListing(item)} label="Distribusi" icon={Layers} tone="neutral" />}
-                {item.status === "pending" && canReview && (
-                  <>
-                    <ActionButton busy={busy} onClick={() => review(item, "reject")} label="Tolak" icon={X} tone="danger" />
-                    <ActionButton busy={busy} onClick={() => review(item, "approve")} label="Setujui" icon={Check} tone="primary" />
-                  </>
+                {canManage && item.status === "active" && (
+                  <ActionButton busy={busy} onClick={() => sendRegionalWa(item)} label="Kirim WA" icon={Send} tone="primary" />
                 )}
                 {canManage && item.status === "active" && (
                   <ActionButton busy={busy} onClick={() => review(item, "suspend")} label="Tangguhkan" icon={X} tone="danger" />
@@ -730,22 +761,16 @@ export default function MarketplaceWorkspace({ initialMode = "listings", initial
                 </div>
               </div>
 
-              {/* Riwayat moderasi */}
+              {/* Status iklan */}
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <h4 className="font-bold text-slate-700 mb-2">Status & Moderasi</h4>
+                <h4 className="font-bold text-slate-700 mb-2">Status iklan</h4>
                 <div className="flex items-center gap-2 mb-1">
                   <span
                     className={`rounded-full px-2 py-1 text-[10px] font-bold ${inspectListing.status === "pending" ? "bg-amber-50 text-amber-800" : inspectListing.status === "active" ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-600"}`}
                   >
                     {inspectListing.status}
                   </span>
-                  {inspectListing.risk_score != null && (
-                    <span className="text-slate-400">Risiko: {(Number(inspectListing.risk_score) * 100).toFixed(0)}%</span>
-                  )}
                 </div>
-                {inspectListing.moderation_reason && (
-                  <p className="text-[10px] text-slate-500">{inspectListing.moderation_reason}</p>
-                )}
               </div>
 
               {/* Penjual & WA */}

@@ -4,6 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { USU_CENTER, USU_MAP_BOUNDS, USU_STOPS, type BusStop } from "@/data/usuRoutes";
+import {
+  createCompactBusMarkerElement,
+  createCompactBusPopupElement,
+  createStopMarkerElement,
+  createStopPopupElement,
+} from "@/lib/linusku/mapDom";
 
 export interface LiveBusItem {
   busId: string;
@@ -43,14 +49,6 @@ function getCartoTileUrl(): string {
     return `${CARTO_VOYAGER_BASE}?key=${encodeURIComponent(apiKey)}`;
   }
   return CARTO_VOYAGER_BASE;
-}
-
-function escapeHtml(raw: string): string {
-  return String(raw || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }
 
 export default function CartoLinusMap({
@@ -213,16 +211,10 @@ export default function CartoLinusMap({
         className: "",
         iconSize: [20, 20],
         iconAnchor: [10, 10],
-        html: `<div style="width:20px;height:20px;border-radius:9999px;background:#ffffff;border:4px solid #003622;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,54,34,0.28)"><div style="width:6px;height:6px;border-radius:9999px;background:#506600"></div></div>`,
+        html: createStopMarkerElement(),
       });
       const marker = L.marker([stop.lat, stop.lng], { icon }).addTo(layer);
-      marker.bindPopup(
-        `<div style="font-family:Plus Jakarta Sans,sans-serif;min-width:140px"><strong style="color:#003622;font-size:13px">${escapeHtml(
-          stop.name
-        )}</strong><div style="color:#404943;font-size:11px;margin-top:2px">${escapeHtml(
-          stop.area || "Halte USU"
-        )}</div></div>`
-      );
+      marker.bindPopup(createStopPopupElement(stop));
       marker.on("click", () => onSelectStop?.(stop));
     });
   }, [stops, onSelectStop]);
@@ -239,9 +231,7 @@ export default function CartoLinusMap({
         className: "",
         iconSize: [36, 36],
         iconAnchor: [18, 18],
-        html: `<div style="width:36px;height:36px;border-radius:9999px;background:#003622;border:3px solid #d1ee7c;color:#d1ee7c;font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,54,34,0.35);font-family:Plus Jakarta Sans,sans-serif">${escapeHtml(
-          shortNum
-        )}</div>`,
+        html: createCompactBusMarkerElement(shortNum),
       });
       const marker = L.marker([bus.lat, bus.lng], { icon }).addTo(layer);
       const speedLabel = bus.speedKmh ? `${Math.round(bus.speedKmh)} km/jam` : "Beroperasi";
@@ -250,11 +240,7 @@ export default function CartoLinusMap({
         : bus.occupancy === "full"
         ? { label: "Penuh", bg: "#fee2e2", color: "#991b1b" }
         : { label: "Sedang", bg: "#fef3c7", color: "#92400e" };
-      marker.bindPopup(
-        `<div style="font-family:Plus Jakarta Sans,sans-serif;min-width:155px"><strong style="color:#003622;font-size:13px">${escapeHtml(
-          bus.name || bus.busId
-        )}</strong><div style="display:flex;align-items:center;gap:6px;margin-top:4px"><span style="background:${occ.bg};color:${occ.color};padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700">${occ.label}</span><span style="color:#404943;font-size:11px">${escapeHtml(speedLabel)}</span></div></div>`
-      );
+      marker.bindPopup(createCompactBusPopupElement(bus, occ, speedLabel));
     });
   }, [buses]);
 

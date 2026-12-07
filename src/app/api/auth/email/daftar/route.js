@@ -85,10 +85,11 @@ export async function POST(req) {
     }
 
     // 5. Set Sesi Cookie Login (30 Hari)
-    await setSellerCookie(identifierWa);
+    const token = await setSellerCookie(identifierWa);
 
     return NextResponse.json({
       success: true,
+      token,
       wa: identifierWa,
       name: name.trim(),
       message: "Pendaftaran akun berhasil! Selamat datang di Kampus Kita.",

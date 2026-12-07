@@ -7,6 +7,7 @@ import { normalizeListingCode } from "@/lib/listingCode";
 import { getAllListingSpecKeys, parseSpecFilterToken } from "@/lib/listingSpecs";
 import { getSellerSessionAsync } from "@/lib/auth";
 import {
+  applyMarketplaceUniversityScope,
   applyMarketplaceProvinceScope,
   isCampusInMarketplaceScope,
   loadMarketplaceRegion,
@@ -79,6 +80,8 @@ export async function GET(req) {
 
     const provinceId = sp.get("province_id") || sp.get("province");
     const universityId = sp.get("university_id");
+    const requestedUniversities = sp.getAll("universities");
+    const hasUniversityList = sp.has("universities");
 
     const sessionIdentity = await getSellerSessionAsync();
     if (sessionIdentity) {
@@ -93,7 +96,25 @@ export async function GET(req) {
       }
       query = scopedQuery;
 
-      if (universityId && universityId !== "all" && universityId !== "Semua") {
+      if (hasUniversityList) {
+        const selected = applyMarketplaceUniversityScope(
+          query,
+          requestedUniversities,
+          scope
+        );
+        if (!selected.valid) {
+          return NextResponse.json(
+            { error: "Pilihan kampus tidak tersedia di wilayah akun." },
+            { status: 400 }
+          );
+        }
+        if (selected.empty) {
+          return NextResponse.json({ listings: [], total: 0, page, limit, hasMore: false });
+        }
+        query = selected.query;
+      }
+
+      if (!hasUniversityList && universityId && universityId !== "all" && universityId !== "Semua") {
         if (!isCampusInMarketplaceScope(universityId, scope)) {
           return NextResponse.json({ listings: [], total: 0, page, limit, hasMore: false });
         }
@@ -103,7 +124,7 @@ export async function GET(req) {
         );
         if (!targetUniversity) return NextResponse.json({ listings: [], total: 0, page, limit, hasMore: false });
         query = query.eq("seller_university_id", targetUniversity.id);
-      } else if (campus && campus !== "Semua" && campus !== "all") {
+      } else if (!hasUniversityList && campus && campus !== "Semua" && campus !== "all") {
         if (!isCampusInMarketplaceScope(campus, scope)) {
           return NextResponse.json({ listings: [], total: 0, page, limit, hasMore: false });
         }
@@ -114,6 +135,8 @@ export async function GET(req) {
         if (!targetUniversity) return NextResponse.json({ listings: [], total: 0, page, limit, hasMore: false });
         query = query.eq("seller_university_id", targetUniversity.id);
       }
+    } else if (hasUniversityList) {
+      return NextResponse.json({ error: "Masuk untuk memakai preferensi kampus kustom." }, { status: 401 });
     } else if (provinceId && provinceId !== "all" && provinceId !== "Semua") {
       query = query.eq("seller_province_id", provinceId);
     } else if (
@@ -168,7 +191,7 @@ export async function GET(req) {
           .order("bumped_at", { ascending: false, nullsFirst: false });
     }
 
-    query = query.range(specFilters.length > 0 ? 0 : from, specFilters.length > 0 ? 499 : to);
+    query = query.range(specFilters.length > 0 ? 0 : from, specFilters.length > 0 ? 1999 : to);
 
     const { data: rawData, error, count } = await query;
     if (error) throw new Error(error.message);
@@ -228,13 +251,25 @@ export async function GET(req) {
       delete d.seller_wa;
     });
 
+    const trueTotal =
+      specFilters.length > 0
+        ? dedupedSpecs.length
+        : typeof count === "number"
+          ? count
+          : dedupedSpecs.length;
+    const rawCount = Array.isArray(rawData) ? rawData.length : 0;
+    const hasMore =
+      specFilters.length > 0
+        ? from + limit < dedupedSpecs.length
+        : rawCount > 0 && from + rawCount < trueTotal;
+
     return NextResponse.json(
       {
         listings: data || [],
-        total: dedupedSpecs.length,
+        total: trueTotal,
         page,
         limit,
-        hasMore: from + limit < dedupedSpecs.length,
+        hasMore,
       },
       {
         headers: {

@@ -30,7 +30,11 @@ export async function POST(req) {
       );
     }
 
-    const { wa, otp, referral, pin } = await req.json();
+    const body = await req.json().catch(() => ({}));
+    const wa = body?.wa;
+    const otp = String(body?.otp || "").trim();
+    const referral = body?.referral;
+    const pin = body?.pin;
     const normalizedWa = formatWa(wa);
     const trimmedPin = typeof pin === "string" ? pin.trim() : "";
     if (!normalizedWa || !otp) {
@@ -49,8 +53,8 @@ export async function POST(req) {
       const testWa = process.env.TEST_ACCOUNT_WA || "";
       const testOtp = process.env.TEST_ACCOUNT_OTP || "";
       if (testWa && testOtp && normalizedWa === testWa && otp === testOtp) {
-        await setSellerCookie(normalizedWa);
-        return NextResponse.json({ success: true, message: "Login berhasil (Test Account)!" });
+        const token = await setSellerCookie(normalizedWa);
+        return NextResponse.json({ success: true, token, wa: normalizedWa, message: "Login berhasil (Test Account)!" });
       }
     }
 
@@ -138,10 +142,12 @@ export async function POST(req) {
       await tulisProfil(supa, updatePayload, profile.wa);
     }
 
-    await setSellerCookie(normalizedWa);
+    const token = await setSellerCookie(normalizedWa);
 
     return NextResponse.json({
       success: true,
+      token,
+      wa: normalizedWa,
       message: trimmedPin ? "Login berhasil dan kata sandi telah diset!" : "Login berhasil!",
     });
   } catch (e) {

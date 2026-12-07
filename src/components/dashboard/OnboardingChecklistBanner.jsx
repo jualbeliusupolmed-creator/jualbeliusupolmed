@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { formatWa } from "@/lib/constants";
+import { useSesi } from "@/components/SesiProvider";
 
 /**
  * Banner Checklist 1-Menit di /dashboard untuk memandu pengguna Google/Email
@@ -16,11 +17,19 @@ export default function OnboardingChecklistBanner({
   onOpenProfil,
   onCampusSaved,
 }) {
+  const { segarkan: segarkanSesi } = useSesi();
   const [dismissed, setDismissed] = useState(false);
   const [selectedCampus, setSelectedCampus] = useState("");
   const [savingCampus, setSavingCampus] = useState(false);
 
-  const campusRaw = String(profil?.campus || "").trim();
+  const campusRaw = String(
+    profil?.campus ||
+      profil?.marketplace_campus ||
+      profil?.student_campus ||
+      profil?.home_university_id ||
+      profil?.verified_university_id ||
+      ""
+  ).trim();
   const hasCampus = Boolean(
     campusRaw &&
       campusRaw.toLowerCase() !== "semua" &&
@@ -77,6 +86,7 @@ export default function OnboardingChecklistBanner({
       }
 
       toast.success(`Kampus acuan disimpan: ${targetCampus}`);
+      void segarkanSesi?.();
       onCampusSaved?.(targetCampus, data?.profil);
     } catch (err) {
       toast.error(err?.message || "Gagal menyimpan kampus acuan.");

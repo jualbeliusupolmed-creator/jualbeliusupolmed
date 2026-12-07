@@ -153,7 +153,10 @@ export async function PATCH(req) {
     await supa.from("admin_audit_events").insert({ actor_id: actor.userId, action: `wanted_${action}`, target_id: id, metadata: { campus: target.campus || "" } });
     return NextResponse.json({ ok: true, item: change.data });
   }
-  const reviewAction = ["approve", "reject"].includes(action);
+  if (action === "approve" || action === "reject") {
+    return NextResponse.json({ error: "Iklan tidak memakai antrean persetujuan. Pembayaran iklan diproses dari menu Keuangan." }, { status: 400 });
+  }
+  const reviewAction = false;
   const manageAction = ["suspend", "restore"].includes(action);
   const vipAction = ["force_bump", "pin_fyp"].includes(action);
   const editAction = action === "edit";

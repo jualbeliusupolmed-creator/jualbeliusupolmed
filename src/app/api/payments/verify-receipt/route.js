@@ -6,6 +6,7 @@ import { pushListingBaru } from "@/lib/webpush";
 import { buildSlug } from "@/lib/slug";
 import { rateLimit, getClientIp } from "@/lib/rateLimit";
 import { formatWa } from "@/lib/constants";
+import { getSellerSessionAsync } from "@/lib/auth";
 import { loadLidPhoneMap, migrateLidToPhone } from "@/lib/lidMigrate";
 import { computeImageHash, checkReceiptHashDuplicate, saveReceiptHash } from "@/lib/receiptHash";
 import { notifyKeywordSubscribers } from "@/lib/keywordSubs";
@@ -27,7 +28,7 @@ export async function POST(req) {
     const transactionId = formData.get("transactionId"); // = midtrans_order_id
     // CATATAN: nominal tagihan TIDAK diambil dari client — selalu dari DB (server).
 
-    if (!receiptFile) {
+    if (!receiptFile || typeof receiptFile === "string" || typeof receiptFile.arrayBuffer !== "function") {
       return NextResponse.json({ success: false, error: "Gambar struk tidak ditemukan." }, { status: 400 });
     }
     if (!transactionId) {
@@ -45,6 +46,26 @@ export async function POST(req) {
     if (!payment0) {
       return NextResponse.json({ success: false, error: "Transaksi tidak ditemukan." }, { status: 404 });
     }
+
+    if (payment0.meta?.wanted_id) {
+      const sessionWa = formatWa(await getSellerSessionAsync() || "");
+      if (!sessionWa) {
+        return NextResponse.json({ success: false, error: "Masuk kembali untuk memverifikasi pembayaran WTB." }, { status: 401 });
+      }
+      const { data: wanted, error: wantedError } = await supa
+        .from("wanted_listings")
+        .select("buyer_wa")
+        .eq("id", payment0.meta.wanted_id)
+        .maybeSingle();
+      if (wantedError) throw new Error(wantedError.message);
+      if (!wanted) {
+        return NextResponse.json({ success: false, error: "Permintaan WTB tidak ditemukan." }, { status: 404 });
+      }
+      if (formatWa(wanted.buyer_wa) !== sessionWa) {
+        return NextResponse.json({ success: false, error: "Pembayaran ini bukan milik akun yang sedang masuk." }, { status: 403 });
+      }
+    }
+
     if (payment0.status === "paid") {
       return NextResponse.json({ success: true, alreadyPaid: true });
     }
@@ -55,6 +76,9 @@ export async function POST(req) {
     // struk yang wajar < 2 MB, dan buffer sebesar ini tidak perlu sampai ke AI.
     if (receiptFile.size > 8 * 1024 * 1024) {
       return NextResponse.json({ success: false, error: "Ukuran foto struk maksimal 8 MB." }, { status: 400 });
+    }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(receiptFile.type)) {
+      return NextResponse.json({ success: false, error: "Format foto struk harus JPG, PNG, atau WebP." }, { status: 400 });
     }
     const buffer = Buffer.from(await receiptFile.arrayBuffer());
     const imageHash = computeImageHash(buffer);

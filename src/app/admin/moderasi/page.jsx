@@ -7,12 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function ModerasiPage() {
   const supa = getAdminClient();
 
-  const [pendingRes, reportsRes, profilesRes, feesRes, feeOffersRes] = await Promise.all([
-    supa
-      .from("listings")
-      .select("id, title, seller_wa, seller_name, price, category, image_url, created_at")
-      .eq("status", "pending")
-      .order("created_at", { ascending: true }),
+  const [reportsRes, profilesRes, feesRes, feeOffersRes] = await Promise.all([
     supa
       .from("reports")
       .select("id, reason, listing_id, reporter_wa, created_at, listings(title)")
@@ -36,13 +31,12 @@ export default async function ModerasiPage() {
       .order("created_at", { ascending: true }),
   ]);
 
-  const pendingListings = pendingRes.data || [];
   const openReports = reportsRes.data || [];
   const pendingProfiles = profilesRes.data || [];
   const pendingFees = feesRes.data || [];
   const pendingFeeOffers = feeOffersRes.data || [];
 
-  const total = pendingListings.length + openReports.length + pendingProfiles.length + pendingFees.length + pendingFeeOffers.length;
+  const total = openReports.length + pendingProfiles.length + pendingFees.length + pendingFeeOffers.length;
 
   return (
     <div className="animate-fade-in">
@@ -63,7 +57,7 @@ export default async function ModerasiPage() {
       />
 
       <ModerasiClient
-        pendingListings={pendingListings}
+        pendingListings={[]}
         openReports={openReports}
         pendingProfiles={pendingProfiles}
         pendingFees={pendingFees}
