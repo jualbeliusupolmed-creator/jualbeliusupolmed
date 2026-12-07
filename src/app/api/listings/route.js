@@ -236,14 +236,16 @@ export async function POST(req) {
     // Mode Toggle: Wajibkan nomor WhatsApp aktif (phone_wa) sebelum pasang iklan jika diaktifkan admin
     const adminSettings = await getSettings().catch(() => DEFAULT_SETTINGS);
     const hasValidWa = Boolean(
-      normalizeSellerWa(profileCheck?.phone_wa) ||
-      normalizeSellerWa(profileCheck?.wa) ||
-      normalizeSellerWa(effectiveWa)
+      (profileCheck?.wa_verified === true) && (
+        normalizeSellerWa(profileCheck?.phone_wa) ||
+        normalizeSellerWa(profileCheck?.wa) ||
+        normalizeSellerWa(effectiveWa)
+      )
     );
     if (adminSettings?.admin?.requireSellerWaForListing === true && !hasValidWa) {
       return NextResponse.json(
         {
-          error: "Tautkan nomor WhatsApp aktif di profil (/dashboard?tab=profil) sebelum memasang iklan.",
+          error: "Tautkan & verifikasi OTP nomor WhatsApp aktif di profil (/dashboard?tab=profil) sebelum memasang iklan.",
           code: "SELLER_WA_REQUIRED",
         },
         { status: 409 }

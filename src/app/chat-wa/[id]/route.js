@@ -228,23 +228,30 @@ async function contactListing(request, params, requestedMessage, isPost) {
 
     let rawSellerWa = listing.seller_wa;
     let normalizedWa = normalisasiNomorWa(rawSellerWa);
-    if (!normalizedWa || normalizedWa.length < 10) {
-      try {
-        const { data: sellerProf } = await supa
-          .from("seller_profiles")
-          .select("phone_wa")
-          .eq("wa", rawSellerWa)
-          .maybeSingle();
-        if (sellerProf?.phone_wa) {
-          normalizedWa = normalisasiNomorWa(sellerProf.phone_wa);
-        }
-      } catch {}
+    let sellerProf = null;
+    try {
+      const { data } = await supa
+        .from("seller_profiles")
+        .select("phone_wa, wa_verified")
+        .eq("wa", rawSellerWa)
+        .maybeSingle();
+      sellerProf = data || null;
+    } catch {}
+
+    const otpUnverified = Boolean(sellerProf && Object.hasOwn(sellerProf, "wa_verified") && sellerProf.wa_verified !== true);
+    if (otpUnverified) {
+      normalizedWa = null;
+    } else if ((!normalizedWa || normalizedWa.length < 10) && sellerProf?.phone_wa) {
+      normalizedWa = normalisasiNomorWa(sellerProf.phone_wa);
     }
+
     if (!normalizedWa || normalizedWa.length < 10) {
       return respondError({
         status: 409,
-        title: "Nomor WhatsApp Penjual Belum Valid",
-        message: "Kontak WhatsApp penjual belum dapat dihubungi. Silakan gunakan obrolan dalam aplikasi atau kembali ke halaman produk.",
+        title: otpUnverified ? "Nomor WhatsApp Penjual Belum Terverifikasi OTP" : "Nomor WhatsApp Penjual Belum Valid",
+        message: otpUnverified
+          ? "Penjual belum memverifikasi nomor WhatsApp dengan OTP. Silakan gunakan obrolan dalam aplikasi atau kembali ke halaman produk."
+          : "Kontak WhatsApp penjual belum dapat dihubungi. Silakan gunakan obrolan dalam aplikasi atau kembali ke halaman produk.",
         primaryHref: productPath,
         primaryLabel: "Kembali ke Produk",
         secondaryHref: "/jual-beli",

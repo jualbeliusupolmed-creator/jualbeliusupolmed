@@ -102,15 +102,25 @@ export default function ProductCardV2({ listing }) {
             Detail
           </Link>
           {isAvailable && (
-            <a
-              href={`/chat-wa/${listing.id}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 text-[11px] font-bold text-white shadow-sm hover:bg-emerald-800 dark:hover:bg-emerald-600 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-            >
-              <Icon.WhatsApp className="h-3 w-3" />
-              Chat WA
-            </a>
+            listing.has_seller_wa === false ? (
+              <Link
+                href={detailUrl}
+                className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 text-[11px] font-bold text-white shadow-sm hover:bg-emerald-800 dark:hover:bg-emerald-600 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              >
+                <Icon.MessageCircle className="h-3 w-3" />
+                Tawar / Chat
+              </Link>
+            ) : (
+              <a
+                href={`/chat-wa/${listing.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 text-[11px] font-bold text-white shadow-sm hover:bg-emerald-800 dark:hover:bg-emerald-600 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              >
+                <Icon.WhatsApp className="h-3 w-3" />
+                Chat WA
+              </a>
+            )
           )}
         </div>
       </div>

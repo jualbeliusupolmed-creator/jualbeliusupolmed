@@ -34,17 +34,25 @@ describe("sellerWa helpers", () => {
       id: "1",
       title: "Helm",
       seller_wa: "google_1234567890",
-      seller_profiles: { wa: "google_1234567890", phone_wa: "081234567890", slug: "penjual" },
+      seller_profiles: { wa: "google_1234567890", phone_wa: "081234567890", wa_verified: true, slug: "penjual" },
     });
     expect(withWa.has_seller_wa).toBe(true);
     expect(withWa.seller_wa).toBeUndefined();
     expect(withWa.seller_profiles.phone_wa).toBeUndefined();
 
-    const withoutWa = toPublicListing({
+    const unverifiedWa = toPublicListing({
       id: "2",
+      title: "Motor",
+      seller_wa: "081234567890",
+      seller_profiles: { wa: "081234567890", phone_wa: "081234567890", wa_verified: false, slug: "penjual" },
+    });
+    expect(unverifiedWa.has_seller_wa).toBe(false);
+
+    const withoutWa = toPublicListing({
+      id: "3",
       title: "Vixion",
       seller_wa: "google_1234567890",
-      seller_profiles: { wa: "google_1234567890", phone_wa: null, slug: "penjual" },
+      seller_profiles: { wa: "google_1234567890", phone_wa: null, wa_verified: false, slug: "penjual" },
     });
     expect(withoutWa.has_seller_wa).toBe(false);
   });
