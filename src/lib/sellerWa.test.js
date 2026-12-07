@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isValidSellerWa, normalizeSellerWa, resolveSellerWaFromRecord } from "./sellerWa";
+import { toPublicListing } from "./dbHelpers";
 
 describe("sellerWa helpers", () => {
   it("normalizes valid Indonesian phone numbers and rejects non-phone account IDs", () => {
@@ -26,5 +27,25 @@ describe("sellerWa helpers", () => {
     expect(
       resolveSellerWaFromRecord({ seller_wa: "google_1092837465" }, null)
     ).toBeNull();
+  });
+
+  it("computes has_seller_wa in toPublicListing while stripping seller_wa and phone_wa", () => {
+    const withWa = toPublicListing({
+      id: "1",
+      title: "Helm",
+      seller_wa: "google_1234567890",
+      seller_profiles: { wa: "google_1234567890", phone_wa: "081234567890", slug: "penjual" },
+    });
+    expect(withWa.has_seller_wa).toBe(true);
+    expect(withWa.seller_wa).toBeUndefined();
+    expect(withWa.seller_profiles.phone_wa).toBeUndefined();
+
+    const withoutWa = toPublicListing({
+      id: "2",
+      title: "Vixion",
+      seller_wa: "google_1234567890",
+      seller_profiles: { wa: "google_1234567890", phone_wa: null, slug: "penjual" },
+    });
+    expect(withoutWa.has_seller_wa).toBe(false);
   });
 });

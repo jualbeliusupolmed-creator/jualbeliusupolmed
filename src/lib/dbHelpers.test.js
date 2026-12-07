@@ -24,7 +24,7 @@ describe("toPublicListing", () => {
 
   it("preserves existing seller slugs and tolerates absent profile data", () => {
     expect(toPublicListing({ seller_wa: "081234567890", seller_profiles: { wa: "081234567890", slug: "toko-aman" } }))
-      .toEqual({ seller_profiles: { slug: "toko-aman" } });
+      .toEqual({ has_seller_wa: true, seller_profiles: { slug: "toko-aman" } });
     expect(toPublicListing(null)).toBeNull();
   });
 });
