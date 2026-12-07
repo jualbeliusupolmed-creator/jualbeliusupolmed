@@ -24,6 +24,7 @@ export default function ProductDetailInteractive({
   listingSpecs = [],
   sellerUsername,
   available,
+  hasSellerWa = true,
   gallery,
 }) {
   const [activeTab, setActiveTab] = useState("specs"); // 'specs' | 'usage' | 'diagnostic'
@@ -510,22 +511,38 @@ export default function ProductDetailInteractive({
           {/* DESKTOP ACTIONS */}
           {available && (
             <div className="hidden md:flex flex-col gap-2.5 pt-1 lg:gap-2">
-              <a
-                href={waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-3 px-5 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-xs transition-colors"
-              >
-                <Icon.MessageCircle className="w-4 h-4" aria-hidden="true" />
-                <span>Janjian COD via WhatsApp</span>
-              </a>
+              {hasSellerWa ? (
+                <>
+                  <a
+                    href={waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-3 px-5 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-xs transition-colors"
+                  >
+                    <Icon.MessageCircle className="w-4 h-4" aria-hidden="true" />
+                    <span>Janjian COD via WhatsApp</span>
+                  </a>
 
-              <OfferButton
-                listing={listing}
-                className="w-full py-2.5 px-4 rounded-full border border-[#e2f0e6] dark:border-white/15 hover:bg-[var(--bg-surface-2)] dark:hover:bg-white/5 text-[#003622] dark:text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors"
-              >
-                <span>Tawar Harga Mahasiswa</span>
-              </OfferButton>
+                  <OfferButton
+                    listing={listing}
+                    className="w-full py-2.5 px-4 rounded-full border border-[#e2f0e6] dark:border-white/15 hover:bg-[var(--bg-surface-2)] dark:hover:bg-white/5 text-[#003622] dark:text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <span>Tawar Harga Mahasiswa</span>
+                  </OfferButton>
+                </>
+              ) : (
+                <>
+                  <OfferButton
+                    listing={listing}
+                    className="w-full py-3 px-5 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-xs transition-colors"
+                  >
+                    <span>Tawar / Obrolan Dalam Aplikasi</span>
+                  </OfferButton>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center">
+                    Penjual belum menautkan WhatsApp — hubungi lewat fitur tawar/obrolan aplikasi.
+                  </p>
+                </>
+              )}
 
               <div className="grid grid-cols-5 gap-1.5 pt-1">
                 <CartButton
@@ -588,22 +605,33 @@ export default function ProductDetailInteractive({
           </div>
 
           <div className="shrink-0 flex items-center gap-2">
-            <OfferButton
-              listing={listing}
-              className="!w-auto !px-3 !py-2 !text-xs !rounded-xl border border-[#e2f0e6] dark:border-white/15 text-[#003622] dark:text-white font-bold bg-[var(--bg-canvas)] dark:bg-white/5 active:translate-y-px transition-colors focus-visible:outline-2 focus-visible:outline-[#003622]"
-            >
-              Nego
-            </OfferButton>
+            {hasSellerWa ? (
+              <>
+                <OfferButton
+                  listing={listing}
+                  className="!w-auto !px-3 !py-2 !text-xs !rounded-xl border border-[#e2f0e6] dark:border-white/15 text-[#003622] dark:text-white font-bold bg-[var(--bg-canvas)] dark:bg-white/5 active:translate-y-px transition-colors focus-visible:outline-2 focus-visible:outline-[#003622]"
+                >
+                  Nego
+                </OfferButton>
 
-            <a
-              href={waUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="!w-auto px-4 py-2 text-xs rounded-xl shadow-xs bg-[#134e35] hover:bg-[#134e35] text-white font-bold flex items-center gap-1.5 active:translate-y-px transition-colors focus-visible:outline-2 focus-visible:outline-[#003622]"
-            >
-              <Icon.MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Janjian COD</span>
-            </a>
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="!w-auto px-4 py-2 text-xs rounded-xl shadow-xs bg-[#134e35] hover:bg-[#134e35] text-white font-bold flex items-center gap-1.5 active:translate-y-px transition-colors focus-visible:outline-2 focus-visible:outline-[#003622]"
+                >
+                  <Icon.MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Janjian COD</span>
+                </a>
+              </>
+            ) : (
+              <OfferButton
+                listing={listing}
+                className="!w-auto px-4 py-2 text-xs rounded-xl shadow-xs bg-[#134e35] hover:bg-[#0b3826] text-white font-bold flex items-center gap-1.5 active:translate-y-px transition-colors focus-visible:outline-2 focus-visible:outline-[#003622]"
+              >
+                Tawar / Obrolan Aplikasi
+              </OfferButton>
+            )}
           </div>
         </div>
       )}

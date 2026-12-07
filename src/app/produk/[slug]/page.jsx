@@ -24,6 +24,7 @@ import { skripJsonLd } from "@/lib/jsonLd";
 import { buildListingShortPath, looksLikeListingCode, normalizeListingCode } from "@/lib/listingCode";
 import { formatListingSpecs } from "@/lib/listingSpecs";
 import ProductDetailInteractive from "@/components/ProductDetailInteractive";
+import { resolveSellerWaFromRecord } from "@/lib/sellerWa";
 import { isListingAvailable } from "@/lib/listingAvailability";
 import { selectProductRecommendations } from "@/lib/productRecommendations";
 import { getSellerSessionAsync } from "@/lib/auth";
@@ -231,6 +232,7 @@ export default async function ProdukPage({ params }) {
   }
 
   const available = isListingAvailable(listing);
+  const hasSellerWa = Boolean(resolveSellerWaFromRecord(listing));
   const shortPath = buildListingShortPath(listing.listing_code);
   const listingSpecs = formatListingSpecs(listing.category, listing.specs);
   // URL profil penjual: utamakan username/slug resmi penjual
@@ -330,6 +332,7 @@ export default async function ProdukPage({ params }) {
           listingSpecs={listingSpecs}
           sellerUsername={sellerUsername}
           available={available}
+          hasSellerWa={hasSellerWa}
           gallery={
             <ProductGallery
               images={

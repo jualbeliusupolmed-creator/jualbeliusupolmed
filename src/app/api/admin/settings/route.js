@@ -46,6 +46,7 @@ export async function GET() {
       broadcastToWa: settings.admin?.broadcastToWa !== false,
       broadcastToInstagram: settings.admin?.broadcastToInstagram !== false,
       notifySellerOnPublish: settings.admin?.notifySellerOnPublish !== false,
+      requireSellerWaForListing: Boolean(settings.admin?.requireSellerWaForListing),
     },
     site: {
       heroTitle: settings.site?.heroTitle || "",
@@ -129,6 +130,7 @@ export async function PUT(req) {
       if (body.admin.broadcastToWa !== undefined) admin.broadcastToWa = Boolean(body.admin.broadcastToWa);
       if (body.admin.broadcastToInstagram !== undefined) admin.broadcastToInstagram = Boolean(body.admin.broadcastToInstagram);
       if (body.admin.notifySellerOnPublish !== undefined) admin.notifySellerOnPublish = Boolean(body.admin.notifySellerOnPublish);
+      if (body.admin.requireSellerWaForListing !== undefined) admin.requireSellerWaForListing = Boolean(body.admin.requireSellerWaForListing);
       rows.push({ key: "admin", value: admin, updated_at: new Date().toISOString() });
     }
     if (body.site && typeof body.site === "object") {

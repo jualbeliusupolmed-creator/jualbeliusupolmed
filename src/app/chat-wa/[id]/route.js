@@ -5,6 +5,7 @@ import { isListingAvailable } from "@/lib/listingAvailability";
 import { getSellerSessionAsync } from "@/lib/auth";
 import { loadListingSellerProvince, loadMarketplaceRegion } from "@/lib/marketplaceRegion";
 import { buildSlug } from "@/lib/slug";
+import { normalizeSellerWa } from "@/lib/sellerWa";
 
 export const dynamic = "force-dynamic";
 
@@ -93,13 +94,7 @@ function htmlErrorResponse({ status, title, message, primaryHref, primaryLabel, 
 }
 
 function normalisasiNomorWa(wa) {
-  if (!wa || typeof wa !== "string") return null;
-  const digits = wa.replace(/\D/g, "");
-  if (!digits) return null;
-  if (digits.startsWith("62")) return digits;
-  if (digits.startsWith("0")) return "62" + digits.slice(1);
-  if (digits.startsWith("8")) return "62" + digits;
-  return digits;
+  return normalizeSellerWa(wa);
 }
 
 export async function GET(request, { params }) {

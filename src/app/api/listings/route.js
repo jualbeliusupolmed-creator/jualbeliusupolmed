@@ -18,6 +18,7 @@ import { listingInputSchema, normalizePriceInput, sanitizeListingTitle } from "@
 import { loadMarketplaceRegion, loadUniversityProvince } from "@/lib/marketplaceRegion";
 import { findSellerProfileBySession } from "@/lib/seller-profile-identity";
 import { findRecentDuplicateListing } from "@/lib/listingDedupe";
+import { normalizeSellerWa } from "@/lib/sellerWa";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -230,6 +231,23 @@ export async function POST(req) {
 
     if (!sellerUniversityId || !sellerProvince) {
       return NextResponse.json({ error: "Pilih universitas acuan di profil sebelum memasang barang. Barang hanya tayang di provinsi kampusmu." }, { status: 409 });
+    }
+
+    // Mode Toggle: Wajibkan nomor WhatsApp aktif (phone_wa) sebelum pasang iklan jika diaktifkan admin
+    const adminSettings = await getSettings().catch(() => DEFAULT_SETTINGS);
+    const hasValidWa = Boolean(
+      normalizeSellerWa(profileCheck?.phone_wa) ||
+      normalizeSellerWa(profileCheck?.wa) ||
+      normalizeSellerWa(effectiveWa)
+    );
+    if (adminSettings?.admin?.requireSellerWaForListing === true && !hasValidWa) {
+      return NextResponse.json(
+        {
+          error: "Tautkan nomor WhatsApp aktif di profil (/dashboard?tab=profil) sebelum memasang iklan.",
+          code: "SELLER_WA_REQUIRED",
+        },
+        { status: 409 }
+      );
     }
 
     // Auto-heal profil di database jika home_university_id / fyp_province_id masih kosong

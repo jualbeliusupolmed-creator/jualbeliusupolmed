@@ -787,6 +787,13 @@ export default function PengaturanClient({ initialSettings = {} }) {
                   <input type="checkbox" checked={adminCfg.notifySellerOnPublish !== false} onChange={(e) => setAdminCfg({ ...adminCfg, notifySellerOnPublish: e.target.checked })} className="h-4 w-4 rounded" />
                   <span className="dark:text-slate-200">Kirim notifikasi WhatsApp ke Penjual saat iklannya resmi tayang</span>
                 </label>
+                <label className="flex items-start gap-2 text-sm pt-1">
+                  <input type="checkbox" checked={!!adminCfg.requireSellerWaForListing} onChange={(e) => setAdminCfg({ ...adminCfg, requireSellerWaForListing: e.target.checked })} className="h-4 w-4 mt-1 rounded" />
+                  <span className="dark:text-slate-200">
+                    Wajibkan nomor WhatsApp aktif sebelum penjual bisa pasang iklan
+                    <span className="block text-xs text-gray-400">Aktif = wajib tautkan WA sebelum posting. Nonaktif = boleh posting, tombol produk otomatis menyesuaikan bila belum ada WA.</span>
+                  </span>
+                </label>
               </div>
 
               <label className="flex items-center gap-2 text-sm pt-2">

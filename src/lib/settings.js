@@ -83,6 +83,7 @@ export const DEFAULT_SETTINGS = {
     broadcastToWa: true,
     broadcastToInstagram: true,
     notifySellerOnPublish: true,
+    requireSellerWaForListing: false,
   },
   bot: {
     paused_users: [],

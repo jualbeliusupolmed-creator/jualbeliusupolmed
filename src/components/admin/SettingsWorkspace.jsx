@@ -14,6 +14,7 @@ const EMPTY = {
     broadcastToWa: true,
     broadcastToInstagram: true,
     notifySellerOnPublish: true,
+    requireSellerWaForListing: false,
   },
   site: {
     heroTitle: "",
@@ -293,6 +294,20 @@ export default function SettingsWorkspace() {
                 className="h-4 w-4 accent-emerald-700 rounded"
               />
               <span>Kirim notifikasi WhatsApp ke Penjual saat iklannya resmi tayang</span>
+            </label>
+            <label className="flex items-start gap-2 text-xs font-bold text-slate-700 cursor-pointer pt-1">
+              <input
+                type="checkbox"
+                checked={Boolean(form.admin?.requireSellerWaForListing)}
+                onChange={(event) => updateAdmin("requireSellerWaForListing", event.target.checked)}
+                className="h-4 w-4 mt-0.5 accent-emerald-700 rounded"
+              />
+              <span>
+                Wajibkan nomor WhatsApp aktif sebelum penjual bisa pasang iklan
+                <span className="block text-[11px] font-normal text-slate-500 mt-0.5">
+                  Aktif = akun Google/Email wajib menautkan WA sebelum posting. Nonaktif = tetap boleh posting, dan tombol produk otomatis menyesuaikan ke obrolan aplikasi bila penjual belum punya WA.
+                </span>
+              </span>
             </label>
           </div>
         </div>
