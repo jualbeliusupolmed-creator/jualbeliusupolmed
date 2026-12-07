@@ -32,8 +32,8 @@ export default function OfferButton({ listing, className, children }) {
     setBusy(true);
     setCampusError("");
 
-    // MODE 1: DIRECT WHATSAPP
-    if (isWaMode) {
+    // MODE 1: DIRECT WHATSAPP (hanya bila penjual punya WA terverifikasi OTP)
+    if (isWaMode && listing?.has_seller_wa !== false) {
       try {
         // Catat interaksi ke backend
         fetch("/api/minat", {

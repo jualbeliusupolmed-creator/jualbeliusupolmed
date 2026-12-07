@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdminClient } from "@/lib/supabaseAdmin";
+import { toPublicListing } from "@/lib/dbHelpers";
 import { rateLimit, getClientIp } from "@/lib/rateLimit";
 import { cariAman } from "@/lib/cariAman";
 import { jawabGalat } from "@/lib/jawabGalat";
@@ -237,7 +238,7 @@ export async function GET(req) {
     if (sellerWas.length > 0) {
       const { data: profiles } = await supa
         .from("seller_profiles")
-        .select("wa, trusted_seller, distributor, subscription_tier, subscription_expires_at, home_university_id, verified_university_id, affiliation_status, student_verified")
+        .select("wa, phone_wa, wa_verified, slug, trusted_seller, distributor, subscription_tier, subscription_expires_at, home_university_id, verified_university_id, affiliation_status, student_verified")
         .in("wa", sellerWas);
       
       const profileMap = new Map((profiles || []).map((p) => [p.wa, p]));
@@ -246,10 +247,8 @@ export async function GET(req) {
       });
     }
 
-    // SECURITY: Unconditionally strip seller_wa from every record
-    (data || []).forEach((d) => {
-      delete d.seller_wa;
-    });
+    // SECURITY: Hitung has_seller_wa lalu hapus seller_wa & phone_wa sebelum dikembalikan ke klien
+    const publicListings = (data || []).map((d) => toPublicListing(d));
 
     const trueTotal =
       specFilters.length > 0
@@ -265,7 +264,7 @@ export async function GET(req) {
 
     return NextResponse.json(
       {
-        listings: data || [],
+        listings: publicListings,
         total: trueTotal,
         page,
         limit,
