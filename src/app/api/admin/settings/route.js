@@ -190,12 +190,6 @@ export async function PUT(req) {
       const areas = [...new Set(body.areas.map((value) => safeText(String(value || ""), 60, "Nama area")).filter(Boolean))];
       rows.push({ key: "areas", value: areas, updated_at: new Date().toISOString() });
     }
-    if (body.shortLinks !== undefined) {
-      rows.push({ key: "shortLinks", value: normalizeShortLinks(body.shortLinks), updated_at: new Date().toISOString() });
-    }
-    if (body.promoSlides !== undefined) {
-      rows.push({ key: "promoSlides", value: normalizePromoSlides(body.promoSlides), updated_at: new Date().toISOString() });
-    }
     if (body.campuses !== undefined) {
       if (!Array.isArray(body.campuses) || body.campuses.length < 1 || body.campuses.length > 100) throw new Error("Katalog harus memiliki 1 sampai 100 kampus.");
       const existingIds = new Set((Array.isArray(current.campuses) ? current.campuses : []).map((campus) => String(campus.id || campus.shortName || "").toLowerCase()));
@@ -231,9 +225,10 @@ export async function PUT(req) {
   } catch (error) {
     return NextResponse.json({ error: error.message || "Pengaturan tidak valid." }, { status: 400 });
   }
-  if (!rows.length) return NextResponse.json({ error: "Tidak ada pengaturan yang berubah." }, { status: 400 });
+  const uniqueRows = [...new Map(rows.map((row) => [row.key, row])).values()];
+  if (!uniqueRows.length) return NextResponse.json({ error: "Tidak ada pengaturan yang berubah." }, { status: 400 });
   const supa = getAdminClient();
-  const { error } = await supa.from("settings").upsert(rows, { onConflict: "key" });
+  const { error } = await supa.from("settings").upsert(uniqueRows, { onConflict: "key" });
   if (error) {
     console.error("[admin/settings PUT] upsert failed:", error.code, error.message);
     return NextResponse.json(
