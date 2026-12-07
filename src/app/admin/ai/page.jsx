@@ -1,5 +1,6 @@
 import { isAdmin } from "@/lib/auth";
 import { getAdminStats, DEFAULT_DATA } from "@/lib/adminData";
+import { sanitizeAiConfigForClient } from "@/lib/aiConfig";
 import AdminLogin from "../AdminLogin";
 import AiClient from "./AiClient";
 import { LoadError } from "@/components/admin/ui";
@@ -20,5 +21,10 @@ export default async function AdminAiPage() {
     );
   }
 
-  return <AiClient settings={data.settings || {}} />;
+  const safeSettings = {
+    ...(data.settings || {}),
+    ai_config: sanitizeAiConfigForClient(data.settings?.ai_config || {}),
+  };
+
+  return <AiClient settings={safeSettings} />;
 }

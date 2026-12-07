@@ -539,6 +539,11 @@ export async function POST(req) {
         if (key === "admin" && Object.hasOwn(value, "channelJid")) {
           value = { ...value, channelJid: await resolveWhatsAppChannelJid(value.channelJid) };
         }
+        if (key === "ai_config") {
+          const { mergeSavedAiKeys } = await import("@/lib/aiConfig");
+          const currentSettings = await getSettings().catch(() => ({}));
+          value = mergeSavedAiKeys(currentSettings?.ai_config || {}, value);
+        }
         const { error } = await supa
           .from("settings")
           .upsert(

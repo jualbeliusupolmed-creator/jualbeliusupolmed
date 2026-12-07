@@ -11,6 +11,15 @@ export default function AIPanel({ settings, action }) {
     memory: initialAiConfig.memory || "Pasar target adalah mahasiswa dari berbagai kampus di Indonesia. Pengguna dapat menyepakati transaksi dan cara pembayaran secara langsung. Kategori yang tersedia: Elektronik, Fashion, Kendaraan, Properti, Buku, Makanan, Jasa, Lainnya.",
     personality: initialAiConfig.personality || "Kamu adalah asisten marketplace yang profesional tapi santai. Gunakan bahasa Indonesia sehari-hari, sopan, sedikit gaul (seperti pakai kata 'Kak' atau 'Agan'). Selalu berikan semangat untuk cepat berjualan."
   });
+  const [savedGeminiKeys, setSavedGeminiKeys] = useState(
+    Array.isArray(initialAiConfig.gemini_key_entries) ? initialAiConfig.gemini_key_entries : []
+  );
+  const [savedOpenaiKeys, setSavedOpenaiKeys] = useState(
+    Array.isArray(initialAiConfig.openai_key_entries) ? initialAiConfig.openai_key_entries : []
+  );
+  const [newGeminiKeys, setNewGeminiKeys] = useState([""]);
+  const [newOpenaiKeys, setNewOpenaiKeys] = useState([""]);
+  const [showKeyText, setShowKeyText] = useState({});
   const [saved, setSaved] = useState("");
 
   const [kwConfig, setKwConfig] = useState(settings.bot_keywords || {
@@ -30,6 +39,28 @@ export default function AIPanel({ settings, action }) {
   const [logs, setLogs] = useState([]);
   const [loadingLogs, setLoadingLogs] = useState(false);
   const [logError, setLogError] = useState("");
+
+  function buildAiPayload() {
+    return {
+      ...aiConfig,
+      retained_gemini_ids: savedGeminiKeys.map((item) => item.id),
+      retained_openai_ids: savedOpenaiKeys.map((item) => item.id),
+      new_gemini_keys: newGeminiKeys.map((v) => v.trim()).filter(Boolean),
+      new_openai_keys: newOpenaiKeys.map((v) => v.trim()).filter(Boolean),
+    };
+  }
+
+  async function handleSaveAi() {
+    const ok = await action(
+      { action: "save_settings", key: "ai_config", value: buildAiPayload() },
+      "Pengaturan AI & API key disimpan"
+    );
+    if (ok) {
+      setNewGeminiKeys([""]);
+      setNewOpenaiKeys([""]);
+      flash();
+    }
+  }
 
   function flash() { setSaved("ok"); setTimeout(() => setSaved(""), 2000); }
 
@@ -57,7 +88,7 @@ export default function AIPanel({ settings, action }) {
     setLoading(true);
     setTestOutput("");
     try {
-      const body = { text: testInput, aiConfig };
+      const body = { text: testInput, aiConfig: buildAiPayload() };
       const res = await fetch("/api/admin/ai-test", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -179,6 +210,7 @@ export default function AIPanel({ settings, action }) {
               <select className="input" value={aiConfig.gemini_model} onChange={(e) => setAiConfig({...aiConfig, gemini_model: e.target.value})}>
                 <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
                 <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
+                <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
               </select>
             </label>
             <label className="block">
@@ -190,6 +222,167 @@ export default function AIPanel({ settings, action }) {
             </label>
           </div>
           
+          <div className="rounded-xl border border-gray-200 p-4 dark:border-slate-700 space-y-4">
+            <div>
+              <h3 className="text-sm font-bold text-gray-800 dark:text-white">API Key Multi-Provider (Rotasi Otomatis)</h3>
+              <p className="text-xs text-gray-400 mt-0.5">
+                Tambahkan lebih dari 1 API key per provider. Jika key utama kena limit/sibuk (429/503), bot otomatis pindah ke key berikutnya.
+              </p>
+            </div>
+
+            {/* Gemini Multi-Key */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-gray-700 dark:text-slate-200">
+                  Gemini API Keys
+                  <span className="ml-2 text-xs font-normal text-gray-400">
+                    ({savedGeminiKeys.length} tersimpan • {Number(initialAiConfig.env_gemini_count || 0)} env server)
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setNewGeminiKeys((prev) => [...prev, ""])}
+                  className="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+                >
+                  + Tambah Key Gemini
+                </button>
+              </div>
+
+              {savedGeminiKeys.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {savedGeminiKeys.map((entry, idx) => (
+                    <div key={entry.id} className="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-mono text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
+                      <span>#{idx + 1} {entry.mask}</span>
+                      <button
+                        type="button"
+                        onClick={() => setSavedGeminiKeys((prev) => prev.filter((item) => item.id !== entry.id))}
+                        className="font-sans font-bold text-red-600 hover:text-red-700 dark:text-red-400"
+                        title="Hapus key ini"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="space-y-2">
+                {newGeminiKeys.map((val, idx) => {
+                  const toggleId = `gemini-${idx}`;
+                  const visible = Boolean(showKeyText[toggleId]);
+                  return (
+                    <div key={toggleId} className="flex items-center gap-2">
+                      <input
+                        type={visible ? "text" : "password"}
+                        className="input font-mono text-xs flex-1"
+                        value={val}
+                        onChange={(e) => {
+                          const next = [...newGeminiKeys];
+                          next[idx] = e.target.value;
+                          setNewGeminiKeys(next);
+                        }}
+                        placeholder="Tempel Gemini API key baru (AIza...)"
+                        autoComplete="off"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowKeyText((prev) => ({ ...prev, [toggleId]: !prev[toggleId] }))}
+                        className="btn-outline px-2.5 py-1.5 text-xs shrink-0"
+                      >
+                        {visible ? "Tutup" : "Lihat"}
+                      </button>
+                      {newGeminiKeys.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setNewGeminiKeys((prev) => prev.filter((_, i) => i !== idx))}
+                          className="btn-outline px-2.5 py-1.5 text-xs text-red-600 shrink-0"
+                        >
+                          Hapus
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* OpenAI Multi-Key */}
+            <div className="space-y-2 pt-2 border-t border-gray-100 dark:border-slate-800">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-gray-700 dark:text-slate-200">
+                  OpenAI API Keys
+                  <span className="ml-2 text-xs font-normal text-gray-400">
+                    ({savedOpenaiKeys.length} tersimpan • {Number(initialAiConfig.env_openai_count || 0)} env server)
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setNewOpenaiKeys((prev) => [...prev, ""])}
+                  className="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+                >
+                  + Tambah Key OpenAI
+                </button>
+              </div>
+
+              {savedOpenaiKeys.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {savedOpenaiKeys.map((entry, idx) => (
+                    <div key={entry.id} className="inline-flex items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-mono text-sky-900 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-200">
+                      <span>#{idx + 1} {entry.mask}</span>
+                      <button
+                        type="button"
+                        onClick={() => setSavedOpenaiKeys((prev) => prev.filter((item) => item.id !== entry.id))}
+                        className="font-sans font-bold text-red-600 hover:text-red-700 dark:text-red-400"
+                        title="Hapus key ini"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="space-y-2">
+                {newOpenaiKeys.map((val, idx) => {
+                  const toggleId = `openai-${idx}`;
+                  const visible = Boolean(showKeyText[toggleId]);
+                  return (
+                    <div key={toggleId} className="flex items-center gap-2">
+                      <input
+                        type={visible ? "text" : "password"}
+                        className="input font-mono text-xs flex-1"
+                        value={val}
+                        onChange={(e) => {
+                          const next = [...newOpenaiKeys];
+                          next[idx] = e.target.value;
+                          setNewOpenaiKeys(next);
+                        }}
+                        placeholder="Tempel OpenAI API key baru (sk-...)"
+                        autoComplete="off"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowKeyText((prev) => ({ ...prev, [toggleId]: !prev[toggleId] }))}
+                        className="btn-outline px-2.5 py-1.5 text-xs shrink-0"
+                      >
+                        {visible ? "Tutup" : "Lihat"}
+                      </button>
+                      {newOpenaiKeys.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setNewOpenaiKeys((prev) => prev.filter((_, i) => i !== idx))}
+                          className="btn-outline px-2.5 py-1.5 text-xs text-red-600 shrink-0"
+                        >
+                          Hapus
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">Memori Bot (Konteks Fakta)</span>
             <textarea className="input min-h-[120px]" value={aiConfig.memory} onChange={(e) => setAiConfig({...aiConfig, memory: e.target.value})} placeholder="Contoh: Kami adalah marketplace untuk mahasiswa lintas kampus. Tentukan lokasi COD sesuai kampus pengguna." />
@@ -202,7 +395,7 @@ export default function AIPanel({ settings, action }) {
             <p className="mt-1 text-xs text-gray-400">Instruksikan bagaimana bot menyusun nada bicaranya. AI akan memproduksi balasan WhatsApp sesuai kepribadian ini.</p>
           </label>
         </div>
-        <button onClick={() => { action({ action: "save_settings", key: "ai_config", value: aiConfig }, "Pengaturan AI disimpan"); flash(); }} className="btn-primary mt-5 w-full">
+        <button onClick={handleSaveAi} className="btn-primary mt-5 w-full">
           {saved === "ok" ? " Tersimpan" : "Simpan Pengaturan AI"}
         </button>
       </div>
