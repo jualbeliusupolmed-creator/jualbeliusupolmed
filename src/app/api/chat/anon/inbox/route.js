@@ -64,11 +64,17 @@ export async function GET() {
         .limit(1);
       const m = pesan?.[0];
       if (m) {
+        let previewText = m.message;
+        if (m.sender_id === "system:consent_request" || String(m.message || "").includes('"type":"consent_request"')) {
+          previewText = "Permintaan tukar kontak";
+        } else if (m.sender_id === "system:consent_revealed" || String(m.message || "").includes('"type":"consent_revealed"')) {
+          previewText = "Kontak terbuka! Obrolan pribadi aktif";
+        }
         pesanTerakhir = {
-          teks: m.message,
+          teks: previewText,
           pada: m.created_at,
           milikku: m.sender_id === userId,
-          sistem: m.sender_id === "system",
+          sistem: m.sender_id === "system" || String(m.sender_id || "").startsWith("system:"),
         };
       }
     }

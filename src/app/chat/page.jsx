@@ -11,6 +11,22 @@ import Link from "next/link";
 import { useSesi } from "@/components/SesiProvider";
 import { compressImage } from "@/lib/image";
 
+function parseConsentMessage(m) {
+  const isConsentSender =
+    m?.sender_id === "system:consent_request" || m?.sender_id === "system:consent_revealed";
+  const raw = String(m?.message || "").trim();
+  if (!isConsentSender && !raw.startsWith('{"type":"consent_')) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed?.type === "consent_request" || parsed?.type === "consent_revealed") {
+      return parsed;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 function waktuRelatif(iso) {
   if (!iso) return "";
   const detik = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
@@ -1713,6 +1729,51 @@ function ChatContent() {
 
                           {/* Messages */}
                           {seg.pesan.map((m, idx) => {
+                            const consent = parseConsentMessage(m);
+                            if (consent?.type === "consent_request") {
+                              const isMyRequest = consent.requesterId === utas?.myId;
+                              return (
+                                <div key={m.id || idx} className="flex justify-center my-2">
+                                  <div className="max-w-sm w-full rounded-2xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/90 dark:bg-amber-950/30 p-3 text-center space-y-2">
+                                    <p className="text-xs font-bold text-amber-900 dark:text-amber-200">
+                                      {isMyRequest
+                                        ? "Kamu mengajak bertukar kontak. Menunggu persetujuan lawan bicara…"
+                                        : `${consent.requesterAlias || "Lawan bicara"} mengajak bertukar kontak & membuka Obrolan Pribadi.`}
+                                    </p>
+                                    {!isMyRequest && (
+                                      <button
+                                        type="button"
+                                        onClick={() => handleExchangeContact(seg.roomId)}
+                                        className="px-4 py-1.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-colors"
+                                      >
+                                        Setujui Tukar Kontak
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            }
+                            if (consent?.type === "consent_revealed") {
+                              return (
+                                <div key={m.id || idx} className="flex justify-center my-2">
+                                  <div className="max-w-sm w-full rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/90 dark:bg-emerald-950/30 p-3 text-center space-y-2">
+                                    <p className="text-xs font-bold text-emerald-900 dark:text-emerald-200">
+                                      Saling setuju! Kontak pribadi terbuka ({consent.user1_alias} &amp; {consent.user2_alias}).
+                                    </p>
+                                    {consent.directRoomId && (
+                                      <button
+                                        type="button"
+                                        onClick={() => router.push(`/chat?room=${consent.directRoomId}`)}
+                                        className="px-4 py-1.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-colors"
+                                      >
+                                        Buka Obrolan Pribadi →
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            }
+
                             const isMe = m.sender_id === utas?.myId;
                             const parsed = parseMessageContent(m.message);
 
