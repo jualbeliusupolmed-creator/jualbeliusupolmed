@@ -31,6 +31,12 @@ export const PRIMARY_NAV_ITEMS = [
     matchPaths: ["/linusku"],
   },
   {
+    id: "chat",
+    label: "Chat",
+    href: "/chat",
+    matchPaths: ["/chat"],
+  },
+  {
     id: "news",
     label: "Berita",
     href: "/blog",

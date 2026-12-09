@@ -16,9 +16,10 @@ describe("primary site navigation", () => {
     expect(isPrimaryNavigationActive("/mading", item("explore"))).toBe(true);
   });
 
-  it("marks the dedicated Open PO and LINUSKU routes", () => {
+  it("marks the dedicated Open PO, LINUSKU, and Chat routes", () => {
     expect(isPrimaryNavigationActive("/open-po", item("open-po"))).toBe(true);
     expect(isPrimaryNavigationActive("/linusku", item("linusku"))).toBe(true);
+    expect(isPrimaryNavigationActive("/chat", item("chat"))).toBe(true);
     expect(isPrimaryNavigationActive(null, item("linusku"))).toBe(false);
   });
 });

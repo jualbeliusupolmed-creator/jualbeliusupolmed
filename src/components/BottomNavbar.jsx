@@ -28,6 +28,13 @@ const BOTTOM_TABS = [
     match: ["/linusku"],
   },
   {
+    key: "chat",
+    label: "Chat",
+    href: "/chat",
+    icon: "forum",
+    match: ["/chat"],
+  },
+  {
     key: "berita",
     label: "Berita",
     href: "/blog",
@@ -66,7 +73,7 @@ export default function BottomNavbar() {
       aria-label="Navigasi Bawah Mobile"
       className="lg:hidden fixed bottom-4 inset-x-0 z-50 pointer-events-none flex justify-center pb-safe"
     >
-      <nav className="pointer-events-auto w-[92%] max-w-[360px] bg-[var(--bg-surface-1)] rounded-full p-1.5 border border-[var(--border-hairline)] flex items-center justify-between">
+      <nav className="pointer-events-auto w-[95%] max-w-[400px] bg-[var(--bg-surface-1)] rounded-full p-1.5 border border-[var(--border-hairline)] flex items-center justify-between">
         {BOTTOM_TABS.map((tab) => {
           const active = isTabActive(tab, pathname);
           if (active) {
@@ -77,7 +84,7 @@ export default function BottomNavbar() {
                 prefetch={true}
                 onClick={() => hapticLight()}
                 aria-current="page"
-                className="flex items-center gap-1.5 min-h-11 px-3.5 py-1.5 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] font-medium text-xs transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                className="flex items-center gap-1.5 min-h-11 px-3 py-1.5 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] font-medium text-xs transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
               >
                 <span className="material-symbols-outlined text-[17px]" aria-hidden="true">{tab.icon}</span>
                 <span className="tracking-tight whitespace-nowrap">{tab.label}</span>

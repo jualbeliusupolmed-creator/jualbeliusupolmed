@@ -64,6 +64,7 @@ describe("Mobile Navbar & BottomNavbar on /jual-beli and Profil login", () => {
     mockPathname = "/jual-beli";
     const { rerender } = render(<BottomNavbar />);
     expect(screen.getByRole("complementary", { name: "Navigasi Bawah Mobile" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Chat" })).toHaveAttribute("href", "/chat");
 
     mockPathname = "/jual";
     rerender(<BottomNavbar />);

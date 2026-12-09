@@ -40,6 +40,13 @@ const NAV_ITEMS = [
     match: ["/linusku"],
   },
   {
+    key: "chat",
+    label: "Chat",
+    href: "/chat",
+    icon: "forum",
+    match: ["/chat"],
+  },
+  {
     key: "berita",
     label: "Berita",
     href: "/blog",
@@ -70,6 +77,7 @@ function getActiveNav(pathname) {
 function getMobileHeaderMeta(pathname) {
   if (pathname?.startsWith("/open-po")) return { title: "Open PO", icon: "receipt_long" };
   if (pathname?.startsWith("/linusku")) return { title: "LINUSKU", icon: "directions_bus", subtitle: "Layanan transportasi kampus USU" };
+  if (pathname?.startsWith("/chat")) return { title: "Obrolan", icon: "forum" };
   if (pathname?.startsWith("/mading") || pathname?.startsWith("/blog")) return { title: "Kampus Kita", icon: "newspaper" };
   if (pathname?.startsWith("/jelajahi") || pathname?.startsWith("/organisasi") || pathname?.startsWith("/oprec") || pathname?.startsWith("/faq")) {
     return { title: "Jelajahi", icon: "explore" };
