@@ -98,6 +98,13 @@ function ChatContent() {
   const [previewImage, setPreviewImage] = useState(null);
   const [partnerTyping, setPartnerTyping] = useState(null);
 
+  // Direktori seluruh pengguna (/api/chat/users & /api/chat/direct/start)
+  const [showUserDirectory, setShowUserDirectory] = useState(false);
+  const [userQuery, setUserQuery] = useState("");
+  const [directoryUsers, setDirectoryUsers] = useState([]);
+  const [directoryLoading, setDirectoryLoading] = useState(false);
+  const [startingChatToken, setStartingChatToken] = useState(null);
+
   const messagesEndRef = useRef(null);
   const rtChannelRef = useRef(null);
   const messageCountRef = useRef(0);
@@ -221,6 +228,53 @@ function ChatContent() {
     if (!authChecked || !isLoggedIn) return;
     fetchInboxRooms();
   }, [authChecked, isLoggedIn, fetchInboxRooms]);
+
+  const fetchDirectoryUsers = useCallback(async (q = "") => {
+    setDirectoryLoading(true);
+    try {
+      const res = await fetch(`/api/chat/users?q=${encodeURIComponent(q)}`);
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        setDirectoryUsers(Array.isArray(data.users) ? data.users : []);
+      }
+    } catch {
+      // ignore transient search errors
+    } finally {
+      setDirectoryLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!showUserDirectory || !isLoggedIn) return;
+    const t = setTimeout(() => {
+      void fetchDirectoryUsers(userQuery);
+    }, 220);
+    return () => clearTimeout(t);
+  }, [showUserDirectory, userQuery, isLoggedIn, fetchDirectoryUsers]);
+
+  async function handleStartDirectChat(targetUser) {
+    if (!targetUser?.targetToken || startingChatToken) return;
+    setStartingChatToken(targetUser.targetToken);
+    try {
+      const res = await fetch("/api/chat/direct/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetToken: targetUser.targetToken }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.roomId) {
+        throw new Error(data.error || "Gagal memulai obrolan.");
+      }
+      setShowUserDirectory(false);
+      setDesktopMode("chat");
+      await fetchInboxRooms();
+      router.push(`/chat?room=${data.roomId}`);
+    } catch (err) {
+      toast.error(err?.message || "Gagal memulai obrolan.");
+    } finally {
+      setStartingChatToken(null);
+    }
+  }
 
   // Kotak Masuk Anonim
   const refreshAnonInbox = useCallback(async () => {
@@ -1046,13 +1100,23 @@ function ChatContent() {
                     {filteredRooms.length} Obrolan
                   </span>
                 </div>
-                <Link
-                  href="/jual-beli"
-                  className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 dark:text-emerald-400 hover:underline flex items-center gap-1"
-                >
-                  <span>Marketplace</span>
-                  <Icon.ArrowRight className="w-3 h-3" />
-                </Link>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowUserDirectory(true)}
+                    className="inline-flex items-center gap-1 rounded-full bg-emerald-700 hover:bg-emerald-800 px-2.5 py-1 text-[11px] font-bold text-white transition-colors"
+                  >
+                    <Icon.Plus className="w-3 h-3" />
+                    <span>Chat User</span>
+                  </button>
+                  <Link
+                    href="/jual-beli"
+                    className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1"
+                  >
+                    <span>Marketplace</span>
+                    <Icon.ArrowRight className="w-3 h-3" />
+                  </Link>
+                </div>
               </div>
 
               {/* Search Input */}
@@ -1695,6 +1759,107 @@ function ChatContent() {
               </div>
             )}
           </section>
+        </div>
+      )}
+
+      {/* MODAL CARI & CHAT SELURUH PENGGUNA */}
+      {showUserDirectory && (
+        <div
+          onClick={() => setShowUserDirectory(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden"
+          >
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
+              <div>
+                <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                  Mulai Obrolan Baru
+                </h2>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Cari nama, username, atau kampus pengguna Kampus Kita
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowUserDirectory(false)}
+                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                title="Tutup"
+              >
+                <Icon.X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800">
+                <Icon.Search className="w-4 h-4 text-slate-500 shrink-0" />
+                <input
+                  type="text"
+                  value={userQuery}
+                  onChange={(e) => setUserQuery(e.target.value)}
+                  placeholder="Ketik nama, slug, atau kampus..."
+                  className="w-full bg-transparent text-xs text-slate-900 dark:text-white outline-none placeholder:text-slate-500"
+                  autoFocus
+                />
+              </div>
+            </div>
+
+            <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+              {directoryLoading ? (
+                <div className="p-6 text-center text-xs text-slate-500">
+                  Memuat daftar pengguna...
+                </div>
+              ) : directoryUsers.length === 0 ? (
+                <div className="p-6 text-center text-xs text-slate-500">
+                  Tidak ada pengguna yang cocok.
+                </div>
+              ) : (
+                directoryUsers.map((u) => (
+                  <div
+                    key={u.targetToken}
+                    className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {u.avatar_url ? (
+                        <img
+                          src={u.avatar_url}
+                          alt={u.name}
+                          className="w-9 h-9 rounded-full object-cover shrink-0 border border-slate-200 dark:border-slate-700"
+                        />
+                      ) : (
+                        <div className="w-9 h-9 rounded-full bg-emerald-700 text-white flex items-center justify-center text-xs font-bold shrink-0">
+                          {(u.name?.[0] || "U").toUpperCase()}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                            {u.name}
+                          </span>
+                          {(u.student_verified || u.trusted_seller) && (
+                            <Icon.CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          )}
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          {u.campus || "Kampus Kita"}{u.slug ? ` • @${u.slug}` : ""}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={startingChatToken === u.targetToken}
+                      onClick={() => handleStartDirectChat(u)}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shrink-0 disabled:opacity-50"
+                    >
+                      {startingChatToken === u.targetToken ? "Membuka..." : "Chat"}
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
         </div>
       )}
 
