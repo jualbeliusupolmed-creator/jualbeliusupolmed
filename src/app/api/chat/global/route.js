@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import { getUserSessionAsync } from "@/lib/auth";
+import { getAdminActor } from "@/lib/admin-access";
 import { censorProfanity } from "@/lib/profanity";
 import { rateLimit, getClientIp } from "@/lib/rateLimit";
 import { siarkanPesanBaru } from "@/lib/chatRealtime";
@@ -62,10 +63,9 @@ function sanitizeGlobalMessage(row, currentWa) {
 
 export async function GET() {
   try {
-    const wa = await getUserSessionAsync();
-    if (!wa) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const wa = await getUserSessionAsync().catch(() => null);
+    const adminActor = !wa ? await getAdminActor().catch(() => null) : null;
+    const actingId = wa || (adminActor?.userId ? `admin:${adminActor.userId}` : null);
 
     const supa = getAdminClient();
     const room = await ensureGlobalChatRoom(supa);
@@ -84,7 +84,7 @@ export async function GET() {
     const messages = (rows || [])
       .slice()
       .reverse()
-      .map((row) => sanitizeGlobalMessage(row, wa));
+      .map((row) => sanitizeGlobalMessage(row, actingId));
 
     return NextResponse.json({
       ok: true,
@@ -98,12 +98,17 @@ export async function GET() {
 
 export async function POST(req) {
   try {
-    const wa = await getUserSessionAsync();
-    if (!wa) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const wa = await getUserSessionAsync().catch(() => null);
+    const adminActor = !wa ? await getAdminActor().catch(() => null) : null;
+    const actingId = wa || (adminActor?.userId ? `admin:${adminActor.userId}` : null);
+    if (!actingId) {
+      return NextResponse.json(
+        { error: "Masuk terlebih dahulu untuk mengirim pesan di Obrolan Global." },
+        { status: 401 }
+      );
     }
 
-    const limiter = rateLimit(`chat-global:${wa}:${getClientIp(req)}`, {
+    const limiter = rateLimit(`chat-global:${actingId}:${getClientIp(req)}`, {
       limit: 15,
       windowMs: 30_000,
     });
@@ -122,39 +127,45 @@ export async function POST(req) {
 
     const supa = getAdminClient();
 
-    const { data: ban } = await supa
-      .from("chat_bans")
-      .select("until")
-      .eq("subject_id", wa)
-      .gt("until", new Date().toISOString())
-      .maybeSingle();
-    if (ban) {
-      return NextResponse.json(
-        {
-          error:
-            `Kamu diblokir sementara dari obrolan karena laporan pengguna lain ` +
-            `(sampai ${new Date(ban.until).toLocaleDateString("id-ID")}).`,
-        },
-        { status: 403 }
-      );
+    if (wa) {
+      const { data: ban } = await supa
+        .from("chat_bans")
+        .select("until")
+        .eq("subject_id", wa)
+        .gt("until", new Date().toISOString())
+        .maybeSingle();
+      if (ban) {
+        return NextResponse.json(
+          {
+            error:
+              `Kamu diblokir sementara dari obrolan karena laporan pengguna lain ` +
+              `(sampai ${new Date(ban.until).toLocaleDateString("id-ID")}).`,
+          },
+          { status: 403 }
+        );
+      }
     }
 
     const room = await ensureGlobalChatRoom(supa);
-    const { data: profile } = await supa
-      .from("seller_profiles")
-      .select("name, campus")
-      .eq("wa", wa)
-      .maybeSingle();
-
-    const baseName = profile?.name || "Mahasiswa";
-    const senderAlias = profile?.campus ? `${baseName} (${profile.campus})` : baseName;
+    let senderAlias = "Mahasiswa";
+    if (wa) {
+      const { data: profile } = await supa
+        .from("seller_profiles")
+        .select("name, campus")
+        .eq("wa", wa)
+        .maybeSingle();
+      const baseName = profile?.name || "Mahasiswa";
+      senderAlias = profile?.campus ? `${baseName} (${profile.campus})` : baseName;
+    } else if (adminActor) {
+      senderAlias = `${adminActor.label || "Admin"} (Admin)`;
+    }
     const cleanMessage = censorProfanity(rawMessage);
 
     const { data: inserted, error: msgError } = await supa
       .from("chat_messages")
       .insert({
         room_id: room.id,
-        sender_id: wa,
+        sender_id: actingId,
         sender_alias: senderAlias,
         message: cleanMessage,
       })
@@ -175,7 +186,7 @@ export async function POST(req) {
     return NextResponse.json({
       ok: true,
       roomId: room.id,
-      message: sanitizeGlobalMessage(inserted, wa),
+      message: sanitizeGlobalMessage(inserted, actingId),
     });
   } catch (e) {
     return jawabGalat(e);

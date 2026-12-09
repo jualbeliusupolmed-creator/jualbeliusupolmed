@@ -11,6 +11,10 @@ vi.mock("@/lib/auth", () => ({
   getUserSessionAsync: mocks.getUserSessionAsync,
 }));
 
+vi.mock("@/lib/admin-access", () => ({
+  getAdminActor: vi.fn().mockResolvedValue(null),
+}));
+
 vi.mock("@/lib/supabaseAdmin", () => ({
   getAdminClient: () => ({
     from: mocks.fromMock,
@@ -34,9 +38,13 @@ describe("/api/chat/global", () => {
     mocks.siarkanPesanBaru.mockResolvedValue(undefined);
   });
 
-  it("rejects unauthenticated requests with 401", async () => {
+  it("rejects unauthenticated POST requests with 401", async () => {
     mocks.getUserSessionAsync.mockResolvedValueOnce(null);
-    const res = await GET();
+    const req = new NextRequest("http://localhost:3000/api/chat/global", {
+      method: "POST",
+      body: JSON.stringify({ message: "Halo" }),
+    });
+    const res = await POST(req);
     expect(res.status).toBe(401);
   });
 
