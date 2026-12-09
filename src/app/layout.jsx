@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import LayoutWrapper from "@/components/LayoutWrapper";
 import BackToTop from "@/components/BackToTop";
 import AdSenseScript from "@/components/AdSenseScript";
+import DeferredStylesheet from "@/components/DeferredStylesheet";
 import { Toaster } from "sonner";
 import Script from "next/script";
 import { getSettings } from "@/lib/settings";
@@ -179,9 +180,12 @@ export default async function RootLayout({ children }) {
         <meta name="google-adsense-account" content="ca-pub-6730561722094443" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* Subset Material Symbols Outlined (~23 KiB vs ~3.9 MiB penuh) dengan display=swap */}
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href={MATERIAL_SYMBOLS_HREF} rel="stylesheet" />
+        {/* Preload subset Material Symbols (~23 KiB) tanpa memblokir FCP/LCP */}
+        <link rel="preload" as="style" href={MATERIAL_SYMBOLS_HREF} />
+        <noscript>
+          {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+          <link href={MATERIAL_SYMBOLS_HREF} rel="stylesheet" />
+        </noscript>
         <link rel="preconnect" href="https://autgrnrqeqdpqwkbolyh.supabase.co" crossOrigin="" />
         <link rel="dns-prefetch" href="https://autgrnrqeqdpqwkbolyh.supabase.co" />
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
@@ -204,6 +208,7 @@ export default async function RootLayout({ children }) {
         ` }} />
       </head>
       <body className={cn(jakartaSans.className, "min-h-screen flex flex-col font-sans antialiased overflow-x-clip")}>
+        <DeferredStylesheet href={MATERIAL_SYMBOLS_HREF} />
         <AdSenseScript />
         <Script
           strategy="lazyOnload"
@@ -211,7 +216,7 @@ export default async function RootLayout({ children }) {
         />
         <Script
           id="gtag-init"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           dangerouslySetInnerHTML={{
             __html: `
               window.dataLayer = window.dataLayer || [];

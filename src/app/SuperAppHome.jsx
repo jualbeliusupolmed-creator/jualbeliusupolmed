@@ -645,12 +645,12 @@ export default function SuperAppHome({
           <section className={cn("grid w-full", mobileCols === 3 ? "grid-cols-3 gap-1.5" : "grid-cols-2 gap-2.5")}>
             {displayedListings.map((item, idx) => {
               const rawImg = getListingImage(item);
-              const img = rawImg ? optimizeSupabaseImageUrl(rawImg, { width: 400, quality: 75 }) : null;
+              const img = rawImg ? optimizeSupabaseImageUrl(rawImg, { width: 360, quality: 70 }) : null;
               const cond = formatCondition(item.condition);
               const href = `/produk/${buildSlug(item.title, item.id)}`;
               const isThreeCol = mobileCols === 3;
               const waEnabled = canUseSellerWa(item);
-              const isPriorityImg = idx < 4;
+              const isPriorityImg = idx < 2;
 
               return (
                 <article
@@ -1151,11 +1151,11 @@ export default function SuperAppHome({
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-2.5">
                   {displayedListings.map((item, idx) => {
                     const rawImg = getListingImage(item);
-                    const img = rawImg ? optimizeSupabaseImageUrl(rawImg, { width: 420, quality: 75 }) : null;
+                    const img = rawImg ? optimizeSupabaseImageUrl(rawImg, { width: 360, quality: 70 }) : null;
                     const cond = formatCondition(item.condition);
                     const href = `/produk/${buildSlug(item.title, item.id)}`;
                     const isFav = !!favorites[item.id];
-                    const isPriorityImg = idx < 5;
+                    const isPriorityImg = idx < 2;
 
                     return (
                       <article
