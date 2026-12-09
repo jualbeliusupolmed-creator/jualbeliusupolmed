@@ -9,6 +9,10 @@ vi.mock("next/link", async () => {
   };
 });
 
+vi.mock("@/components/DownloadPosterButton", () => ({
+  default: () => null,
+}));
+
 const response = (data, ok = true, status = 200) =>
   Promise.resolve({
     ok,
@@ -28,7 +32,8 @@ const mine = {
       reserved_count: 2,
       closes_at: "2027-01-01T10:00:00.000Z",
       pickup_point: "Perpustakaan",
-      product: { campus: "USU", unit: "paket" },
+      pickup_note: "Ambil jam 12",
+      product: { name: "Paket makan siang", campus: "USU", unit: "paket", category: "Makanan", description: "Enak" },
     },
   ],
   incoming: [
@@ -44,7 +49,7 @@ const mine = {
       batch: {
         title: "Paket makan siang",
         pickup_point: "Perpustakaan",
-        product: { unit: "paket" },
+        product: { name: "Paket makan siang", unit: "paket" },
       },
     },
   ],
@@ -66,39 +71,44 @@ describe("UserOpenPoWorkspace", () => {
   beforeEach(mockLoadedWorkspace);
   afterEach(() => vi.unstubAllGlobals());
 
-  it("shows actual batch quota and computed management summaries", async () => {
+  it("shows actual PO quota and computed management summaries", async () => {
     render(<UserOpenPoWorkspace embedded />);
 
-    expect(await screen.findByText("2 dari 10 slot dipesan, 8 tersisa")).toBeInTheDocument();
-    expect(screen.getAllByText("Menerima pesanan")).toHaveLength(2);
-    expect(screen.getByRole("progressbar", { name: "2 dari 10 slot sudah dipesan" })).toHaveAttribute(
+    expect(await screen.findByText("2 dari 10 kuota terpesan, 8 tersisa")).toBeInTheDocument();
+    expect(screen.getByText("PO Aktif")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "2 dari 10 kuota sudah dipesan" })).toHaveAttribute(
       "aria-valuenow",
       "2"
     );
   });
 
-  it("switches between order lists and presents the localized status", async () => {
+  it("switches between PO Saya, Pesanan Masuk, and Saya Memesan tabs", async () => {
     render(<UserOpenPoWorkspace embedded />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Pesanan masuk (1)" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Pesanan Masuk (1)" }));
     expect(await screen.findByText(/Pembeli: Pembeli Uji/)).toBeInTheDocument();
-    expect(screen.getByText("Menunggu")).toBeInTheDocument();
+    expect(screen.getByText("Menunggu konfirmasi")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Pesanan saya (0)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Saya Memesan (0)" }));
     expect(await screen.findByText("Belum ada pesanan")).toBeInTheDocument();
   });
 
-  it("opens the complete batch form without changing its input names", async () => {
+  it("walks through the 3-step Open PO creation wizard and supports Duplikasi PO", async () => {
     render(<UserOpenPoWorkspace embedded />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Buat batch" }));
-
+    fireEvent.click(await screen.findByRole("button", { name: "Duplikasi PO" }));
     await waitFor(() => {
-      expect(screen.getByRole("heading", { name: "Terbitkan Open PO" })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "Informasi Produk" })).toBeInTheDocument();
     });
-    expect(screen.getByLabelText("Nama produk")).toBeInTheDocument();
-    expect(screen.getByLabelText("Harga per satuan")).toBeInTheDocument();
-    expect(screen.getByLabelText("Titik pengambilan")).toBeInTheDocument();
+    expect(screen.getByLabelText("Nama produk")).toHaveValue("Paket makan siang");
+
+    fireEvent.click(screen.getByRole("button", { name: "Lanjutkan" }));
+    expect(await screen.findByRole("heading", { name: "Pengaturan Pemesanan" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Lokasi & jadwal pengambilan")).toHaveValue("Perpustakaan");
+
+    fireEvent.click(screen.getByRole("button", { name: "Lanjutkan" }));
+    expect(await screen.findByRole("heading", { name: "Preview & Terbitkan Open PO" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Terbitkan Open PO" })).toBeInTheDocument();
   });
 
   it("announces loading and provides a retry action when loading fails", async () => {
@@ -111,74 +121,19 @@ describe("UserOpenPoWorkspace", () => {
       )
     );
     const loadingView = render(<UserOpenPoWorkspace embedded />);
-    expect(screen.getByRole("status")).toHaveTextContent("Memuat batch dan pesanan Open PO");
+    expect(screen.getByRole("status")).toHaveTextContent("Memuat Open PO dan pesanan");
     loadingView.unmount();
 
     vi.stubGlobal(
       "fetch",
       vi.fn((url) =>
         url === "/api/open-po/mine"
-          ? response({ error: "Data PO gagal dimuat." }, false, 500)
+          ? response({ error: "Layanan sibuk." }, false, 503)
           : response({ campuses: [] })
       )
     );
     render(<UserOpenPoWorkspace embedded />);
-
-    expect(await screen.findByRole("alert")).toHaveTextContent("Data PO gagal dimuat.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Layanan sibuk.");
     expect(screen.getByRole("button", { name: "Coba lagi" })).toBeInTheDocument();
-  });
-
-  it("copies batch link with visual feedback and provides WhatsApp share link", async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText },
-      configurable: true,
-    });
-
-    render(<UserOpenPoWorkspace embedded />);
-
-    const copyBtn = await screen.findByRole("button", { name: "Salin link Paket makan siang" });
-    fireEvent.click(copyBtn);
-
-    await waitFor(() => {
-      expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/open-po?batch=batch-1`);
-      expect(screen.getByText("Tersalin!")).toBeInTheDocument();
-    });
-
-    const waShareLink = screen.getByRole("link", { name: "Bagikan Paket makan siang ke WhatsApp" });
-    expect(waShareLink).toHaveAttribute("href", expect.stringContaining("https://wa.me/?text="));
-    expect(decodeURIComponent(waShareLink.getAttribute("href"))).toContain("Paket makan siang");
-    expect(decodeURIComponent(waShareLink.getAttribute("href"))).toContain("/open-po?batch=batch-1");
-  });
-
-  it("includes pre-filled WhatsApp confirmation message for incoming orders with buyer_wa", async () => {
-    const mineWithConfirmed = {
-      ...mine,
-      incoming: [
-        {
-          ...mine.incoming[0],
-          id: "order-2",
-          status: "confirmed",
-          buyer_wa: "6281234567890",
-        },
-      ],
-    };
-    vi.stubGlobal(
-      "fetch",
-      vi.fn((url) => {
-        if (url === "/api/open-po/mine") return response(mineWithConfirmed);
-        if (url === "/api/kampus") return response({ campuses: [] });
-        return response({});
-      })
-    );
-
-    render(<UserOpenPoWorkspace embedded />);
-    fireEvent.click(await screen.findByRole("button", { name: "Pesanan masuk (1)" }));
-
-    const waLink = await screen.findByRole("link", { name: "Hubungi pembeli di WhatsApp" });
-    const href = waLink.getAttribute("href");
-    expect(href).toContain("https://wa.me/6281234567890?text=");
-    expect(decodeURIComponent(href)).toContain("sudah dikonfirmasi!");
-    expect(decodeURIComponent(href)).toContain("Perpustakaan");
   });
 });

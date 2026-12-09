@@ -11,11 +11,11 @@ import { isListingAvailable } from "@/lib/listingAvailability";
 
 const ORDER_STATUS = {
   pending: { label: "Menunggu konfirmasi", style: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300" },
-  confirmed: { label: "Dikonfirmasi", style: "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300" },
+  confirmed: { label: "Diterima penjual", style: "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300" },
   fulfilled: { label: "Selesai", style: "bg-[var(--bg-surface-2)] text-[var(--text-ink)] dark:bg-[#134e35]/40 dark:text-[#34d399]" },
   cancelled: { label: "Dibatalkan", style: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300" },
 };
-const ORDER_STEPS = ["Reservasi dibuat", "Dikonfirmasi penjual", "Pesanan selesai"];
+const ORDER_STEPS = ["Pesanan dibuat", "Diterima penjual", "Selesai"];
 
 function OrderTimeline({ status }) {
   const activeStep = status === "pending" ? 0 : status === "confirmed" ? 1 : status === "fulfilled" ? 2 : -1;
@@ -82,6 +82,8 @@ export default function KeranjangPage() {
   const [ordersError, setOrdersError] = useState("");
   const [ordersStatus, setOrdersStatus] = useState(0);
   const [ordersReload, setOrdersReload] = useState(0);
+  const [cancellingId, setCancellingId] = useState("");
+  const [confirmCancelId, setConfirmCancelId] = useState("");
 
   const loadItems = useCallback(async () => {
     const savedItems = getCartItems();
@@ -159,6 +161,27 @@ export default function KeranjangPage() {
     setOrdersError("");
     setOrdersLoaded(false);
     setOrdersReload((current) => current + 1);
+  }
+
+  async function cancelOrder(orderId) {
+    if (!orderId || cancellingId) return;
+    setCancellingId(orderId);
+    setOrdersError("");
+    try {
+      const response = await fetch("/api/open-po/orders", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId, status: "cancelled" }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Pesanan belum dapat dibatalkan.");
+      setConfirmCancelId("");
+      refreshOrders();
+    } catch (err) {
+      setOrdersError(err?.message || "Pesanan belum dapat dibatalkan.");
+    } finally {
+      setCancellingId("");
+    }
   }
 
   const activeItems = items.filter(isListingAvailable);
@@ -348,21 +371,21 @@ export default function KeranjangPage() {
           <section className="space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 className="text-lg font-extrabold text-[var(--text-ink)]">Progres Pesanan Open PO</h2>
-                <p className="text-xs text-[var(--text-subtle)]">Status reservasi dari penjual akan muncul di sini.</p>
+                <h2 className="text-lg font-extrabold text-[var(--text-ink)]">Pesanan Open PO Saya</h2>
+                <p className="text-xs text-[var(--text-subtle)]">Pantau status pesanan, jadwal pengambilan, dan pesan ulang di sini.</p>
               </div>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={refreshOrders}
                   disabled={loadingOrders}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white dark:bg-white/10 text-xs font-bold text-[#134e35] dark:text-[#34d399] disabled:opacity-50"
+                  className="inline-flex min-h-10 items-center gap-1.5 px-3.5 py-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] text-xs font-bold text-[#134e35] dark:text-[#34d399] disabled:opacity-50"
                 >
                   <span className={`material-symbols-outlined text-[15px] ${loadingOrders ? "animate-spin" : ""}`}>refresh</span>
-                  Perbarui
+                  Segarkan Status
                 </button>
                 <Link href="/dashboard?tab=open-po" className="text-xs font-bold text-[#134e35] dark:text-[#34d399] underline">
-                  Buka Dashboard PO
+                  Dashboard Penjual PO
                 </Link>
               </div>
             </div>
@@ -398,32 +421,122 @@ export default function KeranjangPage() {
                 <span className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--border-hairline)] border-t-[#134e35]" />
               </div>
             ) : orders.length ? (
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 {orders.map((order) => {
                   const batch = order.batch || {};
                   const product = batch.product || {};
                   const status = ORDER_STATUS[order.status] || { label: order.status, style: "bg-slate-100 text-slate-600" };
+                  const shortCode = String(order.id || "").split("-")[0] || order.id;
+                  const canCancel = order.status === "pending" || order.status === "confirmed";
+                  const waHref = order.seller_wa
+                    ? `https://wa.me/${order.seller_wa}?text=${encodeURIComponent(`Halo kak, saya ${order.buyer_name || ""} yang memesan "${product.name || batch.title || "Open PO"}" (#${shortCode}) di KampusKita.`)}`
+                    : "";
+
                   return (
                     <article
                       key={order.id}
-                      className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] border-[var(--border-hairline)] p-5 shadow-xs"
+                      className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] p-4 sm:p-5 shadow-xs space-y-3"
                     >
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-sm font-extrabold text-[var(--text-ink)]">
-                          {batch.title || product.name || "Open PO"}
-                        </h3>
-                        <span className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold ${status.style}`}>
-                          {status.label}
-                        </span>
+                      <div className="flex items-start gap-3.5">
+                        {product.image_url ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={product.image_url}
+                            alt={product.name || batch.title || "Produk Open PO"}
+                            className="h-16 w-16 shrink-0 rounded-xl object-cover bg-[var(--bg-surface-2)]"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-surface-2)] text-[var(--text-subtle)]">
+                            <span className="material-symbols-outlined text-[24px]">local_mall</span>
+                          </div>
+                        )}
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-[11px] font-bold text-[var(--text-subtle)]">
+                              Pesanan #{shortCode} · {formatDate(order.created_at)}
+                            </span>
+                            <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${status.style}`}>
+                              {status.label}
+                            </span>
+                          </div>
+                          <h3 className="mt-1 text-sm sm:text-base font-extrabold text-[var(--text-ink)]">
+                            {product.name || batch.title || "Open PO"}
+                          </h3>
+                          <p className="mt-1 text-xs text-[var(--text-muted)] dark:text-slate-300">
+                            {order.quantity} {product.unit || "pcs"} × {rupiah(order.unit_price_idr)}{" "}
+                            <span className="font-extrabold text-[#134e35] dark:text-[#34d399]">
+                              · Total {rupiah(order.total_idr)}
+                            </span>
+                          </p>
+                          <p className="mt-1 text-[11px] text-[var(--text-subtle)]">
+                            Penjual: <strong className="text-[var(--text-ink)]">{order.seller_name || "Penjual Kampus"}</strong>
+                            {product.campus ? ` (${product.campus})` : ""}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-[var(--text-subtle)]">
+                            Pengambilan: {batch.pickup_point || "Sesuai detail produk"}
+                            {batch.pickup_note ? ` — ${batch.pickup_note}` : ""}
+                          </p>
+                        </div>
                       </div>
-                      <p className="mt-2 text-xs text-[var(--text-muted)] dark:text-slate-300">
-                        {order.quantity} {product.unit || "unit"} × {rupiah(order.unit_price_idr)}{" "}
-                        <span className="font-extrabold text-[#134e35] dark:text-[#34d399]">· Total {rupiah(order.total_idr)}</span>
-                      </p>
-                      <p className="mt-1 text-[11px] text-[var(--text-subtle)]">
-                        {batch.pickup_point || "Titik pengambilan mengikuti detail batch"} · Dipesan {formatDate(order.created_at)}
-                      </p>
+
                       <OrderTimeline status={order.status} />
+
+                      {/* Aksi Pesanan */}
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        {waHref && (
+                          <a
+                            href={waHref}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#134e35] px-4 text-xs font-bold text-white hover:bg-[#0b3826] transition-colors"
+                          >
+                            <span className="material-symbols-outlined text-[15px]">chat</span>
+                            Hubungi Penjual
+                          </a>
+                        )}
+                        {order.can_reorder && batch.id && (
+                          <Link
+                            href={`/open-po?batch=${encodeURIComponent(batch.id)}`}
+                            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-[#134e35]/30 bg-emerald-50/70 px-4 text-xs font-bold text-[#134e35] hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-[#34d399] transition-colors"
+                          >
+                            <span className="material-symbols-outlined text-[15px]">replay</span>
+                            Pesan Lagi
+                          </Link>
+                        )}
+                        {canCancel && confirmCancelId !== order.id && (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmCancelId(order.id)}
+                            className="inline-flex min-h-10 items-center justify-center rounded-full border border-rose-200 px-4 text-xs font-bold text-rose-700 hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-300 dark:hover:bg-rose-950/30 transition-colors"
+                          >
+                            Batalkan Pesanan
+                          </button>
+                        )}
+                        {confirmCancelId === order.id && (
+                          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs dark:border-rose-900/60 dark:bg-rose-950/30">
+                            <span className="font-semibold text-rose-900 dark:text-rose-200">
+                              Yakin batalkan pesanan ini?
+                            </span>
+                            <button
+                              type="button"
+                              disabled={cancellingId === order.id}
+                              onClick={() => cancelOrder(order.id)}
+                              className="rounded-full bg-rose-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-rose-800 disabled:opacity-50"
+                            >
+                              {cancellingId === order.id ? "Membatalkan..." : "Ya, Batalkan"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmCancelId("")}
+                              className="rounded-full border border-slate-300 bg-white px-3 py-1 text-[11px] font-bold text-slate-700"
+                            >
+                              Batal
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </article>
                   );
                 })}

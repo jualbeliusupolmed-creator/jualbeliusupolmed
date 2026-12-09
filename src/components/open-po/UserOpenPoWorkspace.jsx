@@ -33,11 +33,11 @@ function statusStyle(status) {
 
 function statusLabel(status) {
   return {
-    pending: "Menunggu",
-    confirmed: "Dikonfirmasi",
+    pending: "Menunggu konfirmasi",
+    confirmed: "Diterima penjual",
     fulfilled: "Selesai",
     cancelled: "Dibatalkan",
-    open: "Menerima pesanan",
+    open: "Buka",
     closed: "Ditutup",
   }[status] || status;
 }
@@ -136,7 +136,7 @@ function OrderRow({ order, kind, onStatus, busy }) {
               className={`${actionsClass} bg-[#134e35] text-white hover:bg-[#0a2e1f]`}
             >
               <Check className="h-4 w-4" aria-hidden="true" />
-              Konfirmasi
+              Terima Pesanan
             </button>
             <button
               type="button"
@@ -155,7 +155,7 @@ function OrderRow({ order, kind, onStatus, busy }) {
             onClick={() => onStatus(order.id, "fulfilled")}
             className={`${actionsClass} bg-emerald-100 text-emerald-950 hover:bg-emerald-200 dark:bg-emerald-950 dark:text-emerald-100 dark:hover:bg-emerald-900`}
           >
-            Tandai selesai
+            Tandai Selesai
           </button>
         ) : null}
         {!isSeller && ["pending", "confirmed"].includes(order.status) ? (
@@ -182,6 +182,8 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
   const [campuses, setCampuses] = useState([]);
   const [form, setForm] = useState({ ...EMPTY_FORM, closesAt: localDateTime() });
   const [showCreate, setShowCreate] = useState(false);
+  const [wizardStep, setWizardStep] = useState(1);
+  const [stepError, setStepError] = useState("");
   const [loading, setLoading] = useState(true);
   const [sessionBlocked, setSessionBlocked] = useState(false);
   const [sessionStatus, setSessionStatus] = useState(0);
@@ -324,22 +326,103 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
     }
   }
 
+  function openNewWizard() {
+    setWizardStep(1);
+    setStepError("");
+    setShowCreate(true);
+    setActiveTab("batches");
+  }
+
+  function duplicateBatch(batch) {
+    const product = batch.product || {};
+    setForm({
+      name: product.name || batch.title || "",
+      title: batch.title || product.name || "",
+      description: product.description || "",
+      category: product.category || "Makanan",
+      unit: product.unit || "pcs",
+      campus: product.campus || profile?.campus || campuses[0]?.shortName || "",
+      price: String(batch.price_idr ?? ""),
+      quota: String(batch.quota ?? ""),
+      closesAt: localDateTime(1),
+      pickupPoint: batch.pickup_point || "",
+      pickupNote: batch.pickup_note || "",
+      imageUrl: product.image_url || "",
+      shareContact: true,
+    });
+    setWizardStep(1);
+    setStepError("");
+    setShowCreate(true);
+    setActiveTab("batches");
+    setNotice("Data PO sebelumnya disalin ke formulir. Periksa batas pemesanan lalu terbitkan.");
+  }
+
+  function validateStep(step) {
+    if (step === 1) {
+      if (form.name.trim().length < 2) return "Nama produk wajib diisi minimal 2 karakter.";
+      const priceNum = Number(form.price);
+      if (form.price === "" || !Number.isFinite(priceNum) || priceNum < 0) return "Masukkan harga produk dalam angka Rupiah yang valid.";
+      if (!form.unit.trim()) return "Satuan produk wajib diisi (contoh: pcs, cup, box).";
+      return "";
+    }
+    if (step === 2) {
+      if (!form.campus) return "Pilih kampus tempat pengambilan Open PO.";
+      const quotaNum = Number(form.quota);
+      if (!Number.isInteger(quotaNum) || quotaNum < 1) return "Kuota pemesanan minimal 1.";
+      const closeDate = new Date(form.closesAt);
+      if (Number.isNaN(closeDate.getTime()) || closeDate <= new Date()) return "Batas pemesanan harus lebih dari waktu sekarang.";
+      if (form.pickupPoint.trim().length < 2) return "Lokasi & jadwal pengambilan wajib diisi.";
+      return "";
+    }
+    return "";
+  }
+
+  function goNextStep() {
+    const err = validateStep(wizardStep);
+    if (err) {
+      setStepError(err);
+      return;
+    }
+    setStepError("");
+    setWizardStep((s) => Math.min(3, s + 1));
+  }
+
   async function createBatch(event) {
     event.preventDefault();
+    if (wizardStep < 3) {
+      goNextStep();
+      return;
+    }
+    const err1 = validateStep(1);
+    const err2 = validateStep(2);
+    if (err1 || err2) {
+      setStepError(err1 || err2);
+      setWizardStep(err1 ? 1 : 2);
+      return;
+    }
     setSaving(true);
     setError("");
+    setStepError("");
     setNotice("");
     try {
+      const resolvedTitle = form.title.trim() || form.name.trim();
       const response = await fetch("/api/open-po", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, closesAt: new Date(form.closesAt).toISOString(), price: Number(form.price), quota: Number(form.quota) }),
+        body: JSON.stringify({
+          ...form,
+          title: resolvedTitle,
+          closesAt: new Date(form.closesAt).toISOString(),
+          price: Number(form.price),
+          quota: Number(form.quota),
+        }),
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "Batch gagal dibuat.");
+      if (!response.ok) throw new Error(result.error || "Open PO gagal diterbitkan.");
       setForm({ ...EMPTY_FORM, campus: form.campus, closesAt: localDateTime() });
+      setWizardStep(1);
       setShowCreate(false);
-      setNotice("Batch Open PO berhasil diterbitkan.");
+      setNotice("Open PO berhasil diterbitkan dan sudah tampil di katalog!");
       await load();
     } catch (cause) { setError(cause.message); }
     finally { setSaving(false); }
@@ -351,8 +434,8 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
     try {
       const response = await fetch("/api/open-po/mine", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: batch.id, status }) });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "Batch gagal diperbarui.");
-      setNotice(status === "closed" ? "Batch ditutup." : "Batch dibuka kembali.");
+      if (!response.ok) throw new Error(result.error || "Status Open PO gagal diperbarui.");
+      setNotice(status === "closed" ? "Open PO berhasil ditutup." : "Open PO dibuka kembali.");
       await load();
     } catch (cause) { setError(cause.message); }
     finally { setBusyId(""); }
@@ -365,16 +448,17 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
       const response = await fetch("/api/open-po/orders", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId, status }) });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Status pesanan gagal diperbarui.");
-      setNotice("Status pesanan diperbarui.");
+      const label = statusLabel(status);
+      setNotice(`Status pesanan diperbarui menjadi "${label}".`);
       await load();
     } catch (cause) { setError(cause.message); }
     finally { setBusyId(""); }
   }
 
   const tabs = [
-    ["batches", `Batch saya (${batches.length})`],
-    ["incoming", `Pesanan masuk (${incoming.length})`],
-    ["outgoing", `Pesanan saya (${outgoing.length})`],
+    ["batches", `PO Saya (${batches.length})`],
+    ["incoming", `Pesanan Masuk (${incoming.length})`],
+    ["outgoing", `Saya Memesan (${outgoing.length})`],
   ];
   const fieldClass =
     "mt-1.5 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:border-slate-600 dark:bg-slate-800 dark:text-white";
@@ -394,62 +478,67 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
       <div className="mx-auto max-w-6xl space-y-5">
         <header className="flex flex-col gap-5 rounded-2xl border border-emerald-950/10 bg-[#0a2e1f] p-5 text-white sm:flex-row sm:items-end sm:justify-between sm:p-7">
           <div className="min-w-0">
-            <p className="text-xs font-bold text-lime-200">Kelola Open PO</p>
+            <p className="text-xs font-bold text-lime-200">Dashboard Open PO</p>
             <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
-              Batch dan pesanan
+              Kelola PO &amp; Pesanan
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-emerald-50">
-              {profile?.name || "Akun JB"}
-              {profile?.campus ? ` · ${profile.campus}` : ""}. Kelola batch dan pesanan dari akun yang sama.
+              {profile?.name || "Akun Kampus Kita"}
+              {profile?.campus ? ` · ${profile.campus}` : ""}. Buka pre-order baru dan proses pesanan masuk dari satu tempat.
             </p>
             <Link
               href="/keranjang?tab=po"
               className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-white underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300"
             >
               <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-              Lihat progres pesanan saya
+              Lihat Pesanan Saya
             </Link>
           </div>
           {!sessionBlocked ? (
             <button
               type="button"
               onClick={() => {
-                setShowCreate((value) => !value);
-                setActiveTab("batches");
+                if (showCreate) setShowCreate(false);
+                else openNewWizard();
               }}
               aria-expanded={showCreate}
               aria-controls={showCreate ? "open-po-create-form" : undefined}
-              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 self-start rounded-lg bg-[#134e35] text-white dark:bg-[#10b981] px-5 text-sm font-extrabold text-[#0a2e1f] transition-colors hover:bg-lime-300 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300 sm:self-auto"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 self-start rounded-full bg-white px-5 text-sm font-extrabold text-[#0a2e1f] transition-colors hover:bg-lime-200 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300 sm:self-auto"
             >
               <CirclePlus className="h-4 w-4" aria-hidden="true" />
-              {showCreate ? "Tutup formulir" : "Buat batch"}
+              {showCreate ? "Tutup Formulir" : "Buat Open PO"}
             </button>
           ) : null}
         </header>
 
         {!loading && !sessionBlocked ? (
-          <section aria-label="Ringkasan Open PO" className="grid gap-3 sm:grid-cols-3">
+          <section aria-label="Ringkasan Open PO" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
-              { label: "Semua batch", value: batches.length, Icon: Package },
-              { label: "Menerima pesanan", value: openBatches.length, Icon: Play },
+              { label: "PO Aktif", value: openBatches.length, Icon: Play },
+              { label: "Total Pesanan", value: incoming.length, Icon: Package },
               {
-                label: "Menunggu konfirmasi",
-                value: incoming.filter((order) => order.status === "pending").length,
+                label: "Perlu Diproses",
+                value: incoming.filter((order) => order.status === "pending" || order.status === "confirmed").length,
                 Icon: CalendarClock,
+              },
+              {
+                label: "Pesanan Selesai",
+                value: incoming.filter((order) => order.status === "fulfilled").length,
+                Icon: Check,
               },
             ].map(({ label, value, Icon }) => (
               <div
                 key={label}
-                className="flex min-h-24 items-center gap-3 rounded-2xl border border-emerald-950/10 bg-white p-4 dark:border-white/10 dark:bg-slate-900"
+                className="flex min-h-20 items-center gap-3 rounded-2xl border border-emerald-950/10 bg-white p-3.5 sm:p-4 dark:border-white/10 dark:bg-slate-900"
               >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-2xl font-extrabold tabular-nums text-slate-950 dark:text-white">
+                  <p className="text-xl sm:text-2xl font-extrabold tabular-nums text-slate-950 dark:text-white">
                     {value}
                   </p>
-                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">{label}</p>
+                  <p className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">{label}</p>
                 </div>
               </div>
             ))}
@@ -564,231 +653,352 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-bold text-emerald-900 dark:text-emerald-300">Batch baru</p>
+                <p className="text-xs font-bold text-emerald-900 dark:text-emerald-300">
+                  Langkah {wizardStep} dari 3
+                </p>
                 <h3 className="mt-1 text-xl font-extrabold text-slate-950 dark:text-white">
-                  Terbitkan Open PO
+                  {wizardStep === 1
+                    ? "Informasi Produk"
+                    : wizardStep === 2
+                      ? "Pengaturan Pemesanan"
+                      : "Preview & Terbitkan Open PO"}
                 </h3>
-                <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
-                  Isi detail produk, kuota, dan titik pengambilan.
+                <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                  {wizardStep === 1
+                    ? "Lengkapi detail produk dan foto agar pembeli langsung paham."
+                    : wizardStep === 2
+                      ? "Atur kampus, kuota, batas waktu, serta lokasi pengambilan."
+                      : "Periksa tampilan produk sebelum diterbitkan ke katalog Open PO."}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowCreate(false)}
-                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-slate-400 px-4 text-sm font-bold text-slate-900 transition-colors hover:bg-slate-100 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800"
+                className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-slate-300 px-4 text-xs font-bold text-slate-900 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800"
               >
                 Tutup
               </button>
             </div>
 
-            <fieldset className="space-y-3">
-              <legend className="text-sm font-extrabold text-slate-950 dark:text-white">
-                Informasi produk
-              </legend>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className={labelClass}>
-                  Nama produk
-                  <input
-                    required
-                    maxLength={100}
-                    value={form.name}
-                    onChange={(event) => setForm({ ...form, name: event.target.value })}
-                    placeholder="Contoh: Roti bakar isi"
-                    className={fieldClass}
-                  />
-                </label>
-                <label className={labelClass}>
-                  Judul batch
-                  <input
-                    required
-                    maxLength={120}
-                    value={form.title}
-                    onChange={(event) => setForm({ ...form, title: event.target.value })}
-                    placeholder="PO Roti Bakar Jumat"
-                    className={fieldClass}
-                  />
-                </label>
-                <label className={`${labelClass} sm:col-span-2`}>
-                  Deskripsi
-                  <textarea
-                    maxLength={2000}
-                    rows={3}
-                    value={form.description}
-                    onChange={(event) => setForm({ ...form, description: event.target.value })}
-                    placeholder="Bahan, varian, ukuran, atau informasi penting"
-                    className={`${fieldClass} py-2.5`}
-                  />
-                </label>
-                <label className={labelClass}>
-                  Kategori
-                  <select
-                    value={form.category}
-                    onChange={(event) => setForm({ ...form, category: event.target.value })}
-                    className={`${fieldClass} cursor-pointer`}
-                  >
-                    {CATEGORIES.map((item) => <option key={item}>{item}</option>)}
-                  </select>
-                </label>
-                <label className={labelClass}>
-                  Satuan
-                  <input
-                    required
-                    maxLength={30}
-                    value={form.unit}
-                    onChange={(event) => setForm({ ...form, unit: event.target.value })}
-                    placeholder="pcs, cup, box"
-                    className={fieldClass}
-                  />
-                </label>
-              </div>
-            </fieldset>
+            {/* Progress Indicator 3 Langkah */}
+            <ol aria-label="Tahapan pembuatan Open PO" className="grid grid-cols-3 gap-2">
+              {[
+                { num: 1, label: "Info Produk" },
+                { num: 2, label: "Pemesanan" },
+                { num: 3, label: "Preview" },
+              ].map((step) => {
+                const active = wizardStep === step.num;
+                const done = wizardStep > step.num;
+                return (
+                  <li key={step.num}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (step.num < wizardStep) {
+                          setStepError("");
+                          setWizardStep(step.num);
+                        }
+                      }}
+                      className={`flex w-full items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-bold transition-colors ${
+                        active
+                          ? "border-[#134e35] bg-emerald-50 text-[#134e35] dark:border-emerald-500 dark:bg-emerald-950/50 dark:text-emerald-200"
+                          : done
+                            ? "border-emerald-200 bg-white text-emerald-800 dark:border-emerald-900 dark:bg-slate-900 dark:text-emerald-300"
+                            : "border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400"
+                      }`}
+                    >
+                      <span
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold ${
+                          active || done
+                            ? "bg-[#134e35] text-white"
+                            : "bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+                        }`}
+                      >
+                        {done ? "✓" : step.num}
+                      </span>
+                      <span className="truncate">{step.label}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
 
-            <fieldset className="space-y-3 border-t border-slate-200 pt-4 dark:border-slate-700">
-              <legend className="px-1 text-sm font-extrabold text-slate-950 dark:text-white">
-                Harga, kuota, dan pengambilan
-              </legend>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className={labelClass}>
-                  Kampus
-                  <select
-                    required
-                    value={form.campus}
-                    onChange={(event) => setForm({ ...form, campus: event.target.value })}
-                    className={`${fieldClass} cursor-pointer`}
-                  >
-                    <option value="">Pilih kampus</option>
-                    {campuses.map((campus) => (
-                      <option key={campus.id || campus.shortName} value={campus.shortName}>
-                        {campus.shortName}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="mt-1 block text-xs font-normal text-slate-700 dark:text-slate-300">
-                    Pilih kampus aktif; akun kampus tidak diwajibkan.
+            {stepError ? (
+              <div
+                role="alert"
+                className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-200"
+              >
+                {stepError}
+              </div>
+            ) : null}
+
+            {/* LANGKAH 1: INFORMASI PRODUK */}
+            {wizardStep === 1 && (
+              <fieldset className="space-y-3">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className={`${labelClass} sm:col-span-2`}>
+                    Nama produk
+                    <input
+                      required
+                      maxLength={100}
+                      value={form.name}
+                      onChange={(event) => setForm({ ...form, name: event.target.value })}
+                      placeholder="Contoh: Roti Bakar Cokelat Lumer"
+                      className={fieldClass}
+                    />
+                  </label>
+                  <label className={labelClass}>
+                    Kategori
+                    <select
+                      value={form.category}
+                      onChange={(event) => setForm({ ...form, category: event.target.value })}
+                      className={`${fieldClass} cursor-pointer`}
+                    >
+                      {CATEGORIES.map((item) => <option key={item}>{item}</option>)}
+                    </select>
+                  </label>
+                  <label className={labelClass}>
+                    Satuan
+                    <input
+                      required
+                      maxLength={30}
+                      value={form.unit}
+                      onChange={(event) => setForm({ ...form, unit: event.target.value })}
+                      placeholder="pcs, cup, box, porsi"
+                      className={fieldClass}
+                    />
+                  </label>
+                  <label className={`${labelClass} sm:col-span-2`}>
+                    Harga per satuan (Rp)
+                    <input
+                      required
+                      type="number"
+                      min="0"
+                      max="100000000"
+                      step="1"
+                      value={form.price}
+                      onChange={(event) => setForm({ ...form, price: event.target.value })}
+                      placeholder="15000"
+                      className={fieldClass}
+                    />
+                  </label>
+                  <label className={`${labelClass} sm:col-span-2`}>
+                    Deskripsi produk
+                    <textarea
+                      maxLength={2000}
+                      rows={3}
+                      value={form.description}
+                      onChange={(event) => setForm({ ...form, description: event.target.value })}
+                      placeholder="Jelaskan rasa, varian, ukuran, atau isi paket agar pembeli tidak perlu bertanya lagi"
+                      className={`${fieldClass} py-2.5`}
+                    />
+                  </label>
+                  <div className={`${labelClass} sm:col-span-2`}>
+                    <span>Foto produk (otomatis dikonversi ke WebP)</span>
+                    <div className="mt-2 flex flex-wrap items-center gap-3">
+                      {form.imageUrl ? (
+                        <div className="relative h-20 w-20 overflow-hidden rounded-xl border border-slate-300 dark:border-slate-700">
+                          <img src={form.imageUrl} alt="Preview produk Open PO" className="h-full w-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => setForm({ ...form, imageUrl: "" })}
+                            aria-label="Hapus foto produk"
+                            className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ) : null}
+                      <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-emerald-700/40 bg-emerald-50/50 px-4 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-50 dark:border-emerald-500/40 dark:bg-emerald-950/30 dark:text-emerald-200">
+                        {uploadingImage ? (
+                          <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <ImagePlus className="h-4 w-4" aria-hidden="true" />
+                        )}
+                        <span>{uploadingImage ? "Mengunggah…" : form.imageUrl ? "Ganti foto" : "Pilih foto dari perangkat"}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploadingImage || saving}
+                          onChange={handleImageUpload}
+                          className="sr-only"
+                        />
+                      </label>
+                    </div>
+                    {imageError ? (
+                      <p className="mt-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400">{imageError}</p>
+                    ) : null}
+                  </div>
+                </div>
+              </fieldset>
+            )}
+
+            {/* LANGKAH 2: PENGATURAN PEMESANAN */}
+            {wizardStep === 2 && (
+              <fieldset className="space-y-3">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className={labelClass}>
+                    Kampus
+                    <select
+                      required
+                      value={form.campus}
+                      onChange={(event) => setForm({ ...form, campus: event.target.value })}
+                      className={`${fieldClass} cursor-pointer`}
+                    >
+                      <option value="">Pilih kampus</option>
+                      {campuses.map((campus) => (
+                        <option key={campus.id || campus.shortName} value={campus.shortName}>
+                          {campus.shortName}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className={labelClass}>
+                    Kuota tersedia
+                    <input
+                      required
+                      type="number"
+                      min="1"
+                      max="100000"
+                      step="1"
+                      value={form.quota}
+                      onChange={(event) => setForm({ ...form, quota: event.target.value })}
+                      placeholder="30"
+                      className={fieldClass}
+                    />
+                  </label>
+                  <label className={`${labelClass} sm:col-span-2`}>
+                    Batas pemesanan (tutup pada)
+                    <input
+                      required
+                      type="datetime-local"
+                      min={localDateTime(0)}
+                      value={form.closesAt}
+                      onChange={(event) => setForm({ ...form, closesAt: event.target.value })}
+                      className={fieldClass}
+                    />
+                  </label>
+                  <label className={`${labelClass} sm:col-span-2`}>
+                    Lokasi &amp; jadwal pengambilan
+                    <input
+                      required
+                      maxLength={180}
+                      value={form.pickupPoint}
+                      onChange={(event) => setForm({ ...form, pickupPoint: event.target.value })}
+                      placeholder="Contoh: Depan Perpustakaan USU, Jumat 12.00–14.00 WIB"
+                      className={fieldClass}
+                    />
+                  </label>
+                  <label className={`${labelClass} sm:col-span-2`}>
+                    Catatan tambahan (opsional)
+                    <input
+                      maxLength={500}
+                      value={form.pickupNote}
+                      onChange={(event) => setForm({ ...form, pickupNote: event.target.value })}
+                      placeholder="Contoh: Bayar tunai/QRIS saat pengambilan"
+                      className={fieldClass}
+                    />
+                  </label>
+                </div>
+
+                <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs sm:text-sm leading-relaxed text-emerald-950 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100">
+                  <input
+                    type="checkbox"
+                    checked={form.shareContact}
+                    onChange={(event) => setForm({ ...form, shareContact: event.target.checked })}
+                    className="mt-1 h-4 w-4 shrink-0 accent-emerald-700"
+                  />
+                  <span>
+                    Bagikan nomor WhatsApp saya ke pembeli setelah mereka membuat pesanan agar mudah koordinasi pengambilan.
                   </span>
                 </label>
-                <label className={labelClass}>
-                  Harga per satuan
-                  <input
-                    required
-                    type="number"
-                    min="0"
-                    max="100000000"
-                    step="1"
-                    value={form.price}
-                    onChange={(event) => setForm({ ...form, price: event.target.value })}
-                    placeholder="15000"
-                    className={fieldClass}
-                  />
-                </label>
-                <label className={labelClass}>
-                  Kuota
-                  <input
-                    required
-                    type="number"
-                    min="1"
-                    max="100000"
-                    step="1"
-                    value={form.quota}
-                    onChange={(event) => setForm({ ...form, quota: event.target.value })}
-                    placeholder="30"
-                    className={fieldClass}
-                  />
-                </label>
-                <label className={labelClass}>
-                  Tutup pada
-                  <input
-                    required
-                    type="datetime-local"
-                    min={localDateTime(0)}
-                    value={form.closesAt}
-                    onChange={(event) => setForm({ ...form, closesAt: event.target.value })}
-                    className={fieldClass}
-                  />
-                </label>
-                <label className={`${labelClass} sm:col-span-2`}>
-                  Titik pengambilan
-                  <input
-                    required
-                    maxLength={180}
-                    value={form.pickupPoint}
-                    onChange={(event) => setForm({ ...form, pickupPoint: event.target.value })}
-                    placeholder="Contoh: Lobby fakultas, jam 12.00"
-                    className={fieldClass}
-                  />
-                </label>
-                <label className={`${labelClass} sm:col-span-2`}>
-                  Catatan pickup
-                  <input
-                    maxLength={500}
-                    value={form.pickupNote}
-                    onChange={(event) => setForm({ ...form, pickupNote: event.target.value })}
-                    placeholder="Petunjuk tambahan (opsional)"
-                    className={fieldClass}
-                  />
-                </label>
-                <div className={`${labelClass} sm:col-span-2`}>
-                  <span>Foto produk (opsional — otomatis dikonversi ke WebP)</span>
-                  <div className="mt-2 flex flex-wrap items-center gap-3">
-                    {form.imageUrl ? (
-                      <div className="relative h-20 w-20 overflow-hidden rounded-xl border border-slate-300 dark:border-slate-700">
-                        <img src={form.imageUrl} alt="Preview produk Open PO" className="h-full w-full object-cover" />
-                        <button
-                          type="button"
-                          onClick={() => setForm({ ...form, imageUrl: "" })}
-                          aria-label="Hapus foto produk"
-                          className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    ) : null}
-                    <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-emerald-700/40 bg-emerald-50/50 px-4 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-50 dark:border-emerald-500/40 dark:bg-emerald-950/30 dark:text-emerald-200">
-                      {uploadingImage ? (
-                        <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      ) : (
-                        <ImagePlus className="h-4 w-4" aria-hidden="true" />
-                      )}
-                      <span>{uploadingImage ? "Mengonversi ke WebP…" : form.imageUrl ? "Ganti foto" : "Pilih foto dari perangkat"}</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        disabled={uploadingImage || saving}
-                        onChange={handleImageUpload}
-                        className="sr-only"
-                      />
-                    </label>
-                  </div>
-                  {imageError ? (
-                    <p className="mt-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400">{imageError}</p>
+              </fieldset>
+            )}
+
+            {/* LANGKAH 3: PREVIEW & TERBITKAN */}
+            {wizardStep === 3 && (
+              <div className="space-y-4">
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60">
+                  {form.imageUrl ? (
+                    <div className="aspect-[16/9] w-full overflow-hidden bg-slate-200 dark:bg-slate-800">
+                      <img src={form.imageUrl} alt={form.name || "Preview produk"} className="h-full w-full object-cover" />
+                    </div>
                   ) : null}
+                  <div className="p-4 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-[#134e35] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                        {form.category}
+                      </span>
+                      <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
+                        {form.campus}
+                      </span>
+                    </div>
+                    <h4 className="text-lg font-extrabold text-slate-950 dark:text-white">
+                      {form.name}
+                    </h4>
+                    <p className="text-xl font-extrabold text-[#134e35] dark:text-emerald-300">
+                      {rupiah(Number(form.price || 0))}{" "}
+                      <span className="text-xs font-medium text-slate-500">/ {form.unit || "pcs"}</span>
+                    </p>
+                    {form.description ? (
+                      <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
+                        {form.description}
+                      </p>
+                    ) : null}
+                    <div className="grid gap-2 border-t border-slate-200 pt-3 text-xs text-slate-700 dark:border-slate-700 dark:text-slate-300 sm:grid-cols-2">
+                      <p><strong>Kuota:</strong> {form.quota} {form.unit || "pcs"}</p>
+                      <p><strong>Tutup:</strong> {safeDate(form.closesAt)}</p>
+                      <p className="sm:col-span-2"><strong>Pengambilan:</strong> {form.pickupPoint}</p>
+                      {form.pickupNote ? (
+                        <p className="sm:col-span-2"><strong>Catatan:</strong> {form.pickupNote}</p>
+                      ) : null}
+                    </div>
+                  </div>
                 </div>
               </div>
-            </fieldset>
+            )}
 
-            <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm leading-6 text-emerald-950 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100">
-              <input
-                type="checkbox"
-                checked={form.shareContact}
-                onChange={(event) => setForm({ ...form, shareContact: event.target.checked })}
-                className="mt-1 h-4 w-4 shrink-0 accent-emerald-700"
-              />
-              <span>
-                Saya setuju nomor WhatsApp saya dibagikan kepada pembeli setelah mereka membuat reservasi.
-              </span>
-            </label>
-            <button
-              type="submit"
-              disabled={saving}
-              className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#134e35] px-5 text-sm font-extrabold text-white transition-colors hover:bg-[#0a2e1f] active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-            >
-              {saving ? (
-                <LoaderCircle className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />
+            {/* Navigasi Bawah Wizard */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 dark:border-slate-700">
+              {wizardStep > 1 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStepError("");
+                    setWizardStep((s) => Math.max(1, s - 1));
+                  }}
+                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-slate-300 px-5 text-sm font-bold text-slate-900 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800"
+                >
+                  Kembali
+                </button>
               ) : (
-                <CirclePlus className="h-4 w-4" aria-hidden="true" />
+                <span />
               )}
-              {saving ? "Menerbitkan…" : "Terbitkan batch"}
-            </button>
+
+              {wizardStep < 3 ? (
+                <button
+                  type="button"
+                  disabled={uploadingImage}
+                  onClick={goNextStep}
+                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#134e35] px-6 text-sm font-extrabold text-white hover:bg-[#0a2e1f] disabled:opacity-50"
+                >
+                  Lanjutkan
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#134e35] px-6 text-sm font-extrabold text-white transition-colors hover:bg-[#0a2e1f] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {saving ? (
+                    <LoaderCircle className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />
+                  ) : (
+                    <CirclePlus className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  {saving ? "Menerbitkan…" : "Terbitkan Open PO"}
+                </button>
+              )}
+            </div>
           </form>
         ) : null}
 
@@ -837,7 +1047,7 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
               className="grid min-h-52 place-items-center gap-2 p-6 text-center text-sm text-slate-700 dark:text-slate-300"
             >
               <LoaderCircle className="h-5 w-5 motion-safe:animate-spin" aria-hidden="true" />
-              Memuat batch dan pesanan Open PO…
+              Memuat Open PO dan pesanan…
             </div>
           ) : activeTab === "batches" ? (
             batches.length ? (
@@ -857,23 +1067,23 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="break-words text-base font-extrabold text-slate-950 dark:text-white">
-                            {batch.title}
+                            {product.name || batch.title}
                           </h3>
                           <span className={`rounded-md px-2 py-1 text-xs font-bold ${statusStyle(batch.status)}`}>
                             {statusLabel(batch.status)}
                           </span>
                           <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-950 dark:bg-emerald-950 dark:text-emerald-200">
                             <MapPin className="h-4 w-4" aria-hidden="true" />
-                            {product.campus || "Kampus belum dicantumkan"}
+                            {product.campus || "Kampus"}
                           </span>
                         </div>
                         <p className="mt-2 text-sm font-bold text-slate-900 dark:text-slate-100">
-                          {rupiah(batch.price_idr)} per {product.unit || "unit"}
+                          {rupiah(batch.price_idr)} per {product.unit || "pcs"}
                         </p>
                         <div className="mt-3 max-w-xl">
                           <div
                             role="progressbar"
-                            aria-label={`${reserved} dari ${quota} slot sudah dipesan`}
+                            aria-label={`${reserved} dari ${quota} kuota sudah dipesan`}
                             aria-valuemin={0}
                             aria-valuemax={Math.max(quota, 1)}
                             aria-valuenow={Math.min(reserved, quota)}
@@ -885,7 +1095,7 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
                             />
                           </div>
                           <p className="mt-1 text-xs font-semibold text-slate-800 dark:text-slate-200">
-                            {reserved} dari {quota} slot dipesan, {remaining} tersisa
+                            {reserved} dari {quota} kuota terpesan, {remaining} tersisa
                           </p>
                         </div>
                         <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-700 dark:text-slate-300">
@@ -897,21 +1107,35 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
+                        <Link
+                          href={`/open-po?batch=${encodeURIComponent(batch.id)}`}
+                          className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 px-3 text-xs font-bold text-slate-900 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800"
+                        >
+                          Lihat
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => duplicateBatch(batch)}
+                          className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-emerald-700/30 bg-emerald-50/70 px-3 text-xs font-bold text-emerald-900 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-200"
+                        >
+                          <CirclePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                          Duplikasi PO
+                        </button>
                         <button
                           type="button"
                           onClick={() => copyBatchLink(batch)}
-                          aria-label={copiedId === batch.id ? `Link ${batch.title} tersalin` : `Salin link ${batch.title}`}
-                          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-400 px-3.5 text-sm font-bold text-slate-900 transition-colors hover:bg-slate-100 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800"
+                          aria-label={copiedId === batch.id ? `Tautan ${product.name || batch.title} tersalin` : `Salin tautan ${product.name || batch.title}`}
+                          className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-300 px-3 text-xs font-bold text-slate-900 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800"
                         >
                           {copiedId === batch.id ? (
                             <>
-                              <Check className="h-4 w-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+                              <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                               Tersalin!
                             </>
                           ) : (
                             <>
-                              <Copy className="h-4 w-4" aria-hidden="true" />
-                              Salin Link
+                              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                              Salin Tautan
                             </>
                           )}
                         </button>
@@ -919,40 +1143,40 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
                           href={`https://wa.me/?text=${encodeURIComponent(buildBatchPromoText(batch, product))}`}
                           target="_blank"
                           rel="noreferrer"
-                          aria-label={`Bagikan ${batch.title} ke WhatsApp`}
-                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#134e35] px-3.5 text-sm font-bold text-white transition-colors hover:bg-[#0a2e1f] active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                          aria-label={`Bagikan ${product.name || batch.title} ke WhatsApp`}
+                          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-[#134e35] px-3 text-xs font-bold text-white transition-colors hover:bg-[#0a2e1f]"
                         >
-                          <Share2 className="h-4 w-4" aria-hidden="true" />
-                          Bagikan ke WA
+                          <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Bagikan WA
                         </a>
                         <DownloadPosterButton
                           badge={product.category === "Danus Kampus" ? "DANUS KAMPUS" : "OPEN PO"}
-                          title={batch.title || product.name || "Open PO"}
+                          title={product.name || batch.title || "Open PO"}
                           priceText={rupiah(batch.price_idr)}
-                          metaLine={`Pickup: ${batch.pickup_point || "Kampus"} · ${product.campus || "Kampus Kita"}`}
+                          metaLine={`Pengambilan: ${batch.pickup_point || "Kampus"} · ${product.campus || "Kampus Kita"}`}
                           sellerName={profile?.name || ""}
                           imageUrl={product.image_url || ""}
                           linkPath={`/open-po?batch=${batch.id}`}
                           filename={`poster-po-${batch.id}.png`}
                           label="Poster"
-                          className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-400 px-3.5 text-sm font-bold text-slate-900 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800"
+                          className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-300 px-3 text-xs font-bold text-slate-900 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800"
                         />
                         {batch.status === "open" || batch.status === "closed" ? (
                           <button
                             type="button"
                             disabled={busy}
                             onClick={() => setBatchStatus(batch, batch.status === "open" ? "closed" : "open")}
-                            className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-400 px-4 text-sm font-bold text-slate-900 transition-colors hover:bg-slate-100 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800"
+                            className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-300 px-3 text-xs font-bold text-slate-900 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800"
                           >
                             {batch.status === "open" ? (
                               <>
-                                <Pause className="h-4 w-4" aria-hidden="true" />
-                                Tutup batch
+                                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                                Tutup PO
                               </>
                             ) : (
                               <>
-                                <Play className="h-4 w-4" aria-hidden="true" />
-                                Buka lagi
+                                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                                Buka Lagi
                               </>
                             )}
                           </button>
@@ -964,9 +1188,9 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
               </div>
             ) : (
               <Empty
-                title="Belum ada batch PO"
-                detail={sessionBlocked ? "Open PO memerlukan nomor WhatsApp pada akun." : "Terbitkan batch pertama agar pembeli bisa memesan."}
-                action={sessionBlocked ? null : () => setShowCreate(true)}
+                title="Belum ada Open PO"
+                detail={sessionBlocked ? "Open PO memerlukan nomor WhatsApp pada akun." : "Buat Open PO pertamamu dalam 3 langkah singkat agar teman kampus bisa memesan."}
+                action={sessionBlocked ? null : openNewWizard}
                 actionHref={sessionStatus === 403 ? "/dashboard?tab=profil#tautkan-wa" : sessionStatus === 401 ? "/dashboard/login?next=%2Fdashboard%3Ftab%3Dopen-po" : ""}
                 actionLabel={sessionStatus === 403 ? "Hubungkan WhatsApp" : sessionStatus === 401 ? "Masuk kembali" : ""}
               />
@@ -1019,9 +1243,9 @@ function Empty({ title, detail, action, actionHref = "", actionLabel = "" }) {
           <button
             type="button"
             onClick={action}
-            className="mt-4 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-[#134e35] text-white dark:bg-[#10b981] px-4 text-sm font-extrabold text-[#0a2e1f] transition-colors hover:bg-lime-300 active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+            className="mt-4 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-[#134e35] px-5 text-sm font-extrabold text-white transition-colors hover:bg-[#0a2e1f]"
           >
-            Buat batch
+            Buat Open PO
           </button>
         ) : actionHref ? (
           <Link

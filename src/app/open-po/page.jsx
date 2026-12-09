@@ -85,7 +85,12 @@ export async function generateMetadata({ searchParams }) {
 
 export default async function OpenPoPage({ searchParams }) {
   const sp = await searchParams;
-  const initialPoId = typeof sp?.po === "string" ? sp.po : null;
+  const initialPoId =
+    typeof sp?.batch === "string"
+      ? sp.batch
+      : typeof sp?.po === "string"
+        ? sp.po
+        : null;
   let batches = [];
   let initialError = "";
   try {
