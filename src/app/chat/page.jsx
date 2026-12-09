@@ -1175,7 +1175,7 @@ function ChatContent() {
         <div className="flex-1 max-w-[1400px] w-full mx-auto flex flex-col md:flex-row overflow-hidden relative min-h-0 h-full">
           {/* PANEL KIRI (SIDEBAR): DAFTAR PESAN & MATCH BARU */}
           <aside
-            className={`w-full md:w-[350px] lg:w-[380px] flex-1 md:flex-initial md:shrink-0 bg-white dark:bg-slate-900 flex flex-col h-full min-h-0 overflow-hidden border-r border-slate-200 dark:border-slate-800 ${(roomQuery || anonView) ? "hidden md:flex" : "flex"
+            className={`w-full md:w-[350px] lg:w-[380px] flex-1 md:flex-initial md:shrink-0 bg-white dark:bg-slate-900 flex flex-col h-full min-h-0 overflow-hidden border-r border-slate-200 dark:border-slate-800 ${(roomQuery || anonView || globalView) ? "hidden md:flex" : "flex"
               }`}
           >
             {/* Header & Search */}
