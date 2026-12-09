@@ -28,6 +28,13 @@ function formatCondition(cond) {
   return { label: "Preloved", isNew: false };
 }
 
+function canUseSellerWa(item) {
+  if (!item || item.has_seller_wa === false) return false;
+  const prof = item.seller_profiles;
+  if (prof && Object.hasOwn(prof, "wa_verified") && prof.wa_verified !== true) return false;
+  return true;
+}
+
 function getListingImage(item) {
   if (Array.isArray(item?.images) && item.images.length > 0 && item.images[0]) return item.images[0];
   if (item?.image_url) return item.image_url;
@@ -357,7 +364,7 @@ export default function SuperAppHome({
   return (
     <div className="w-full min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)]">
       {/* ==================== MOBILE VIEW (< lg) — COMPACT E-COMMERCE ==================== */}
-      <div className="lg:hidden max-w-lg mx-auto px-2.5 pt-2 pb-24 space-y-2">
+      <div className="lg:hidden max-w-lg mx-auto px-2.5 pt-2 pb-28 space-y-2">
         {/* 1. Compact Search Bar + Jual & WTB */}
         <section className="flex flex-col gap-1.5">
           <div className="flex items-center gap-1.5">
@@ -403,9 +410,9 @@ export default function SuperAppHome({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={currentSlide.imageUrl} alt={currentSlide.title} width={960} height={224} className="w-full h-28 object-cover block" />
               ) : (
-                <div className="flex flex-col gap-1 min-w-0">
+                <div className="flex flex-col gap-1 min-w-0 pr-9">
                   {currentSlide.badge ? (
-                    <span className="max-w-[calc(100%-5.5rem)] truncate px-2 py-0.5 rounded-full bg-[#134e35] text-white text-[9px] font-semibold uppercase w-fit">
+                    <span className="truncate px-2 py-0.5 rounded-full bg-[#134e35] text-white text-[9px] font-semibold uppercase w-fit">
                       {currentSlide.badge}
                     </span>
                   ) : null}
@@ -413,7 +420,7 @@ export default function SuperAppHome({
                     {currentSlide.title}
                   </span>
                   {currentSlide.subtitle ? (
-                    <span className={`text-[10.5px] line-clamp-1 ${currentSlide.darkText ? "text-white/80" : "text-[var(--text-subtle)]"}`}>
+                    <span className={`text-[10.5px] line-clamp-2 leading-snug ${currentSlide.darkText ? "text-white/80" : "text-[var(--text-subtle)]"}`}>
                       {currentSlide.subtitle}
                     </span>
                   ) : null}
@@ -433,12 +440,11 @@ export default function SuperAppHome({
                       : "Jeda putar promo otomatis"
                 }
                 aria-pressed={isSlidePaused}
-                className="absolute top-2 right-2 z-10 flex min-h-11 items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-white/95 px-2.5 text-[10px] font-semibold text-[#1d1d1f] disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                className="absolute top-2.5 right-2.5 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-white/95 text-[#1d1d1f] disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
               >
-                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
                   {prefersReducedMotion ? "motion_photos_off" : isSlidePaused ? "play_arrow" : "pause"}
                 </span>
-                {prefersReducedMotion ? "Gerak mati" : isSlidePaused ? "Putar" : "Jeda"}
               </button>
             )}
             {promoSlides.length > 1 && (
@@ -603,6 +609,7 @@ export default function SuperAppHome({
               const cond = formatCondition(item.condition);
               const href = `/produk/${buildSlug(item.title, item.id)}`;
               const isThreeCol = mobileCols === 3;
+              const waEnabled = canUseSellerWa(item);
 
               return (
                 <article
@@ -640,23 +647,22 @@ export default function SuperAppHome({
                       >
                         {cond.label}
                       </span>
-                      <div className="absolute top-0 right-0 flex items-center">
+                      <div className={cn("absolute flex items-center gap-1", isThreeCol ? "top-1.5 right-1.5" : "top-1.5 right-1.5")}>
                         {!isThreeCol && (
                           <button
                             type="button"
                             onClick={(e) => toggleFav(e, item.id)}
                             aria-label="Favorit"
-                            className="min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] rounded-full"
+                            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/95 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
                           >
                             <span
                               className={cn(
-                                "w-6 h-6 rounded-full bg-white/95 flex items-center justify-center transition-colors",
-                                favorites[item.id] ? "text-[#ba1a1a]" : "text-[#1d1d1f] hover:text-[#ba1a1a]"
+                                "material-symbols-outlined text-[14px] transition-colors",
+                                favorites[item.id] ? "text-[#ba1a1a] material-symbols-fill" : "text-[#1d1d1f] hover:text-[#ba1a1a]"
                               )}
+                              aria-hidden="true"
                             >
-                              <span className={cn("material-symbols-outlined text-[13px]", favorites[item.id] && "material-symbols-fill")} aria-hidden="true">
-                                favorite
-                              </span>
+                              favorite
                             </span>
                           </button>
                         )}
@@ -664,29 +670,25 @@ export default function SuperAppHome({
                           type="button"
                           onClick={(e) => handleAddCart(e, item)}
                           aria-label="Tambah ke keranjang"
-                          className="min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] rounded-full"
+                          className={cn(
+                            "flex items-center justify-center rounded-full bg-white/95 text-[#1d1d1f] shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]",
+                            isThreeCol ? "h-6 w-6" : "h-7 w-7"
+                          )}
                         >
-                          <span
-                            className={cn(
-                              "rounded-full bg-white/95 text-[#1d1d1f] flex items-center justify-center",
-                              isThreeCol ? "w-5 h-5" : "w-6 h-6"
-                            )}
-                          >
-                            <span className={cn("material-symbols-outlined", isThreeCol ? "text-[11px]" : "text-[13px]")} aria-hidden="true">
-                              shopping_cart
-                            </span>
+                          <span className={cn("material-symbols-outlined", isThreeCol ? "text-[12px]" : "text-[14px]")} aria-hidden="true">
+                            shopping_cart
                           </span>
                         </button>
                       </div>
                     </div>
 
-                    <div className={cn(isThreeCol ? "p-1.5 space-y-0.5" : "p-2.5 pb-1.5 space-y-0.5")}>
+                    <div className={cn(isThreeCol ? "p-1.5 pb-1 space-y-0.5" : "p-2.5 pb-1.5 space-y-0.5")}>
                       <Link href={href} className="block hover:underline">
-                        <h3 className={cn("text-[var(--text-ink)] leading-snug font-medium", isThreeCol ? "text-[10px] line-clamp-1" : "text-[11.5px] line-clamp-2 min-h-[30px]")}>
+                        <h3 className={cn("text-[var(--text-ink)] leading-snug font-medium", isThreeCol ? "text-[10.5px] line-clamp-2 min-h-[27px]" : "text-[11.5px] line-clamp-2 min-h-[32px]")}>
                           {item.title}
                         </h3>
                       </Link>
-                      <div className={cn("text-[#1d1d1f] dark:text-white font-bold leading-tight", isThreeCol ? "text-[11px]" : "text-[13.5px]")}>
+                      <div className={cn("text-[#1d1d1f] dark:text-white font-bold leading-tight", isThreeCol ? "text-[11.5px]" : "text-[13.5px]")}>
                         {rupiah(item.price)}
                       </div>
                       {!isThreeCol && (
@@ -698,28 +700,55 @@ export default function SuperAppHome({
                     </div>
                   </div>
 
-                  <div className={cn("grid grid-cols-2 gap-1 border-t border-[var(--border-hairline)]", isThreeCol ? "p-1" : "px-2 py-1.5")}>
-                    <Link
-                      href={href}
-                      className={cn(
-                        "flex items-center justify-center min-h-11 rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)] font-semibold hover:bg-[var(--bg-surface-3)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]",
-                        isThreeCol ? "text-[9px]" : "text-[10px]"
+                  {isThreeCol ? (
+                    <div className="px-1.5 pb-1.5 pt-1 border-t border-[var(--border-hairline)]">
+                      {waEnabled ? (
+                        <button
+                          type="button"
+                          onClick={(e) => handleWaClick(e, item)}
+                          className="flex h-7 w-full items-center justify-center gap-1 rounded-full bg-[#15803d] hover:bg-[#166534] text-white text-[10px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
+                        >
+                          <Icon.WhatsApp className="w-2.5 h-2.5 shrink-0" />
+                          <span>WA</span>
+                        </button>
+                      ) : (
+                        <Link
+                          href={href}
+                          className="flex h-7 w-full items-center justify-center gap-1 rounded-full bg-emerald-50 text-[#134e35] border border-emerald-200 hover:bg-emerald-100 text-[10px] font-semibold transition-colors dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800"
+                        >
+                          <Icon.MessageCircle className="w-2.5 h-2.5 shrink-0" />
+                          <span>Chat</span>
+                        </Link>
                       )}
-                    >
-                      <span>Detail</span>
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={(e) => handleWaClick(e, item)}
-                      className={cn(
-                        "flex items-center justify-center gap-1 min-h-11 rounded-full bg-[#15803d] hover:bg-[#166534] text-white font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]",
-                        isThreeCol ? "text-[9px]" : "text-[10px]"
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-1.5 border-t border-[var(--border-hairline)] px-2 py-1.5">
+                      <Link
+                        href={href}
+                        className="flex h-8 items-center justify-center rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-[10.5px] font-semibold hover:bg-[var(--bg-surface-3)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                      >
+                        <span>Detail</span>
+                      </Link>
+                      {waEnabled ? (
+                        <button
+                          type="button"
+                          onClick={(e) => handleWaClick(e, item)}
+                          className="flex h-8 items-center justify-center gap-1 rounded-full bg-[#15803d] hover:bg-[#166534] text-white text-[10.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                        >
+                          <Icon.WhatsApp className="w-3 h-3 shrink-0" />
+                          <span>WA</span>
+                        </button>
+                      ) : (
+                        <Link
+                          href={href}
+                          className="flex h-8 items-center justify-center gap-1 rounded-full bg-emerald-50 text-[#134e35] border border-emerald-200 hover:bg-emerald-100 text-[10.5px] font-semibold transition-colors dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800"
+                        >
+                          <Icon.MessageCircle className="w-3 h-3 shrink-0" />
+                          <span>Chat</span>
+                        </Link>
                       )}
-                    >
-                      <Icon.WhatsApp className={cn("shrink-0", isThreeCol ? "w-2.5 h-2.5" : "w-3 h-3")} />
-                      <span>WA</span>
-                    </button>
-                  </div>
+                    </div>
+                  )}
                 </article>
               );
             })}
@@ -1161,14 +1190,24 @@ export default function SuperAppHome({
                             >
                               <span>Detail</span>
                             </Link>
-                            <button
-                              type="button"
-                              onClick={(e) => handleWaClick(e, item)}
-                              className="py-1.5 px-2 rounded-full bg-[#15803d] hover:bg-[#166534] text-white text-[10.5px] font-semibold flex items-center justify-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
-                            >
-                              <Icon.WhatsApp className="w-3 h-3 shrink-0" />
-                              <span>WA</span>
-                            </button>
+                            {canUseSellerWa(item) ? (
+                              <button
+                                type="button"
+                                onClick={(e) => handleWaClick(e, item)}
+                                className="py-1.5 px-2 rounded-full bg-[#15803d] hover:bg-[#166534] text-white text-[10.5px] font-semibold flex items-center justify-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                              >
+                                <Icon.WhatsApp className="w-3 h-3 shrink-0" />
+                                <span>WA</span>
+                              </button>
+                            ) : (
+                              <Link
+                                href={href}
+                                className="py-1.5 px-2 rounded-full bg-emerald-50 text-[#134e35] border border-emerald-200 hover:bg-emerald-100 text-[10.5px] font-semibold flex items-center justify-center gap-1 transition-colors dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800"
+                              >
+                                <Icon.MessageCircle className="w-3 h-3 shrink-0" />
+                                <span>Chat</span>
+                              </Link>
+                            )}
                           </div>
                         </div>
                       </article>
