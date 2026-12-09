@@ -2,11 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 
 let mockPathname = "/jual-beli";
+let mockSearch = "";
 const mockPush = vi.fn();
 const mockSegarkan = vi.fn(async () => null);
 
 vi.mock("next/navigation", () => ({
   usePathname: () => mockPathname,
+  useSearchParams: () => new URLSearchParams(mockSearch),
   useRouter: () => ({ push: mockPush }),
 }));
 
@@ -71,6 +73,15 @@ describe("Mobile Navbar & BottomNavbar on /jual-beli and Profil login", () => {
     expect(screen.queryByRole("complementary", { name: "Navigasi Bawah Mobile" })).not.toBeInTheDocument();
 
     mockPathname = "/produk/gitar-123";
+    rerender(<BottomNavbar />);
+    expect(screen.queryByRole("complementary", { name: "Navigasi Bawah Mobile" })).not.toBeInTheDocument();
+
+    mockPathname = "/chat";
+    mockSearch = "";
+    rerender(<BottomNavbar />);
+    expect(screen.getByRole("complementary", { name: "Navigasi Bawah Mobile" })).toBeInTheDocument();
+
+    mockSearch = "global=1";
     rerender(<BottomNavbar />);
     expect(screen.queryByRole("complementary", { name: "Navigasi Bawah Mobile" })).not.toBeInTheDocument();
   });

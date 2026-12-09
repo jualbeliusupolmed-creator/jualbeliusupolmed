@@ -507,17 +507,6 @@ export default function Navbar() {
               )}
             </Link>
 
-            <Link
-              href="/chat"
-              aria-label="Pesan Masuk"
-              className="relative w-8 h-8 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:border-[var(--border-strong)] flex items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
-            >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
-              {unreadChat > 0 && (
-                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#134e35] ring-2 ring-[var(--bg-canvas)]" />
-              )}
-            </Link>
-
             <button
               type="button"
               onClick={() => setNotifTerbuka((v) => !v)}
@@ -666,16 +655,6 @@ export default function Navbar() {
                   <span className="absolute top-1.5 right-1 min-w-[14px] h-3.5 px-0.5 rounded-full bg-[#134e35] text-white text-[9px] font-bold flex items-center justify-center">
                     {cartCount}
                   </span>
-                )}
-              </Link>
-              <Link
-                href="/chat"
-                aria-label="Pesan Masuk"
-                className="relative w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-surface-1)] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
-              >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
-                {unreadChat > 0 && (
-                  <span className="absolute top-2.5 right-2.5 w-1.5 h-1.5 rounded-full bg-[#134e35] ring-2 ring-[var(--bg-canvas)]" />
                 )}
               </Link>
               <button

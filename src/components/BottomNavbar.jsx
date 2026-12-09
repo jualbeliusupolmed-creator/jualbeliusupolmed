@@ -1,7 +1,8 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { hapticLight } from "@/lib/haptics";
 
@@ -58,13 +59,21 @@ function isTabActive(tab, pathname) {
   return tab.match.some((p) => pathname.startsWith(p));
 }
 
-export default function BottomNavbar() {
+function BottomNavbarInner() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
 
-  // Hide bottom nav on form/chat/admin/product-detail routes so sticky footers have full space
+  // Hide bottom nav on form/active-chat-thread/admin/product-detail routes so sticky footers have full space
   const isSellForm = pathname === "/jual" || pathname?.startsWith("/jual/");
-  const hiddenRoutes = ["/admin", "/chat", "/edit/", "/produk/", "/c/"];
-  if (isSellForm || hiddenRoutes.some((r) => pathname?.startsWith(r))) {
+  const isActiveChatThread =
+    pathname?.startsWith("/chat") &&
+    Boolean(
+      searchParams?.get("room") ||
+        searchParams?.get("anon") === "1" ||
+        searchParams?.get("global") === "1"
+    );
+  const hiddenRoutes = ["/admin", "/edit/", "/produk/", "/c/"];
+  if (isSellForm || isActiveChatThread || hiddenRoutes.some((r) => pathname?.startsWith(r))) {
     return null;
   }
 
@@ -109,5 +118,13 @@ export default function BottomNavbar() {
         })}
       </nav>
     </aside>
+  );
+}
+
+export default function BottomNavbar() {
+  return (
+    <Suspense fallback={null}>
+      <BottomNavbarInner />
+    </Suspense>
   );
 }
