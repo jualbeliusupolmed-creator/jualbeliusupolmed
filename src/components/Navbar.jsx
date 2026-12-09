@@ -314,6 +314,11 @@ export default function Navbar() {
                   >
                     <span className="material-symbols-outlined text-[15px]" aria-hidden="true">{item.icon}</span>
                     <span>{item.label}</span>
+                    {item.key === "chat" && unreadChat > 0 && (
+                      <span className="ml-0.5 inline-flex min-w-[16px] h-4 items-center justify-center rounded-full bg-[#134e35] px-1 text-[10px] font-bold leading-none text-white dark:bg-emerald-500">
+                        {unreadChat > 99 ? "99+" : unreadChat}
+                      </span>
+                    )}
                   </Link>
                 );
               })}

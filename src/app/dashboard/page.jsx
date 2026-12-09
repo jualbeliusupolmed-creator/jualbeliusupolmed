@@ -353,7 +353,24 @@ function DashboardInner() {
     return data;
   }
 
-  // Mark sold — step 1: input harga
+  // Mark sold — 1-klik langsung jika tanpa komisi, atau konfirmasi jika ada komisi
+  async function quickMarkSold(item) {
+    const price = Number(item?.price) || 0;
+    const fee = soldFeeFrom(cfg?.pricing, price);
+    if (fee > 0) {
+      setSoldPriceModal({ item, price, fee });
+      return;
+    }
+    try {
+      await patch(item.id, { action: "mark_sold", sold_price: price });
+      toast.success(`"${item.title}" ditandai terjual.`);
+      load(wa);
+    } catch (e) {
+      toast.error(e.message);
+    }
+  }
+
+  // Mark sold — step 1: input harga (tetap tersedia bila ingin ubah harga jual)
   function openMarkSold(item) {
     setSoldModal(item);
   }
@@ -1618,8 +1635,38 @@ function DashboardInner() {
                   </div>
                 ) : (
                   <div className="mt-3 space-y-3">
+                    {(() => {
+                      const staleItems = active.filter((item) => {
+                        const ref = item.bumped_at || item.created_at;
+                        return ref && Date.now() - new Date(ref).getTime() > 7 * 86400_000;
+                      });
+                      if (!staleItems.length) return null;
+                      return (
+                        <div className="rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-100 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="min-w-0">
+                            <p className="font-bold">
+                              Ada {staleItems.length} barang aktif lebih dari 7 hari belum diperbarui
+                            </p>
+                            <p className="mt-0.5 text-[11px] opacity-85">
+                              Kalau sudah laku, klik <strong>Tandai Terjual</strong> agar katalog tetap segar — atau klik <strong>Sundul</strong> untuk naikkan lagi.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => quickMarkSold(staleItems[0])}
+                            className="shrink-0 rounded-full bg-amber-900 px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-amber-800"
+                          >
+                            Tandai Terjual ({staleItems[0].title.slice(0, 18)})
+                          </button>
+                        </div>
+                      );
+                    })()}
                     {active.map((i) => {
                       const expiry = daysLeft(i.expires_at);
+                      const isStale = Boolean(
+                        (i.bumped_at || i.created_at) &&
+                          Date.now() - new Date(i.bumped_at || i.created_at).getTime() > 7 * 86400_000
+                      );
                       return (
                       <div
                         key={i.id}
@@ -1739,10 +1786,11 @@ function DashboardInner() {
                             </button>
                             <button
                               type="button"
-                              onClick={() => openMarkSold(i)}
+                              onClick={() => quickMarkSold(i)}
                               className="min-h-11 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white flex-1 text-xs font-semibold px-3 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                              title={isStale ? "Barang sudah lebih dari 7 hari — tandai terjual jika sudah laku" : "Tandai barang sudah terjual"}
                             >
-                              <Icon.CheckCircle className="h-3 w-3 inline mr-1" aria-hidden="true" /> Mark Sold
+                              <Icon.CheckCircle className="h-3 w-3 inline mr-1" aria-hidden="true" /> Tandai Terjual
                             </button>
                             {/* Bagikan: satu-satunya cara penjual menyebarkan
                                 barangnya sendiri tanpa menunggu bot. Sengaja

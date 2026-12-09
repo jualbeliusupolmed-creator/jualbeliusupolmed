@@ -140,6 +140,7 @@ export default function BlogArticleContent({
   related = [],
   popular = [],
   latest = [],
+  featuredListings = [],
   relatedError = false,
 }) {
   const router = useRouter();
@@ -446,6 +447,40 @@ export default function BlogArticleContent({
                 ))}
               </div>
             </div>
+          )}
+
+          {/* Marketplace Kampus Widget (Mobile) */}
+          {featuredListings.length > 0 && (
+            <section className="mt-7 rounded-xl border border-[#e2f0e6] bg-[#f7fbf8] p-3.5">
+              <div className="mb-2.5 flex items-center justify-between">
+                <h2 className="text-sm font-extrabold text-[#003622]">Marketplace Kampus</h2>
+                <Link href="/jual-beli" className="text-xs font-bold text-[#134e35] hover:underline">
+                  Lihat Semua &gt;
+                </Link>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                {featuredListings.map((item) => (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    className="group overflow-hidden rounded-lg border border-slate-200 bg-white transition hover:border-[#134e35]"
+                  >
+                    <div className="relative aspect-[4/3] w-full bg-slate-100">
+                      {item.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={item.imageUrl} alt={item.title} className="h-full w-full object-cover" loading="lazy" />
+                      ) : null}
+                    </div>
+                    <div className="p-2">
+                      <p className="line-clamp-2 text-[11px] font-semibold leading-snug text-slate-900 group-hover:text-[#134e35]">
+                        {item.title}
+                      </p>
+                      <p className="mt-1 text-xs font-extrabold text-[#003622]">{item.priceText}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
           )}
 
           {/* Terkini (Ranking 1-5) */}
@@ -844,6 +879,63 @@ export default function BlogArticleContent({
                         </span>
                       </div>
                     </Link>
+                  </div>
+                )}
+                {/* Widget 4: Marketplace Kampus */}
+                {featuredListings.length > 0 && (
+                  <div className="flex flex-col bg-white border-t-2 border-[#134e35] pt-3 px-4 pb-4 rounded-b shadow-sm">
+                    <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-200">
+                      <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide">
+                        Marketplace Kampus
+                      </h2>
+                      <Link href="/jual-beli" className="text-[11px] font-bold text-[#134e35] hover:underline">
+                        Jelajahi &gt;
+                      </Link>
+                    </div>
+                    <div className="space-y-3">
+                      {featuredListings.map((item) => (
+                        <Link
+                          key={item.id}
+                          href={item.href}
+                          className="flex items-center gap-3 group"
+                        >
+                          <div className="w-16 h-12 rounded bg-slate-100 overflow-hidden shrink-0">
+                            {item.imageUrl ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={item.imageUrl}
+                                alt={item.title}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                loading="lazy"
+                              />
+                            ) : null}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <h3 className="text-xs font-bold text-slate-900 group-hover:text-[#134e35] line-clamp-2 leading-snug">
+                              {item.title}
+                            </h3>
+                            <div className="mt-0.5 flex items-center justify-between gap-2">
+                              <span className="text-xs font-extrabold text-[#003622]">{item.priceText}</span>
+                              <span className="text-[10px] text-slate-500 truncate">{item.campus}</span>
+                            </div>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                    <div className="mt-3 pt-2.5 border-t border-slate-100 grid grid-cols-2 gap-2">
+                      <Link
+                        href="/jual"
+                        className="rounded bg-[#134e35] py-1.5 text-center text-[11px] font-bold text-white hover:bg-[#0b3826]"
+                      >
+                        + Pasang Iklan
+                      </Link>
+                      <Link
+                        href="/open-po"
+                        className="rounded border border-[#134e35] py-1.5 text-center text-[11px] font-bold text-[#134e35] hover:bg-emerald-50"
+                      >
+                        Cek Open PO
+                      </Link>
+                    </div>
                   </div>
                 )}
               </aside>

@@ -5,6 +5,8 @@ import ReactMarkdown from "react-markdown";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import { buildOgImageUrl } from "@/lib/og";
 import { skripJsonLd } from "@/lib/jsonLd";
+import { rupiah } from "@/lib/fees";
+import { buildSlug } from "@/lib/slug";
 import BlogArticleTools from "../BlogArticleTools";
 import BlogArticleContent from "./BlogArticleContent";
 import "../blog.css";
@@ -119,10 +121,33 @@ async function getArticleSuggestions(blog) {
     ? popularResult.data
     : recent.slice(0, 5);
 
+  let featuredListings = [];
+  try {
+    const { data: marketRows } = await supabase
+      .from("listings")
+      .select("id, title, price, image_url, campus")
+      .eq("status", "active")
+      .in("type", ["barang", "poster"])
+      .order("featured", { ascending: false, nullsFirst: false })
+      .order("bumped_at", { ascending: false, nullsFirst: false })
+      .limit(4);
+    featuredListings = (marketRows || []).map((item) => ({
+      id: item.id,
+      title: item.title,
+      priceText: rupiah(item.price),
+      imageUrl: item.image_url || "",
+      campus: item.campus || "Kampus",
+      href: `/produk/${buildSlug(item.title, item.id)}`,
+    }));
+  } catch {
+    featuredListings = [];
+  }
+
   return {
     related: (matching.length >= 3 ? matching : recent).slice(0, 6),
     popular: popular.slice(0, 5),
     latest: recent.slice(0, 5),
+    featuredListings,
     relatedError: Boolean(recentResult.error),
     popularError: false,
   };
@@ -179,7 +204,7 @@ export default async function BlogPost({ params }) {
   const blog = await getBlog(slug);
   if (!blog) notFound();
 
-  const { related, popular, latest, relatedError, popularError } = await getArticleSuggestions(blog);
+  const { related, popular, latest, featuredListings = [], relatedError, popularError } = await getArticleSuggestions(blog);
   const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || "https://www.kampuskita.my.id").trim();
   const siteName = process.env.NEXT_PUBLIC_SITE_NAME || "Kampus Kita";
   const url = `${baseUrl}/blog/${blog.slug}`;
@@ -222,6 +247,7 @@ export default async function BlogPost({ params }) {
         related={related}
         popular={popular}
         latest={latest}
+        featuredListings={featuredListings}
         relatedError={relatedError}
         popularError={popularError}
       />
