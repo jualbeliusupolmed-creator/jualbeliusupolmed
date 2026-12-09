@@ -84,23 +84,23 @@ export default function ProductDetailInteractive({
 
   return (
     <>
-      {/* ── LEFT COLUMN: Gallery + Diagnostic & Spec Tabs + Safety Guidelines ── */}
-      <div className="lg:col-span-7 flex flex-col gap-6">
+      {/* ── LEFT COLUMN: Gallery + Description + Tabs + Safety (ordered around main card on mobile) ── */}
+      <div className="contents lg:col-span-7 lg:flex lg:flex-col lg:gap-5">
         {gallery && (
-          <div className="rounded-3xl overflow-hidden shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] border border-[#e2f0e6] dark:border-white/10 bg-white dark:bg-[var(--bg-surface-1)]">
+          <div className="order-1 lg:order-none rounded-2xl overflow-hidden shadow-xs border border-[#e2f0e6] dark:border-white/10 bg-white dark:bg-[var(--bg-surface-1)]">
             {gallery}
           </div>
         )}
 
-        <section className="rounded-3xl border border-[#e2f0e6] bg-white p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] dark:border-white/10 dark:bg-[var(--bg-surface-1)]">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">Tentang barang</h3>
+        <section className="order-3 lg:order-none rounded-2xl border border-[#e2f0e6] bg-white p-4 sm:p-5 shadow-xs dark:border-white/10 dark:bg-[var(--bg-surface-1)]">
+          <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Tentang barang</h3>
           <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             {listing.description || "Penjual belum menambahkan deskripsi."}
           </p>
         </section>
 
         {/* TAB NAVIGATION */}
-        <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-3xl p-5 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] border border-[#e2f0e6] dark:border-white/10 flex flex-col gap-4">
+        <div className="order-4 lg:order-none bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl p-4 sm:p-5 shadow-xs border border-[#e2f0e6] dark:border-white/10 flex flex-col gap-4">
           <div className="flex items-center gap-2 border-b border-[#e2f0e6] dark:border-white/10 pb-3 overflow-x-auto no-scrollbar">
             <button
               type="button"
@@ -265,7 +265,7 @@ export default function ProductDetailInteractive({
         </div>
 
         {/* PANDUAN AMAN TRANSAKSI MAHASISWA (COD) (12.html blueprint) */}
-        <div className="rounded-2xl p-6 bg-[var(--bg-canvas)] dark:bg-white/5 border border-[#e2f0e6] dark:border-white/10 flex flex-col sm:flex-row gap-5 items-center">
+        <div className="order-5 lg:order-none rounded-2xl p-4 sm:p-5 bg-[var(--bg-canvas)] dark:bg-white/5 border border-[#e2f0e6] dark:border-white/10 flex flex-col sm:flex-row gap-4 items-center">
           <div className="w-14 h-14 rounded-2xl bg-[#134e35] text-white flex items-center justify-center shrink-0 shadow-sm">
             <Icon.ShieldCheck className="w-7 h-7 text-emerald-100" aria-hidden="true" />
           </div>
@@ -297,8 +297,8 @@ export default function ProductDetailInteractive({
       </div>
 
       {/* ── RIGHT COLUMN (STICKY): Price, Interactive COD Picker, Seller & CTA ── */}
-      <div className="lg:col-span-5 flex flex-col gap-5 lg:sticky lg:top-24">
-        <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-3xl p-6 shadow-[0_4px_20px_-4px_rgba(19,78,53,0.06)] border border-[#e2f0e6] dark:border-white/10 flex flex-col gap-5 lg:gap-4">
+      <div className="order-2 lg:order-none lg:col-span-5 flex flex-col gap-4 lg:sticky lg:top-24">
+        <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl p-4 sm:p-5 shadow-xs border border-[#e2f0e6] dark:border-white/10 flex flex-col gap-4">
           {/* Header & Badges */}
           <div>
             <div className="flex items-center justify-between gap-2 mb-2">
@@ -454,31 +454,45 @@ export default function ProductDetailInteractive({
               </Link>
             </div>
 
-            <div className={`grid gap-2 pt-1 ${sellerResponse ? "grid-cols-2" : "grid-cols-1"}`}>
-              <div className="flex items-center gap-2 p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-white/5 lg:gap-1.5 lg:p-1.5">
-                <Icon.Star className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" aria-hidden="true" />
-                <div className="flex flex-col">
-                  <span className="text-xs font-bold text-slate-900 dark:text-white leading-none">
-                    {sellerRating ? `${sellerRating} / 5.0` : "Belum ada rating"}
-                  </span>
-                  <span className="text-[10px] text-slate-400 mt-0.5">
-                    {sellerDeals ? `${sellerDeals} COD Sukses` : "Data transaksi tidak tersedia"}
-                  </span>
-                </div>
-              </div>
-
-              {sellerResponse && (
-                <div className="flex items-center gap-2 p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-white/5 lg:gap-1.5 lg:p-1.5">
-                  <Icon.Clock className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
-                  <div className="flex flex-col">
-                    <span className="text-xs font-bold text-slate-900 dark:text-white leading-none">
-                      {sellerResponse}
-                    </span>
-                    <span className="text-[10px] text-slate-400 mt-0.5">Waktu respons</span>
+            {(sellerRating || sellerDeals || sellerResponse) ? (
+              <div className={`grid gap-2 pt-1 ${sellerResponse ? "grid-cols-2" : "grid-cols-1"}`}>
+                {(sellerRating || sellerDeals) && (
+                  <div className="flex items-center gap-2 p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-white/5 lg:gap-1.5 lg:p-1.5">
+                    <Icon.Star className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" aria-hidden="true" />
+                    <div className="flex flex-col">
+                      <span className="text-xs font-bold text-slate-900 dark:text-white leading-none">
+                        {sellerRating ? `${sellerRating} / 5.0` : `${sellerDeals} COD Sukses`}
+                      </span>
+                      <span className="text-[10px] text-slate-400 mt-0.5">
+                        {sellerRating && sellerDeals ? `${sellerDeals} COD Sukses` : "Reputasi penjual"}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+
+                {sellerResponse && (
+                  <div className="flex items-center gap-2 p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-white/5 lg:gap-1.5 lg:p-1.5">
+                    <Icon.Clock className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                    <div className="flex flex-col">
+                      <span className="text-xs font-bold text-slate-900 dark:text-white leading-none">
+                        {sellerResponse}
+                      </span>
+                      <span className="text-[10px] text-slate-400 mt-0.5">Waktu respons</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px] font-semibold text-[#134e35] dark:text-emerald-300">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-0.5 border border-emerald-200/70 dark:border-emerald-800/50">
+                  <Icon.ShieldCheck className="w-3 h-3" aria-hidden="true" />
+                  {isStudentVerified ? "Mahasiswa Terverifikasi" : "Penjual Kampus"}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-white/5 px-2.5 py-0.5 text-slate-600 dark:text-slate-300">
+                  COD Area Kampus
+                </span>
+              </div>
+            )}
           </div>
 
           {!available && (
