@@ -54,6 +54,7 @@ function ChatContent() {
   const router = useRouter();
   const roomQuery = searchParams.get("room");
   const anonView = searchParams.get("anon") === "1";
+  const globalView = searchParams.get("global") === "1";
 
   // Desktop sub-view mode: "chat" (default transaksi) | "swipe" (teman)
   const [desktopMode, setDesktopMode] = useState(
@@ -82,6 +83,10 @@ function ChatContent() {
   const [searching, setSearching] = useState(false);
   const [utas, setUtas] = useState(null);
   const [utasLoading, setUtasLoading] = useState(true);
+
+  const [globalRoomId, setGlobalRoomId] = useState(null);
+  const [globalMessages, setGlobalMessages] = useState([]);
+  const [globalLoading, setGlobalLoading] = useState(false);
 
   // Active Room State (?room=<id>)
   const [myWa, setMyWa] = useState(null);
@@ -276,6 +281,37 @@ function ChatContent() {
     }
   }
 
+  const fetchGlobalChat = useCallback(async () => {
+    try {
+      setGlobalLoading((prev) => (globalMessages.length === 0 ? true : prev));
+      const res = await fetch("/api/chat/global", { cache: "no-store" });
+      if (res.status === 401) return;
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        if (data.roomId) setGlobalRoomId(data.roomId);
+        setGlobalMessages(Array.isArray(data.messages) ? data.messages : []);
+      }
+    } catch {
+      // silent
+    } finally {
+      setGlobalLoading(false);
+    }
+  }, [globalMessages.length]);
+
+  useEffect(() => {
+    if (!authChecked || !isLoggedIn || !globalView) return;
+    void fetchGlobalChat();
+    const iv = setInterval(() => {
+      void fetchGlobalChat();
+    }, 10000);
+    return () => clearInterval(iv);
+  }, [authChecked, isLoggedIn, globalView, fetchGlobalChat]);
+
+  useEffect(() => {
+    if (!globalView || globalMessages.length === 0) return;
+    scrollToBottom();
+  }, [globalView, globalMessages.length]);
+
   // Kotak Masuk Anonim
   const refreshAnonInbox = useCallback(async () => {
     try {
@@ -438,7 +474,13 @@ function ChatContent() {
   }, [roomQuery, router]);
 
   // Realtime Broadcast
-  const kanalRoomId = anonView ? utas?.aktifRoomId : roomStatus === "active" ? roomQuery : null;
+  const kanalRoomId = globalView
+    ? globalRoomId
+    : anonView
+      ? utas?.aktifRoomId
+      : roomStatus === "active"
+        ? roomQuery
+        : null;
   useEffect(() => {
     if (!kanalRoomId) return;
     let channel = null;
@@ -448,7 +490,8 @@ function ChatContent() {
       channel = supa
         .channel(`chat-room-${kanalRoomId}`)
         .on("broadcast", { event: "pesan" }, () => {
-          if (anonView) muatUtas();
+          if (globalView) void fetchGlobalChat();
+          else if (anonView) muatUtas();
           else fetchRoomData(kanalRoomId);
         })
         .on("broadcast", { event: "typing" }, (payload) => {
@@ -475,7 +518,7 @@ function ChatContent() {
         try { supa.removeChannel(channel); } catch { }
       }
     };
-  }, [kanalRoomId, anonView, muatUtas, fetchRoomData, myWa, utas?.myId]);
+  }, [kanalRoomId, globalView, anonView, fetchGlobalChat, muatUtas, fetchRoomData, myWa, utas?.myId]);
 
   // Handlers
   const handleFindPartner = async () => {
@@ -592,11 +635,41 @@ function ChatContent() {
 
   const handleSendMessage = async (customText) => {
     const text = (customText || inputMessage).trim();
+    if (!text || sending) return;
+
+    if (globalView) {
+      setSending(true);
+      setInputMessage("");
+      try {
+        const res = await fetch("/api/chat/global", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          toast.error(data.error || "Gagal mengirim pesan");
+        } else {
+          playSentSound();
+          hapticLight();
+          try {
+            rtChannelRef.current?.send({ type: "broadcast", event: "pesan", payload: {} });
+          } catch { }
+        }
+      } catch {
+        toast.error("Gagal mengirim pesan");
+      } finally {
+        setSending(false);
+        void fetchGlobalChat();
+      }
+      return;
+    }
+
     const targetRoom = anonView ? utas?.aktifRoomId : roomQuery;
     const alias = anonView
       ? utas?.segmen?.find((s) => s.roomId === utas.aktifRoomId)?.aliasKu || "Anonim"
       : "Pengguna";
-    if (!text || !targetRoom || sending) return;
+    if (!targetRoom) return;
 
     setSending(true);
     setInputMessage("");
@@ -1172,6 +1245,41 @@ function ChatContent() {
                 </span>
               </div>
 
+              {/* ── PINNED GLOBAL CHAT ROOM CARD ── */}
+              {(sidebarFilter === "semua" || sidebarFilter === "direct") &&
+                (!searchFilter.trim() ||
+                  "obrolan global kampus semua user publik".includes(searchFilter.toLowerCase())) && (
+                  <article
+                    onClick={() => {
+                      setDesktopMode("chat");
+                      router.push("/chat?global=1");
+                    }}
+                    className={`flex items-center gap-3 p-3 rounded-2xl cursor-pointer transition-colors border ${globalView
+                      ? "bg-emerald-50/90 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700 shadow-xs"
+                      : "bg-white dark:bg-slate-900/90 border-slate-200/80 dark:border-slate-800 hover:bg-emerald-50/50 dark:hover:bg-slate-800"
+                      }`}
+                  >
+                    <div className="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shrink-0 shadow-xs">
+                      <Icon.Users className="w-5 h-5" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-1 mb-0.5">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <h3 className="text-[13px] font-black text-slate-900 dark:text-white truncate">
+                            Obrolan Global Kampus
+                          </h3>
+                          <span className="px-1.5 py-0.2 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[9px] font-bold shrink-0">
+                            Publik
+                          </span>
+                        </div>
+                      </div>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-300 truncate">
+                        Satu ruang obrolan bersama seluruh user Kampus Kita
+                      </p>
+                    </div>
+                  </article>
+                )}
+
               {/* ── PERMANENT TELEGRAM-STYLE ANONYMOUS BOT CHAT CARD ── */}
               {(sidebarFilter === "semua" || sidebarFilter === "anon") &&
                 (!searchFilter.trim() ||
@@ -1344,9 +1452,130 @@ function ChatContent() {
               PANEL KANAN (CHAT AREA): ACTIVE ROOM OR WHATSAPP EMPTY STATE
               ══════════════════════════════════════════════════════════════════ */}
           <section
-            className={`flex-1 flex flex-col h-full min-h-0 bg-slate-50 dark:bg-black relative min-w-0 overflow-hidden ${(!roomQuery && !anonView) ? "hidden md:flex" : "flex"
+            className={`flex-1 flex flex-col h-full min-h-0 bg-slate-50 dark:bg-black relative min-w-0 overflow-hidden ${(!roomQuery && !anonView && !globalView) ? "hidden md:flex" : "flex"
               }`}
           >
+
+            {/* ── SUB-VIEW A2: OBROLAN GLOBAL KAMPUS (?global=1) ── */}
+            {globalView && (
+              <div className="flex-1 flex flex-col h-full bg-white dark:bg-slate-900 overflow-hidden">
+                <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 p-3 sm:px-4 flex items-center justify-between shrink-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => router.push("/chat")}
+                      aria-label="Kembali ke daftar obrolan"
+                      className="inline-flex items-center gap-1 px-2 py-1.5 -ml-1 text-xs font-semibold text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 rounded-full transition-colors"
+                      title="Kembali"
+                    >
+                      <Icon.ChevronLeft className="w-5 h-5 md:w-4 md:h-4" />
+                      <span className="hidden md:inline">Kembali</span>
+                    </button>
+                    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shrink-0">
+                      <Icon.Users className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="text-sm font-black text-slate-900 dark:text-white truncate">
+                        Obrolan Global Kampus
+                      </h2>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        Ruang chat bersama seluruh pengguna Kampus Kita
+                      </p>
+                    </div>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold shrink-0">
+                    Live Publik
+                  </span>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 bg-slate-50 dark:bg-black/40">
+                  {globalLoading && globalMessages.length === 0 ? (
+                    <div className="p-8 text-center text-xs text-slate-500">Memuat obrolan global...</div>
+                  ) : globalMessages.length === 0 ? (
+                    <div className="p-8 text-center text-xs text-slate-500">
+                      Belum ada pesan di ruang global. Mulai sapa mahasiswa lainnya!
+                    </div>
+                  ) : (
+                    globalMessages.map((m) => {
+                      const isImg = typeof m.message === "string" && m.message.startsWith("[IMG]");
+                      const imgUrl = isImg ? m.message.slice(5) : null;
+                      return (
+                        <div
+                          key={m.id}
+                          className={`flex flex-col ${m.isMine ? "items-end" : "items-start"}`}
+                        >
+                          {!m.isMine && (
+                            <span className="text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5 px-1">
+                              {m.sender_alias}
+                            </span>
+                          )}
+                          <div
+                            className={`max-w-[82%] sm:max-w-[70%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed shadow-2xs ${
+                              m.isMine
+                                ? "bg-emerald-700 text-white rounded-br-sm"
+                                : "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700 rounded-bl-sm"
+                            }`}
+                          >
+                            {isImg && imgUrl ? (
+                              <img
+                                src={imgUrl}
+                                alt="Foto chat"
+                                onClick={() => setPreviewImage(imgUrl)}
+                                className="max-h-56 rounded-xl cursor-pointer object-cover"
+                              />
+                            ) : (
+                              <p className="whitespace-pre-wrap break-words">{m.message}</p>
+                            )}
+                            <span
+                              className={`block text-[9px] mt-1 text-right ${
+                                m.isMine ? "text-emerald-100/80" : "text-slate-400"
+                              }`}
+                            >
+                              {waktuRelatif(m.created_at)}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                  <div ref={messagesEndRef} />
+                </div>
+
+                <div className="p-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 pb-20 md:pb-3">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleUploadPhoto}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploadingImg || sending}
+                    title="Kirim Foto"
+                    className="w-10 h-10 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center active:translate-y-px transition-colors text-sm disabled:opacity-50"
+                  >
+                    {uploadingImg ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current/30 border-t-current" /> : <Icon.Camera className="h-4 w-4" />}
+                  </button>
+                  <input
+                    type="text"
+                    value={inputMessage}
+                    onChange={(e) => handleInputChange(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") handleSendMessage(); }}
+                    placeholder="Sapa semua pengguna di Obrolan Global..."
+                    className="flex-1 min-w-0 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-full px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                  />
+                  <button
+                    onClick={() => handleSendMessage()}
+                    disabled={!inputMessage.trim() || sending || uploadingImg}
+                    className="w-10 h-10 shrink-0 rounded-full bg-emerald-700 disabled:opacity-40 text-white flex items-center justify-center active:translate-y-px transition-colors shadow-xs"
+                  >
+                    <Icon.ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* ── SUB-VIEW B: UTAS ANONIM (?anon=1) ── */}
             {anonView && (
@@ -1745,7 +1974,7 @@ function ChatContent() {
             )}
 
             {/* ── SUB-VIEW D: KOTAK MASUK OBROLAN TRANSAKSI (Default saat buka /chat) ── */}
-            {desktopMode === "chat" && !roomQuery && !anonView && (
+            {desktopMode === "chat" && !roomQuery && !anonView && !globalView && (
               <div className="flex-1 flex flex-col items-center justify-center h-full bg-slate-50/50 dark:bg-black/30 p-8 text-center select-none">
                 <div className="w-14 h-14 rounded-full bg-slate-100 dark:bg-slate-800/60 flex items-center justify-center text-slate-300 dark:text-slate-600 mb-3">
                   <Icon.MessageCircle className="w-7 h-7" />
