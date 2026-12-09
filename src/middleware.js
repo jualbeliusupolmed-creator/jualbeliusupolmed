@@ -80,12 +80,12 @@ export function isAdminWorkspacePath(pathname) {
 
 const CSP_REPORT_ONLY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com https://app.midtrans.com https://app.sandbox.midtrans.com https://accounts.google.com",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://pagead2.googlesyndication.com https://ep2.adtrafficquality.google https://static.cloudflareinsights.com https://app.midtrans.com https://app.sandbox.midtrans.com https://accounts.google.com https://www.google.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https: https://tile.openstreetmap.org https://*.basemaps.cartocdn.com https://*.supabase.co",
-  "connect-src 'self' https://*.supabase.co https://tile.openstreetmap.org https://*.basemaps.cartocdn.com https://api.fonnte.com https://app.midtrans.com https://api.midtrans.com https://app.sandbox.midtrans.com https://accounts.google.com",
-  "frame-src 'self' https://app.midtrans.com https://api.midtrans.com https://app.sandbox.midtrans.com https://accounts.google.com https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com",
+  "connect-src 'self' https://*.supabase.co https://tile.openstreetmap.org https://*.basemaps.cartocdn.com https://api.fonnte.com https://app.midtrans.com https://api.midtrans.com https://app.sandbox.midtrans.com https://accounts.google.com https://www.google-analytics.com https://region1.google-analytics.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://static.cloudflareinsights.com",
+  "frame-src 'self' https://app.midtrans.com https://api.midtrans.com https://app.sandbox.midtrans.com https://accounts.google.com https://www.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep2.adtrafficquality.google https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com",
   "worker-src 'self' blob:",
   "report-uri /api/csp-report",
 ].join("; ");
@@ -163,6 +163,10 @@ export async function middleware(request) {
 
   const res = NextResponse.next();
   res.headers.set("Content-Security-Policy-Report-Only", CSP_REPORT_ONLY);
+  res.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  res.headers.set("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+  res.headers.set("X-Frame-Options", "SAMEORIGIN");
+  res.headers.set("X-Content-Type-Options", "nosniff");
   return res;
 }
 

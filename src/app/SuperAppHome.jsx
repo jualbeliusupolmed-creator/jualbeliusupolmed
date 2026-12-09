@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { rupiah } from "@/lib/fees";
 import { buildSlug } from "@/lib/slug";
+import { optimizeSupabaseImageUrl } from "@/lib/imageUrl";
 import { toggleCartItem } from "@/lib/cart";
 import { openWhatsAppContact } from "@/lib/openWhatsAppContact";
 import { useSesi } from "@/components/SesiProvider";
@@ -181,7 +182,7 @@ export default function SuperAppHome({
 
   const router = useRouter();
   const [chattingId, setChattingId] = useState("");
-  const [visibleCount, setVisibleCount] = useState(36);
+  const [visibleCount, setVisibleCount] = useState(12);
 
   useEffect(() => {
     try {
@@ -501,7 +502,7 @@ export default function SuperAppHome({
                   >
                     <span
                       className={cn(
-                        "h-1.5 rounded-full transition-all block",
+                        "h-1.5 rounded-full transition-colors block",
                         idx === safeActiveSlide ? "w-4 bg-[#134e35] dark:bg-[#34d399]" : "w-1.5 bg-[#d2d2d7] dark:bg-white/30"
                       )}
                     />
@@ -642,12 +643,14 @@ export default function SuperAppHome({
           </div>
         ) : (
           <section className={cn("grid w-full", mobileCols === 3 ? "grid-cols-3 gap-1.5" : "grid-cols-2 gap-2.5")}>
-            {displayedListings.map((item) => {
-              const img = getListingImage(item);
+            {displayedListings.map((item, idx) => {
+              const rawImg = getListingImage(item);
+              const img = rawImg ? optimizeSupabaseImageUrl(rawImg, { width: 400, quality: 75 }) : null;
               const cond = formatCondition(item.condition);
               const href = `/produk/${buildSlug(item.title, item.id)}`;
               const isThreeCol = mobileCols === 3;
               const waEnabled = canUseSellerWa(item);
+              const isPriorityImg = idx < 4;
 
               return (
                 <article
@@ -659,7 +662,7 @@ export default function SuperAppHome({
                 >
                   <div>
                     <div className="relative w-full aspect-square overflow-hidden bg-[var(--bg-surface-2)]">
-                      <Link href={href} className="block w-full h-full">
+                      <Link href={href} aria-label={item.title || "Lihat produk"} className="block w-full h-full">
                         {img ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -667,7 +670,14 @@ export default function SuperAppHome({
                             alt={item.title}
                             width={400}
                             height={400}
-                            loading="lazy"
+                            loading={isPriorityImg ? "eager" : "lazy"}
+                            fetchPriority={idx < 2 ? "high" : undefined}
+                            decoding="async"
+                            onError={(e) => {
+                              if (rawImg && e.currentTarget.src !== rawImg) {
+                                e.currentTarget.src = rawImg;
+                              }
+                            }}
                             className="w-full h-full object-cover"
                           />
                         ) : (
@@ -765,6 +775,7 @@ export default function SuperAppHome({
                     <div className="grid grid-cols-2 gap-1.5 border-t border-[var(--border-hairline)] px-2 py-1.5">
                       <Link
                         href={href}
+                        aria-label={`Lihat detail ${item.title}`}
                         className="flex h-8 items-center justify-center rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)] text-[10.5px] font-semibold hover:bg-[var(--bg-surface-3)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
                       >
                         <span>Detail</span>
@@ -907,22 +918,22 @@ export default function SuperAppHome({
 
               <div className="mb-3">
                 <span className="block text-[10.5px] font-semibold text-[var(--text-subtle)] mb-1.5">Kondisi</span>
-                <div className="flex flex-col gap-1.5">
-                  <label className="flex items-center gap-2 cursor-pointer">
+                <div className="flex flex-col gap-2">
+                  <label className="flex min-h-7 items-center gap-2.5 cursor-pointer py-0.5">
                     <input
                       type="checkbox"
                       checked={condNew}
                       onChange={(e) => setCondNew(e.target.checked)}
-                      className="w-3.5 h-3.5 rounded text-[var(--text-ink)] focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] accent-[#134e35] dark:accent-[#34d399]"
+                      className="w-5 h-5 rounded text-[var(--text-ink)] focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] accent-[#134e35] dark:accent-[#34d399]"
                     />
                     <span className="text-[11.5px] text-[var(--text-ink)]">Baru</span>
                   </label>
-                  <label className="flex items-center gap-2 cursor-pointer">
+                  <label className="flex min-h-7 items-center gap-2.5 cursor-pointer py-0.5">
                     <input
                       type="checkbox"
                       checked={condUsed}
                       onChange={(e) => setCondUsed(e.target.checked)}
-                      className="w-3.5 h-3.5 rounded text-[var(--text-ink)] focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] accent-[#134e35] dark:accent-[#34d399]"
+                      className="w-5 h-5 rounded text-[var(--text-ink)] focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] accent-[#134e35] dark:accent-[#34d399]"
                     />
                     <span className="text-[11.5px] text-[var(--text-ink)]">Bekas (Preloved)</span>
                   </label>
@@ -1053,7 +1064,7 @@ export default function SuperAppHome({
                         >
                           <span
                             className={cn(
-                              "h-1.5 rounded-full transition-all block",
+                              "h-1.5 rounded-full transition-colors block",
                               idx === safeActiveSlide ? "w-4 bg-[#134e35] dark:bg-[#34d399]" : "w-1.5 bg-[#d2d2d7] hover:bg-[#a1a1a6]"
                             )}
                           />
@@ -1138,11 +1149,13 @@ export default function SuperAppHome({
                 </div>
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-2.5">
-                  {displayedListings.map((item) => {
-                    const img = getListingImage(item);
+                  {displayedListings.map((item, idx) => {
+                    const rawImg = getListingImage(item);
+                    const img = rawImg ? optimizeSupabaseImageUrl(rawImg, { width: 420, quality: 75 }) : null;
                     const cond = formatCondition(item.condition);
                     const href = `/produk/${buildSlug(item.title, item.id)}`;
                     const isFav = !!favorites[item.id];
+                    const isPriorityImg = idx < 5;
 
                     return (
                       <article
@@ -1151,7 +1164,7 @@ export default function SuperAppHome({
                       >
                         <div>
                           <div className="relative aspect-square w-full overflow-hidden bg-[var(--bg-surface-2)]">
-                            <Link href={href} className="block w-full h-full">
+                            <Link href={href} aria-label={item.title || "Lihat produk"} className="block w-full h-full">
                               {img ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img
@@ -1159,7 +1172,14 @@ export default function SuperAppHome({
                                   alt={item.title}
                                   width={400}
                                   height={400}
-                                  loading="lazy"
+                                  loading={isPriorityImg ? "eager" : "lazy"}
+                                  fetchPriority={idx < 2 ? "high" : undefined}
+                                  decoding="async"
+                                  onError={(e) => {
+                                    if (rawImg && e.currentTarget.src !== rawImg) {
+                                      e.currentTarget.src = rawImg;
+                                    }
+                                  }}
                                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                 />
                               ) : (
@@ -1228,6 +1248,7 @@ export default function SuperAppHome({
                           <div className="grid grid-cols-2 gap-1 pt-1 border-t border-[var(--border-hairline)]">
                             <Link
                               href={href}
+                              aria-label={`Lihat detail ${item.title}`}
                               className="py-1.5 px-2 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] text-[var(--text-ink)] text-[10.5px] font-semibold flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
                             >
                               <span>Detail</span>

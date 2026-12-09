@@ -1,6 +1,5 @@
 import "./globals.css";
 import localFont from "next/font/local";
-import { Analytics } from "@vercel/analytics/next";
 import LayoutWrapper from "@/components/LayoutWrapper";
 import BackToTop from "@/components/BackToTop";
 import AdSenseScript from "@/components/AdSenseScript";
@@ -12,6 +11,35 @@ import { cn } from "@/lib/utils";
 import { skripJsonLd } from "@/lib/jsonLd";
 
 
+
+const MATERIAL_SYMBOL_ICON_NAMES = [
+  "account_balance", "add", "add_a_photo", "add_box", "add_circle", "add_photo_alternate",
+  "alt_route", "apartment", "apps", "arrow_back", "arrow_forward", "article", "atm", "badge",
+  "bakery_dining", "bar_chart", "block", "bolt", "book", "bookmark", "calendar_month",
+  "calendar_today", "campaign", "cancel", "chair", "chat", "chat_bubble", "chat_bubble_outline",
+  "check", "check_circle", "checkroom", "chevron_left", "chevron_right", "close",
+  "close_fullscreen", "code", "confirmation_number", "credit_card", "dark_mode", "dashboard",
+  "delete", "departure_board", "deployed_code", "description", "devices", "directions_bus",
+  "diversity_3", "domain", "download", "draft", "edit_document", "edit_note", "edit_square",
+  "electric_bolt", "electric_car", "error", "event_available", "event_busy", "event_seat",
+  "expand_less", "expand_more", "explore", "favorite", "favorite_border", "find_in_page", "flag",
+  "format_list_bulleted", "format_list_numbered", "format_quote", "forum", "grid_view", "group",
+  "group_add", "groups", "handshake", "help", "home", "hourglass_top", "image", "info",
+  "inventory_2", "light_mode", "lightbulb", "link", "local_cafe", "local_fire_department",
+  "local_hospital", "local_library", "local_mall", "location_city", "location_on", "logout",
+  "mail", "manage_accounts", "manage_search", "map", "menu", "menu_book", "monitoring",
+  "more_horiz", "motion_photos_off", "music_note", "my_location", "newspaper", "notifications",
+  "open_in_full", "open_in_new", "palette", "pause", "payments", "person", "person_outline",
+  "photo_camera", "play_arrow", "print", "progress_activity", "publish", "qr_code_2",
+  "receipt_long", "refresh", "remove", "replay", "route", "satellite_alt", "save", "schedule",
+  "school", "search", "search_off", "sell", "send", "sensors", "share", "shield", "shopping_bag",
+  "shopping_basket", "shopping_cart", "sports_basketball", "stadium", "star", "storefront",
+  "support_agent", "sync", "terminal", "theater_comedy", "thumb_up", "timelapse",
+  "tips_and_updates", "traffic", "trending_up", "tune", "upload", "upload_file", "verified",
+  "verified_user", "view_comfy", "visibility", "warning", "wifi", "work", "workspace_premium",
+].join(",");
+
+const MATERIAL_SYMBOLS_HREF = `https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=${MATERIAL_SYMBOL_ICON_NAMES}&display=swap`;
 
 const BASE_URL =
   (process.env.NEXT_PUBLIC_BASE_URL || "https://www.kampuskita.my.id").trim();
@@ -151,10 +179,9 @@ export default async function RootLayout({ children }) {
         <meta name="google-adsense-account" content="ca-pub-6730561722094443" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Subset Material Symbols Outlined (~23 KiB vs ~3.9 MiB penuh) dengan display=swap */}
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font, @next/next/google-font-display */}
-        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet" />
+        <link href={MATERIAL_SYMBOLS_HREF} rel="stylesheet" />
         <link rel="preconnect" href="https://autgrnrqeqdpqwkbolyh.supabase.co" crossOrigin="" />
         <link rel="dns-prefetch" href="https://autgrnrqeqdpqwkbolyh.supabase.co" />
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
@@ -261,7 +288,6 @@ export default async function RootLayout({ children }) {
         <LayoutWrapper>{children}</LayoutWrapper>
         <BackToTop />
         <Toaster position="top-center" theme="system" richColors closeButton />
-        <Analytics />
       </body>
     </html>
   );
