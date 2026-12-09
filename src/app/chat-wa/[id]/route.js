@@ -6,6 +6,7 @@ import { getSellerSessionAsync } from "@/lib/auth";
 import { loadListingSellerProvince, loadMarketplaceRegion } from "@/lib/marketplaceRegion";
 import { buildSlug } from "@/lib/slug";
 import { normalizeSellerWa } from "@/lib/sellerWa";
+import { siarkanPesanBaru } from "@/lib/chatRealtime";
 
 export const dynamic = "force-dynamic";
 
@@ -284,6 +285,64 @@ async function contactListing(request, params, requestedMessage, isPost) {
     } catch (e) {
       // Gagal logging tidak boleh menggagalkan redirect kontak
       console.warn("[chat-wa] Log prospek kontak gagal dicatat:", e?.message || e);
+    }
+
+    // Kirim pemberitahuan ke chat internal (website) penjual agar tetap tercatat di /chat
+    try {
+      const buyerKey = sessionIdentity || "guest_wa";
+      if (listing.seller_wa && buyerKey !== listing.seller_wa) {
+        let buyerAlias = "Calon Pembeli (Tamu)";
+        if (sessionIdentity) {
+          const { data: buyerProf } = await supa
+            .from("seller_profiles")
+            .select("name")
+            .eq("wa", sessionIdentity)
+            .maybeSingle();
+          buyerAlias = buyerProf?.name || "Mahasiswa";
+        }
+
+        const { data: existingRoom } = await supa
+          .from("chat_rooms")
+          .select("id")
+          .eq("type", "marketplace")
+          .eq("listing_id", listing.id)
+          .eq("user1_id", buyerKey)
+          .eq("user2_id", listing.seller_wa)
+          .maybeSingle();
+
+        let roomId = existingRoom?.id || null;
+        if (!roomId) {
+          const { data: newRoom } = await supa
+            .from("chat_rooms")
+            .insert({
+              type: "marketplace",
+              listing_id: listing.id,
+              user1_id: buyerKey,
+              user1_alias: buyerAlias,
+              user1_faculty: "Umum",
+              user2_id: listing.seller_wa,
+              user2_alias: listing.seller_name || "Penjual",
+              user2_faculty: "Umum",
+              status: "active",
+            })
+            .select("id")
+            .single();
+          roomId = newRoom?.id || null;
+        }
+
+        if (roomId) {
+          const notifText = `🔔 [Notifikasi] ${buyerAlias} menghubungi kamu via WhatsApp untuk "${listing.title}"${codSpot ? ` (Titik COD: ${codSpot})` : ""}.`;
+          await supa.from("chat_messages").insert({
+            room_id: roomId,
+            sender_id: buyerKey,
+            sender_alias: buyerAlias,
+            message: notifText,
+          });
+          await siarkanPesanBaru(supa, roomId).catch(() => {});
+        }
+      }
+    } catch (e) {
+      console.warn("[chat-wa] Pemberitahuan chat internal gagal dibuat:", e?.message || e);
     }
 
     const targetWaUrl = `https://wa.me/${normalizedWa}?text=${encodeURIComponent(pesanText)}`;

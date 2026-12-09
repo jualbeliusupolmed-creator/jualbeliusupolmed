@@ -18,17 +18,26 @@ function canUseVerifiedWa(listing, isWaMode) {
 export default function OfferButton({ listing, className, children }) {
   const [busy, setBusy] = useState(false);
   const router = useRouter();
-  const { isWaMode } = useTransactionMode();
+  const { isWaMode, loading: modeLoading } = useTransactionMode();
 
   async function handleClick() {
     if (!listing?.id || busy) return;
     setBusy(true);
 
+    let effectiveWaMode = isWaMode;
+    if (modeLoading) {
+      try {
+        const modeRes = await fetch("/api/settings/transaction-mode");
+        const modeData = await modeRes.json().catch(() => ({}));
+        if (modeData?.mode) effectiveWaMode = modeData.mode === "whatsapp";
+      } catch {}
+    }
+
     const slug = buildSlug(listing.title, listing.id);
     const baseUrl = typeof window !== "undefined" ? window.location.origin : "https://www.kampuskita.my.id";
     const productLink = `${baseUrl}/produk/${slug}`;
 
-    if (canUseVerifiedWa(listing, isWaMode)) {
+    if (canUseVerifiedWa(listing, effectiveWaMode)) {
       try {
         fetch("/api/minat", {
           method: "POST",
