@@ -7,16 +7,6 @@ import { ChevronLeft, ChevronRight, PenSquare, Search } from "lucide-react";
 
 const PAGE_SIZE = 20;
 
-function getExcerpt(article, maxLen = 175) {
-  const source = article?.excerpt || article?.content_markdown || "";
-  return source
-    .replace(/#{1,6}\s/g, "")
-    .replace(/[*_`~\[\]()]/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, maxLen);
-}
-
 function getTags(article) {
   return String(article?.keywords || "")
     .split(",")
@@ -28,9 +18,9 @@ function formatDate(value) {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
+  return new Intl.DateTimeFormat("id-ID", {
     day: "numeric",
+    month: "long",
     year: "numeric",
   }).format(date);
 }
@@ -69,13 +59,83 @@ function ArticleThumb({ article, sizes, priority = false }) {
   );
 }
 
-function SectionTitle({ title }) {
+function SectionHeading({ title, rightHref, rightLabel }) {
   return (
-    <div className="mb-5 border-b border-slate-200 pb-2.5 dark:border-white/10">
-      <h2 className="relative inline-block text-xl font-black tracking-tight text-[#003622] dark:text-white">
+    <div className="mb-4 flex items-end justify-between border-b border-slate-200 pb-2 dark:border-white/10">
+      <h2 className="relative text-lg font-black tracking-tight text-slate-900 dark:text-white">
         {title}
-        <span className="absolute -bottom-[11px] left-0 h-[3px] w-12 bg-[#134e35] dark:bg-[#34d399]" />
+        <span className="absolute -bottom-[9px] left-0 h-[3px] w-11 bg-[#134e35] dark:bg-[#34d399]" />
       </h2>
+      {rightHref && rightLabel && (
+        <Link
+          href={rightHref}
+          className="inline-flex items-center gap-1 text-xs font-extrabold text-slate-700 hover:text-[#134e35] dark:text-slate-300 dark:hover:text-[#34d399]"
+        >
+          <span>{rightLabel}</span>
+          <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-slate-900 text-[10px] text-white dark:bg-white dark:text-slate-900">
+            ›
+          </span>
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function SidebarEditorialBlock({ title, articles }) {
+  if (!articles.length) return null;
+  const top = articles[0];
+  const rest = articles.slice(1, 3);
+
+  return (
+    <div>
+      <SectionHeading title={title} />
+      {top && (
+        <article className="group relative mb-4 overflow-hidden bg-slate-900">
+          <Link href={`/blog/${top.slug}`} className="block">
+            <div className="relative aspect-[16/10] w-full">
+              <ArticleThumb article={top} sizes="(max-width: 1024px) 100vw, 30vw" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+            </div>
+            <div className="absolute inset-x-0 bottom-0 p-3.5">
+              <span className="inline-block bg-[#134e35] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+                {getTags(top)[0] || "Tulisan"}
+              </span>
+              <h3 className="mt-1.5 line-clamp-3 font-serif text-base font-bold leading-snug text-white group-hover:text-[#ceeb7a]">
+                {top.title}
+              </h3>
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-white/80">
+                {top.author && <span>By {top.author}</span>}
+                {formatDate(top.created_at) && <span>• {formatDate(top.created_at)}</span>}
+              </div>
+            </div>
+          </Link>
+        </article>
+      )}
+
+      <div className="divide-y divide-slate-200 dark:divide-white/10">
+        {rest.map((article) => (
+          <article key={article.id} className="group flex items-start justify-between gap-3 py-3 first:pt-0">
+            <div className="min-w-0 flex-1">
+              <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#134e35] dark:text-[#34d399]">
+                {getTags(article)[0] || "Tulisan"}
+              </span>
+              <h3 className="mt-0.5 line-clamp-3 font-serif text-[13px] font-bold leading-snug text-slate-900 group-hover:text-[#134e35] dark:text-white dark:group-hover:text-[#34d399]">
+                <Link href={`/blog/${article.slug}`}>{article.title}</Link>
+              </h3>
+              <span className="mt-1 block text-[11px] text-slate-500 dark:text-slate-400">
+                {formatDate(article.created_at)}
+              </span>
+            </div>
+            <Link
+              href={`/blog/${article.slug}`}
+              className="relative h-16 w-24 shrink-0 overflow-hidden bg-slate-100 dark:bg-slate-800"
+              aria-label={article.title}
+            >
+              <ArticleThumb article={article} sizes="96px" />
+            </Link>
+          </article>
+        ))}
+      </div>
     </div>
   );
 }
@@ -136,17 +196,19 @@ export default function BlogListing({
   const activeTicker = tickerItems[tickerIndex % Math.max(tickerItems.length, 1)] || null;
 
   const hasFilter = Boolean(query.trim() || selectedTag);
-  const leadStory = !hasFilter ? filteredArticles[0] || null : null;
-  const topThreeGrid = !hasFilter ? filteredArticles.slice(1, 4) : [];
-  const highlightsGrid = !hasFilter ? filteredArticles.slice(4, 8) : [];
-  const mainFeed = hasFilter ? filteredArticles : filteredArticles.slice(8);
-  const displayFeed = mainFeed.length > 0 ? mainFeed : filteredArticles;
 
-  const sidebarPicks = useMemo(() => {
-    return [...articles]
-      .sort((a, b) => Number(b.views || 0) - Number(a.views || 0))
-      .slice(0, 5);
+  // Alokasi slot mengikuti urutan blok suarausu.or.id
+  const leadStory = !hasFilter ? filteredArticles[0] || null : null;
+  const subHeroThree = !hasFilter ? filteredArticles.slice(1, 4) : [];
+  const leftFeedList = !hasFilter ? filteredArticles.slice(4, 8) : [];
+  const latestPostsGrid = hasFilter ? filteredArticles : filteredArticles.slice(8);
+  const displayLatestPosts = latestPostsGrid.length > 0 ? latestPostsGrid : filteredArticles;
+
+  const popularSorted = useMemo(() => {
+    return [...articles].sort((a, b) => Number(b.views || 0) - Number(a.views || 0));
   }, [articles]);
+  const highlightsList = popularSorted.slice(0, 3);
+  const moreNewsList = popularSorted.slice(3, 6).length ? popularSorted.slice(3, 6) : popularSorted.slice(0, 3);
 
   const hasMore = articles.length < total;
 
@@ -195,7 +257,7 @@ export default function BlogListing({
 
   return (
     <div className="min-h-screen bg-white pb-24 text-slate-900 dark:bg-[#09130e] dark:text-slate-100 md:pb-14">
-      {/* ── 1. SUB-BAR RUBRIK + SEARCH (SUARA USU MENU STYLE) ── */}
+      {/* ── SUB-MENU RUBRIK + CARI + KIRIM TULISAN ── */}
       <div className="border-b border-slate-200 bg-white dark:border-white/10 dark:bg-[#0e1b14]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           <nav
@@ -205,10 +267,10 @@ export default function BlogListing({
             <button
               type="button"
               onClick={() => setSelectedTag("")}
-              className={`shrink-0 border-b-2 py-1 text-xs font-extrabold uppercase tracking-wide transition-colors ${
+              className={`shrink-0 py-1 text-xs font-extrabold transition-colors ${
                 !selectedTag
-                  ? "border-[#134e35] text-[#134e35] dark:border-[#34d399] dark:text-[#34d399]"
-                  : "border-transparent text-slate-600 hover:text-[#134e35] dark:text-slate-300"
+                  ? "text-[#134e35] underline decoration-2 underline-offset-4 dark:text-[#34d399]"
+                  : "text-slate-700 hover:text-[#134e35] dark:text-slate-300"
               }`}
             >
               Semua
@@ -218,10 +280,10 @@ export default function BlogListing({
                 key={tag}
                 type="button"
                 onClick={() => setSelectedTag((cur) => (cur === tag ? "" : tag))}
-                className={`shrink-0 border-b-2 py-1 text-xs font-extrabold uppercase tracking-wide transition-colors ${
+                className={`shrink-0 py-1 text-xs font-extrabold transition-colors ${
                   selectedTag === tag
-                    ? "border-[#134e35] text-[#134e35] dark:border-[#34d399] dark:text-[#34d399]"
-                    : "border-transparent text-slate-600 hover:text-[#134e35] dark:text-slate-300"
+                    ? "text-[#134e35] underline decoration-2 underline-offset-4 dark:text-[#34d399]"
+                    : "text-slate-700 hover:text-[#134e35] dark:text-slate-300"
                 }`}
               >
                 {tag}
@@ -230,7 +292,7 @@ export default function BlogListing({
           </nav>
 
           <div className="flex items-center gap-2">
-            <div className="relative w-44 sm:w-56">
+            <div className="relative w-40 sm:w-52">
               <Search
                 className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
                 aria-hidden="true"
@@ -242,12 +304,12 @@ export default function BlogListing({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Cari berita…"
                 aria-label="Cari berita"
-                className="w-full rounded-md border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-2.5 text-xs text-slate-900 outline-none focus:border-[#134e35] focus:bg-white dark:border-white/15 dark:bg-white/5 dark:text-white"
+                className="w-full rounded border border-slate-200 bg-slate-50 py-1 pl-8 pr-2 text-xs text-slate-900 outline-none focus:border-[#134e35] focus:bg-white dark:border-white/15 dark:bg-white/5 dark:text-white"
               />
             </div>
             <Link
               href="/dashboard?tab=blog"
-              className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#134e35] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0b3826]"
+              className="inline-flex shrink-0 items-center gap-1 rounded bg-[#134e35] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0b3826]"
             >
               <PenSquare className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Kirim Tulisan</span>
@@ -256,30 +318,38 @@ export default function BlogListing({
         </div>
       </div>
 
-      {/* ── 2. NEWS TICKER BAR (PERSIS jl_ticker_wp SUARA USU) ── */}
+      {/* ── TOP NEWS TICKER BAR (PERSIS SCREENSHOT 1 SUARA USU) ── */}
       {activeTicker && (
         <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-6">
-          <div className="flex items-center justify-between gap-2 border border-slate-200 bg-[#f6faf7] dark:border-white/10 dark:bg-white/5">
-            <div className="flex min-w-0 flex-1 items-center">
-              <span className="shrink-0 bg-[#134e35] px-3 py-2 text-[11px] font-black uppercase tracking-wider text-white">
-                Terkini
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <span className="shrink-0 bg-[#003622] px-2.5 py-1 text-[11px] font-black tracking-wide text-white dark:bg-[#134e35]">
+                Top News
               </span>
-              <Link
-                href={`/blog/${activeTicker.slug}`}
-                className="truncate px-3 py-1.5 text-xs font-semibold text-slate-800 hover:text-[#134e35] dark:text-slate-100 dark:hover:text-[#34d399]"
-              >
-                {activeTicker.title}
-              </Link>
+              <div className="flex min-w-0 items-center gap-2 truncate text-xs">
+                <Link
+                  href={`/blog/${activeTicker.slug}`}
+                  className="truncate font-semibold text-slate-800 hover:text-[#134e35] dark:text-slate-100 dark:hover:text-[#34d399]"
+                >
+                  {activeTicker.title}
+                </Link>
+                {formatDate(activeTicker.created_at) && (
+                  <span className="hidden shrink-0 text-slate-500 dark:text-slate-400 sm:inline">
+                    {formatDate(activeTicker.created_at)}
+                  </span>
+                )}
+              </div>
             </div>
+
             {tickerItems.length > 1 && (
-              <div className="flex shrink-0 items-center border-l border-slate-200 dark:border-white/10">
+              <div className="flex shrink-0 items-center gap-1">
                 <button
                   type="button"
                   aria-label="Berita terkini sebelumnya"
                   onClick={() =>
                     setTickerIndex((i) => (i - 1 + tickerItems.length) % tickerItems.length)
                   }
-                  className="p-2 text-slate-500 hover:text-[#134e35] dark:text-slate-300"
+                  className="flex h-6 w-6 items-center justify-center border border-slate-200 text-slate-600 hover:border-[#134e35] hover:text-[#134e35] dark:border-white/15 dark:text-slate-300"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
@@ -287,7 +357,7 @@ export default function BlogListing({
                   type="button"
                   aria-label="Berita terkini berikutnya"
                   onClick={() => setTickerIndex((i) => (i + 1) % tickerItems.length)}
-                  className="border-l border-slate-200 p-2 text-slate-500 hover:text-[#134e35] dark:border-white/10 dark:text-slate-300"
+                  className="flex h-6 w-6 items-center justify-center border border-slate-200 text-slate-600 hover:border-[#134e35] hover:text-[#134e35] dark:border-white/15 dark:text-slate-300"
                 >
                   <ChevronRight className="h-3.5 w-3.5" />
                 </button>
@@ -297,11 +367,11 @@ export default function BlogListing({
         </div>
       )}
 
-      <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 pt-5 sm:px-6">
         {error && (
           <div
             role="alert"
-            className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-xs text-red-900 dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-200"
+            className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-red-200 bg-red-50 p-4 text-xs text-red-900 dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-200"
           >
             <div>
               <strong className="block font-bold">Berita belum dapat dimuat</strong>
@@ -356,224 +426,205 @@ export default function BlogListing({
           </div>
         )}
 
-        {/* ── 3. TOP LEAD HORIZONTAL CARD (jl_m_list SUARA USU) ── */}
-        {leadStory && (
-          <section aria-label="Berita utama" className="border-b border-slate-200 pb-6 dark:border-white/10">
-            <article className="group grid grid-cols-1 items-center gap-5 md:grid-cols-12 md:gap-7">
-              <Link
-                href={`/blog/${leadStory.slug}`}
-                className="relative block aspect-[16/10] w-full overflow-hidden rounded-lg md:col-span-6"
-              >
-                <ArticleThumb
-                  article={leadStory}
-                  priority
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                />
-              </Link>
-              <div className="md:col-span-6">
-                <span className="inline-block rounded bg-[#134e35] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
-                  {getTags(leadStory)[0] || "Kabar Kampus"}
-                </span>
-                <h1 className="mt-2.5 text-2xl font-black leading-tight tracking-tight text-slate-900 group-hover:text-[#134e35] dark:text-white dark:group-hover:text-[#34d399] sm:text-[28px]">
-                  <Link href={`/blog/${leadStory.slug}`}>{leadStory.title}</Link>
-                </h1>
-                <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                  {leadStory.author && (
-                    <span>
-                      By <strong className="text-slate-800 dark:text-slate-200">{leadStory.author}</strong>
-                    </span>
-                  )}
-                  {formatDate(leadStory.created_at) && <span>• {formatDate(leadStory.created_at)}</span>}
-                </div>
-                <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                  {getExcerpt(leadStory, 210)}
-                </p>
-              </div>
-            </article>
-
-            {/* ── 4. 3-COLUMN SECONDARY GRID (jl_mgrid 3 KOLOM SUARA USU) ── */}
-            {topThreeGrid.length > 0 && (
-              <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-3">
-                {topThreeGrid.map((article) => (
-                  <article key={article.id} className="group">
-                    <Link
-                      href={`/blog/${article.slug}`}
-                      className="relative block aspect-[16/10] w-full overflow-hidden rounded-lg"
-                    >
-                      <ArticleThumb
-                        article={article}
-                        sizes="(max-width: 640px) 100vw, 33vw"
-                      />
-                    </Link>
-                    <div className="pt-3">
-                      <span className="text-[10px] font-black uppercase tracking-wider text-[#134e35] dark:text-[#34d399]">
-                        {getTags(article)[0] || "Kabar Kampus"}
+        {/* ── MAIN 8 + 4 EDITORIAL LAYOUT (PERSIS SCREENSHOT 1 & 2 SUARA USU) ── */}
+        {!hasFilter && leadStory && (
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            {/* LEFT 8 COLS: LEAD BOX + 3-COL GRID + HORIZONTAL NEWS LIST */}
+            <div className="space-y-8 lg:col-span-8">
+              {/* Top Lead Story Box (Teks Kiri 40% + Foto Kanan 60% dalam border) */}
+              <article className="group grid grid-cols-1 border border-slate-200 bg-white dark:border-white/10 dark:bg-[#0f1e15] sm:grid-cols-12">
+                <div className="flex flex-col justify-center p-5 sm:col-span-5">
+                  <span className="inline-block w-fit bg-[#134e35] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
+                    {getTags(leadStory)[0] || "Kabar Kampus"}
+                  </span>
+                  <h1 className="mt-3 font-serif text-xl font-bold leading-snug text-slate-900 group-hover:text-[#134e35] dark:text-white dark:group-hover:text-[#34d399] sm:text-2xl">
+                    <Link href={`/blog/${leadStory.slug}`}>{leadStory.title}</Link>
+                  </h1>
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    {leadStory.author && (
+                      <span>
+                        By <strong className="text-slate-700 dark:text-slate-200">{leadStory.author}</strong>
                       </span>
-                      <h2 className="mt-1 line-clamp-2 text-[17px] font-extrabold leading-snug text-slate-900 group-hover:text-[#134e35] dark:text-white dark:group-hover:text-[#34d399]">
+                    )}
+                    {formatDate(leadStory.created_at) && <span>• {formatDate(leadStory.created_at)}</span>}
+                  </div>
+                </div>
+                <Link
+                  href={`/blog/${leadStory.slug}`}
+                  className="relative block aspect-[16/10] w-full overflow-hidden sm:col-span-7 sm:aspect-auto sm:min-h-[260px]"
+                >
+                  <ArticleThumb
+                    article={leadStory}
+                    priority
+                    sizes="(max-width: 768px) 100vw, 45vw"
+                  />
+                </Link>
+              </article>
+
+              {/* 3-Column Grid right below Lead Story */}
+              {subHeroThree.length > 0 && (
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+                  {subHeroThree.map((article) => (
+                    <article key={article.id} className="group">
+                      <Link
+                        href={`/blog/${article.slug}`}
+                        className="relative block aspect-[4/3] w-full overflow-hidden bg-slate-100 dark:bg-slate-800"
+                      >
+                        <ArticleThumb
+                          article={article}
+                          sizes="(max-width: 640px) 100vw, 25vw"
+                        />
+                        <span className="absolute bottom-2 left-2 bg-[#134e35] px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-white">
+                          {getTags(article)[0] || "Kabar Kampus"}
+                        </span>
+                      </Link>
+                      <h2 className="mt-2.5 line-clamp-3 font-serif text-[15px] font-bold leading-snug text-slate-900 group-hover:text-[#134e35] dark:text-white dark:group-hover:text-[#34d399]">
                         <Link href={`/blog/${article.slug}`}>{article.title}</Link>
                       </h2>
-                      <div className="mt-1.5 flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
                         {article.author && <span>By {article.author}</span>}
                         {formatDate(article.created_at) && <span>• {formatDate(article.created_at)}</span>}
                       </div>
-                    </div>
-                  </article>
-                ))}
+                    </article>
+                  ))}
+                </div>
+              )}
+
+              {/* Horizontal List Rows (Screenshot 2: Foto Kiri + Badge & Judul Kanan) */}
+              {leftFeedList.length > 0 && (
+                <div className="divide-y divide-slate-200 border-t border-slate-200 dark:divide-white/10 dark:border-white/10">
+                  {leftFeedList.map((article) => (
+                    <article
+                      key={article.id}
+                      className="group grid grid-cols-1 items-center gap-4 py-5 sm:grid-cols-12"
+                    >
+                      <Link
+                        href={`/blog/${article.slug}`}
+                        className="relative block aspect-[16/10] w-full overflow-hidden bg-slate-100 dark:bg-slate-800 sm:col-span-5"
+                      >
+                        <ArticleThumb
+                          article={article}
+                          sizes="(max-width: 640px) 100vw, 30vw"
+                        />
+                      </Link>
+                      <div className="sm:col-span-7">
+                        <span className="inline-block bg-[#134e35] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
+                          {getTags(article)[0] || "Tulisan"}
+                        </span>
+                        <h3 className="mt-2 line-clamp-2 font-serif text-lg font-bold leading-snug text-slate-900 group-hover:text-[#134e35] dark:text-white dark:group-hover:text-[#34d399]">
+                          <Link href={`/blog/${article.slug}`}>{article.title}</Link>
+                        </h3>
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                          {article.author && <span>By {article.author}</span>}
+                          {formatDate(article.created_at) && <span>• {formatDate(article.created_at)}</span>}
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* RIGHT 4 COLS SIDEBAR: HIGHLIGHTS + COMMUNITY TILES + MORE NEWS */}
+            <aside className="space-y-8 lg:col-span-4" aria-label="Sidebar berita">
+              <SidebarEditorialBlock title="Highlights" articles={highlightsList} />
+
+              {/* 2-Column Community / Kanal Links (Branding Kampus Kita) */}
+              <div className="grid grid-cols-2 gap-1.5 text-xs font-extrabold text-white">
+                <a
+                  href="https://www.whatsapp.com/channel/0029Vb6tc2BKLaHfF2UFeO1h"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between bg-[#134e35] px-3 py-2.5 hover:bg-[#0d3b27]"
+                >
+                  <span>Saluran WA</span>
+                  <span className="text-[10px] font-bold text-[#ceeb7a]">Gabung</span>
+                </a>
+                <Link
+                  href="/menfess"
+                  className="flex items-center justify-between bg-[#0f172a] px-3 py-2.5 hover:bg-slate-800"
+                >
+                  <span>Menfess</span>
+                  <span className="text-[10px] font-bold text-slate-300">Anonim</span>
+                </Link>
+                <Link
+                  href="/dashboard?tab=blog"
+                  className="flex items-center justify-between bg-[#065f46] px-3 py-2.5 hover:bg-[#047857]"
+                >
+                  <span>Ruang Penulis</span>
+                  <span className="text-[10px] font-bold text-emerald-200">Tulis</span>
+                </Link>
+                <Link
+                  href="/jual-beli"
+                  className="flex items-center justify-between bg-[#1e3a8a] px-3 py-2.5 hover:bg-[#1e40af]"
+                >
+                  <span>Jual Beli</span>
+                  <span className="text-[10px] font-bold text-blue-200">Pasar</span>
+                </Link>
               </div>
-            )}
-          </section>
+
+              <SidebarEditorialBlock title="More News" articles={moreNewsList} />
+            </aside>
+          </div>
         )}
 
-        {/* ── 5. HIGHLIGHTS 4-COLUMN GRID (PERSIS SECTION "Highlights" SUARA USU) ── */}
-        {highlightsGrid.length > 0 && (
-          <section aria-label="Highlights" className="mt-8">
-            <SectionTitle title="Highlights" />
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {highlightsGrid.map((article) => (
+        {/* ── FULL-WIDTH "LATEST POSTS" 4-COLUMN GRID (PERSIS SCREENSHOT 3 SUARA USU) ── */}
+        {filteredArticles.length > 0 && (
+          <section aria-label="Latest Posts" className="mt-10 border-t border-slate-200 pt-7 dark:border-white/10">
+            <SectionHeading
+              title={
+                selectedTag
+                  ? `Rubrik: ${selectedTag}`
+                  : query.trim()
+                    ? `Hasil Pencarian: "${query.trim()}"`
+                    : "Latest Posts"
+              }
+              rightHref="/dashboard?tab=blog"
+              rightLabel="Kirim Tulisan"
+            />
+
+            <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
+              {displayLatestPosts.map((article) => (
                 <article key={article.id} className="group">
                   <Link
                     href={`/blog/${article.slug}`}
-                    className="relative block aspect-[16/10] w-full overflow-hidden rounded-lg"
+                    className="relative block aspect-[16/10] w-full overflow-hidden bg-slate-100 dark:bg-slate-800"
                   >
                     <ArticleThumb
                       article={article}
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     />
+                    <span className="absolute bottom-2 left-2 bg-[#134e35] px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-white">
+                      {getTags(article)[0] || "Kabar Kampus"}
+                    </span>
                   </Link>
-                  <div className="pt-2.5">
-                    <span className="inline-block rounded bg-[#e2f0e6] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#134e35] dark:bg-emerald-950 dark:text-emerald-300">
-                      {getTags(article)[0] || "Tulisan"}
-                    </span>
-                    <h3 className="mt-1.5 line-clamp-2 text-sm font-extrabold leading-snug text-slate-900 group-hover:text-[#134e35] dark:text-white dark:group-hover:text-[#34d399]">
-                      <Link href={`/blog/${article.slug}`}>{article.title}</Link>
-                    </h3>
-                    <span className="mt-1 block text-[11px] text-slate-500 dark:text-slate-400">
-                      {formatDate(article.created_at)}
-                    </span>
+                  <h3 className="mt-2.5 line-clamp-3 font-serif text-[15px] font-bold leading-snug text-slate-900 group-hover:text-[#134e35] dark:text-white dark:group-hover:text-[#34d399]">
+                    <Link href={`/blog/${article.slug}`}>{article.title}</Link>
+                  </h3>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    {article.author && <span>By {article.author}</span>}
+                    {formatDate(article.created_at) && <span>• {formatDate(article.created_at)}</span>}
                   </div>
                 </article>
               ))}
             </div>
+
+            {hasMore && (
+              <div className="mt-8 flex flex-col items-center gap-2">
+                <button
+                  type="button"
+                  onClick={loadArticles}
+                  disabled={loading}
+                  className="bg-[#134e35] px-6 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white transition-colors hover:bg-[#0b3826] disabled:opacity-50"
+                >
+                  {loading ? "Memuat..." : "Find More"}
+                </button>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {articles.length} dari {total} artikel
+                </span>
+              </div>
+            )}
           </section>
-        )}
-
-        {/* ── 6. DON'T MISS / BERITA LAINNYA (8 COLS) + OUR PICKS / TERPOPULER (4 COLS) ── */}
-        {filteredArticles.length > 0 && (
-          <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <section className="lg:col-span-8" aria-label="Jangan lewatkan">
-              <SectionTitle
-                title={
-                  selectedTag
-                    ? `Rubrik: ${selectedTag}`
-                    : query.trim()
-                      ? `Hasil: "${query.trim()}"`
-                      : "Don't Miss"
-                }
-              />
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                {displayFeed.map((article) => (
-                  <article key={article.id} className="group">
-                    <Link
-                      href={`/blog/${article.slug}`}
-                      className="relative block aspect-[16/10] w-full overflow-hidden rounded-lg"
-                    >
-                      <ArticleThumb
-                        article={article}
-                        sizes="(max-width: 640px) 100vw, 33vw"
-                      />
-                    </Link>
-                    <div className="pt-3">
-                      <span className="text-[10px] font-black uppercase tracking-wider text-[#134e35] dark:text-[#34d399]">
-                        {getTags(article)[0] || "Kabar Kampus"}
-                      </span>
-                      <h3 className="mt-1 line-clamp-2 text-base font-extrabold leading-snug text-slate-900 group-hover:text-[#134e35] dark:text-white dark:group-hover:text-[#34d399]">
-                        <Link href={`/blog/${article.slug}`}>{article.title}</Link>
-                      </h3>
-                      <div className="mt-1.5 flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-                        {article.author && <span>By {article.author}</span>}
-                        {formatDate(article.created_at) && <span>• {formatDate(article.created_at)}</span>}
-                      </div>
-                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                        {getExcerpt(article, 130)}
-                      </p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-
-              {hasMore && (
-                <div className="mt-8 flex flex-col items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={loadArticles}
-                    disabled={loading}
-                    className="rounded-md bg-[#134e35] px-6 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white transition-colors hover:bg-[#0b3826] disabled:opacity-50"
-                  >
-                    {loading ? "Memuat..." : "Muat Berita Lainnya"}
-                  </button>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                    {articles.length} dari {total} artikel
-                  </span>
-                </div>
-              )}
-            </section>
-
-            {/* Right Sidebar: Our Picks & Kirim Tulisan */}
-            <aside className="space-y-7 lg:col-span-4" aria-label="Our Picks">
-              {sidebarPicks.length > 0 && (
-                <div>
-                  <SectionTitle title="Our Picks" />
-                  <div className="divide-y divide-slate-200 dark:divide-white/10">
-                    {sidebarPicks.map((article, idx) => (
-                      <article key={article.id} className="group flex items-start gap-3 py-3 first:pt-0">
-                        <span className="w-6 shrink-0 text-base font-black text-[#134e35] dark:text-[#34d399]">
-                          {String(idx + 1).padStart(2, "0")}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="line-clamp-2 text-xs font-extrabold leading-snug text-slate-900 group-hover:text-[#134e35] dark:text-white dark:group-hover:text-[#34d399]">
-                            <Link href={`/blog/${article.slug}`}>{article.title}</Link>
-                          </h3>
-                          <span className="mt-1 block text-[10.5px] text-slate-500 dark:text-slate-400">
-                            {formatDate(article.created_at)}
-                          </span>
-                        </div>
-                        <Link
-                          href={`/blog/${article.slug}`}
-                          className="relative h-14 w-16 shrink-0 overflow-hidden rounded"
-                          aria-label={article.title}
-                        >
-                          <ArticleThumb article={article} sizes="64px" />
-                        </Link>
-                      </article>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="rounded-lg border border-[#d6e9dc] bg-[#f4faf6] p-5 dark:border-white/10 dark:bg-white/5">
-                <h3 className="text-sm font-black text-[#003622] dark:text-white">
-                  Punya liputan atau opini?
-                </h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  Kirim artikel kampusmu lewat Ruang Penulis untuk ditinjau redaksi Kampus Kita.
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <Link
-                    href="/dashboard?tab=blog"
-                    className="rounded bg-[#134e35] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#0b3826]"
-                  >
-                    Buka Ruang Penulis
-                  </Link>
-                  <Link
-                    href="/menfess"
-                    className="rounded border border-[#134e35]/30 px-3 py-1.5 text-xs font-bold text-[#134e35] hover:bg-[#e2f0e6] dark:text-[#34d399]"
-                  >
-                    Menfess
-                  </Link>
-                </div>
-              </div>
-            </aside>
-          </div>
         )}
       </main>
     </div>
