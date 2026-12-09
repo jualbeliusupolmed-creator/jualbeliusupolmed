@@ -30,10 +30,7 @@ function formatCondition(cond) {
 }
 
 function canUseSellerWa(item) {
-  if (!item || item.has_seller_wa === false) return false;
-  const prof = item.seller_profiles;
-  if (prof && Object.hasOwn(prof, "wa_verified") && prof.wa_verified !== true) return false;
-  return true;
+  return Boolean(item && item.has_seller_wa !== false);
 }
 
 function getListingImage(item) {

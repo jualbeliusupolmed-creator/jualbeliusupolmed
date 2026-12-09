@@ -18,12 +18,8 @@ export function isValidSellerWa(wa) {
   return Boolean(normalizeSellerWa(wa));
 }
 
-export function resolveSellerWaFromRecord(listing, profile = null, { requireOtp = false } = {}) {
+export function resolveSellerWaFromRecord(listing, profile = null) {
   const effectiveProfile = profile || listing?.seller_profiles || null;
-  if (effectiveProfile) {
-    if (requireOtp && effectiveProfile.wa_verified !== true) return null;
-    if (effectiveProfile.wa_verified === false) return null;
-  }
   return (
     normalizeSellerWa(listing?.seller_wa) ||
     normalizeSellerWa(effectiveProfile?.phone_wa) ||

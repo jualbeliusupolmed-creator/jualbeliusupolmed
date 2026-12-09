@@ -40,13 +40,13 @@ describe("sellerWa helpers", () => {
     expect(withWa.seller_wa).toBeUndefined();
     expect(withWa.seller_profiles.phone_wa).toBeUndefined();
 
-    const unverifiedWa = toPublicListing({
+    const validPhoneUnverified = toPublicListing({
       id: "2",
       title: "Motor",
       seller_wa: "081234567890",
       seller_profiles: { wa: "081234567890", phone_wa: "081234567890", wa_verified: false, slug: "penjual" },
     });
-    expect(unverifiedWa.has_seller_wa).toBe(false);
+    expect(validPhoneUnverified.has_seller_wa).toBe(true);
 
     const withoutWa = toPublicListing({
       id: "3",

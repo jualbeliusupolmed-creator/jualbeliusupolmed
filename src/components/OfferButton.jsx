@@ -9,10 +9,7 @@ import { useTransactionMode } from "@/lib/useTransactionMode";
 import { openWhatsAppContact } from "@/lib/openWhatsAppContact";
 
 function canUseVerifiedWa(listing, isWaMode) {
-  if (!isWaMode || !listing || listing.has_seller_wa === false) return false;
-  const prof = listing.seller_profiles;
-  if (prof && Object.hasOwn(prof, "wa_verified") && prof.wa_verified !== true) return false;
-  return true;
+  return Boolean(isWaMode && listing && listing.has_seller_wa !== false);
 }
 
 export default function OfferButton({ listing, className, children }) {

@@ -231,9 +231,7 @@ export default async function ProdukPage({ params }) {
   }
 
   const available = isListingAvailable(listing);
-  const sellerProf = listing.seller_profiles;
-  const otpUnverified = Boolean(sellerProf && Object.hasOwn(sellerProf, "wa_verified") && sellerProf.wa_verified !== true);
-  const hasSellerWa = listing.has_seller_wa !== false && !otpUnverified;
+  const hasSellerWa = listing.has_seller_wa !== false;
   const shortPath = buildListingShortPath(listing.listing_code);
   const listingSpecs = formatListingSpecs(listing.category, listing.specs);
   // URL profil penjual: utamakan username/slug resmi penjual

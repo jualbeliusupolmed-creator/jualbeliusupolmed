@@ -5,9 +5,7 @@ import { resolveSellerWaFromRecord } from "@/lib/sellerWa";
 export function toPublicListing(listing) {
   if (!listing || typeof listing !== "object") return listing;
   const hasSellerWa = Boolean(
-    resolveSellerWaFromRecord(listing, listing?.seller_profiles, {
-      requireOtp: Boolean(listing?.seller_profiles),
-    })
+    resolveSellerWaFromRecord(listing, listing?.seller_profiles)
   );
   const { seller_wa: sellerWa, ...publicListing } = listing;
   publicListing.has_seller_wa = hasSellerWa;
