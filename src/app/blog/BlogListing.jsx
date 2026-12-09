@@ -291,8 +291,8 @@ export default function BlogListing({
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
-            <div className="relative w-40 sm:w-52">
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            <div className="relative flex-1 sm:w-52 sm:flex-initial">
               <Search
                 className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
                 aria-hidden="true"
@@ -304,7 +304,7 @@ export default function BlogListing({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Cari berita…"
                 aria-label="Cari berita"
-                className="w-full rounded border border-slate-200 bg-slate-50 py-1 pl-8 pr-2 text-xs text-slate-900 outline-none focus:border-[#134e35] focus:bg-white dark:border-white/15 dark:bg-white/5 dark:text-white"
+                className="w-full rounded border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-2 text-xs text-slate-900 outline-none focus:border-[#134e35] focus:bg-white dark:border-white/15 dark:bg-white/5 dark:text-white"
               />
             </div>
             <Link
@@ -312,6 +312,7 @@ export default function BlogListing({
               className="inline-flex shrink-0 items-center gap-1 rounded bg-[#134e35] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0b3826]"
             >
               <PenSquare className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="sm:hidden">Tulis</span>
               <span className="hidden sm:inline">Kirim Tulisan</span>
             </Link>
           </div>
@@ -431,16 +432,16 @@ export default function BlogListing({
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             {/* LEFT 8 COLS: LEAD BOX + 3-COL GRID + HORIZONTAL NEWS LIST */}
             <div className="space-y-8 lg:col-span-8">
-              {/* Top Lead Story Box (Teks Kiri 40% + Foto Kanan 60% dalam border) */}
+              {/* Top Lead Story Box (Foto di atas pada mobile, Kanan 60% pada desktop) */}
               <article className="group grid grid-cols-1 border border-slate-200 bg-white dark:border-white/10 dark:bg-[#0f1e15] sm:grid-cols-12">
-                <div className="flex flex-col justify-center p-5 sm:col-span-5">
+                <div className="order-2 flex flex-col justify-center p-4 sm:order-1 sm:col-span-5 sm:p-5">
                   <span className="inline-block w-fit bg-[#134e35] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
                     {getTags(leadStory)[0] || "Kabar Kampus"}
                   </span>
-                  <h1 className="mt-3 font-serif text-xl font-bold leading-snug text-slate-900 group-hover:text-[#134e35] dark:text-white dark:group-hover:text-[#34d399] sm:text-2xl">
+                  <h1 className="mt-2.5 font-serif text-lg font-bold leading-snug text-slate-900 group-hover:text-[#134e35] dark:text-white dark:group-hover:text-[#34d399] sm:mt-3 sm:text-2xl">
                     <Link href={`/blog/${leadStory.slug}`}>{leadStory.title}</Link>
                   </h1>
-                  <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 sm:mt-3">
                     {leadStory.author && (
                       <span>
                         By <strong className="text-slate-700 dark:text-slate-200">{leadStory.author}</strong>
@@ -451,7 +452,7 @@ export default function BlogListing({
                 </div>
                 <Link
                   href={`/blog/${leadStory.slug}`}
-                  className="relative block aspect-[16/10] w-full overflow-hidden sm:col-span-7 sm:aspect-auto sm:min-h-[260px]"
+                  className="order-1 relative block aspect-[16/10] w-full overflow-hidden sm:order-2 sm:col-span-7 sm:aspect-auto sm:min-h-[260px]"
                 >
                   <ArticleThumb
                     article={leadStory}
@@ -461,61 +462,66 @@ export default function BlogListing({
                 </Link>
               </article>
 
-              {/* 3-Column Grid right below Lead Story */}
+              {/* 3-Column Grid on desktop, compact horizontal cards on mobile */}
               {subHeroThree.length > 0 && (
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+                <div className="grid grid-cols-1 divide-y divide-slate-200 border-y border-slate-200 dark:divide-white/10 dark:border-white/10 sm:grid-cols-3 sm:gap-5 sm:divide-y-0 sm:border-y-0">
                   {subHeroThree.map((article) => (
-                    <article key={article.id} className="group">
+                    <article key={article.id} className="group flex items-start gap-3 py-3 sm:block sm:py-0">
                       <Link
                         href={`/blog/${article.slug}`}
-                        className="relative block aspect-[4/3] w-full overflow-hidden bg-slate-100 dark:bg-slate-800"
+                        className="relative block aspect-[4/3] w-28 shrink-0 overflow-hidden bg-slate-100 dark:bg-slate-800 sm:w-full"
                       >
                         <ArticleThumb
                           article={article}
-                          sizes="(max-width: 640px) 100vw, 25vw"
+                          sizes="(max-width: 640px) 112px, 25vw"
                         />
-                        <span className="absolute bottom-2 left-2 bg-[#134e35] px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-white">
+                        <span className="hidden sm:inline-block absolute bottom-2 left-2 bg-[#134e35] px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-white">
                           {getTags(article)[0] || "Kabar Kampus"}
                         </span>
                       </Link>
-                      <h2 className="mt-2.5 line-clamp-3 font-serif text-[15px] font-bold leading-snug text-slate-900 group-hover:text-[#134e35] dark:text-white dark:group-hover:text-[#34d399]">
-                        <Link href={`/blog/${article.slug}`}>{article.title}</Link>
-                      </h2>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                        {article.author && <span>By {article.author}</span>}
-                        {formatDate(article.created_at) && <span>• {formatDate(article.created_at)}</span>}
+                      <div className="min-w-0 flex-1">
+                        <span className="inline-block bg-[#134e35] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-white sm:hidden">
+                          {getTags(article)[0] || "Kabar Kampus"}
+                        </span>
+                        <h2 className="mt-1 line-clamp-3 font-serif text-sm font-bold leading-snug text-slate-900 group-hover:text-[#134e35] dark:text-white dark:group-hover:text-[#34d399] sm:mt-2.5 sm:text-[15px]">
+                          <Link href={`/blog/${article.slug}`}>{article.title}</Link>
+                        </h2>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10.5px] text-slate-500 dark:text-slate-400 sm:mt-1.5 sm:text-[11px]">
+                          {article.author && <span className="truncate max-w-[140px]">By {article.author}</span>}
+                          {formatDate(article.created_at) && <span>• {formatDate(article.created_at)}</span>}
+                        </div>
                       </div>
                     </article>
                   ))}
                 </div>
               )}
 
-              {/* Horizontal List Rows (Screenshot 2: Foto Kiri + Badge & Judul Kanan) */}
+              {/* Horizontal List Rows (Compact side-by-side on mobile & desktop) */}
               {leftFeedList.length > 0 && (
                 <div className="divide-y divide-slate-200 border-t border-slate-200 dark:divide-white/10 dark:border-white/10">
                   {leftFeedList.map((article) => (
                     <article
                       key={article.id}
-                      className="group grid grid-cols-1 items-center gap-4 py-5 sm:grid-cols-12"
+                      className="group flex items-start gap-3 py-3.5 sm:grid sm:grid-cols-12 sm:items-center sm:gap-4 sm:py-5"
                     >
                       <Link
                         href={`/blog/${article.slug}`}
-                        className="relative block aspect-[16/10] w-full overflow-hidden bg-slate-100 dark:bg-slate-800 sm:col-span-5"
+                        className="relative block aspect-[16/10] w-28 shrink-0 overflow-hidden bg-slate-100 dark:bg-slate-800 sm:col-span-5 sm:w-full"
                       >
                         <ArticleThumb
                           article={article}
-                          sizes="(max-width: 640px) 100vw, 30vw"
+                          sizes="(max-width: 640px) 112px, 30vw"
                         />
                       </Link>
-                      <div className="sm:col-span-7">
-                        <span className="inline-block bg-[#134e35] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
+                      <div className="min-w-0 flex-1 sm:col-span-7">
+                        <span className="inline-block bg-[#134e35] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-white sm:px-2.5 sm:text-[10px]">
                           {getTags(article)[0] || "Tulisan"}
                         </span>
-                        <h3 className="mt-2 line-clamp-2 font-serif text-lg font-bold leading-snug text-slate-900 group-hover:text-[#134e35] dark:text-white dark:group-hover:text-[#34d399]">
+                        <h3 className="mt-1 line-clamp-2 font-serif text-sm font-bold leading-snug text-slate-900 group-hover:text-[#134e35] dark:text-white dark:group-hover:text-[#34d399] sm:mt-2 sm:text-lg">
                           <Link href={`/blog/${article.slug}`}>{article.title}</Link>
                         </h3>
-                        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                          {article.author && <span>By {article.author}</span>}
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10.5px] text-slate-500 dark:text-slate-400 sm:mt-2 sm:text-[11px]">
+                          {article.author && <span className="truncate max-w-[140px]">By {article.author}</span>}
                           {formatDate(article.created_at) && <span>• {formatDate(article.created_at)}</span>}
                         </div>
                       </div>
@@ -583,7 +589,7 @@ export default function BlogListing({
               rightLabel="Kirim Tulisan"
             />
 
-            <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5 sm:gap-y-7 lg:grid-cols-4">
               {displayLatestPosts.map((article) => (
                 <article key={article.id} className="group">
                   <Link
@@ -592,17 +598,17 @@ export default function BlogListing({
                   >
                     <ArticleThumb
                       article={article}
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
                     />
-                    <span className="absolute bottom-2 left-2 bg-[#134e35] px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-white">
+                    <span className="absolute bottom-1.5 left-1.5 bg-[#134e35] px-1.5 py-0.5 text-[8.5px] font-black uppercase tracking-wider text-white sm:bottom-2 sm:left-2 sm:px-2 sm:text-[9.5px]">
                       {getTags(article)[0] || "Kabar Kampus"}
                     </span>
                   </Link>
-                  <h3 className="mt-2.5 line-clamp-3 font-serif text-[15px] font-bold leading-snug text-slate-900 group-hover:text-[#134e35] dark:text-white dark:group-hover:text-[#34d399]">
+                  <h3 className="mt-2 line-clamp-3 font-serif text-[13px] font-bold leading-snug text-slate-900 group-hover:text-[#134e35] dark:text-white dark:group-hover:text-[#34d399] sm:mt-2.5 sm:text-[15px]">
                     <Link href={`/blog/${article.slug}`}>{article.title}</Link>
                   </h3>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                    {article.author && <span>By {article.author}</span>}
+                  <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400 sm:mt-1.5 sm:gap-1.5 sm:text-[11px]">
+                    {article.author && <span className="truncate max-w-[110px] sm:max-w-none">By {article.author}</span>}
                     {formatDate(article.created_at) && <span>• {formatDate(article.created_at)}</span>}
                   </div>
                 </article>

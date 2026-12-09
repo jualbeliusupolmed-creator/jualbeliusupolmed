@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { rupiah } from "@/lib/fees";
 import { buildSlug } from "@/lib/slug";
 import { toggleCartItem } from "@/lib/cart";
@@ -181,6 +182,8 @@ export default function SuperAppHome({
     setLoadMoreError("");
   }, [latestListings, initialTotalCount, initialPageSize]);
 
+  const router = useRouter();
+  const [chattingId, setChattingId] = useState("");
   const [visibleCount, setVisibleCount] = useState(36);
 
   useEffect(() => {
@@ -347,6 +350,44 @@ export default function SuperAppHome({
     }`;
     if (!openWhatsAppContact(item.id, message)) {
       toast.error("Izinkan pop-up browser untuk membuka WhatsApp penjual.");
+    }
+  };
+
+  const handleDirectChatClick = async (e, item) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!item?.id || chattingId === item.id) return;
+    setChattingId(item.id);
+    try {
+      const res = await fetch("/api/chat/marketplace/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          listingId: item.id,
+          message: `Halo, saya tertarik dengan "${item.title || "barang ini"}" (${rupiah(item.price)}). Apakah masih tersedia?`,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 401) {
+          toast.error("Silakan masuk terlebih dahulu untuk chat penjual.");
+          router.push("/dashboard/login");
+          return;
+        }
+        if (res.status === 409 && /universitas|profil|kampus|provinsi/i.test(data.error || "")) {
+          toast.error(data.error || "Pilih universitas acuan di profil sebelum menghubungi penjual.", {
+            duration: 6000,
+            action: { label: "Atur Kampus", onClick: () => router.push("/dashboard?tab=profil") },
+          });
+          return;
+        }
+        throw new Error(data.error || "Gagal memulai obrolan.");
+      }
+      router.push(`/chat?room=${data.roomId}`);
+    } catch (err) {
+      toast.error(err?.message || "Gagal memulai obrolan.");
+    } finally {
+      setChattingId("");
     }
   };
 
@@ -712,13 +753,15 @@ export default function SuperAppHome({
                           <span>WA</span>
                         </button>
                       ) : (
-                        <Link
-                          href={href}
-                          className="flex h-7 w-full items-center justify-center gap-1 rounded-full bg-emerald-50 text-[#134e35] border border-emerald-200 hover:bg-emerald-100 text-[10px] font-semibold transition-colors dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800"
+                        <button
+                          type="button"
+                          disabled={chattingId === item.id}
+                          onClick={(e) => handleDirectChatClick(e, item)}
+                          className="flex h-7 w-full items-center justify-center gap-1 rounded-full bg-emerald-50 text-[#134e35] border border-emerald-200 hover:bg-emerald-100 text-[10px] font-semibold transition-colors disabled:opacity-60 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800"
                         >
                           <Icon.MessageCircle className="w-2.5 h-2.5 shrink-0" />
-                          <span>Chat</span>
-                        </Link>
+                          <span>{chattingId === item.id ? "..." : "Chat"}</span>
+                        </button>
                       )}
                     </div>
                   ) : (
@@ -739,13 +782,15 @@ export default function SuperAppHome({
                           <span>WA</span>
                         </button>
                       ) : (
-                        <Link
-                          href={href}
-                          className="flex h-8 items-center justify-center gap-1 rounded-full bg-emerald-50 text-[#134e35] border border-emerald-200 hover:bg-emerald-100 text-[10.5px] font-semibold transition-colors dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800"
+                        <button
+                          type="button"
+                          disabled={chattingId === item.id}
+                          onClick={(e) => handleDirectChatClick(e, item)}
+                          className="flex h-8 items-center justify-center gap-1 rounded-full bg-emerald-50 text-[#134e35] border border-emerald-200 hover:bg-emerald-100 text-[10.5px] font-semibold transition-colors disabled:opacity-60 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800"
                         >
                           <Icon.MessageCircle className="w-3 h-3 shrink-0" />
-                          <span>Chat</span>
-                        </Link>
+                          <span>{chattingId === item.id ? "..." : "Chat"}</span>
+                        </button>
                       )}
                     </div>
                   )}
@@ -1200,13 +1245,15 @@ export default function SuperAppHome({
                                 <span>WA</span>
                               </button>
                             ) : (
-                              <Link
-                                href={href}
-                                className="py-1.5 px-2 rounded-full bg-emerald-50 text-[#134e35] border border-emerald-200 hover:bg-emerald-100 text-[10.5px] font-semibold flex items-center justify-center gap-1 transition-colors dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800"
+                              <button
+                                type="button"
+                                disabled={chattingId === item.id}
+                                onClick={(e) => handleDirectChatClick(e, item)}
+                                className="py-1.5 px-2 rounded-full bg-emerald-50 text-[#134e35] border border-emerald-200 hover:bg-emerald-100 text-[10.5px] font-semibold flex items-center justify-center gap-1 transition-colors disabled:opacity-60 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800"
                               >
                                 <Icon.MessageCircle className="w-3 h-3 shrink-0" />
-                                <span>Chat</span>
-                              </Link>
+                                <span>{chattingId === item.id ? "..." : "Chat"}</span>
+                              </button>
                             )}
                           </div>
                         </div>
