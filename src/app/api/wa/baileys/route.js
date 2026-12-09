@@ -14,6 +14,8 @@ import { computeImageHash, checkReceiptHashDuplicate, saveReceiptHash } from "@/
 import { addKeywordSubscription, removeKeywordSubscription, listKeywordSubscriptions, notifyKeywordSubscribers } from "@/lib/keywordSubs";
 import { jumlahTokenBot, tokenBotSah } from "@/lib/botTokens";
 import { registerBackgroundTask } from "@/lib/backgroundTasks";
+import { findSellerProfileBySession } from "@/lib/seller-profile-identity";
+import { tulisProfil } from "@/lib/tulisProfil";
 
 async function getSharp() {
   try {
@@ -3157,23 +3159,32 @@ export async function POST(req) {
         throw new Error("Waduh aku kurang nangkep detail iklannya kak. Coba tulis lebih jelas ya, atau pastikan tulisan di fotonya kebaca.");
       }
 
-      // Cek Distributor
-      const { data: profile } = await supa.from("seller_profiles")
-        .select("name, distributor, campus, home_university_id, verified_university_id, affiliation_status, student_verified")
-        .eq("wa", normalizedWa)
-        .maybeSingle();
+      // Cek Distributor & resolusi profil (mendukung akun Google/Email dengan phone_wa tertaut)
+      const { data: profile } = await findSellerProfileBySession(
+        supa,
+        normalizedWa,
+        "wa, phone_wa, name, distributor, campus, home_university_id, verified_university_id, affiliation_status, student_verified"
+      );
       
+      const effectiveSellerWa = profile?.wa || normalizedWa;
       let profileName = profile?.name || profileNameFromBot || "Pengguna WA";
       let isNewWaUser = false;
       if (!profile) {
         isNewWaUser = true;
-        await supa.from("seller_profiles").insert({ wa: normalizedWa, name: profileName });
+        const profErr = await tulisProfil(
+          supa,
+          { name: profileName, phone_wa: normalizedWa, wa_verified: true },
+          effectiveSellerWa
+        );
+        if (profErr) {
+          throw new Error("Gagal menyiapkan profil penjual: " + profErr.message);
+        }
       } else if (profileNameFromBot && profile.name === "Pengguna WA") {
-        await supa.from("seller_profiles").update({ name: profileNameFromBot }).eq("wa", normalizedWa);
+        await supa.from("seller_profiles").update({ name: profileNameFromBot }).eq("wa", effectiveSellerWa);
         profileName = profileNameFromBot;
       }
 
-      const sellerRegion = await loadMarketplaceRegion(supa, normalizedWa).catch(() => null);
+      const sellerRegion = await loadMarketplaceRegion(supa, effectiveSellerWa).catch(() => null);
       if (!sellerRegion?.province || !sellerRegion.university?.id || !sellerRegion.university.code) {
         await sendWa(senderJid, "Untuk memasang barang, lengkapi universitas asal di profil jualbeli dulu. Barang otomatis ditampilkan di provinsimu.");
         return NextResponse.json({ ok: true, state: "seller_university_required" });
@@ -3186,7 +3197,7 @@ export async function POST(req) {
       const { count: activeCount } = await supa
         .from("listings")
         .select("id", { count: "exact", head: true })
-        .eq("seller_wa", normalizedWa)
+        .eq("seller_wa", effectiveSellerWa)
         .eq("status", "active");
       if ((activeCount || 0) >= maxListings) {
         await sendWa(senderJid,
@@ -3260,7 +3271,7 @@ export async function POST(req) {
         const listingTitle = item.title || "Barang Dijual";
 
         const existingDup = await findRecentDuplicateListing(supa, {
-          sellerWa: normalizedWa,
+          sellerWa: effectiveSellerWa,
           title: listingTitle,
           price: finalPrice,
           windowMinutes: 30,
@@ -3268,8 +3279,8 @@ export async function POST(req) {
 
         let newListing = existingDup;
         if (!newListing) {
-          const { data: insertedListing, error: listingError } = await supa.from("listings").insert({
-            seller_wa: normalizedWa,
+          const listingPayload = {
+            seller_wa: effectiveSellerWa,
             seller_name: profileName,
             title: listingTitle,
             price: finalPrice,
@@ -3287,7 +3298,12 @@ export async function POST(req) {
             distributor_fee: isDistributor ? distFee : null,
             expires_at: expiresAt,
             bumped_at: new Date().toISOString(),
-          }).select().single();
+          };
+          let { data: insertedListing, error: listingError } = await supa.from("listings").insert(listingPayload).select().single();
+          if (listingError && String(listingError.code || "") === "23503") {
+            await tulisProfil(supa, { name: profileName, phone_wa: normalizedWa, wa_verified: true }, effectiveSellerWa);
+            ({ data: insertedListing, error: listingError } = await supa.from("listings").insert(listingPayload).select().single());
+          }
 
           if (listingError) throw new Error("Gagal menyimpan data iklan: " + listingError.message);
           newListing = insertedListing;

@@ -525,7 +525,16 @@ export default function JualPage() {
       if (!res.ok) {
         // Fix #6: Tampilkan pesan error server apa adanya agar penyebab asli terlihat
         const errorMsg = data.error || `Gagal membuat listing (HTTP ${res.status})`;
-        if (
+        if (res.status === 409 && data.code === "SELLER_WA_REQUIRED") {
+          toast.error(errorMsg, {
+            duration: 7000,
+            action: {
+              label: "Buka Profil",
+              onClick: () => router.push("/dashboard?tab=profil"),
+            },
+          });
+          setMsg(errorMsg);
+        } else if (
           res.status === 409 &&
           (errorMsg.includes("universitas") || errorMsg.includes("kampus") || errorMsg.includes("provinsi"))
         ) {
