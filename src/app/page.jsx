@@ -1,8 +1,9 @@
+import { preload } from "react-dom";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import { getSettings } from "@/lib/settings";
 import { fetchListingsWithProfiles } from "@/lib/dbHelpers";
 import { buildSlug } from "@/lib/slug";
-import { fetchOpenPoBatches } from "@/lib/openPo";
+import { optimizeSupabaseImageUrl } from "@/lib/imageUrl";
 import SuperAppHome from "./SuperAppHome";
 import { skripJsonLd } from "@/lib/jsonLd";
 import { getSellerSessionAsync } from "@/lib/auth";
@@ -53,12 +54,11 @@ export const metadata = {
   },
 };
 
-const PAGE_SIZE = 36;
+const PAGE_SIZE = 16;
 
 async function getInitialData(sessionIdentity) {
   try {
     const supa = getAdminClient();
-    let provinceId;
     let query = supa
       .from("listings")
       .select("id, listing_code, title, description, price, image_url, images, campus, area, category, type, status, featured, bumped_at, created_at, condition, seller_name, seller_wa, views, stock, rental_period", { count: "exact" })
@@ -69,23 +69,13 @@ async function getInitialData(sessionIdentity) {
       .range(0, PAGE_SIZE - 1);
 
     if (sessionIdentity) {
-      const { scope, region } = await loadSessionMarketplaceScope(supa, sessionIdentity);
-      if (!scope) return { listings: [], total: 0 };
-      provinceId = region.province;
+      const { scope } = await loadSessionMarketplaceScope(supa, sessionIdentity);
+      if (!scope) return { listings: [], totalCount: 0 };
       query = applyMarketplaceProvinceScope(query, scope);
-      if (!query) return { listings: [], total: 0 };
+      if (!query) return { listings: [], totalCount: 0 };
     }
-      
-    const [listingsResult, madingResult, poBatches] = await Promise.all([
-      fetchListingsWithProfiles(query),
-      supa
-        .from("mading_posts")
-        .select("id, type, sender_name, faculty, title, content, image_url, likes_count, comments_count, views_count, shares_count, created_at")
-        .eq("status", "active")
-        .order("created_at", { ascending: false })
-        .limit(15),
-      fetchOpenPoBatches({ provinceId }).catch(() => []),
-    ]);
+
+    const listingsResult = await fetchListingsWithProfiles(query);
 
     // Deduplikasi: database masih berisi iklan ganda (satu penjual mengiklankan
     // barang yang sama berulang). Hapus dulu sebelum dikirim ke client.
@@ -103,20 +93,32 @@ async function getInitialData(sessionIdentity) {
     return {
       listings: dedupedListings,
       totalCount: typeof listingsResult?.count === "number" ? listingsResult.count : dedupedListings.length,
-      madingPosts: madingResult?.data || [],
-      poBatches: poBatches || [],
     };
   } catch (e) {
-    return { listings: [], totalCount: 0, madingPosts: [], poBatches: [] };
+    return { listings: [], totalCount: 0 };
   }
 }
 
 export default async function HomePage() {
   const sessionIdentity = await getSellerSessionAsync();
-  const [{ listings, totalCount, madingPosts, poBatches }, settings] = await Promise.all([
+  const [{ listings, totalCount }, settings] = await Promise.all([
     getInitialData(sessionIdentity),
     getSettings(),
   ]);
+
+  // Preload 2 gambar produk teratas agar LCP dimulai sejak byte pertama HTML
+  for (const item of listings.slice(0, 2)) {
+    const rawImg =
+      (Array.isArray(item?.images) && item.images.length > 0 && item.images[0]) ||
+      item?.image_url ||
+      null;
+    if (rawImg) {
+      preload(optimizeSupabaseImageUrl(rawImg, { width: 360, quality: 70 }), {
+        as: "image",
+        fetchPriority: "high",
+      });
+    }
+  }
 
   const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || "https://www.kampuskita.my.id").trim();
   const itemListJsonLd = {
@@ -142,8 +144,6 @@ export default async function HomePage() {
         latestListings={listings}
         initialTotalCount={totalCount}
         initialPageSize={PAGE_SIZE}
-        madingPosts={madingPosts}
-        initialPoBatches={poBatches}
         heroTitle={settings.site?.heroTitle}
         heroSubtitle={settings.site?.heroSubtitle?.includes("dibantu admin") ? "" : settings.site?.heroSubtitle}
         promoBanner={{

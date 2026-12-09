@@ -15,6 +15,7 @@ const nextConfig = {
     ],
   },
   experimental: {
+    inlineCss: true,
     optimizePackageImports: ["sonner", "lucide-react", "clsx", "tailwind-merge", "@supabase/supabase-js"],
   },
 };
