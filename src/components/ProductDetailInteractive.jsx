@@ -299,52 +299,60 @@ export default function ProductDetailInteractive({
       {/* ── RIGHT COLUMN (STICKY): Price, Interactive COD Picker, Seller & CTA ── */}
       <div className="order-2 lg:order-none lg:col-span-5 flex flex-col gap-4 lg:sticky lg:top-24">
         <div className="bg-white dark:bg-[var(--bg-surface-1)] rounded-2xl p-4 sm:p-5 shadow-xs border border-[#e2f0e6] dark:border-white/10 flex flex-col gap-4">
-          {/* Header & Badges */}
+          {/* Header & Badges — Shopee Price-First Hierarchy */}
           <div>
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="px-3 py-1 rounded-full bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 text-[#134e35] dark:text-[#bef264] text-xs font-bold">
-                {listing.category}
-              </span>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-baseline gap-2 flex-wrap">
+                <span className="text-2xl sm:text-3xl font-extrabold text-[#134e35] dark:text-[#34d399] tracking-tight">
+                  {rupiah(listing.price)}
+                </span>
+                <span className="text-[10.5px] font-bold bg-emerald-50 text-[#134e35] border border-emerald-200/80 dark:bg-emerald-950/60 dark:text-[#6ee7b7] dark:border-emerald-800 px-2 py-0.5 rounded">
+                  Nego COD
+                </span>
+              </div>
               {viewCount !== null && (
-                <div className="flex items-center gap-1.5 text-xs text-[#59645c]">
+                <div className="flex items-center gap-1 text-xs text-[#59645c] dark:text-slate-400 shrink-0">
                   <Icon.Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{viewCount.toLocaleString("id-ID")} kali dilihat</span>
+                  <span>{viewCount.toLocaleString("id-ID")} dilihat</span>
                 </div>
               )}
             </div>
 
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#101f15] dark:text-white leading-snug">
+            <h1 className="mt-2 text-lg sm:text-2xl font-extrabold tracking-tight text-[#101f15] dark:text-white leading-snug">
+              <span className="mr-1.5 inline-block rounded bg-[#134e35] px-1.5 py-0.5 text-[10px] font-bold text-white align-middle">
+                {conditionLabel}
+              </span>
               {listing.title}
             </h1>
 
-            {listing.listing_code && (
-              <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#404943] bg-[var(--bg-canvas)] dark:bg-white/5 px-2.5 py-1 rounded-lg">
-                <Icon.Hash className="w-3.5 h-3.5 text-[#134e35] dark:text-[#bef264]" aria-hidden="true" />
-                <span>Kode: #{listing.listing_code}</span>
-              </div>
-            )}
-
-            <div className="flex items-baseline gap-3 pt-2.5">
-              <span className="text-2xl sm:text-3xl font-extrabold text-[#003622] dark:text-[#bef264] tracking-tight">
-                {rupiah(listing.price)}
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-surface-2)] dark:bg-[#134e35]/40 text-[#134e35] dark:text-[#bef264] text-[11px] font-bold">
+                {listing.category}
               </span>
-              <span className="text-[11px] font-bold bg-emerald-100 text-[#134e35] dark:bg-emerald-950/60 dark:text-[#6ee7b7] px-2.5 py-1 rounded-full">
-                Nego saat COD
-              </span>
+              {listing.listing_code && (
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#404943] dark:text-slate-300 bg-[var(--bg-canvas)] dark:bg-white/5 px-2 py-0.5 rounded-full">
+                  <Icon.Hash className="w-3 h-3 text-[#134e35] dark:text-[#bef264]" aria-hidden="true" />
+                  #{listing.listing_code}
+                </span>
+              )}
             </div>
           </div>
 
-          {/* Bebas Ongkir & Temu di Kampus Banner */}
-          <div className="rounded-xl p-3.5 bg-[var(--bg-surface-2)] dark:bg-[#134e35]/30 border border-[#c8ecd0] dark:border-[#134e35]/50 flex items-center gap-3 lg:hidden">
-            <div className="w-9 h-9 rounded-xl bg-[#134e35] text-white flex items-center justify-center shrink-0 shadow-xs">
-              <Icon.ShoppingBag className="w-4 h-4 text-emerald-100" aria-hidden="true" />
+          {/* Shopee-Style 2-Row Guarantee & COD Strip */}
+          <div className="divide-y divide-[var(--border-hairline)] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] dark:bg-white/5 text-xs">
+            <div className="flex items-center gap-2.5 px-3 py-2.5">
+              <Icon.MapPin className="w-4 h-4 shrink-0 text-[#134e35] dark:text-[#34d399]" aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <span className="font-bold text-[#134e35] dark:text-[#34d399]">Bebas Ongkir · COD Kampus</span>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate">
+                  {defaultCodPoints[0].title}
+                </p>
+              </div>
             </div>
-            <div className="flex flex-col">
-              <span className="text-xs font-bold text-[#003622] dark:text-[#ceeb7a] leading-tight">
-                Bebas Ongkir &amp; Janjian di Kampus
-              </span>
-              <span className="text-[11px] text-[#404943] dark:text-[#9db8a2]">
-                Tatap muka langsung sesama mahasiswa di lingkungan kampus.
+            <div className="flex items-center gap-2.5 px-3 py-2">
+              <Icon.CheckCircle className="w-4 h-4 shrink-0 text-[#134e35] dark:text-[#34d399]" aria-hidden="true" />
+              <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                Cek fisik &amp; fungsi langsung · Bayar saat cocok
               </span>
             </div>
           </div>
@@ -448,9 +456,9 @@ export default function ProductDetailInteractive({
 
               <Link
                 href={`/penjual/${sellerUsername}`}
-                className="px-3 py-1 rounded-full bg-white dark:bg-slate-900 text-emerald-700 hover:bg-emerald-700 hover:text-white text-xs font-semibold border border-slate-200 dark:border-white/10 transition-colors shadow-2xs focus-visible:outline-2 focus-visible:outline-emerald-600"
+                className="px-3 py-1.5 rounded-md bg-white dark:bg-slate-900 text-[#134e35] dark:text-[#34d399] hover:bg-[#134e35] hover:text-white text-xs font-bold border border-[#134e35] dark:border-[#34d399] transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-emerald-600"
               >
-                Lihat Profil
+                Kunjungi Toko
               </Link>
             </div>
 
@@ -605,48 +613,47 @@ export default function ProductDetailInteractive({
         </div>
       </div>
 
-      {/* MOBILE STICKY BOTTOM BAR (Sync with selected COD point) */}
+      {/* MOBILE STICKY BOTTOM BAR — Shopee 3-Part Action Bar in Kampus Kita Emerald */}
       {available && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-white/95 dark:bg-[#0f1e15]/95 backdrop-blur-2xl border-t border-[#e2f0e6] dark:border-white/10 px-4 py-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg flex items-center justify-between gap-3 motion-safe:animate-fade-in motion-reduce:animate-none">
-          <div className="min-w-0 flex-1">
-            <span className="text-[10px] text-[#59645c] dark:text-[#9db8a2] font-semibold flex items-center leading-tight truncate">
-              <Icon.MapPin className="inline w-3 h-3 text-[#003622] dark:text-[#ceeb7a] mr-1 shrink-0" aria-hidden="true" />
-              <span className="truncate">{selectedCodPoint.title.split("(")[0]}</span>
-            </span>
-            <span className="text-base font-extrabold text-[#003622] dark:text-[#ceeb7a] tracking-tight leading-tight block truncate">
-              {rupiah(listing.price)}
-            </span>
-          </div>
+        <div className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-white dark:bg-[#0f1e15] border-t border-[var(--border-hairline)] pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.08)] flex items-stretch h-14">
+          <OfferButton
+            listing={listing}
+            className="!w-[82px] shrink-0 !h-full !rounded-none !p-1 flex flex-col items-center justify-center gap-0.5 border-r border-[var(--border-hairline)] bg-white dark:bg-[#0f1e15] text-[#134e35] dark:text-[#34d399] hover:bg-emerald-50/70 !text-[10px] font-bold !shadow-none"
+          >
+            <Icon.MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Chat</span>
+          </OfferButton>
 
-          <div className="shrink-0 flex items-center gap-2">
-            {hasSellerWa ? (
-              <>
-                <OfferButton
-                  listing={listing}
-                  className="!w-auto !px-3 !py-2 !text-xs !rounded-xl border border-[#e2f0e6] dark:border-white/15 text-[#003622] dark:text-white font-bold bg-[var(--bg-canvas)] dark:bg-white/5 active:translate-y-px transition-colors focus-visible:outline-2 focus-visible:outline-[#003622]"
-                >
-                  Nego
-                </OfferButton>
+          <CartButton
+            listing={listing}
+            label="Keranjang"
+            className="!w-[92px] shrink-0 !h-full !rounded-none !p-1 flex flex-col items-center justify-center gap-0.5 border-r border-[var(--border-hairline)] bg-white dark:bg-[#0f1e15] text-[#134e35] dark:text-[#34d399] hover:bg-emerald-50/70 !text-[10px] font-bold !shadow-none hover:!scale-100"
+          />
 
-                <a
-                  href={waUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="!w-auto px-4 py-2 text-xs rounded-xl shadow-xs bg-[#134e35] hover:bg-[#134e35] text-white font-bold flex items-center gap-1.5 active:translate-y-px transition-colors focus-visible:outline-2 focus-visible:outline-[#003622]"
-                >
-                  <Icon.MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Janjian COD</span>
-                </a>
-              </>
-            ) : (
-              <OfferButton
-                listing={listing}
-                className="!w-auto px-4 py-2 text-xs rounded-xl shadow-xs bg-[#134e35] hover:bg-[#0b3826] text-white font-bold flex items-center gap-1.5 active:translate-y-px transition-colors focus-visible:outline-2 focus-visible:outline-[#003622]"
-              >
-                Tawar / Obrolan Aplikasi
-              </OfferButton>
-            )}
-          </div>
+          {hasSellerWa ? (
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 h-full bg-[#134e35] hover:bg-[#0b3826] text-white flex flex-col items-center justify-center leading-tight px-3 transition-colors"
+            >
+              <span className="text-[11px] font-semibold opacity-95 flex items-center gap-1">
+                <Icon.WhatsApp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                Hubungi via WA
+              </span>
+              <span className="text-sm font-extrabold tracking-tight">
+                {rupiah(listing.price)}
+              </span>
+            </a>
+          ) : (
+            <OfferButton
+              listing={listing}
+              className="!flex-1 !h-full !rounded-none bg-[#134e35] hover:bg-[#0b3826] text-white flex flex-col items-center justify-center leading-tight px-3 transition-colors !shadow-none"
+            >
+              <span className="text-[11px] font-semibold opacity-95">Chat Penjual</span>
+              <span className="text-sm font-extrabold tracking-tight">{rupiah(listing.price)}</span>
+            </OfferButton>
+          )}
         </div>
       )}
     </>

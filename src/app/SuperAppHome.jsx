@@ -24,6 +24,17 @@ const CATEGORIES = [
   { label: "Lainnya", match: ["lainnya", "jasa"], icon: "more_horiz" },
 ];
 
+const MOBILE_SHORTCUTS = [
+  { label: "Jual Barang", href: "/jual", icon: "add_circle", tone: "text-[#134e35] bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-300" },
+  { label: "Open PO", href: "/open-po", icon: "receipt_long", tone: "text-teal-700 bg-teal-50 dark:bg-teal-950/60 dark:text-teal-300" },
+  { label: "Titip Cari", href: "/dicari", icon: "manage_search", tone: "text-amber-700 bg-amber-50 dark:bg-amber-950/60 dark:text-amber-300" },
+  { label: "LINUSKU", href: "/linusku", icon: "directions_bus", tone: "text-sky-700 bg-sky-50 dark:bg-sky-950/60 dark:text-sky-300" },
+  { label: "Berita USU", href: "/blog", icon: "newspaper", tone: "text-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-300" },
+  { label: "Obrolan", href: "/chat", icon: "forum", tone: "text-green-700 bg-green-50 dark:bg-green-950/60 dark:text-green-300" },
+  { label: "Mading", href: "/mading", icon: "campaign", tone: "text-orange-700 bg-orange-50 dark:bg-orange-950/60 dark:text-orange-300" },
+  { label: "Saluran WA", href: "/saluran", icon: "groups", tone: "text-[#134e35] bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-300" },
+];
+
 function formatCondition(cond) {
   const c = String(cond || "").toLowerCase();
   if (c === "new" || c === "baru") return { label: "Baru", isNew: true };
@@ -402,37 +413,141 @@ export default function SuperAppHome({
 
   return (
     <div className="w-full min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)]">
-      {/* ==================== MOBILE VIEW (< lg) — COMPACT E-COMMERCE ==================== */}
-      <div className="lg:hidden max-w-lg mx-auto px-2.5 pt-2 pb-28 space-y-2">
-        {/* 1. Compact Search Bar + Jual & WTB */}
-        <section className="flex flex-col gap-1.5">
+      {/* ==================== MOBILE VIEW (< lg) — SHOPEE-STYLE CAMPUS MARKETPLACE ==================== */}
+      <div className="lg:hidden max-w-lg mx-auto px-2.5 pb-28 space-y-2.5">
+        {/* 1. Branded Emerald Search Strip (Shopee Top Search Pattern) */}
+        <section className="-mx-2.5 bg-[#134e35] px-2.5 py-2.5 shadow-xs">
           <div className="flex items-center gap-1.5">
-            <div className="flex-1 min-h-11 flex items-center bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-full px-3 py-1.5">
-              <span className="material-symbols-outlined text-[var(--text-subtle)] text-[16px] mr-1.5" aria-hidden="true">search</span>
+            <div className="flex-1 min-h-10 flex items-center bg-white dark:bg-slate-900 rounded-lg px-3 py-1.5 shadow-2xs">
+              <span className="material-symbols-outlined text-[#134e35] dark:text-[#34d399] text-[18px] mr-1.5" aria-hidden="true">search</span>
               <input
                 type="search"
                 aria-label="Cari barang di Kampus Kita"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari barang di Kampus Kita..."
-                className="w-full bg-transparent text-[var(--text-ink)] text-[12px] rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399] placeholder:text-[var(--text-subtle)]"
+                placeholder="Cari barang, buku, laptop, Open PO..."
+                className="w-full bg-transparent text-slate-900 dark:text-white text-[12px] focus-visible:outline-none placeholder:text-slate-500 dark:placeholder:text-slate-400"
               />
             </div>
             <Link
               href="/jual"
-              className="flex items-center gap-1 min-h-11 px-3.5 py-1.5 bg-[#134e35] hover:bg-[#0b3826] text-white rounded-full transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+              className="flex items-center gap-1 min-h-10 px-3 bg-white/15 hover:bg-white/25 text-white border border-white/25 rounded-lg transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
-              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>
-              <span className="text-[11px] font-semibold">Jual</span>
+              <span className="material-symbols-outlined text-[15px]" aria-hidden="true">add</span>
+              <span className="text-[11px] font-bold">Jual</span>
             </Link>
             <Link
               href="/dicari"
-              className="flex items-center gap-1 min-h-11 px-3.5 py-1.5 rounded-full border border-[#d2d2d7] text-[#1d1d1f] hover:border-[#134e35] hover:text-[#134e35] dark:border-[#38383d] dark:text-white dark:hover:border-[#34d399] dark:hover:text-[#34d399] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+              className="flex items-center min-h-10 px-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-lg transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
-              <span className="text-[11px] font-semibold">WTB</span>
+              <span className="text-[11px] font-bold">WTB</span>
             </Link>
           </div>
         </section>
+
+        {/* 1b. Shopee 4x2 Shortcut Icon Grid */}
+        {!searchQuery && (
+          <section
+            aria-label="Menu Cepat Kampus Kita"
+            className="grid grid-cols-4 gap-y-2.5 gap-x-1 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-1.5 py-3"
+          >
+            {MOBILE_SHORTCUTS.map((sc) => (
+              <Link
+                key={sc.label}
+                href={sc.href}
+                className="flex flex-col items-center gap-1 text-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] rounded-lg py-0.5"
+              >
+                <span
+                  className={cn(
+                    "flex h-10 w-10 items-center justify-center rounded-xl border border-black/5 dark:border-white/10 transition-transform group-active:scale-95",
+                    sc.tone
+                  )}
+                >
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    {sc.icon}
+                  </span>
+                </span>
+                <span className="text-[10px] font-semibold leading-tight text-[var(--text-ink)] line-clamp-1">
+                  {sc.label}
+                </span>
+              </Link>
+            ))}
+          </section>
+        )}
+
+        {/* 1c. Horizontal Rail "TERBARU DI KAMPUS" (Shopee Flash Sale / Terlaris Strip) */}
+        {!searchQuery && selectedCategory === "Semua" && allListings.length > 0 && (
+          <section className="rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-2.5 space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]" aria-hidden="true">bolt</span>
+                <h2 className="text-[12px] font-extrabold tracking-tight text-[#134e35] dark:text-[#34d399] uppercase">
+                  Terbaru di Kampus
+                </h2>
+              </div>
+              <Link
+                href="/jual-beli"
+                className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--text-subtle)] hover:text-[#134e35]"
+              >
+                <span>Lihat Lainnya</span>
+                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">chevron_right</span>
+              </Link>
+            </div>
+            <div className="flex gap-2 overflow-x-auto no-scrollbar pb-0.5 snap-x">
+              {allListings.slice(0, 6).map((item) => {
+                const rawImg = getListingImage(item);
+                const img = rawImg ? optimizeSupabaseImageUrl(rawImg, { width: 240, quality: 70 }) : null;
+                const cond = formatCondition(item.condition);
+                const href = `/produk/${buildSlug(item.title, item.id)}`;
+                return (
+                  <Link
+                    key={`rail-${item.id}`}
+                    href={href}
+                    className="w-[116px] shrink-0 snap-start rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] overflow-hidden"
+                  >
+                    <div className="relative aspect-square w-full bg-[var(--bg-surface-2)]">
+                      {img ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={img}
+                          alt={item.title}
+                          width={240}
+                          height={240}
+                          loading="lazy"
+                          decoding="async"
+                          onError={(e) => {
+                            if (rawImg && e.currentTarget.src !== rawImg) e.currentTarget.src = rawImg;
+                          }}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-[var(--text-subtle)]">
+                          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">image</span>
+                        </div>
+                      )}
+                      <span
+                        className={cn(
+                          "absolute top-1 left-1 rounded px-1.5 py-0.5 text-[8.5px] font-bold",
+                          cond.isNew ? "bg-[#134e35] text-white" : "bg-white/90 text-[#1d1d1f]"
+                        )}
+                      >
+                        {cond.label}
+                      </span>
+                    </div>
+                    <div className="p-1.5 space-y-0.5">
+                      <p className="text-[11.5px] font-extrabold text-[#134e35] dark:text-[#34d399] truncate">
+                        {rupiah(item.price)}
+                      </p>
+                      <p className="text-[9.5px] text-[var(--text-subtle)] truncate">
+                        {item.campus || "Kampus"} · {item.views || 0} dilihat
+                      </p>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {/* 2. Promo Banner Carousel */}
         {showBannerCarousel && (
@@ -730,19 +845,31 @@ export default function SuperAppHome({
                       </div>
                     </div>
 
-                    <div className={cn(isThreeCol ? "p-1.5 pb-1 space-y-0.5" : "p-2.5 pb-1.5 space-y-0.5")}>
+                    <div className={cn(isThreeCol ? "p-1.5 pb-1 space-y-0.5" : "p-2 pb-1.5 space-y-1")}>
                       <Link href={href} className="block hover:underline">
                         <h3 className={cn("text-[var(--text-ink)] leading-snug font-medium", isThreeCol ? "text-[10.5px] line-clamp-2 min-h-[27px]" : "text-[11.5px] line-clamp-2 min-h-[32px]")}>
+                          {cond.isNew && !isThreeCol && (
+                            <span className="mr-1 inline-block rounded bg-[#134e35] px-1 py-0.2 text-[9px] font-bold text-white align-middle">
+                              Baru
+                            </span>
+                          )}
                           {item.title}
                         </h3>
                       </Link>
-                      <div className={cn("text-[#1d1d1f] dark:text-white font-bold leading-tight", isThreeCol ? "text-[11.5px]" : "text-[13.5px]")}>
-                        {rupiah(item.price)}
+                      <div className="flex items-baseline justify-between gap-1">
+                        <div className={cn("text-[#134e35] dark:text-[#34d399] font-extrabold leading-tight", isThreeCol ? "text-[11.5px]" : "text-[14px]")}>
+                          {rupiah(item.price)}
+                        </div>
+                        {!isThreeCol && Number(item.views || 0) > 0 && (
+                          <span className="text-[9.5px] text-[var(--text-subtle)] shrink-0">
+                            {item.views} dilihat
+                          </span>
+                        )}
                       </div>
                       {!isThreeCol && (
-                        <div className="flex items-center justify-between gap-1 text-[var(--text-subtle)] text-[10px] pt-0.5">
-                          <span className="truncate">{item.seller_name || "Mahasiswa"}</span>
-                          <span className="truncate shrink-0 max-w-[65px]">{item.area || item.campus || "Kampus"}</span>
+                        <div className="flex items-center gap-1 text-[var(--text-subtle)] text-[10px]">
+                          <span className="material-symbols-outlined text-[11px] shrink-0" aria-hidden="true">location_on</span>
+                          <span className="truncate">{item.campus || "Kampus"}{item.area ? ` · ${item.area}` : ""}</span>
                         </div>
                       )}
                     </div>
