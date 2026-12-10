@@ -156,6 +156,17 @@ export default async function HomePage() {
           imageUrl: settings.site?.promoBannerImageUrl || "",
         }}
         promoSlides={Array.isArray(settings.promoSlides) ? settings.promoSlides : null}
+        communityLinks={{
+          instagramUrl: (() => {
+            const handle = (settings.campuses || []).find((c) => c?.instagramHandle)?.instagramHandle;
+            if (!handle) return "https://www.instagram.com/jualbeliusupolmed";
+            const clean = String(handle).trim().replace(/^@/, "");
+            return clean.startsWith("http") ? clean : `https://www.instagram.com/${clean}`;
+          })(),
+          channelUrl: "/saluran",
+          groupUrl: settings.contact?.waGroupLink || "https://chat.whatsapp.com/DQMZK2qSgq2D0WvH7BlBSA",
+          globalChatUrl: "/chat?global=1",
+        }}
       />
     </>
   );

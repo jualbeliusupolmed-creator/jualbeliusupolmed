@@ -24,16 +24,12 @@ const CATEGORIES = [
   { label: "Lainnya", match: ["lainnya", "jasa"], icon: "more_horiz" },
 ];
 
-const MOBILE_SHORTCUTS = [
-  { label: "Jual Barang", href: "/jual", icon: "add_circle", tone: "text-[#134e35] bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-300" },
-  { label: "Open PO", href: "/open-po", icon: "receipt_long", tone: "text-teal-700 bg-teal-50 dark:bg-teal-950/60 dark:text-teal-300" },
-  { label: "Titip Cari", href: "/dicari", icon: "manage_search", tone: "text-amber-700 bg-amber-50 dark:bg-amber-950/60 dark:text-amber-300" },
-  { label: "LINUSKU", href: "/linusku", icon: "directions_bus", tone: "text-sky-700 bg-sky-50 dark:bg-sky-950/60 dark:text-sky-300" },
-  { label: "Berita USU", href: "/blog", icon: "newspaper", tone: "text-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-300" },
-  { label: "Obrolan", href: "/chat", icon: "forum", tone: "text-green-700 bg-green-50 dark:bg-green-950/60 dark:text-green-300" },
-  { label: "Mading", href: "/mading", icon: "campaign", tone: "text-orange-700 bg-orange-50 dark:bg-orange-950/60 dark:text-orange-300" },
-  { label: "Saluran WA", href: "/saluran", icon: "groups", tone: "text-[#134e35] bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-300" },
-];
+const DEFAULT_COMMUNITY_LINKS = {
+  instagramUrl: "https://www.instagram.com/jualbeliusupolmed",
+  channelUrl: "/saluran",
+  groupUrl: "https://chat.whatsapp.com/DQMZK2qSgq2D0WvH7BlBSA",
+  globalChatUrl: "/chat?global=1",
+};
 
 function formatCondition(cond) {
   const c = String(cond || "").toLowerCase();
@@ -58,7 +54,44 @@ export default function SuperAppHome({
   initialPoBatches = [],
   promoBanner = {},
   promoSlides: customPromoSlides = null,
+  communityLinks = {},
 }) {
+  const resolvedCommunity = {
+    instagramUrl: communityLinks?.instagramUrl || DEFAULT_COMMUNITY_LINKS.instagramUrl,
+    channelUrl: communityLinks?.channelUrl || DEFAULT_COMMUNITY_LINKS.channelUrl,
+    groupUrl: communityLinks?.groupUrl || DEFAULT_COMMUNITY_LINKS.groupUrl,
+    globalChatUrl: communityLinks?.globalChatUrl || DEFAULT_COMMUNITY_LINKS.globalChatUrl,
+  };
+  const mobileShortcuts = [
+    {
+      label: "Instagram",
+      href: resolvedCommunity.instagramUrl,
+      external: true,
+      icon: "photo_camera",
+      tone: "text-pink-600 bg-pink-50 dark:bg-pink-950/50 dark:text-pink-300",
+    },
+    {
+      label: "Saluran WA",
+      href: resolvedCommunity.channelUrl,
+      external: resolvedCommunity.channelUrl.startsWith("http"),
+      icon: "campaign",
+      tone: "text-[#134e35] bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-300",
+    },
+    {
+      label: "Grup WA",
+      href: resolvedCommunity.groupUrl,
+      external: resolvedCommunity.groupUrl.startsWith("http"),
+      icon: "groups",
+      tone: "text-green-700 bg-green-50 dark:bg-green-950/60 dark:text-green-300",
+    },
+    {
+      label: "Chat Umum",
+      href: resolvedCommunity.globalChatUrl,
+      external: false,
+      icon: "forum",
+      tone: "text-[#ea580c] bg-orange-50 dark:bg-orange-950/60 dark:text-orange-300",
+    },
+  ];
   const banner = {
     enabled: promoBanner?.enabled !== false,
     badge: promoBanner?.badge || "Open PO",
@@ -445,33 +478,42 @@ export default function SuperAppHome({
           </div>
         </section>
 
-        {/* 1b. Shopee 4x2 Shortcut Icon Grid */}
+        {/* 1b. Shortcut Komunitas 1 Baris (Instagram, Saluran WA, Grup WA, Chat Umum) */}
         {!searchQuery && (
           <section
-            aria-label="Menu Cepat Kampus Kita"
-            className="grid grid-cols-4 gap-y-2.5 gap-x-1 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-1.5 py-3"
+            aria-label="Komunitas Kampus Kita"
+            className="grid grid-cols-4 gap-1 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-1.5 py-2.5"
           >
-            {MOBILE_SHORTCUTS.map((sc) => (
-              <Link
-                key={sc.label}
-                href={sc.href}
-                className="flex flex-col items-center gap-1 text-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] rounded-lg py-0.5"
-              >
-                <span
-                  className={cn(
-                    "flex h-10 w-10 items-center justify-center rounded-xl border border-black/5 dark:border-white/10 transition-transform group-active:scale-95",
-                    sc.tone
-                  )}
-                >
-                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                    {sc.icon}
+            {mobileShortcuts.map((sc) => {
+              const inner = (
+                <>
+                  <span
+                    className={cn(
+                      "flex h-10 w-10 items-center justify-center rounded-xl border border-black/5 dark:border-white/10 transition-transform group-active:scale-95",
+                      sc.tone
+                    )}
+                  >
+                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                      {sc.icon}
+                    </span>
                   </span>
-                </span>
-                <span className="text-[10px] font-semibold leading-tight text-[var(--text-ink)] line-clamp-1">
-                  {sc.label}
-                </span>
-              </Link>
-            ))}
+                  <span className="text-[10.5px] font-semibold leading-tight text-[var(--text-ink)] line-clamp-1">
+                    {sc.label}
+                  </span>
+                </>
+              );
+              const cls =
+                "flex flex-col items-center gap-1 text-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] rounded-lg py-0.5";
+              return sc.external ? (
+                <a key={sc.label} href={sc.href} target="_blank" rel="noopener noreferrer" className={cls}>
+                  {inner}
+                </a>
+              ) : (
+                <Link key={sc.label} href={sc.href} className={cls}>
+                  {inner}
+                </Link>
+              );
+            })}
           </section>
         )}
 
