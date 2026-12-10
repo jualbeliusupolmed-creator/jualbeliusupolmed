@@ -199,6 +199,8 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [copiedId, setCopiedId] = useState("");
+  const [copiedRecap, setCopiedRecap] = useState(false);
+  const [justPublished, setJustPublished] = useState(null);
   const copyTimerRef = useRef(null);
 
   useEffect(() => () => window.clearTimeout(copyTimerRef.current), []);
@@ -326,6 +328,68 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
     }
   }
 
+  function applyQuickTemplate(tpl) {
+    setForm((current) => ({
+      ...current,
+      category: tpl.category,
+      unit: tpl.unit,
+      description: current.description.trim() ? current.description : tpl.description,
+      pickupPoint: current.pickupPoint.trim() ? current.pickupPoint : tpl.pickupPoint,
+    }));
+  }
+
+  async function copyIncomingRecap() {
+    if (!incoming.length || typeof navigator === "undefined") return;
+    const activeOrders = incoming.filter((o) => o.status !== "cancelled");
+    const totalQty = activeOrders.reduce((s, o) => s + Number(o.quantity || 0), 0);
+    const totalIdr = activeOrders.reduce((s, o) => s + Number(o.total_idr || 0), 0);
+    const lines = [
+      `📋 *REKAP PESANAN OPEN PO*`,
+      `Total aktif: ${activeOrders.length} pesanan · ${totalQty} item · ${rupiah(totalIdr)}`,
+      ``,
+      ...incoming.map((o, idx) => {
+        const pName = o.batch?.product?.name || o.batch?.title || "Open PO";
+        const unit = o.batch?.product?.unit || "pcs";
+        const code = String(o.id || "").split("-")[0] || "-";
+        return `${idx + 1}. ${o.buyer_name || "Pembeli"} — ${pName} (${o.quantity} ${unit}, ${rupiah(o.total_idr)}) [${statusLabel(o.status)}] #${code}`;
+      }),
+    ];
+    try {
+      await navigator.clipboard?.writeText(lines.join("\n"));
+      setCopiedRecap(true);
+      window.setTimeout(() => setCopiedRecap(false), 2200);
+    } catch {
+      setError("Gagal menyalin rekap pesanan.");
+    }
+  }
+
+  function downloadIncomingCsv() {
+    if (!incoming.length || typeof window === "undefined") return;
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const header = ["No", "Kode", "Pembeli", "WA Pembeli", "Produk", "Jumlah", "Total (Rp)", "Status", "Waktu Pesan"];
+    const rows = incoming.map((o, idx) => [
+      idx + 1,
+      String(o.id || "").split("-")[0] || "",
+      o.buyer_name || "",
+      o.buyer_wa || "",
+      o.batch?.product?.name || o.batch?.title || "Open PO",
+      o.quantity || 0,
+      o.total_idr || 0,
+      statusLabel(o.status),
+      safeDate(o.created_at),
+    ]);
+    const csv = [header, ...rows].map((r) => r.map(esc).join(",")).join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `rekap-open-po-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
   function openNewWizard() {
     setWizardStep(1);
     setStepError("");
@@ -419,6 +483,21 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Open PO gagal diterbitkan.");
+      const createdBatch = result.batch || {
+        id: result.batchId || result.id || "",
+        title: resolvedTitle,
+        price_idr: Number(form.price),
+        quota: Number(form.quota),
+        closes_at: new Date(form.closesAt).toISOString(),
+        pickup_point: form.pickupPoint,
+        product: {
+          name: form.name.trim(),
+          unit: form.unit.trim() || "pcs",
+          campus: form.campus,
+          category: form.category,
+        },
+      };
+      setJustPublished(createdBatch);
       setForm({ ...EMPTY_FORM, campus: form.campus, closesAt: localDateTime() });
       setWizardStep(1);
       setShowCreate(false);
@@ -636,7 +715,54 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
             ) : null}
           </div>
         ) : null}
-        {notice ? (
+        {justPublished ? (
+          <div
+            role="status"
+            className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 sm:p-5 dark:border-emerald-800 dark:bg-emerald-950/50"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-wide text-[#134e35] dark:text-emerald-300">
+                  Open PO Siap Disebar!
+                </p>
+                <h3 className="mt-0.5 text-base font-extrabold text-slate-950 dark:text-white">
+                  {justPublished.product?.name || justPublished.title} sudah tayang di katalog
+                </h3>
+                <p className="mt-1 text-xs text-slate-700 dark:text-slate-300">
+                  Bagikan langsung ke grup WA angkatan / HMJ agar teman kampus bisa langsung pesan lewat link.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setJustPublished(null)}
+                className="text-xs font-bold text-slate-600 hover:text-slate-900 dark:text-slate-300"
+              >
+                Tutup
+              </button>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(buildBatchPromoText(justPublished, justPublished.product || {}))}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#134e35] px-4 text-xs font-extrabold text-white hover:bg-[#0a2e1f]"
+              >
+                <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Bagikan Promo ke Grup WA
+              </a>
+              {justPublished.id ? (
+                <button
+                  type="button"
+                  onClick={() => copyBatchLink(justPublished)}
+                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-emerald-700/30 bg-white px-4 text-xs font-bold text-[#134e35] hover:bg-emerald-50 dark:bg-slate-900 dark:text-emerald-300"
+                >
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  {copiedId === justPublished.id ? "Tautan Tersalin!" : "Salin Tautan PO"}
+                </button>
+              ) : null}
+            </div>
+          </div>
+        ) : notice ? (
           <div
             role="status"
             className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-100"
@@ -735,6 +861,44 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
             {/* LANGKAH 1: INFORMASI PRODUK */}
             {wizardStep === 1 && (
               <fieldset className="space-y-3">
+                {/* Template Cepat 1-Klik */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 mr-1">
+                    Isi cepat:
+                  </span>
+                  {[
+                    {
+                      label: "Makanan / Minuman",
+                      category: "Makanan",
+                      unit: "porsi",
+                      description: "Fresh dibuat pagi hari, cocok buat sarapan/ngemil di kampus.",
+                      pickupPoint: "Pintu 1 USU / depan fakultas",
+                    },
+                    {
+                      label: "Merch / Baju",
+                      category: "Danus Kampus",
+                      unit: "pcs",
+                      description: "Bahan nyaman dipakai harian. Tulis ukuran (M/L/XL) saat konfirmasi WA.",
+                      pickupPoint: "Sekretariat / area kampus",
+                    },
+                    {
+                      label: "Buku / Modul",
+                      category: "Buku",
+                      unit: "eks",
+                      description: "Cetak rapi & jelas, cocok untuk kebutuhan kuliah semester ini.",
+                      pickupPoint: "Perpustakaan / area fakultas",
+                    },
+                  ].map((tpl) => (
+                    <button
+                      key={tpl.label}
+                      type="button"
+                      onClick={() => applyQuickTemplate(tpl)}
+                      className="rounded-full border border-emerald-700/25 bg-emerald-50/70 px-3 py-1 text-[11px] font-bold text-[#134e35] hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-300"
+                    >
+                      + {tpl.label}
+                    </button>
+                  ))}
+                </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className={`${labelClass} sm:col-span-2`}>
                     Nama produk
@@ -1198,6 +1362,47 @@ export default function UserOpenPoWorkspace({ embedded = false }) {
           ) : activeTab === "incoming" ? (
             incoming.length ? (
               <div className="space-y-3 p-3 sm:p-4">
+                {(() => {
+                  const activeIncoming = incoming.filter((o) => o.status !== "cancelled");
+                  const totalQty = activeIncoming.reduce((s, o) => s + Number(o.quantity || 0), 0);
+                  const totalIdr = activeIncoming.reduce((s, o) => s + Number(o.total_idr || 0), 0);
+                  return (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200/80 bg-emerald-50/60 px-3.5 py-2.5 dark:border-emerald-900/50 dark:bg-emerald-950/30">
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        Rekap Aktif:{" "}
+                        <span className="text-[#134e35] dark:text-emerald-300">
+                          {activeIncoming.length} pesanan · {totalQty} item · {rupiah(totalIdr)}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={copyIncomingRecap}
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#134e35] px-3.5 text-[11px] font-extrabold text-white hover:bg-[#0a2e1f]"
+                        >
+                          {copiedRecap ? (
+                            <>
+                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                              Rekap Tersalin!
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                              Salin Rekap WA
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={downloadIncomingCsv}
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 text-[11px] font-bold text-slate-900 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+                        >
+                          Unduh CSV
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })()}
                 {incoming.map((order) => (
                   <OrderRow
                     key={order.id}

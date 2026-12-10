@@ -17,7 +17,7 @@ const ORDER_STATUS = {
 };
 const ORDER_STEPS = ["Pesanan dibuat", "Diterima penjual", "Selesai"];
 
-function OrderTimeline({ status }) {
+function OrderTimeline({ status, pickupPoint, orderCode }) {
   const activeStep = status === "pending" ? 0 : status === "confirmed" ? 1 : status === "fulfilled" ? 2 : -1;
   const isCancelled = status === "cancelled";
 
@@ -56,9 +56,17 @@ function OrderTimeline({ status }) {
           );
         })}
       </ol>
-      {isCancelled && (
+      {isCancelled ? (
         <p className="mt-3 rounded-xl bg-slate-200/70 dark:bg-white/10 px-3 py-2 text-center text-[11px] font-bold text-[var(--text-muted)] dark:text-slate-300">
           Pesanan ini dibatalkan.
+        </p>
+      ) : (
+        <p className="mt-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 px-3 py-2 text-[11px] leading-relaxed text-[#134e35] dark:text-emerald-200">
+          {status === "fulfilled"
+            ? "Pesanan sudah selesai diterima. Terima kasih sudah memesan lewat Open PO Kampus Kita!"
+            : status === "confirmed"
+              ? `Langkah berikutnya: Ambil pesanan di ${pickupPoint || "titik ambil yang disepakati"} dan tunjukkan kode #${orderCode || "-"} ke penjual.`
+              : "Langkah berikutnya: Tunggu penjual menerima pesananmu. Kamu akan diberi tahu lewat WhatsApp & notifikasi browser."}
         </p>
       )}
     </div>
@@ -481,7 +489,11 @@ export default function KeranjangPage() {
                         </div>
                       </div>
 
-                      <OrderTimeline status={order.status} />
+                      <OrderTimeline
+                        status={order.status}
+                        pickupPoint={batch.pickup_point}
+                        orderCode={orderCode}
+                      />
 
                       {/* Aksi Pesanan */}
                       <div className="flex flex-wrap items-center gap-2 pt-1">

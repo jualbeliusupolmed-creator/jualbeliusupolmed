@@ -389,6 +389,27 @@ export default function OpenPoClient({
           </div>
         </header>
 
+        {/* ── CARA KERJA 3 LANGKAH (1 Baris, Langsung Paham) ── */}
+        <ol
+          aria-label="Cara pesan Open PO"
+          className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-3.5 py-2.5 text-[11px] sm:text-xs text-[var(--text-subtle)]"
+        >
+          <li className="inline-flex items-center gap-1.5 font-semibold text-[var(--text-ink)]">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#134e35] text-[10px] font-extrabold text-white">1</span>
+            Pilih &amp; Pesan
+          </li>
+          <span aria-hidden="true" className="text-[var(--border-strong)]">→</span>
+          <li className="inline-flex items-center gap-1.5 font-semibold text-[var(--text-ink)]">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-extrabold text-[#134e35] dark:bg-emerald-950 dark:text-[#34d399]">2</span>
+            Penjual Konfirmasi
+          </li>
+          <span aria-hidden="true" className="text-[var(--border-strong)]">→</span>
+          <li className="inline-flex items-center gap-1.5 font-semibold text-[var(--text-ink)]">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-extrabold text-[#134e35] dark:bg-emerald-950 dark:text-[#34d399]">3</span>
+            Bayar &amp; Ambil di Kampus
+          </li>
+        </ol>
+
         {/* ── SEARCH & FILTER BAR (Ringan & Tidak Mendominasi) ── */}
         <section className="mt-4 space-y-2.5">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -890,14 +911,51 @@ export default function OpenPoClient({
                   </p>
                 )}
 
-                <button
-                  type="button"
-                  disabled={!selectedAvailability.available}
-                  onClick={() => setSheetStep("checkout")}
-                  className="w-full min-h-12 rounded-full bg-[#134e35] hover:bg-[#0b3826] text-white text-sm font-extrabold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {selectedAvailability.available ? "Pesan Sekarang" : selectedAvailability.label}
-                </button>
+                {/* Sticky Quick-Order Bar: atur jumlah + langsung ke konfirmasi */}
+                <div className="sticky bottom-0 -mx-4 sm:-mx-5 -mb-4 sm:-mb-5 border-t border-[var(--border-hairline)] bg-[var(--bg-surface-1)]/95 px-4 sm:px-5 py-3 backdrop-blur-sm">
+                  {selectedAvailability.available ? (
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-1">
+                        <button
+                          type="button"
+                          aria-label="Kurangi jumlah"
+                          disabled={qty <= 1}
+                          onClick={() => setQty((q) => Math.max(1, Number(q) - 1))}
+                          className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)] disabled:opacity-40"
+                        >
+                          <span aria-hidden="true" className="material-symbols-outlined text-[18px]">remove</span>
+                        </button>
+                        <span className="min-w-[1.5rem] text-center text-sm font-extrabold text-[var(--text-ink)]">
+                          {qty}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Tambah jumlah"
+                          disabled={qty >= maxSelectableQty}
+                          onClick={() => setQty((q) => Math.min(maxSelectableQty, Number(q) + 1))}
+                          className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)] disabled:opacity-40"
+                        >
+                          <span aria-hidden="true" className="material-symbols-outlined text-[18px]">add</span>
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSheetStep("checkout")}
+                        className="flex-1 min-h-11 rounded-full bg-[#134e35] hover:bg-[#0b3826] px-4 text-white text-xs sm:text-sm font-extrabold transition-colors"
+                      >
+                        Pesan Sekarang · {rupiah((Number(selected.price) || 0) * Math.max(1, Number(qty) || 1))}
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      className="w-full min-h-11 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-sm font-extrabold cursor-not-allowed"
+                    >
+                      {selectedAvailability.label}
+                    </button>
+                  )}
+                </div>
               </div>
             ) : (
               /* STEP 3: CHECKOUT RINGKAS */
