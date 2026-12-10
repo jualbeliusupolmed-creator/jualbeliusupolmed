@@ -360,63 +360,15 @@ export default function OpenPoClient({
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] pb-28 lg:pb-14">
-      <div className="mx-auto max-w-6xl px-3.5 sm:px-6 pt-4 sm:pt-6">
-        {/* ── HEADER: Jelas & Ringkas ── */}
-        <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--text-ink)]">
-              Open PO Kampus
-            </h1>
-            <p className="mt-0.5 text-xs sm:text-sm text-[var(--text-subtle)]">
-              Pesan makanan, minuman, dan produk mahasiswa langsung sebelum kuota penuh.
-            </p>
-          </div>
+      <h1 className="sr-only">Open PO Kampus</h1>
+      {/* ── TOP EMERALD BAR: Ringkas & Senada Marketplace ── */}
+      <div className="bg-[#134e35] text-white dark:bg-[#0d3b27]">
+        <div className="mx-auto max-w-6xl px-3.5 sm:px-6 py-2.5 sm:py-3">
           <div className="flex items-center gap-2">
-            <Link
-              href="/keranjang?tab=po"
-              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-4 text-xs font-bold text-[var(--text-ink)] hover:border-[#134e35] hover:text-[#134e35] transition-colors"
-            >
-              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">receipt_long</span>
-              <span>Pesanan Saya</span>
-            </Link>
-            <Link
-              href={createPoHref}
-              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#134e35] px-4 text-xs font-bold text-white hover:bg-[#0b3826] transition-colors"
-            >
-              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">add</span>
-              <span>Buka Open PO</span>
-            </Link>
-          </div>
-        </header>
-
-        {/* ── CARA KERJA 3 LANGKAH (1 Baris, Langsung Paham) ── */}
-        <ol
-          aria-label="Cara pesan Open PO"
-          className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-3.5 py-2.5 text-[11px] sm:text-xs text-[var(--text-subtle)]"
-        >
-          <li className="inline-flex items-center gap-1.5 font-semibold text-[var(--text-ink)]">
-            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#134e35] text-[10px] font-extrabold text-white">1</span>
-            Pilih &amp; Pesan
-          </li>
-          <span aria-hidden="true" className="text-[var(--border-strong)]">→</span>
-          <li className="inline-flex items-center gap-1.5 font-semibold text-[var(--text-ink)]">
-            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-extrabold text-[#134e35] dark:bg-emerald-950 dark:text-[#34d399]">2</span>
-            Penjual Konfirmasi
-          </li>
-          <span aria-hidden="true" className="text-[var(--border-strong)]">→</span>
-          <li className="inline-flex items-center gap-1.5 font-semibold text-[var(--text-ink)]">
-            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-extrabold text-[#134e35] dark:bg-emerald-950 dark:text-[#34d399]">3</span>
-            Bayar &amp; Ambil di Kampus
-          </li>
-        </ol>
-
-        {/* ── SEARCH & FILTER BAR (Ringan & Tidak Mendominasi) ── */}
-        <section className="mt-4 space-y-2.5">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="relative flex-1">
+            <div className="relative flex-1 min-w-0">
               <span
                 aria-hidden="true"
-                className="material-symbols-outlined pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[19px] text-[var(--text-subtle)]"
+                className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-slate-400"
               >
                 search
               </span>
@@ -425,123 +377,157 @@ export default function OpenPoClient({
                 aria-label="Cari Open PO"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Cari makanan, minuman, merchandise, atau penjual..."
-                className="w-full min-h-11 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] pl-10 pr-4 text-xs sm:text-sm text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus:border-[#134e35] focus:outline-none focus:ring-2 focus:ring-[#134e35]/20 dark:focus:border-[#34d399]"
+                placeholder="Cari makanan, minuman, atau penjual..."
+                className="w-full h-10 rounded-xl bg-white pl-9 pr-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-white/40 dark:bg-[#111b21] dark:text-slate-100 dark:placeholder:text-slate-400"
               />
             </div>
 
-            <div className="flex items-center gap-2">
-              {campuses.length > 1 && (
-                <select
-                  aria-label="Filter kampus"
-                  value={campusFilter}
-                  onChange={(e) => setCampusFilter(e.target.value)}
-                  className="min-h-10 flex-1 sm:flex-initial rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-3.5 text-xs font-semibold text-[var(--text-ink)] focus:border-[#134e35] focus:outline-none"
-                >
-                  {campuses.map((c) => (
-                    <option key={c} value={c}>
-                      {c === "Semua" ? "Semua Kampus" : c}
-                    </option>
-                  ))}
-                </select>
-              )}
-
-              <select
-                aria-label="Urutkan Open PO"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="min-h-10 flex-1 sm:flex-initial rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-3.5 text-xs font-semibold text-[var(--text-ink)] focus:border-[#134e35] focus:outline-none"
-              >
-                <option value="newest">Terbaru</option>
-                <option value="closing">Segera Ditutup</option>
-                <option value="cheapest">Harga Termurah</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Section Tabs & Category Pills */}
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-              {[
-                { id: "all", label: `Semua (${initialBatches.length})` },
-                ...(closingSoonCount > 0 ? [{ id: "closing", label: `Segera Ditutup (${closingSoonCount})` }] : []),
-                { id: "today", label: "Tutup Hari Ini" },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setStatusTab(tab.id)}
-                  className={cn(
-                    "min-h-9 shrink-0 rounded-full px-3.5 text-xs font-bold transition-colors",
-                    statusTab === tab.id
-                      ? "bg-[#134e35] text-white"
-                      : "bg-[var(--bg-surface-1)] text-[var(--text-subtle)] border border-[var(--border-hairline)] hover:text-[var(--text-ink)]"
-                  )}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            <div
-              role="group"
-              aria-label="Kategori Open PO"
-              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"
+            <Link
+              href={createPoHref}
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-1 rounded-xl bg-white/15 px-3 text-xs font-bold text-white border border-white/20 hover:bg-white/25 transition-colors"
             >
-              {CATEGORIES.map((cat) => {
-                const active = category === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setCategory(cat.id)}
-                    aria-label={cat.label}
-                    className={cn(
-                      "min-h-9 shrink-0 rounded-full px-3 text-xs transition-colors",
-                      active
-                        ? "bg-[#1d1d1f] font-semibold text-white dark:bg-white dark:text-[#1d1d1f]"
-                        : "bg-[var(--bg-surface-1)] font-medium text-[var(--text-ink)] border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-2)]"
-                    )}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
-            </div>
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">add</span>
+              <span>Buka PO</span>
+            </Link>
+
+            <Link
+              href="/keranjang?tab=po"
+              aria-label="Pesanan Saya"
+              title="Pesanan Saya"
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-white/15 px-2.5 sm:px-3 text-xs font-bold text-white border border-white/20 hover:bg-white/25 transition-colors"
+            >
+              <span aria-hidden="true" className="material-symbols-outlined text-[17px]">receipt_long</span>
+              <span className="hidden sm:inline">Pesanan</span>
+            </Link>
           </div>
-        </section>
+        </div>
+      </div>
+
+      {/* ── KATEGORI: 1 Baris Underline Bersih ── */}
+      <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+        <div
+          role="group"
+          aria-label="Kategori Open PO"
+          className="mx-auto max-w-6xl px-3.5 sm:px-6 flex items-center gap-5 overflow-x-auto no-scrollbar"
+        >
+          {CATEGORIES.map((cat) => {
+            const active = category === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setCategory(cat.id)}
+                aria-label={cat.label}
+                className={cn(
+                  "shrink-0 py-2.5 text-xs sm:text-sm border-b-2 transition-colors whitespace-nowrap",
+                  active
+                    ? "border-[#134e35] font-bold text-[#134e35] dark:border-[#34d399] dark:text-[#34d399]"
+                    : "border-transparent font-medium text-[var(--text-subtle)] hover:text-[var(--text-ink)]"
+                )}
+              >
+                {cat.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-6xl px-3.5 sm:px-6 pt-3 sm:pt-4">
+        {/* ── FILTER & URUTKAN: 1 Baris Ramping ── */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button
+              type="button"
+              onClick={() => setStatusTab((prev) => (prev === "today" ? "all" : "today"))}
+              aria-pressed={statusTab === "today"}
+              className={cn(
+                "h-8 shrink-0 inline-flex items-center gap-1 rounded-full px-3 text-xs font-semibold transition-colors",
+                statusTab === "today"
+                  ? "bg-[#134e35] text-white"
+                  : "border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] text-[var(--text-subtle)] hover:text-[var(--text-ink)]"
+              )}
+            >
+              <span aria-hidden="true" className="material-symbols-outlined text-[14px]">schedule</span>
+              <span>Tutup Hari Ini</span>
+            </button>
+
+            {closingSoonCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setStatusTab((prev) => (prev === "closing" ? "all" : "closing"))}
+                aria-pressed={statusTab === "closing"}
+                className={cn(
+                  "h-8 shrink-0 inline-flex items-center gap-1 rounded-full px-3 text-xs font-semibold transition-colors",
+                  statusTab === "closing"
+                    ? "bg-[#ea580c] text-white"
+                    : "border border-orange-200 bg-orange-50/70 text-[#ea580c] dark:border-orange-900/50 dark:bg-orange-950/30 dark:text-orange-300"
+                )}
+              >
+                <span>Segera Ditutup ({closingSoonCount})</span>
+              </button>
+            )}
+
+            {campuses.length > 1 && (
+              <select
+                aria-label="Filter kampus"
+                value={campusFilter}
+                onChange={(e) => setCampusFilter(e.target.value)}
+                className="h-8 shrink-0 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-2.5 text-xs font-semibold text-[var(--text-ink)] focus:border-[#134e35] focus:outline-none"
+              >
+                {campuses.map((c) => (
+                  <option key={c} value={c}>
+                    {c === "Semua" ? "Semua Kampus" : c}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          <select
+            aria-label="Urutkan Open PO"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="h-8 shrink-0 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-2.5 text-xs font-semibold text-[var(--text-ink)] focus:border-[#134e35] focus:outline-none"
+          >
+            <option value="newest">Terbaru</option>
+            <option value="closing">Segera Ditutup</option>
+            <option value="cheapest">Termurah</option>
+          </select>
+        </div>
 
         {error && (
           <div
             role="alert"
-            className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-200"
+            className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-200"
           >
             {error}
           </div>
         )}
 
         {/* ── KATALOG PRODUK OPEN PO ── */}
-        <section className="mt-5" aria-label="Daftar Open PO">
+        <section className="mt-4" aria-label="Daftar Open PO">
           {filtered.length === 0 ? (
-            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-6 py-12 text-center">
-              <span aria-hidden="true" className="material-symbols-outlined text-[40px] text-[var(--text-subtle)]">
-                inventory_2
-              </span>
-              <h2 className="mt-2.5 text-sm sm:text-base font-bold text-[var(--text-ink)]">
+            <div className="py-10 sm:py-14 px-4 text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-[#134e35] dark:bg-emerald-950/60 dark:text-[#34d399]">
+                <span aria-hidden="true" className="material-symbols-outlined text-[28px]">
+                  inventory_2
+                </span>
+              </div>
+              <h2 className="mt-3.5 text-base sm:text-lg font-extrabold tracking-tight text-[var(--text-ink)]">
                 {initialError
                   ? "Open PO belum dapat dimuat"
                   : initialBatches.length === 0
                     ? "Belum ada Open PO aktif saat ini"
                     : "Produk yang kamu cari tidak ditemukan"}
               </h2>
-              <p className="mt-1 text-xs text-[var(--text-subtle)] max-w-sm mx-auto">
+              <p className="mt-1 text-xs sm:text-sm text-[var(--text-subtle)] max-w-xs sm:max-w-sm mx-auto leading-relaxed">
                 {initialError
                   ? "Silakan muat ulang halaman beberapa saat lagi."
                   : initialBatches.length === 0
-                    ? "Kamu bisa menjadi yang pertama membuka pre-order untuk teman kampusmu."
+                    ? "Jadilah yang pertama buka pre-order makanan, minuman, atau danus kampusmu."
                     : "Coba ubah kata pencarian, kategori, atau filter kampus."}
               </p>
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
                 {initialBatches.length > 0 && (
                   <button
                     type="button"
@@ -551,7 +537,7 @@ export default function OpenPoClient({
                       setCampusFilter("Semua");
                       setStatusTab("all");
                     }}
-                    className="min-h-10 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 text-xs font-bold text-[var(--text-ink)] hover:border-[#134e35]"
+                    className="h-10 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-4 text-xs font-bold text-[var(--text-ink)] hover:border-[#134e35]"
                   >
                     Reset Filter
                   </button>
@@ -563,6 +549,11 @@ export default function OpenPoClient({
                   Buka Open PO
                 </Link>
               </div>
+              {initialBatches.length === 0 && !initialError && (
+                <p className="mt-6 text-[11px] text-[var(--text-subtle)]">
+                  Pilih &amp; Pesan &middot; Penjual Konfirmasi &middot; Bayar &amp; Ambil di Kampus
+                </p>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -919,20 +910,20 @@ export default function OpenPoClient({
                         <button
                           type="button"
                           aria-label="Kurangi jumlah"
-                          disabled={qty <= 1}
-                          onClick={() => setQty((q) => Math.max(1, Number(q) - 1))}
+                          disabled={quantity <= 1}
+                          onClick={() => setQuantity((q) => Math.max(1, Number(q) - 1))}
                           className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)] disabled:opacity-40"
                         >
                           <span aria-hidden="true" className="material-symbols-outlined text-[18px]">remove</span>
                         </button>
                         <span className="min-w-[1.5rem] text-center text-sm font-extrabold text-[var(--text-ink)]">
-                          {qty}
+                          {quantity}
                         </span>
                         <button
                           type="button"
                           aria-label="Tambah jumlah"
-                          disabled={qty >= maxSelectableQty}
-                          onClick={() => setQty((q) => Math.min(maxSelectableQty, Number(q) + 1))}
+                          disabled={quantity >= maxSelectableQty}
+                          onClick={() => setQuantity((q) => Math.min(maxSelectableQty, Number(q) + 1))}
                           className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-ink)] hover:bg-[var(--bg-surface-2)] disabled:opacity-40"
                         >
                           <span aria-hidden="true" className="material-symbols-outlined text-[18px]">add</span>
@@ -940,10 +931,11 @@ export default function OpenPoClient({
                       </div>
                       <button
                         type="button"
+                        aria-label="Pesan Sekarang"
                         onClick={() => setSheetStep("checkout")}
                         className="flex-1 min-h-11 rounded-full bg-[#134e35] hover:bg-[#0b3826] px-4 text-white text-xs sm:text-sm font-extrabold transition-colors"
                       >
-                        Pesan Sekarang · {rupiah((Number(selected.price) || 0) * Math.max(1, Number(qty) || 1))}
+                        Pesan Sekarang · {rupiah((Number(selected.price) || 0) * Math.max(1, Number(quantity) || 1))}
                       </button>
                     </div>
                   ) : (
