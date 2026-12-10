@@ -1178,54 +1178,51 @@ function ChatContent() {
             className={`w-full md:w-[350px] lg:w-[380px] flex-1 md:flex-initial md:shrink-0 bg-white dark:bg-slate-900 flex flex-col h-full min-h-0 overflow-hidden border-r border-slate-200 dark:border-slate-800 ${(roomQuery || anonView || globalView) ? "hidden md:flex" : "flex"
               }`}
           >
-            {/* Header & Search */}
-            <div className="p-3.5 pb-2.5 flex flex-col gap-2.5 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 shrink-0">
+            {/* Header & Search — WhatsApp Style */}
+            <div className="px-4 pt-3.5 pb-2.5 flex flex-col gap-2.5 bg-white dark:bg-[#111b21] border-b border-black/[0.06] dark:border-white/[0.08] shrink-0">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="text-base font-extrabold text-slate-900 dark:text-white tracking-tight">
-                    Kotak Masuk
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">
-                    {filteredRooms.length} Obrolan
+                  <span className="text-xl font-extrabold text-[#134e35] dark:text-[#25d366] tracking-tight">
+                    Obrolan
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setShowUserDirectory(true)}
-                    className="inline-flex items-center gap-1 rounded-full bg-emerald-700 hover:bg-emerald-800 px-2.5 py-1 text-[11px] font-bold text-white transition-colors"
+                    className="inline-flex items-center gap-1 rounded-full bg-[#134e35] hover:bg-[#0b3826] px-3 py-1.5 text-[11px] font-bold text-white transition-colors"
                   >
-                    <Icon.Plus className="w-3 h-3" />
-                    <span>Chat User</span>
+                    <Icon.Plus className="w-3.5 h-3.5" />
+                    <span>Chat Baru</span>
                   </button>
                   <Link
                     href="/jual-beli"
-                    className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1"
+                    className="text-[11px] font-bold text-[#134e35] dark:text-[#34d399] hover:underline flex items-center gap-0.5"
                   >
-                    <span>Marketplace</span>
+                    <span>Katalog</span>
                     <Icon.ArrowRight className="w-3 h-3" />
                   </Link>
                 </div>
               </div>
 
-              {/* Search Input */}
-              <div className="flex items-center gap-2 px-3 py-2 bg-slate-100 dark:bg-slate-800/80 rounded-xl text-slate-500 focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:ring-2 focus-within:ring-emerald-500/30 transition-colors border border-transparent focus-within:border-emerald-500/40">
-                <Icon.Search className="w-4 h-4 text-slate-600 dark:text-slate-300" />
+              {/* Search Input — WhatsApp Pill */}
+              <div className="flex items-center gap-2.5 px-3.5 py-2 bg-[#f0f2f5] dark:bg-[#202c33] rounded-full text-slate-500 focus-within:ring-2 focus-within:ring-[#134e35]/25 transition-colors">
+                <Icon.Search className="w-4 h-4 text-[#54656f] dark:text-[#8696a0]" />
                 <input
                   type="text"
                   value={searchFilter}
                   onChange={(e) => setSearchFilter(e.target.value)}
                   placeholder="Cari pesan, penjual, barang..."
-                  className="w-full bg-transparent border-0 outline-none text-xs text-slate-900 dark:text-white placeholder:text-slate-600 dark:text-slate-300"
+                  className="w-full bg-transparent border-0 outline-none text-[13px] text-[#111b21] dark:text-[#e9edef] placeholder:text-[#667781] dark:placeholder:text-[#8696a0]"
                 />
                 {searchFilter && (
-                  <button onClick={() => setSearchFilter("")} className="text-slate-600 dark:text-slate-300 hover:text-slate-600">
+                  <button onClick={() => setSearchFilter("")} className="text-[#54656f] dark:text-[#8696a0] hover:text-slate-900">
                     <Icon.X className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
 
-              {/* Segmented Filter Pills */}
+              {/* WhatsApp Filter Pills */}
               <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 scrollbar-none [scrollbar-width:none]">
                 {[
                   { id: "semua", label: "Semua" },
@@ -1237,9 +1234,9 @@ function ChatContent() {
                   <button
                     key={tab.id}
                     onClick={() => setSidebarFilter(tab.id)}
-                    className={`px-3 py-1 rounded-full text-xs font-bold transition-colors shrink-0 ${sidebarFilter === tab.id
-                      ? "bg-emerald-700 text-white shadow-xs"
-                      : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900"
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors shrink-0 ${sidebarFilter === tab.id
+                      ? "bg-[#d8fdd2] text-[#0a3622] dark:bg-[#0a332c] dark:text-[#25d366]"
+                      : "bg-[#f0f2f5] dark:bg-[#202c33] text-[#54656f] dark:text-[#8696a0] hover:bg-[#e5e7eb]"
                       }`}
                   >
                     {tab.label}
@@ -1248,20 +1245,9 @@ function ChatContent() {
               </div>
             </div>
 
-            {/* Chat List Scroll Area */}
-            <div className="flex-1 overflow-y-auto divide-y-0 p-2 pb-20 md:pb-2 space-y-1.5 scrollbar-none [scrollbar-width:none]">
-              {/* Pinned Label */}
-              <div className="px-2 pt-2 pb-0.5 flex items-center justify-between text-slate-600 dark:text-slate-300">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-600 dark:text-slate-300">
-                  <Icon.Clock className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Daftar Percakapan</span>
-                </div>
-                <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold">
-                  {filteredRooms.length + (sidebarFilter === "semua" || sidebarFilter === "anon" ? 1 : 0)} Pesan
-                </span>
-              </div>
-
-              {/* ── PINNED GLOBAL CHAT ROOM CARD ── */}
+            {/* Chat List Scroll Area — Flat WhatsApp Rows */}
+            <div className="flex-1 overflow-y-auto divide-y divide-black/[0.05] dark:divide-white/[0.06] bg-white dark:bg-[#111b21] pb-20 md:pb-2 scrollbar-none [scrollbar-width:none]">
+              {/* ── PINNED GLOBAL CHAT ROW ── */}
               {(sidebarFilter === "semua" || sidebarFilter === "direct") &&
                 (!searchFilter.trim() ||
                   "obrolan global kampus semua user publik".includes(searchFilter.toLowerCase())) && (
@@ -1270,33 +1256,34 @@ function ChatContent() {
                       setDesktopMode("chat");
                       router.push("/chat?global=1");
                     }}
-                    className={`flex items-center gap-3 p-3 rounded-2xl cursor-pointer transition-colors border ${globalView
-                      ? "bg-emerald-50/90 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700 shadow-xs"
-                      : "bg-white dark:bg-slate-900/90 border-slate-200/80 dark:border-slate-800 hover:bg-emerald-50/50 dark:hover:bg-slate-800"
+                    className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors ${globalView
+                      ? "bg-[#f0f2f5] dark:bg-[#2a3942]"
+                      : "hover:bg-[#f5f6f6] dark:hover:bg-[#202c33]"
                       }`}
                   >
-                    <div className="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <div className="w-12 h-12 rounded-full bg-[#134e35] text-white flex items-center justify-center shrink-0">
                       <Icon.Users className="w-5 h-5" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-1 mb-0.5">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <h3 className="text-[13px] font-black text-slate-900 dark:text-white truncate">
-                            Obrolan Global Kampus
-                          </h3>
-                          <span className="px-1.5 py-0.2 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[9px] font-bold shrink-0">
-                            Publik
-                          </span>
-                        </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-[14.5px] font-bold text-[#111b21] dark:text-[#e9edef] truncate">
+                          Obrolan Global Kampus
+                        </h3>
+                        <span className="text-[11px] font-semibold text-[#134e35] dark:text-[#25d366] shrink-0">
+                          Publik
+                        </span>
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-300 truncate">
-                        Satu ruang obrolan bersama seluruh user Kampus Kita
-                      </p>
+                      <div className="mt-0.5 flex items-center justify-between gap-2">
+                        <p className="text-[12.5px] text-[#667781] dark:text-[#8696a0] truncate">
+                          Ruang chat bersama seluruh mahasiswa Kampus Kita
+                        </p>
+                        <span className="h-2 w-2 rounded-full bg-[#25d366] shrink-0" aria-hidden="true" />
+                      </div>
                     </div>
                   </article>
                 )}
 
-              {/* ── PERMANENT TELEGRAM-STYLE ANONYMOUS BOT CHAT CARD ── */}
+              {/* ── PINNED ANONYMOUS CHAT ROW ── */}
               {(sidebarFilter === "semua" || sidebarFilter === "anon") &&
                 (!searchFilter.trim() ||
                   "chat anonim obrolan rahasia bot telegram partner".includes(searchFilter.toLowerCase()) ||
@@ -1306,64 +1293,46 @@ function ChatContent() {
                       setDesktopMode("chat");
                       router.push("/chat?anon=1");
                     }}
-                    className={`p-3 rounded-2xl flex items-start gap-3 cursor-pointer transition-colors duration-150 border relative select-none ${anonView
-                      ? "bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-transparent dark:from-emerald-950/50 dark:via-teal-950/30 border-emerald-500 shadow-sm ring-1 ring-emerald-500/30"
-                      : "bg-white dark:bg-slate-900/80 border-slate-200/90 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-800 hover:bg-emerald-50/30 dark:hover:bg-slate-800/40"
+                    className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors relative select-none ${anonView
+                      ? "bg-[#f0f2f5] dark:bg-[#2a3942]"
+                      : "hover:bg-[#f5f6f6] dark:hover:bg-[#202c33]"
                       }`}
                   >
-                    {/* Bot Avatar Icon */}
                     <div className="relative shrink-0">
-                      <div className="w-11 h-11 rounded-2xl bg-[#134e35] text-white flex items-center justify-center font-black">
+                      <div className="w-12 h-12 rounded-full bg-[#0b3826] text-white flex items-center justify-center">
                         <Icon.Bot className="w-6 h-6" />
                       </div>
-                      {/* Status Pulse Indicator */}
                       {ringkasAnon?.partnerAktif ? (
-                        <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900 animate-pulse motion-reduce:animate-none" />
+                        <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#25d366] ring-2 ring-white dark:ring-[#111b21]" />
                       ) : searching || isWaiting ? (
-                        <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-amber-400 ring-2 ring-white dark:ring-slate-900 animate-ping motion-reduce:animate-none" />
-                      ) : (
-                        <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400/80 ring-2 ring-white dark:ring-slate-900" />
-                      )}
+                        <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-amber-400 ring-2 ring-white dark:ring-[#111b21] animate-ping motion-reduce:animate-none" />
+                      ) : null}
                     </div>
 
-                    {/* Content & Status */}
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-1 mb-0.5">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="text-xs font-bold text-slate-900 dark:text-white truncate flex items-center gap-1.5">
-                            <span>Chat Anonim Kampus</span>
-                            <span className="text-[10px] font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.2 rounded">Semat</span>
-                          </span>
-                        </div>
-                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#f5f5f7] dark:bg-[#272729] text-[#134e35] dark:text-[#34d399] shrink-0 border border-black/10 dark:border-white/10">
-                          {ringkasAnon?.partnerAktif ? "Terhubung" : "Bot"}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[14.5px] font-bold text-[#111b21] dark:text-[#e9edef] truncate">
+                          Chat Anonim Kampus
+                        </span>
+                        <span className="text-[11px] font-medium text-[#667781] dark:text-[#8696a0] shrink-0">
+                          {ringkasAnon?.partnerAktif ? "Aktif" : "Semat"}
                         </span>
                       </div>
 
-                      <p className="text-[10.5px] font-medium text-slate-500 dark:text-slate-600 dark:text-slate-300 truncate mb-1">
-                        {ringkasAnon?.partnerAktif ? (
-                          <span className="text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1">
-                            <Icon.MessageCircle className="w-3 h-3 shrink-0" />
-                            <span>{ringkasAnon.partnerAktif}: {ringkasAnon.pesanTerakhir?.teks || "Sesi aktif"}</span>
-                          </span>
-                        ) : searching || isWaiting ? (
-                          <span className="text-amber-700 dark:text-amber-400 font-semibold animate-pulse motion-reduce:animate-none flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
-                            <span>Sedang mencari partner obrolan...</span>
-                          </span>
-                        ) : (
-                          <span>Obrolan 1-on-1 rahasia ala Telegram Bot</span>
-                        )}
-                      </p>
-
-                      <div className="flex items-center justify-between text-[9.5px]">
-                        <span className="text-slate-600 dark:text-slate-300 dark:text-slate-500 flex items-center gap-1">
-                          <Icon.ShieldCheck className="w-3 h-3 text-emerald-600" />
-                          <span>Identitas &amp; WA rahasia</span>
-                        </span>
-                        <span className="text-emerald-700 dark:text-emerald-400 font-bold hover:underline">
-                          {anonView ? "Sedang aktif" : "Mulai Chat →"}
-                        </span>
+                      <div className="mt-0.5 flex items-center justify-between gap-2">
+                        <p className="text-[12.5px] text-[#667781] dark:text-[#8696a0] truncate">
+                          {ringkasAnon?.partnerAktif ? (
+                            <span className="text-[#134e35] dark:text-[#25d366] font-medium">
+                              {ringkasAnon.partnerAktif}: {ringkasAnon.pesanTerakhir?.teks || "Sesi aktif"}
+                            </span>
+                          ) : searching || isWaiting ? (
+                            <span className="text-amber-700 dark:text-amber-400 font-medium">
+                              Sedang mencari partner obrolan...
+                            </span>
+                          ) : (
+                            <span>Obrolan 1-on-1 rahasia sesama mahasiswa</span>
+                          )}
+                        </p>
                       </div>
                     </div>
                   </article>
@@ -1405,52 +1374,44 @@ function ChatContent() {
                         setDesktopMode("chat");
                         router.push(`/chat?room=${room.id}`);
                       }}
-                      className={`p-2.5 rounded-xl flex items-start gap-3 cursor-pointer transition-colors border ${isSelected
-                        ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 shadow-sm"
-                        : "bg-white dark:bg-slate-900/60 border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                      className={`px-4 py-3 flex items-center gap-3 cursor-pointer transition-colors ${isSelected
+                        ? "bg-[#f0f2f5] dark:bg-[#2a3942]"
+                        : "hover:bg-[#f5f6f6] dark:hover:bg-[#202c33]"
                         }`}
                     >
                       <div className="relative shrink-0">
                         {isDirect ? (
-                          <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center font-bold text-sm shadow-xs">
+                          <div className="w-12 h-12 rounded-full bg-[#134e35] text-white flex items-center justify-center font-bold text-base">
                             {partnerAlias[0]?.toUpperCase() || "T"}
                           </div>
                         ) : listing?.image_url ? (
-                          <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 overflow-hidden border border-slate-200 dark:border-slate-700">
+                          <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden border border-black/5">
                             <img src={listing.image_url} alt={listing.title} className="w-full h-full object-cover" />
                           </div>
                         ) : (
-                          <div className="w-11 h-11 rounded-xl bg-emerald-700/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-bold text-sm">
+                          <div className="w-12 h-12 rounded-full bg-emerald-700/10 text-[#134e35] dark:text-[#34d399] flex items-center justify-center font-bold text-sm">
                             <Icon.Package className="w-5 h-5" />
                           </div>
                         )}
                         {room.status === "active" && (
-                          <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-black" />
+                          <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#25d366] ring-2 ring-white dark:ring-[#111b21]" />
                         )}
                       </div>
 
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-1 mb-0.5">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                              {partnerAlias}
-                            </span>
-                            <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 truncate shrink-0">
-                              {partnerFaculty}
-                            </span>
-                          </div>
-                          <span className="text-[10px] text-slate-600 dark:text-slate-300 shrink-0 font-medium">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[14.5px] font-bold text-[#111b21] dark:text-[#e9edef] truncate">
+                            {partnerAlias}
+                          </span>
+                          <span className="text-[11px] text-[#667781] dark:text-[#8696a0] shrink-0">
                             {waktuRelatif(room.updated_at)}
                           </span>
                         </div>
 
                         {listing?.title && (
-                          <div className="flex items-center gap-1 mb-1">
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-[9.5px] font-bold">
-                              <Icon.Tag className="w-3 h-3" />
-                              <span className="truncate max-w-[130px]">{listing.title}</span>
-                            </span>
-                          </div>
+                          <p className="mt-0.5 text-[12px] font-medium text-[#134e35] dark:text-[#25d366] truncate">
+                            {listing.title}
+                          </p>
                         )}
 
                         <p className="text-[11px] text-slate-500 dark:text-slate-600 dark:text-slate-300 truncate">
@@ -1504,11 +1465,16 @@ function ChatContent() {
                   </span>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 bg-slate-50 dark:bg-black/40">
+                <div className="flex-1 overflow-y-auto px-3 py-3 sm:px-5 space-y-2 bg-[#efeae2] dark:bg-[#0b141a]">
+                  <div className="flex justify-center mb-2">
+                    <span className="rounded-lg bg-[#fff5c4]/90 dark:bg-[#182229] px-3 py-1.5 text-center text-[11px] text-[#54656f] dark:text-[#8696a0] shadow-2xs">
+                      Ruang obrolan publik Kampus Kita · Jaga sopan santun sesama mahasiswa.
+                    </span>
+                  </div>
                   {globalLoading && globalMessages.length === 0 ? (
-                    <div className="p-8 text-center text-xs text-slate-500">Memuat obrolan global...</div>
+                    <div className="p-8 text-center text-xs text-[#667781]">Memuat obrolan global...</div>
                   ) : globalMessages.length === 0 ? (
-                    <div className="p-8 text-center text-xs text-slate-500">
+                    <div className="p-8 text-center text-xs text-[#667781]">
                       Belum ada pesan di ruang global. Mulai sapa mahasiswa lainnya!
                     </div>
                   ) : (
@@ -1520,34 +1486,31 @@ function ChatContent() {
                           key={m.id}
                           className={`flex flex-col ${m.isMine ? "items-end" : "items-start"}`}
                         >
-                          {!m.isMine && (
-                            <span className="text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5 px-1">
-                              {m.sender_alias}
-                            </span>
-                          )}
                           <div
-                            className={`max-w-[82%] sm:max-w-[70%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed shadow-2xs ${
+                            className={`max-w-[82%] sm:max-w-[70%] rounded-lg px-3 py-1.5 text-[13px] leading-snug shadow-[0_1px_0.5px_rgba(11,20,26,0.13)] ${
                               m.isMine
-                                ? "bg-emerald-700 text-white rounded-br-sm"
-                                : "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700 rounded-bl-sm"
+                                ? "bg-[#d9fdd3] dark:bg-[#005c4b] text-[#111b21] dark:text-[#e9edef] rounded-tr-none"
+                                : "bg-white dark:bg-[#202c33] text-[#111b21] dark:text-[#e9edef] rounded-tl-none"
                             }`}
                           >
+                            {!m.isMine && (
+                              <span className="block text-[11px] font-bold text-[#134e35] dark:text-[#25d366] mb-0.5">
+                                {m.sender_alias}
+                              </span>
+                            )}
                             {isImg && imgUrl ? (
                               <img
                                 src={imgUrl}
                                 alt="Foto chat"
                                 onClick={() => setPreviewImage(imgUrl)}
-                                className="max-h-56 rounded-xl cursor-pointer object-cover"
+                                className="max-h-56 rounded-md cursor-pointer object-cover"
                               />
                             ) : (
                               <p className="whitespace-pre-wrap break-words">{m.message}</p>
                             )}
-                            <span
-                              className={`block text-[9px] mt-1 text-right ${
-                                m.isMine ? "text-emerald-100/80" : "text-slate-400"
-                              }`}
-                            >
-                              {waktuRelatif(m.created_at)}
+                            <span className="mt-0.5 flex items-center justify-end gap-1 text-[10px] text-[#667781] dark:text-[#8696a0]">
+                              <span>{waktuRelatif(m.created_at)}</span>
+                              {m.isMine && <span className="text-[#53bdeb] font-bold" aria-hidden="true">✓✓</span>}
                             </span>
                           </div>
                         </div>
@@ -1557,7 +1520,7 @@ function ChatContent() {
                   <div ref={messagesEndRef} />
                 </div>
 
-                <div className="p-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 pb-20 md:pb-3">
+                <div className="px-2.5 py-2 bg-[#efeae2] dark:bg-[#0b141a] flex items-center gap-2 pb-4 md:pb-2.5">
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -1565,29 +1528,32 @@ function ChatContent() {
                     onChange={handleUploadPhoto}
                     className="hidden"
                   />
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={uploadingImg || sending}
-                    title="Kirim Foto"
-                    className="w-10 h-10 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center active:translate-y-px transition-colors text-sm disabled:opacity-50"
-                  >
-                    {uploadingImg ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current/30 border-t-current" /> : <Icon.Camera className="h-4 w-4" />}
-                  </button>
-                  <input
-                    type="text"
-                    value={inputMessage}
-                    onChange={(e) => handleInputChange(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === "Enter") handleSendMessage(); }}
-                    placeholder="Sapa semua pengguna di Obrolan Global..."
-                    className="flex-1 min-w-0 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-full px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-                  />
+                  <div className="flex-1 min-w-0 flex items-center gap-1.5 bg-white dark:bg-[#2a3942] rounded-full px-3 py-1 shadow-xs">
+                    <input
+                      type="text"
+                      value={inputMessage}
+                      onChange={(e) => handleInputChange(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter") handleSendMessage(); }}
+                      placeholder="Ketik pesan..."
+                      className="flex-1 min-w-0 bg-transparent py-2 px-1 text-[14px] text-[#111b21] dark:text-[#e9edef] placeholder:text-[#667781] dark:placeholder:text-[#8696a0] outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={uploadingImg || sending}
+                      title="Kirim Foto"
+                      className="w-9 h-9 shrink-0 rounded-full text-[#54656f] dark:text-[#8696a0] hover:bg-black/5 flex items-center justify-center disabled:opacity-50"
+                    >
+                      {uploadingImg ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current/30 border-t-current" /> : <Icon.Camera className="h-5 w-5" />}
+                    </button>
+                  </div>
                   <button
                     onClick={() => handleSendMessage()}
                     disabled={!inputMessage.trim() || sending || uploadingImg}
-                    className="w-10 h-10 shrink-0 rounded-full bg-emerald-700 disabled:opacity-40 text-white flex items-center justify-center active:translate-y-px transition-colors shadow-xs"
+                    aria-label="Kirim pesan"
+                    className="w-11 h-11 shrink-0 rounded-full bg-[#134e35] hover:bg-[#0b3826] disabled:opacity-45 text-white flex items-center justify-center shadow-sm active:scale-95 transition-transform"
                   >
-                    <Icon.ArrowRight className="w-4 h-4" />
+                    <Icon.ArrowRight className="w-5 h-5" />
                   </button>
                 </div>
               </div>
@@ -1675,8 +1641,8 @@ function ChatContent() {
                   </div>
                 </div>
 
-                {/* Chat Canvas Area */}
-                <div className="flex-1 p-4 overflow-y-auto space-y-4">
+                {/* Chat Canvas Area — WhatsApp Sand Wallpaper */}
+                <div className="flex-1 p-3 sm:p-4 overflow-y-auto space-y-3 bg-[#efeae2] dark:bg-[#0b141a]">
                   {utasLoading ? (
                     <div className="flex flex-col items-center justify-center h-full py-16 text-center space-y-3">
                       <div className="w-10 h-10 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin" />
@@ -1780,13 +1746,13 @@ function ChatContent() {
                             return (
                               <div key={m.id || idx} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
                                 <div
-                                  className={`max-w-[85%] text-xs leading-relaxed ${parsed.isImage
+                                  className={`max-w-[85%] text-[13px] leading-snug shadow-[0_1px_0.5px_rgba(11,20,26,0.13)] ${parsed.isImage
                                     ? isMe
-                                      ? "bg-emerald-700 text-white p-1 rounded-2xl rounded-br-sm shadow-xs"
-                                      : "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white p-1 rounded-2xl rounded-bl-sm"
+                                      ? "bg-[#d9fdd3] dark:bg-[#005c4b] text-[#111b21] dark:text-[#e9edef] p-1 rounded-lg rounded-tr-none"
+                                      : "bg-white dark:bg-[#202c33] text-[#111b21] dark:text-[#e9edef] p-1 rounded-lg rounded-tl-none"
                                     : isMe
-                                      ? "bg-emerald-700 text-white px-3.5 py-2 rounded-2xl rounded-br-sm shadow-xs"
-                                      : "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white px-3.5 py-2 rounded-2xl rounded-bl-sm"
+                                      ? "bg-[#d9fdd3] dark:bg-[#005c4b] text-[#111b21] dark:text-[#e9edef] px-3 py-1.5 rounded-lg rounded-tr-none"
+                                      : "bg-white dark:bg-[#202c33] text-[#111b21] dark:text-[#e9edef] px-3 py-1.5 rounded-lg rounded-tl-none"
                                     }`}
                                 >
                                   {parsed.isImage ? (
@@ -1795,12 +1761,18 @@ function ChatContent() {
                                         src={parsed.imgUrl}
                                         alt="Foto"
                                         onClick={() => setPreviewImage(parsed.imgUrl)}
-                                        className="rounded-xl max-h-60 object-cover cursor-pointer hover:opacity-95"
+                                        className="rounded-md max-h-60 object-cover cursor-pointer hover:opacity-95"
                                       />
-                                      {parsed.text && <p className="px-2 pt-1 text-xs">{parsed.text}</p>}
+                                      {parsed.text && <p className="px-2 pt-1 text-[13px]">{parsed.text}</p>}
                                     </div>
                                   ) : (
                                     parsed.text
+                                  )}
+                                  {m.created_at && (
+                                    <span className="mt-0.5 flex items-center justify-end gap-1 text-[10px] text-[#667781] dark:text-[#8696a0]">
+                                      <span>{waktuRelatif(m.created_at)}</span>
+                                      {isMe && <span className="text-[#53bdeb] font-bold" aria-hidden="true">✓✓</span>}
+                                    </span>
                                   )}
                                 </div>
                               </div>
@@ -1828,9 +1800,9 @@ function ChatContent() {
                   </div>
                 )}
 
-                {/* Bottom Input */}
+                {/* Bottom Input — WhatsApp Style */}
                 {aktifRoomId ? (
-                  <div className="p-3.5 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 shrink-0">
+                  <div className="px-2.5 py-2 bg-[#efeae2] dark:bg-[#0b141a] flex items-center gap-2 shrink-0">
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -1838,29 +1810,32 @@ function ChatContent() {
                       onChange={handleUploadPhoto}
                       className="hidden"
                     />
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      disabled={uploadingImg || sending}
-                      title="Kirim Foto"
-                      className="w-10 h-10 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center active:translate-y-px transition-colors motion-reduce:transition-none text-sm disabled:opacity-50"
-                    >
-                      {uploadingImg ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current/30 border-t-current" /> : <Icon.Camera className="h-4 w-4" />}
-                    </button>
-                    <input
-                      type="text"
-                      value={inputMessage}
-                      onChange={(e) => handleInputChange(e.target.value)}
-                      onKeyDown={(e) => { if (e.key === "Enter") handleSendMessage(); }}
-                      placeholder="Ketik pesan santai..."
-                      className="flex-1 min-w-0 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-full px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-600 dark:text-slate-300 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-                    />
+                    <div className="flex-1 min-w-0 flex items-center gap-1.5 bg-white dark:bg-[#2a3942] rounded-full px-3 py-1 shadow-xs">
+                      <input
+                        type="text"
+                        value={inputMessage}
+                        onChange={(e) => handleInputChange(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Enter") handleSendMessage(); }}
+                        placeholder="Ketik pesan..."
+                        className="flex-1 min-w-0 bg-transparent py-2 px-1 text-[14px] text-[#111b21] dark:text-[#e9edef] placeholder:text-[#667781] dark:placeholder:text-[#8696a0] outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={uploadingImg || sending}
+                        title="Kirim Foto"
+                        className="w-9 h-9 shrink-0 rounded-full text-[#54656f] dark:text-[#8696a0] hover:bg-black/5 flex items-center justify-center disabled:opacity-50"
+                      >
+                        {uploadingImg ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current/30 border-t-current" /> : <Icon.Camera className="h-5 w-5" />}
+                      </button>
+                    </div>
                     <button
                       onClick={() => handleSendMessage()}
                       disabled={!inputMessage.trim() || sending || uploadingImg}
-                      className="w-10 h-10 shrink-0 rounded-full bg-emerald-700 disabled:opacity-40 text-white flex items-center justify-center active:translate-y-px transition-colors motion-reduce:transition-none shadow-xs"
+                      aria-label="Kirim pesan"
+                      className="w-11 h-11 shrink-0 rounded-full bg-[#134e35] hover:bg-[#0b3826] disabled:opacity-45 text-white flex items-center justify-center shadow-sm active:scale-95 transition-transform"
                     >
-                      <Icon.ArrowRight className="w-4 h-4" />
+                      <Icon.ArrowRight className="w-5 h-5" />
                     </button>
                   </div>
                 ) : (
@@ -1955,8 +1930,13 @@ function ChatContent() {
                       </div>
                     </div>
 
-                    {/* Messages Feed */}
-                    <div className="flex-1 p-4 overflow-y-auto space-y-3">
+                    {/* Messages Feed — WhatsApp Sand Wallpaper & Bubbles */}
+                    <div className="flex-1 px-3 py-3 sm:px-5 overflow-y-auto space-y-2 bg-[#efeae2] dark:bg-[#0b141a]">
+                      <div className="flex justify-center mb-2">
+                        <span className="rounded-lg bg-[#fff5c4]/90 dark:bg-[#182229] px-3 py-1.5 text-center text-[11px] text-[#54656f] dark:text-[#8696a0] shadow-2xs">
+                          Obrolan aman Kampus Kita · Selalu cek barang fisik saat COD di area kampus.
+                        </span>
+                      </div>
                       {messages.map((m, idx) => {
                         const isMe = m.sender_id === myWa;
                         const parsed = parseMessageContent(m.message);
@@ -1964,13 +1944,13 @@ function ChatContent() {
                         return (
                           <div key={m.id || idx} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
                             <div
-                              className={`max-w-[85%] text-xs leading-relaxed ${parsed.isImage
+                              className={`max-w-[85%] text-[13px] leading-snug shadow-[0_1px_0.5px_rgba(11,20,26,0.13)] ${parsed.isImage
                                 ? isMe
-                                  ? "bg-emerald-700 text-white p-1 rounded-2xl rounded-br-sm shadow-xs"
-                                  : "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white p-1 rounded-2xl rounded-bl-sm"
+                                  ? "bg-[#d9fdd3] dark:bg-[#005c4b] text-[#111b21] dark:text-[#e9edef] p-1 rounded-lg rounded-tr-none"
+                                  : "bg-white dark:bg-[#202c33] text-[#111b21] dark:text-[#e9edef] p-1 rounded-lg rounded-tl-none"
                                 : isMe
-                                  ? "bg-emerald-700 text-white px-3.5 py-2 rounded-2xl rounded-br-sm shadow-xs"
-                                  : "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white px-3.5 py-2 rounded-2xl rounded-bl-sm"
+                                  ? "bg-[#d9fdd3] dark:bg-[#005c4b] text-[#111b21] dark:text-[#e9edef] px-3 py-1.5 rounded-lg rounded-tr-none"
+                                  : "bg-white dark:bg-[#202c33] text-[#111b21] dark:text-[#e9edef] px-3 py-1.5 rounded-lg rounded-tl-none"
                                 }`}
                             >
                               {parsed.isImage ? (
@@ -1979,12 +1959,18 @@ function ChatContent() {
                                     src={parsed.imgUrl}
                                     alt="Foto"
                                     onClick={() => setPreviewImage(parsed.imgUrl)}
-                                    className="rounded-xl max-h-60 object-cover cursor-pointer hover:opacity-95"
+                                    className="rounded-md max-h-60 object-cover cursor-pointer hover:opacity-95"
                                   />
-                                  {parsed.text && <p className="px-2 pt-1 text-xs">{parsed.text}</p>}
+                                  {parsed.text && <p className="px-2 pt-1 text-[13px]">{parsed.text}</p>}
                                 </div>
                               ) : (
                                 parsed.text
+                              )}
+                              {m.created_at && (
+                                <span className="mt-0.5 flex items-center justify-end gap-1 text-[10px] text-[#667781] dark:text-[#8696a0]">
+                                  <span>{waktuRelatif(m.created_at)}</span>
+                                  {isMe && <span className="text-[#53bdeb] font-bold" aria-hidden="true">✓✓</span>}
+                                </span>
                               )}
                             </div>
                           </div>
@@ -1993,9 +1979,9 @@ function ChatContent() {
                       <div ref={messagesEndRef} />
                     </div>
 
-                    {/* Room Input Bar */}
+                    {/* Room Input Bar — WhatsApp Style */}
                     {roomStatus === "active" && (
-                      <div className="p-3.5 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 shrink-0">
+                      <div className="px-2.5 py-2 bg-[#efeae2] dark:bg-[#0b141a] flex items-center gap-2 shrink-0">
                         <input
                           ref={fileInputRef}
                           type="file"
@@ -2003,29 +1989,32 @@ function ChatContent() {
                           onChange={handleUploadPhoto}
                           className="hidden"
                         />
-                        <button
-                          type="button"
-                          onClick={() => fileInputRef.current?.click()}
-                          disabled={uploadingImg || sending}
-                          title="Kirim Foto"
-                          className="w-10 h-10 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center active:translate-y-px transition-colors motion-reduce:transition-none text-sm disabled:opacity-50"
-                        >
-                          {uploadingImg ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current/30 border-t-current" /> : <Icon.Camera className="h-4 w-4" />}
-                        </button>
-                        <input
-                          type="text"
-                          value={inputMessage}
-                          onChange={(e) => handleInputChange(e.target.value)}
-                          onKeyDown={(e) => { if (e.key === "Enter") handleSendMessage(); }}
-                          placeholder="Ketik pesan..."
-                          className="flex-1 min-w-0 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-full px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-600 dark:text-slate-300 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-                        />
+                        <div className="flex-1 min-w-0 flex items-center gap-1.5 bg-white dark:bg-[#2a3942] rounded-full px-3 py-1 shadow-xs">
+                          <input
+                            type="text"
+                            value={inputMessage}
+                            onChange={(e) => handleInputChange(e.target.value)}
+                            onKeyDown={(e) => { if (e.key === "Enter") handleSendMessage(); }}
+                            placeholder="Ketik pesan..."
+                            className="flex-1 min-w-0 bg-transparent py-2 px-1 text-[14px] text-[#111b21] dark:text-[#e9edef] placeholder:text-[#667781] dark:placeholder:text-[#8696a0] outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={uploadingImg || sending}
+                            title="Kirim Foto"
+                            className="w-9 h-9 shrink-0 rounded-full text-[#54656f] dark:text-[#8696a0] hover:bg-black/5 flex items-center justify-center disabled:opacity-50"
+                          >
+                            {uploadingImg ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current/30 border-t-current" /> : <Icon.Camera className="h-5 w-5" />}
+                          </button>
+                        </div>
                         <button
                           onClick={() => handleSendMessage()}
                           disabled={!inputMessage.trim() || sending || uploadingImg}
-                          className="w-10 h-10 shrink-0 rounded-full bg-emerald-700 disabled:opacity-40 text-white flex items-center justify-center active:translate-y-px transition-colors motion-reduce:transition-none shadow-xs"
+                          aria-label="Kirim pesan"
+                          className="w-11 h-11 shrink-0 rounded-full bg-[#134e35] hover:bg-[#0b3826] disabled:opacity-45 text-white flex items-center justify-center shadow-sm active:scale-95 transition-transform"
                         >
-                          <Icon.ArrowRight className="w-4 h-4" />
+                          <Icon.ArrowRight className="w-5 h-5" />
                         </button>
                       </div>
                     )}
