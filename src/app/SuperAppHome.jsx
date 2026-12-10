@@ -31,6 +31,59 @@ const DEFAULT_COMMUNITY_LINKS = {
   globalChatUrl: "/chat?global=1",
 };
 
+function BrandInstagramIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-7 w-7">
+      <defs>
+        <radialGradient id="kk-ig-grad" cx="30%" cy="107%" r="150%">
+          <stop offset="0%" stopColor="#fdf497" />
+          <stop offset="5%" stopColor="#fdf497" />
+          <stop offset="45%" stopColor="#fd5949" />
+          <stop offset="60%" stopColor="#d6249f" />
+          <stop offset="90%" stopColor="#285AEB" />
+        </radialGradient>
+      </defs>
+      <rect width="22" height="22" x="1" y="1" rx="6" fill="url(#kk-ig-grad)" />
+      <rect width="12.5" height="12.5" x="5.75" y="5.75" rx="3.6" fill="none" stroke="#fff" strokeWidth="1.75" />
+      <circle cx="12" cy="12" r="3.1" fill="none" stroke="#fff" strokeWidth="1.75" />
+      <circle cx="15.8" cy="8.2" r="0.95" fill="#fff" />
+    </svg>
+  );
+}
+
+function BrandWhatsAppIcon({ fill = "#25D366" }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 32 32" className="h-7 w-7">
+      <path
+        fill={fill}
+        d="M16.004 2.667C8.64 2.667 2.67 8.636 2.67 16c0 2.352.616 4.648 1.787 6.672L2.667 29.333l6.832-1.792A13.27 13.27 0 0 0 16.004 29.333C23.368 29.333 29.337 23.364 29.337 16S23.368 2.667 16.004 2.667Z"
+      />
+      <path
+        fill="#fff"
+        d="M22.49 19.345c-.35-.175-2.067-1.02-2.388-1.136-.32-.117-.553-.175-.786.175s-.903 1.136-1.107 1.37c-.204.233-.408.262-.758.087-.35-.175-1.477-.544-2.813-1.736-1.04-.927-1.742-2.072-1.946-2.422-.204-.35-.022-.539.153-.713.158-.157.35-.408.525-.612.175-.204.233-.35.35-.583.117-.233.058-.437-.029-.612-.087-.175-.786-1.894-1.078-2.594-.284-.682-.573-.59-.786-.6-.204-.01-.437-.012-.67-.012s-.612.087-.933.437c-.32.35-1.224 1.195-1.224 2.914s1.253 3.38 1.428 3.613c.175.233 2.466 3.766 5.974 5.28.834.36 1.486.575 1.994.736.838.266 1.6.229 2.203.139.672-.1 2.067-.845 2.358-1.662.292-.816.292-1.515.204-1.661-.087-.146-.32-.233-.67-.408Z"
+      />
+    </svg>
+  );
+}
+
+function BrandGlobalChatIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 28 28" className="h-7 w-7">
+      <path
+        fill="#ea580c"
+        d="M5.5 4h12A4.5 4.5 0 0 1 22 8.5v6A4.5 4.5 0 0 1 17.5 19H10l-4.6 3.45A.75.75 0 0 1 4.2 21.85V18.8A4.5 4.5 0 0 1 1 14.5v-6A4.5 4.5 0 0 1 5.5 4Z"
+      />
+      <circle cx="8" cy="11.5" r="1.4" fill="#fff" />
+      <circle cx="11.8" cy="11.5" r="1.4" fill="#fff" />
+      <circle cx="15.6" cy="11.5" r="1.4" fill="#fff" />
+      <path
+        fill="#134e35"
+        d="M23.5 10.5h.5a3 3 0 0 1 3 3v4.8a3 3 0 0 1-1.5 2.6v2.1a.6.6 0 0 1-.96.48L21.4 21.2h-5.9a3 3 0 0 1-2.83-2h5.33A5.5 5.5 0 0 0 23.5 13.7v-3.2Z"
+      />
+    </svg>
+  );
+}
+
 function formatCondition(cond) {
   const c = String(cond || "").toLowerCase();
   if (c === "new" || c === "baru") return { label: "Baru", isNew: true };
@@ -67,29 +120,33 @@ export default function SuperAppHome({
       label: "Instagram",
       href: resolvedCommunity.instagramUrl,
       external: true,
-      icon: "photo_camera",
-      tone: "text-pink-600 bg-pink-50 dark:bg-pink-950/50 dark:text-pink-300",
+      badge: "",
+      badgeTone: "",
+      renderIcon: () => <BrandInstagramIcon />,
     },
     {
       label: "Saluran WA",
       href: resolvedCommunity.channelUrl,
       external: resolvedCommunity.channelUrl.startsWith("http"),
-      icon: "campaign",
-      tone: "text-[#134e35] bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-300",
+      badge: "INFO",
+      badgeTone: "bg-[#134e35] text-white",
+      renderIcon: () => <BrandWhatsAppIcon fill="#25D366" />,
     },
     {
       label: "Grup WA",
       href: resolvedCommunity.groupUrl,
       external: resolvedCommunity.groupUrl.startsWith("http"),
-      icon: "groups",
-      tone: "text-green-700 bg-green-50 dark:bg-green-950/60 dark:text-green-300",
+      badge: "GRUP",
+      badgeTone: "bg-[#128C7E] text-white",
+      renderIcon: () => <BrandWhatsAppIcon fill="#128C7E" />,
     },
     {
       label: "Chat Umum",
       href: resolvedCommunity.globalChatUrl,
       external: false,
-      icon: "forum",
-      tone: "text-[#ea580c] bg-orange-50 dark:bg-orange-950/60 dark:text-orange-300",
+      badge: "LIVE",
+      badgeTone: "bg-[#ea580c] text-white",
+      renderIcon: () => <BrandGlobalChatIcon />,
     },
   ];
   const banner = {
@@ -478,26 +535,29 @@ export default function SuperAppHome({
           </div>
         </section>
 
-        {/* 1b. Shortcut Komunitas 1 Baris (Instagram, Saluran WA, Grup WA, Chat Umum) */}
+        {/* 1b. Shortcut Komunitas 1 Baris (Full-Bleed Shopee Band + Ikon Brand Asli) */}
         {!searchQuery && (
           <section
             aria-label="Komunitas Kampus Kita"
-            className="grid grid-cols-4 gap-1 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] px-1.5 py-2.5"
+            className="-mx-2.5 grid grid-cols-4 gap-1 bg-white dark:bg-[var(--bg-surface-1)] border-b border-black/[0.06] dark:border-white/10 px-2.5 py-3"
           >
             {mobileShortcuts.map((sc) => {
               const inner = (
                 <>
-                  <span
-                    className={cn(
-                      "flex h-10 w-10 items-center justify-center rounded-xl border border-black/5 dark:border-white/10 transition-transform group-active:scale-95",
-                      sc.tone
-                    )}
-                  >
-                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                      {sc.icon}
-                    </span>
+                  <span className="relative flex h-11 w-11 items-center justify-center rounded-[14px] bg-white dark:bg-slate-900 border border-black/[0.08] dark:border-white/10 shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-transform group-active:scale-95">
+                    {sc.renderIcon()}
+                    {sc.badge ? (
+                      <span
+                        className={cn(
+                          "absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full px-1.5 py-[1px] text-[7.5px] font-extrabold leading-none tracking-tight shadow-2xs",
+                          sc.badgeTone
+                        )}
+                      >
+                        {sc.badge}
+                      </span>
+                    ) : null}
                   </span>
-                  <span className="text-[10.5px] font-semibold leading-tight text-[var(--text-ink)] line-clamp-1">
+                  <span className="mt-0.5 text-[10.5px] font-medium leading-tight text-slate-800 dark:text-slate-100 line-clamp-1">
                     {sc.label}
                   </span>
                 </>
@@ -517,19 +577,23 @@ export default function SuperAppHome({
           </section>
         )}
 
-        {/* 1c. Horizontal Rail "TERBARU DI KAMPUS" (Shopee Flash Sale / Terlaris Strip) */}
+        {/* 1c. Horizontal Rail "TERBARU DI KAMPUS" (Full-Bleed Shopee Flash Sale Band) */}
         {!searchQuery && selectedCategory === "Semua" && allListings.length > 0 && (
-          <section className="rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-2.5 space-y-2">
+          <section className="-mx-2.5 bg-white dark:bg-[var(--bg-surface-1)] border-y border-black/[0.06] dark:border-white/10 px-3 py-3 space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-[#ea580c] dark:text-orange-400" aria-hidden="true">bolt</span>
-                <h2 className="text-[12px] font-extrabold tracking-tight text-[#ea580c] dark:text-orange-400 uppercase">
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#ea580c] text-white" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5">
+                    <path d="M11.3 1.046A1 1 0 0 1 12 2v5h4a1 1 0 0 1 .82 1.573l-7 10A1 1 0 0 1 8 18v-5H4a1 1 0 0 1-.82-1.573l7-10a1 1 0 0 1 1.12-.381Z" />
+                  </svg>
+                </span>
+                <h2 className="text-[13px] font-black italic tracking-tight text-[#ea580c] dark:text-orange-400 uppercase">
                   Terbaru di Kampus
                 </h2>
               </div>
               <Link
                 href="/jual-beli"
-                className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--text-subtle)] hover:text-[#134e35]"
+                className="inline-flex items-center gap-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-[#134e35]"
               >
                 <span>Lihat Lainnya</span>
                 <span className="material-symbols-outlined text-[14px]" aria-hidden="true">chevron_right</span>
@@ -545,9 +609,9 @@ export default function SuperAppHome({
                   <Link
                     key={`rail-${item.id}`}
                     href={href}
-                    className="w-[116px] shrink-0 snap-start rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] overflow-hidden"
+                    className="w-[118px] shrink-0 snap-start rounded-md border border-black/[0.07] dark:border-white/10 bg-white dark:bg-slate-900 overflow-hidden"
                   >
-                    <div className="relative aspect-square w-full bg-[var(--bg-surface-2)]">
+                    <div className="relative aspect-square w-full bg-slate-100 dark:bg-slate-800">
                       {img ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -569,18 +633,18 @@ export default function SuperAppHome({
                       )}
                       <span
                         className={cn(
-                          "absolute top-1 left-1 rounded px-1.5 py-0.5 text-[8.5px] font-bold",
-                          cond.isNew ? "bg-[#ea580c] text-white" : "bg-white/90 text-[#1d1d1f]"
+                          "absolute top-0 left-0 rounded-br px-1.5 py-0.5 text-[8.5px] font-bold",
+                          cond.isNew ? "bg-[#ea580c] text-white" : "bg-[#134e35] text-white"
                         )}
                       >
                         {cond.label}
                       </span>
                     </div>
                     <div className="p-1.5 space-y-0.5">
-                      <p className="text-[11.5px] font-extrabold text-[#ea580c] dark:text-orange-400 truncate">
+                      <p className="text-[12px] font-extrabold text-[#ea580c] dark:text-orange-400 truncate">
                         {rupiah(item.price)}
                       </p>
-                      <p className="text-[9.5px] text-[var(--text-subtle)] truncate">
+                      <p className="text-[9.5px] text-slate-500 dark:text-slate-400 truncate">
                         {item.campus || "Kampus"} · {item.views || 0} dilihat
                       </p>
                     </div>
@@ -813,8 +877,8 @@ export default function SuperAppHome({
                 <article
                   key={item.id}
                   className={cn(
-                    "bg-[var(--bg-surface-1)] flex flex-col justify-between border border-[var(--border-hairline)] overflow-hidden transition-colors hover:border-[var(--border-strong)]",
-                    isThreeCol ? "rounded-xl" : "rounded-[18px]"
+                    "bg-white dark:bg-[var(--bg-surface-1)] flex flex-col justify-between border border-black/[0.07] dark:border-white/10 overflow-hidden transition-colors hover:border-[var(--border-strong)]",
+                    isThreeCol ? "rounded-md" : "rounded-lg"
                   )}
                 >
                   <div>
