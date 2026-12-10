@@ -9,6 +9,7 @@ import { buildSlug } from "@/lib/slug";
 import { Icon } from "@/components/Icons";
 import { cn, firstCodePoint } from "@/lib/utils";
 import { isListingAvailable } from "@/lib/listingAvailability";
+import { optimizeSupabaseImageUrl } from "@/lib/imageUrl";
 
 /**
  * ProductCard: Kartu produk marketplace yang ultra-efisien, ringkas, padat, dan cepat di-scroll.
@@ -81,13 +82,18 @@ function ProductCard({ listing, tanpaPenjual = false, hideCartButton = false }) 
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
           {listing.image_url ? (
             <Image
-              src={listing.image_url}
+              src={optimizeSupabaseImageUrl(listing.image_url, { width: 380, quality: 72 })}
               alt={listing.title}
               fill
               unoptimized
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 250px"
               loading="lazy"
               decoding="async"
+              onError={(e) => {
+                if (listing.image_url && e.currentTarget.src !== listing.image_url) {
+                  e.currentTarget.src = listing.image_url;
+                }
+              }}
               className="h-full w-full object-cover object-top"
             />
           ) : (

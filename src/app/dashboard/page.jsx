@@ -6,6 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams, useRouter } from "next/navigation";
 import { rupiah, soldFeeFrom, adFeeFrom } from "@/lib/fees";
+import { optimizeSupabaseImageUrl } from "@/lib/imageUrl";
 import ConfirmModal from "@/components/ConfirmModal";
 import InputModal from "@/components/InputModal";
 import { formatWa } from "@/lib/constants";
@@ -441,7 +442,11 @@ function DashboardInner() {
       if (!res.ok) throw new Error(data.error || "Gagal memproses pembayaran");
 
       if (data.freeBumpUsed) {
-        toast.success("Berhasil disundul menggunakan Kuota Free Bump!");
+        toast.success(
+          data.dailyFreeBumpUsed
+            ? "Iklan berhasil disundul gratis! Barangmu naik ke atas katalog."
+            : "Berhasil disundul menggunakan Kuota Free Bump!"
+        );
         load(wa);
         return;
       }
@@ -1661,8 +1666,39 @@ function DashboardInner() {
                         </div>
                       );
                     })()}
+                    {/* Ringkasan Performa Iklan Aktif */}
+                    {active.length > 0 && (() => {
+                      const totalViews = active.reduce((sum, item) => sum + Number(item.views || 0), 0);
+                      const totalWaClicks = active.reduce((sum, item) => sum + Number(item.wa_clicks || 0), 0);
+                      const readyFreeBumpCount = active.filter((item) => {
+                        const last = item.bumped_at ? new Date(item.bumped_at).getTime() : 0;
+                        return !Number.isFinite(last) || Date.now() - last >= 24 * 3600_000;
+                      }).length;
+                      return (
+                        <div className="grid grid-cols-3 gap-2">
+                          <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-3 py-2.5">
+                            <p className="text-[10.5px] font-medium text-[var(--text-subtle)]">Total Dilihat</p>
+                            <p className="mt-0.5 text-base font-bold text-[var(--text-ink)]">{totalViews.toLocaleString("id-ID")}</p>
+                          </div>
+                          <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-1)] px-3 py-2.5">
+                            <p className="text-[10.5px] font-medium text-[var(--text-subtle)]">Klik WA/Chat</p>
+                            <p className="mt-0.5 text-base font-bold text-[var(--text-ink)]">{totalWaClicks.toLocaleString("id-ID")}</p>
+                          </div>
+                          <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/70 px-3 py-2.5 dark:border-emerald-900/50 dark:bg-emerald-950/30">
+                            <p className="text-[10.5px] font-medium text-emerald-800 dark:text-emerald-300">Siap Sundul Gratis</p>
+                            <p className="mt-0.5 text-base font-bold text-[#134e35] dark:text-emerald-300">{readyFreeBumpCount} iklan</p>
+                          </div>
+                        </div>
+                      );
+                    })()}
                     {active.map((i) => {
                       const expiry = daysLeft(i.expires_at);
+                      const lastBumpMs = i.bumped_at ? new Date(i.bumped_at).getTime() : 0;
+                      const hoursSinceBump = Number.isFinite(lastBumpMs) && lastBumpMs > 0
+                        ? (Date.now() - lastBumpMs) / 3600_000
+                        : 999;
+                      const canDailyFreeBump = hoursSinceBump >= 24;
+                      const hoursUntilFreeBump = Math.max(1, Math.ceil(24 - hoursSinceBump));
                       const isStale = Boolean(
                         (i.bumped_at || i.created_at) &&
                           Date.now() - new Date(i.bumped_at || i.created_at).getTime() > 7 * 86400_000
@@ -1674,7 +1710,7 @@ function DashboardInner() {
                       >
                         <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[var(--bg-surface-2)]">
                           {i.image_url && (
-                            <Image src={i.image_url} alt={i.title || "Foto produk"} width={64} height={64} loading="lazy" data-zoom data-zoom-alt={i.title || "Foto produk"} className="h-full w-full object-cover" />
+                            <Image src={optimizeSupabaseImageUrl(i.image_url, { width: 160, quality: 72 })} alt={i.title || "Foto produk"} width={64} height={64} loading="lazy" data-zoom data-zoom-alt={i.title || "Foto produk"} className="h-full w-full object-cover" />
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -1716,11 +1752,14 @@ function DashboardInner() {
                             )}
                           </div>
                           <p className="mt-1 truncate font-semibold text-[var(--text-ink)]">{i.title}</p>
-                          <p className="text-sm text-[var(--text-subtle)] flex items-center gap-2">
+                          <p className="text-sm text-[var(--text-subtle)] flex items-center gap-2 flex-wrap">
                             <span>{rupiah(i.price)} · stok {i.stock}</span>
-                            {i.views > 0 && (
-                              <span className="flex items-center gap-0.5 text-xs text-[var(--text-subtle)]">
-                                <Icon.Eye className="h-3 w-3" aria-hidden="true" /> {i.views}
+                            <span className="flex items-center gap-0.5 text-xs text-[var(--text-subtle)]">
+                              <Icon.Eye className="h-3 w-3" aria-hidden="true" /> {i.views || 0} dilihat
+                            </span>
+                            {Number(i.wa_clicks || 0) > 0 && (
+                              <span className="flex items-center gap-0.5 text-xs text-emerald-700 dark:text-emerald-400">
+                                <Icon.MessageCircle className="h-3 w-3" aria-hidden="true" /> {i.wa_clicks} klik WA
                               </span>
                             )}
                           </p>
@@ -1776,12 +1815,20 @@ function DashboardInner() {
                             <button
                               type="button"
                               onClick={() => bump(i)}
-                              className="min-h-11 rounded-full border border-[#134e35]/30 dark:border-[#34d399]/30 text-[#134e35] dark:text-[#34d399] hover:bg-[#134e35]/10 dark:hover:bg-[#34d399]/15 flex-1 text-xs font-semibold px-3 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
-                              title="Naikkan barang ke atas"
+                              className={
+                                canDailyFreeBump
+                                  ? "min-h-11 rounded-full border border-emerald-300 bg-emerald-50 text-[#134e35] hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-950 flex-1 text-xs font-semibold px-3 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                                  : "min-h-11 rounded-full border border-[#134e35]/30 dark:border-[#34d399]/30 text-[#134e35] dark:text-[#34d399] hover:bg-[#134e35]/10 dark:hover:bg-[#34d399]/15 flex-1 text-xs font-semibold px-3 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35] dark:focus-visible:ring-[#34d399]"
+                              }
+                              title={
+                                canDailyFreeBump
+                                  ? "Sundul gratis 1x/24 jam — naikkan barang ke atas katalog"
+                                  : `Sundul gratis tersedia lagi dalam ~${hoursUntilFreeBump} jam (atau sundul instan sekarang)`
+                              }
                             >
                               <span className="inline-flex items-center gap-1.5">
                                 <Icon.Rocket className="h-3.5 w-3.5" aria-hidden="true" />
-                                Sundul
+                                {canDailyFreeBump ? "Sundul Gratis" : "Sundul"}
                               </span>
                             </button>
                             <button

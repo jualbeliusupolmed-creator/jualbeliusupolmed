@@ -10,6 +10,7 @@ import { getSellerSessionAsync } from "@/lib/auth";
 import { loadLidPhoneMap, migrateLidToPhone } from "@/lib/lidMigrate";
 import { computeImageHash, checkReceiptHashDuplicate, saveReceiptHash } from "@/lib/receiptHash";
 import { notifyKeywordSubscribers } from "@/lib/keywordSubs";
+import { notifyWantedListingMatches } from "@/lib/wantedMatcher";
 import { autoPublishListingInstagram } from "@/lib/listingInstagram";
 import { siteOriginFromRequest } from "@/lib/instagramQueue";
 import { registerBackgroundTask } from "@/lib/backgroundTasks";
@@ -264,8 +265,9 @@ export async function POST(req) {
               // iklan berbayar biasa, dan sebelum ini ia satu-satunya jalur
               // "iklan tayang" yang tidak mengirim push sama sekali.
               pushListingBaru(supa, listing),
-              // Notifikasi subscriber kata kunci (Keyword Subscriptions)
+              // Notifikasi subscriber kata kunci (Keyword Subscriptions) & auto-match WTB
               notifyKeywordSubscribers(supa, listing),
+              notifyWantedListingMatches(supa, listing),
             ])
           );
           await autoPublishListingInstagram({

@@ -5,7 +5,9 @@ import { rateLimit, getClientIp } from "@/lib/rateLimit";
 import { getUserSessionAsync } from "@/lib/auth";
 import { hashIdentitas } from "@/lib/identitasHash";
 import { siarkanPesanBaru } from "@/lib/chatRealtime";
-import { sendWa } from "@/lib/fonnte";
+import { pushToWa } from "@/lib/webpush";
+import { registerBackgroundTask } from "@/lib/backgroundTasks";
+import { formatWa } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
@@ -125,6 +127,26 @@ export async function POST(request, { params }) {
 
     // Broadcast Realtime ke web
     await siarkanPesanBaru(supa, roomId);
+
+    // Kirim Web Push ke penerima jika obrolan marketplace/direct (identitas WA)
+    if (hasil.room.type === "marketplace" || hasil.room.type === "direct") {
+      const recipientId =
+        hasil.room.user1_id === actingUserId ? hasil.room.user2_id : hasil.room.user1_id;
+      const recipientWa = formatWa(recipientId);
+      if (recipientWa && recipientWa !== formatWa(actingUserId)) {
+        const preview = cleanMessage.startsWith("{")
+          ? "Ada pembaruan obrolan baru"
+          : cleanMessage.slice(0, 120);
+        await registerBackgroundTask(
+          pushToWa(supa, recipientWa, {
+            title: `Pesan baru dari ${finalAlias || "Mahasiswa"}`,
+            body: preview,
+            url: `/chat?room=${encodeURIComponent(roomId)}`,
+            tag: `chat-${roomId}`,
+          }).catch(() => {})
+        );
+      }
+    }
 
     return NextResponse.json({ success: true, message: data });
   } catch (err) {

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState, useEffect, useRef, useCallback } from "react";
 import { rupiah } from "@/lib/fees";
+import { optimizeSupabaseImageUrl } from "@/lib/imageUrl";
 import { cn } from "@/lib/utils";
 import { getOpenPoBatchMetrics } from "@/lib/openPoDisplay";
 import { useSesi } from "@/components/SesiProvider";
@@ -572,11 +573,15 @@ export default function OpenPoClient({
                         {photo ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
-                            src={photo}
+                            src={optimizeSupabaseImageUrl(photo, { width: 480, quality: 75 })}
                             alt={displayName}
                             width={480}
                             height={360}
                             loading="lazy"
+                            decoding="async"
+                            onError={(e) => {
+                              if (photo && e.currentTarget.src !== photo) e.currentTarget.src = photo;
+                            }}
                             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                           />
                         ) : (
@@ -782,8 +787,14 @@ export default function OpenPoClient({
                   <div className="aspect-[16/10] w-full overflow-hidden rounded-xl bg-[var(--bg-surface-2)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={selectedMetrics.photo}
+                      src={optimizeSupabaseImageUrl(selectedMetrics.photo, { width: 800, quality: 80 })}
                       alt={selected.name || selected.title}
+                      decoding="async"
+                      onError={(e) => {
+                        if (selectedMetrics.photo && e.currentTarget.src !== selectedMetrics.photo) {
+                          e.currentTarget.src = selectedMetrics.photo;
+                        }
+                      }}
                       className="h-full w-full object-cover"
                     />
                   </div>
@@ -896,8 +907,14 @@ export default function OpenPoClient({
                   {selectedMetrics.photo ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={selectedMetrics.photo}
+                      src={optimizeSupabaseImageUrl(selectedMetrics.photo, { width: 160, quality: 72 })}
                       alt={selected.name || selected.title}
+                      decoding="async"
+                      onError={(e) => {
+                        if (selectedMetrics.photo && e.currentTarget.src !== selectedMetrics.photo) {
+                          e.currentTarget.src = selectedMetrics.photo;
+                        }
+                      }}
                       className="h-14 w-14 shrink-0 rounded-lg object-cover"
                     />
                   ) : (

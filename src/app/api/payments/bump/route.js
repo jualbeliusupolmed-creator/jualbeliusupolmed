@@ -47,6 +47,24 @@ export async function POST(req) {
     const settings = await getSettings();
     const amount = settings.pricing.bump;
 
+    // Sundul gratis 1x per 24 jam untuk setiap iklan aktif
+    const DAILY_BUMP_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+    const lastBumpMs = listing.bumped_at ? new Date(listing.bumped_at).getTime() : 0;
+    const isDailyFreeEligible =
+      listing.status === "active" &&
+      (!Number.isFinite(lastBumpMs) || Date.now() - lastBumpMs >= DAILY_BUMP_COOLDOWN_MS);
+
+    if (isDailyFreeEligible) {
+      const nowIso = new Date().toISOString();
+      await supa.from("listings").update({ bumped_at: nowIso }).eq("id", listing_id);
+      return NextResponse.json({
+        success: true,
+        freeBumpUsed: true,
+        dailyFreeBumpUsed: true,
+        bumpedAt: nowIso,
+      });
+    }
+
     // Check for free bumps
     const { data: profile } = await supa
       .from("seller_profiles")

@@ -11,6 +11,7 @@ import { getSellerSessionAsync } from "@/lib/auth";
 import { loadMarketplaceRegion, loadSellerMarketplaceRegion } from "@/lib/marketplaceRegion";
 import { cn } from "@/lib/utils";
 import { buildOgImageUrl } from "@/lib/og";
+import { optimizeSupabaseImageUrl } from "@/lib/imageUrl";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -389,7 +390,7 @@ export default async function HalamanToko({ params }) {
               <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full ring-1 ring-black/5 dark:ring-white/10">
                 {profil.logo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={profil.logo_url} alt="" className="h-full w-full object-cover" />
+                  <img src={optimizeSupabaseImageUrl(profil.logo_url, { width: 200, quality: 78 })} alt="" decoding="async" className="h-full w-full object-cover" />
                 ) : (
                   <div
                     className="flex h-full w-full items-center justify-center text-xs font-black text-white"

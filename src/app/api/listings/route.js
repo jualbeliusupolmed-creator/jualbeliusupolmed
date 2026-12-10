@@ -10,6 +10,7 @@ import { tokoAktif, generateDefaultSlug } from "@/lib/toko";
 import { getSellerSessionAsync } from "@/lib/auth";
 import { autoPublishListingInstagram } from "@/lib/listingInstagram";
 import { notifyKeywordSubscribers } from "@/lib/keywordSubs";
+import { notifyWantedListingMatches } from "@/lib/wantedMatcher";
 import { siteOriginFromRequest } from "@/lib/instagramQueue";
 import { registerBackgroundTask } from "@/lib/backgroundTasks";
 import { jawabGalat } from "@/lib/jawabGalat";
@@ -631,6 +632,7 @@ export async function POST(req) {
             }),
             notifyCategorySubscribers(supa, listing).catch(() => {}),
             notifyKeywordSubscribers(supa, listing).catch(() => {}),
+            notifyWantedListingMatches(supa, listing).catch(() => {}),
             pushListingBaru(supa, listing).catch(() => {}),
             autoPublishListingInstagram({
               origin,

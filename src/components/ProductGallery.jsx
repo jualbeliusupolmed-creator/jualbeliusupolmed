@@ -5,6 +5,7 @@ import Image from "next/image";
 import useEmblaCarousel from "embla-carousel-react";
 import { hapticLight } from "@/lib/haptics";
 import { Icon } from "@/components/Icons";
+import { optimizeSupabaseImageUrl } from "@/lib/imageUrl";
 
 export default function ProductGallery({ images = [], title }) {
   const imgs = Array.from(new Set(images.filter(Boolean)));
@@ -67,12 +68,15 @@ export default function ProductGallery({ images = [], title }) {
           className="absolute inset-0 cursor-zoom-in border-0 p-0 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-emerald-600"
         >
           <Image
-            src={imgs[0]}
+            src={optimizeSupabaseImageUrl(imgs[0], { width: 900, quality: 82 })}
             alt={title}
             fill
             priority
             unoptimized
             sizes="(max-width: 1024px) 100vw, 550px"
+            onError={(e) => {
+              if (imgs[0] && e.currentTarget.src !== imgs[0]) e.currentTarget.src = imgs[0];
+            }}
             className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
             data-zoom
             data-zoom-alt={title}
@@ -101,12 +105,15 @@ export default function ProductGallery({ images = [], title }) {
                 className="absolute inset-0 cursor-zoom-in border-0 p-0 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-emerald-600"
               >
                 <Image
-                  src={src}
+                  src={optimizeSupabaseImageUrl(src, { width: 900, quality: 82 })}
                   alt={imgs.length > 1 ? `${title}, foto ${i + 1} dari ${imgs.length}` : title}
                   fill
                   unoptimized
                   priority={i === 0}
                   sizes="(max-width: 1024px) 100vw, 550px"
+                  onError={(e) => {
+                    if (src && e.currentTarget.src !== src) e.currentTarget.src = src;
+                  }}
                   className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                   data-zoom
                   data-zoom-alt={imgs.length > 1 ? `${title}, foto ${i + 1} dari ${imgs.length}` : title}

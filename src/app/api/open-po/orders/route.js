@@ -7,6 +7,7 @@ import { rupiah } from "@/lib/fees";
 import { formatWa } from "@/lib/constants";
 import { loadMarketplaceRegion, loadUniversityProvince } from "@/lib/marketplaceRegion";
 import { registerBackgroundTask } from "@/lib/backgroundTasks";
+import { pushToWa } from "@/lib/webpush";
 
 export const dynamic = "force-dynamic";
 
@@ -111,9 +112,17 @@ export async function POST(req) {
       `_Kelola pesanan di: https://www.kampuskita.my.id/dashboard/open-po_`;
 
     await registerBackgroundTask(
-      sendWa(cleanSellerWa, sellerMsg).catch((err) =>
-        console.warn("[open-po-wa] Gagal kirim WA ke penjual:", err?.message)
-      )
+      Promise.allSettled([
+        sendWa(cleanSellerWa, sellerMsg).catch((err) =>
+          console.warn("[open-po-wa] Gagal kirim WA ke penjual:", err?.message)
+        ),
+        pushToWa(supa, cleanSellerWa, {
+          title: `Pesanan Open PO Baru (#${orderIdShort})`,
+          body: `${buyerName} memesan ${quantity} ${unit} ${productName} (${totalRupiah})`,
+          url: "/dashboard?tab=open-po&view=orders",
+          tag: `po-order-${orderIdShort}`,
+        }).catch(() => {}),
+      ])
     );
   }
 
@@ -201,7 +210,29 @@ export async function PATCH(req) {
       }
 
       if (statusMsg) {
-        await registerBackgroundTask(sendWa(cleanBuyerWa, statusMsg).catch(() => {}));
+        const pushTitle =
+          status === "confirmed"
+            ? `Pesanan Open PO #${orderIdShort} Diterima`
+            : status === "fulfilled"
+              ? `Pesanan Open PO #${orderIdShort} Selesai`
+              : `Pesanan Open PO #${orderIdShort} Dibatalkan`;
+        const pushBody =
+          status === "confirmed"
+            ? `${pName} diterima penjual. Titik ambil: ${orderDetails.batch?.pickup_point || "sesuai jadwal"}.`
+            : status === "fulfilled"
+              ? `${pName} sudah selesai. Terima kasih telah memesan di KampusKita!`
+              : `${pName} dibatalkan oleh penjual.`;
+        await registerBackgroundTask(
+          Promise.allSettled([
+            sendWa(cleanBuyerWa, statusMsg).catch(() => {}),
+            pushToWa(supa, cleanBuyerWa, {
+              title: pushTitle,
+              body: pushBody,
+              url: "/keranjang?tab=po",
+              tag: `po-status-${orderIdShort}`,
+            }).catch(() => {}),
+          ])
+        );
       }
     }
   } catch (notifErr) {
