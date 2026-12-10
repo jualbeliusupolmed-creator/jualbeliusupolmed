@@ -480,8 +480,8 @@ export default function SuperAppHome({
           <section className="rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] p-2.5 space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]" aria-hidden="true">bolt</span>
-                <h2 className="text-[12px] font-extrabold tracking-tight text-[#134e35] dark:text-[#34d399] uppercase">
+                <span className="material-symbols-outlined text-[16px] text-[#ea580c] dark:text-orange-400" aria-hidden="true">bolt</span>
+                <h2 className="text-[12px] font-extrabold tracking-tight text-[#ea580c] dark:text-orange-400 uppercase">
                   Terbaru di Kampus
                 </h2>
               </div>
@@ -528,14 +528,14 @@ export default function SuperAppHome({
                       <span
                         className={cn(
                           "absolute top-1 left-1 rounded px-1.5 py-0.5 text-[8.5px] font-bold",
-                          cond.isNew ? "bg-[#134e35] text-white" : "bg-white/90 text-[#1d1d1f]"
+                          cond.isNew ? "bg-[#ea580c] text-white" : "bg-white/90 text-[#1d1d1f]"
                         )}
                       >
                         {cond.label}
                       </span>
                     </div>
                     <div className="p-1.5 space-y-0.5">
-                      <p className="text-[11.5px] font-extrabold text-[#134e35] dark:text-[#34d399] truncate">
+                      <p className="text-[11.5px] font-extrabold text-[#ea580c] dark:text-orange-400 truncate">
                         {rupiah(item.price)}
                       </p>
                       <p className="text-[9.5px] text-[var(--text-subtle)] truncate">
@@ -849,7 +849,7 @@ export default function SuperAppHome({
                       <Link href={href} className="block hover:underline">
                         <h3 className={cn("text-[var(--text-ink)] leading-snug font-medium", isThreeCol ? "text-[10.5px] line-clamp-2 min-h-[27px]" : "text-[11.5px] line-clamp-2 min-h-[32px]")}>
                           {cond.isNew && !isThreeCol && (
-                            <span className="mr-1 inline-block rounded bg-[#134e35] px-1 py-0.2 text-[9px] font-bold text-white align-middle">
+                            <span className="mr-1 inline-block rounded bg-[#ea580c] px-1 py-0.2 text-[9px] font-bold text-white align-middle">
                               Baru
                             </span>
                           )}
@@ -857,7 +857,7 @@ export default function SuperAppHome({
                         </h3>
                       </Link>
                       <div className="flex items-baseline justify-between gap-1">
-                        <div className={cn("text-[#134e35] dark:text-[#34d399] font-extrabold leading-tight", isThreeCol ? "text-[11.5px]" : "text-[14px]")}>
+                        <div className={cn("text-[#ea580c] dark:text-orange-400 font-extrabold leading-tight", isThreeCol ? "text-[11.5px]" : "text-[14px]")}>
                           {rupiah(item.price)}
                         </div>
                         {!isThreeCol && Number(item.views || 0) > 0 && (
@@ -1357,7 +1357,7 @@ export default function SuperAppHome({
                                 {item.title}
                               </h3>
                             </Link>
-                            <p className="text-[14px] text-[#1d1d1f] dark:text-white font-bold mt-0.5">
+                            <p className="text-[14px] text-[#ea580c] dark:text-orange-400 font-extrabold mt-0.5">
                               {rupiah(item.price)}
                             </p>
                           </div>

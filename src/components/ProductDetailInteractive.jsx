@@ -303,10 +303,10 @@ export default function ProductDetailInteractive({
           <div>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-baseline gap-2 flex-wrap">
-                <span className="text-2xl sm:text-3xl font-extrabold text-[#134e35] dark:text-[#34d399] tracking-tight">
+                <span className="text-2xl sm:text-3xl font-extrabold text-[#ea580c] dark:text-orange-400 tracking-tight">
                   {rupiah(listing.price)}
                 </span>
-                <span className="text-[10.5px] font-bold bg-emerald-50 text-[#134e35] border border-emerald-200/80 dark:bg-emerald-950/60 dark:text-[#6ee7b7] dark:border-emerald-800 px-2 py-0.5 rounded">
+                <span className="text-[10.5px] font-bold bg-orange-50 text-[#ea580c] border border-orange-200/80 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800 px-2 py-0.5 rounded">
                   Nego COD
                 </span>
               </div>
@@ -319,7 +319,11 @@ export default function ProductDetailInteractive({
             </div>
 
             <h1 className="mt-2 text-lg sm:text-2xl font-extrabold tracking-tight text-[#101f15] dark:text-white leading-snug">
-              <span className="mr-1.5 inline-block rounded bg-[#134e35] px-1.5 py-0.5 text-[10px] font-bold text-white align-middle">
+              <span
+                className={`mr-1.5 inline-block rounded px-1.5 py-0.5 text-[10px] font-bold text-white align-middle ${
+                  listing.condition === "new" || listing.condition === "baru" ? "bg-[#ea580c]" : "bg-[#134e35]"
+                }`}
+              >
                 {conditionLabel}
               </span>
               {listing.title}
