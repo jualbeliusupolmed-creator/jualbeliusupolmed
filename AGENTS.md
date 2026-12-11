@@ -13,7 +13,7 @@ data, and WhatsApp session files as private production data.
 
 | Component | Expected home | Notes |
 | --- | --- | --- |
-| Web and API | This repository, `main` | Next.js 14 App Router; deployed on Vercel. |
+| Web and API | This repository, `main` | Next.js 15 App Router; primary deployment workflow is OpenNext on Cloudflare Workers. Verify the live deployment separately. |
 | Database, Auth, Storage | Supabase | Do not make schema changes outside reviewed SQL migrations. |
 | WhatsApp bot | `jualbeliusupolmed-creator/wa-bot-usu` | Runs under PM2 behind Nginx on the VPS. The `bot-wa/` directory here is a working copy and may drift. |
 
@@ -43,7 +43,8 @@ the source of truth. Never overwrite an uncommitted VPS worktree.
 5. Record material architectural or operational decisions in
    `PROJECT_KNOWLEDGE.md`.
 
-The bot currently lacks a real test suite. Changes to it require a manual
+The local bot copy has Node test files for selected modules; these do not prove
+production parity or end-to-end delivery. Changes to it still require a manual
 smoke-test plan and an explicit deployment/rollback plan.
 
 ## Supabase rules

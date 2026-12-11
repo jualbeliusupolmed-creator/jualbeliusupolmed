@@ -1,7 +1,7 @@
 import { getAdminSession } from "@/lib/auth";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import { getSettings, getActiveCampuses, getCampusProvinceId } from "@/lib/settings";
-import { getSuperadminIds, isSuperadminIdentity } from "@/lib/admin-auth-policy";
+import { isSuperadminActor, isSuperadminIdentity } from "@/lib/admin-auth-policy";
 
 const SUPERADMIN_ID = () => String(process.env.SUPERADMIN_AUTH_USER_ID || "").toLowerCase();
 const isMissingRoleAssignments = (error) => ["42P01", "PGRST205"].includes(error?.code);
@@ -40,7 +40,7 @@ export async function getAdminActor() {
           ...assignments.filter((assignment) => assignment.role_code !== "superadmin"),
         ],
         permissions: { "*": ["read", "manage", "review"] },
-        scopes: assignmentScopes.length ? assignmentScopes : [{ scope_type: "province", scope_id: "sumatera-utara" }],
+        scopes: [{ scope_type: "national", scope_id: "all" }],
       };
     }
 
@@ -107,8 +107,7 @@ export const UNIVERSITY_ADMIN_MODULES = [
 
 export function hasAdminPermission(actor, module, action = "read") {
   if (!actor) return false;
-  if (actor.role === "superadmin") return true;
-  if (actor.roles?.some((role) => role.role_code === "superadmin")) return true;
+  if (isSuperadminActor(actor)) return true;
 
   // Standar Otoritas Admin Provinsi Nasional:
   // Semua admin provinsi otomatis memegang otoritas operasional, analitik, komunikasi & struktur wilayah untuk provinsinya
@@ -169,7 +168,11 @@ export async function authorizeAdmin(module, action = "read") {
 
 export async function getAdminScopeFilter(actor) {
   if (!actor) {
-    return { isAll: true, scopeType: "all", provinceId: null, campusCodes: [], universityIds: [], label: "Semua Kampus" };
+    return { isAll: false, scopeType: "campus", provinceId: null, campusCodes: [], universityIds: [], label: "Tidak ada akses" };
+  }
+  // A stale UI cookie or regional assignment must never narrow a superadmin.
+  if (isSuperadminActor(actor)) {
+    return { isAll: true, scopeType: "all", provinceId: null, campusCodes: [], universityIds: [], label: "Semua Data (Nasional)" };
   }
 
   let activeScope = "all";
@@ -179,11 +182,6 @@ export async function getAdminScopeFilter(actor) {
     activeScope = cookieStore.get("kk_admin_active_scope")?.value || "all";
   } catch {
     activeScope = "all";
-  }
-
-  const isSuper = actor.role === "superadmin" || actor.roles?.some((r) => r.role_code === "superadmin");
-  if (isSuper && (!activeScope || activeScope === "all")) {
-    return { isAll: true, scopeType: "all", provinceId: null, campusCodes: [], universityIds: [], label: "Semua Kampus (Nasional)" };
   }
 
   // Ambil daftar provinsi & universitas langsung dari database relasional
@@ -212,6 +210,22 @@ export async function getAdminScopeFilter(actor) {
       province_id: c.provinceId || "sumatera-utara",
     }));
     provinces = [{ id: "sumatera-utara", name: "Sumatera Utara" }];
+  }
+
+  const assignedProvinces = new Set((actor.scopes || [])
+    .filter((scope) => scope.scope_type === "province")
+    .map((scope) => String(scope.scope_id || "").toLowerCase()));
+  const assignedCampuses = new Set((actor.scopes || [])
+    .filter((scope) => ["campus", "university"].includes(scope.scope_type))
+    .map((scope) => String(scope.scope_id || "").toLowerCase()));
+  if (activeScope.startsWith("province:") && !assignedProvinces.has(activeScope.slice(9).toLowerCase())) activeScope = "all";
+  if (activeScope.startsWith("campus:") || activeScope.startsWith("university:")) {
+    const requested = activeScope.split(":")[1].toLowerCase();
+    const selected = universities.find((university) =>
+      [university.id, university.code].some((value) => String(value || "").toLowerCase() === requested));
+    const allowed = selected && (assignedProvinces.has(String(selected.province_id || "").toLowerCase()) ||
+      [selected.id, selected.code].some((value) => assignedCampuses.has(String(value || "").toLowerCase())));
+    if (!allowed) activeScope = "all";
   }
 
   if (activeScope && activeScope.startsWith("province:")) {
@@ -247,38 +261,34 @@ export async function getAdminScopeFilter(actor) {
   }
 
   // Jika bukan superadmin, hitung cakupan dari penugasan (actor.scopes)
-  if (!isSuper) {
-    const permittedCampusCodes = [];
-    const permittedUniIds = [];
-    let provinceId = null;
+  const permittedCampusCodes = [];
+  const permittedUniIds = [];
+  let provinceId = null;
 
-    for (const scope of actor.scopes || []) {
-      if (scope.scope_type === "province") {
-        provinceId = String(scope.scope_id || "").toLowerCase();
-        const provinceUnis = universities.filter((u) => (u.province_id || "").toLowerCase() === provinceId);
-        provinceUnis.forEach((u) => {
-          if (u.code) permittedCampusCodes.push(u.code);
-          if (u.id) permittedUniIds.push(u.id);
-        });
-      } else if (scope.scope_type === "campus" || scope.scope_type === "university") {
-        const id = String(scope.scope_id || "").toLowerCase();
-        const uni = universities.find((u) => (u.id || "").toLowerCase() === id || (u.code || "").toLowerCase() === id);
-        if (uni?.code) permittedCampusCodes.push(uni.code);
-        if (uni?.id) permittedUniIds.push(uni.id);
-      }
+  for (const scope of actor.scopes || []) {
+    if (scope.scope_type === "province") {
+      provinceId = String(scope.scope_id || "").toLowerCase();
+      const provinceUnis = universities.filter((u) => (u.province_id || "").toLowerCase() === provinceId);
+      provinceUnis.forEach((u) => {
+        if (u.code) permittedCampusCodes.push(u.code);
+        if (u.id) permittedUniIds.push(u.id);
+      });
+    } else if (scope.scope_type === "campus" || scope.scope_type === "university") {
+      const id = String(scope.scope_id || "").toLowerCase();
+      const uni = universities.find((u) => (u.id || "").toLowerCase() === id || (u.code || "").toLowerCase() === id);
+      if (uni?.code) permittedCampusCodes.push(uni.code);
+      if (uni?.id) permittedUniIds.push(uni.id);
     }
-
-    return {
-      isAll: false,
-      scopeType: provinceId ? "province" : "campus",
-      provinceId,
-      campusCodes: [...new Set(permittedCampusCodes)],
-      universityIds: [...new Set(permittedUniIds)],
-      label: "Cakupan Ditugaskan",
-    };
   }
 
-  return { isAll: true, scopeType: "all", provinceId: null, campusCodes: [], universityIds: [], label: "Semua Kampus (Nasional)" };
+  return {
+    isAll: false,
+    scopeType: provinceId ? "province" : "campus",
+    provinceId,
+    campusCodes: [...new Set(permittedCampusCodes)],
+    universityIds: [...new Set(permittedUniIds)],
+    label: "Cakupan Ditugaskan",
+  };
 }
 
 export async function getAdminCampusScope(actor) {

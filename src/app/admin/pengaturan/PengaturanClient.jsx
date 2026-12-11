@@ -341,9 +341,9 @@ export default function PengaturanClient({ initialSettings = {} }) {
         <Card title="Alur Pembayaran">
           <p className="text-sm text-gray-500 dark:text-slate-400">
             Penjual membayar lewat <strong>QRIS statis</strong>, lalu mengunggah foto struknya.
-            Struk itu diperiksa AI di <code>/api/payments/verify-receipt</code>; kalau cocok,
-            pembayaran ditandai lunas dan iklannya aktif. Yang tidak cocok masuk ke
-            <strong> Approve Payment</strong> untuk diperiksa manusia.
+            AI memeriksa struk di <code>/api/payments/verify-receipt</code>.
+            Struk yang lolos langsung melunasi tagihan dan mengaktifkan layanan.
+            <strong> Approve Payment</strong> tetap tersedia untuk penanganan manual bila diperlukan.
           </p>
           <p className="mt-3 text-xs text-gray-400 dark:text-slate-500">
             Belum ada callback penyedia pembayaran (QRIS dinamis) yang terpasang, jadi tidak ada

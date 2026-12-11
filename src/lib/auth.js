@@ -9,7 +9,7 @@ function secret() {
   if (!pw) {
     // ADMIN_PASSWORD is retained only as a migration fallback for existing JB user sessions.
     // Admin login itself is handled by individual Supabase Auth accounts.
-    if (process.env.NODE_ENV === "production" && process.env.VERCEL === "1") {
+    if (process.env.NODE_ENV === "production") {
       throw new Error(
         "ADMIN_PASSWORD environment variable is not set. " +
         "This is a critical security issue. " +
@@ -25,7 +25,7 @@ function secret() {
   }
   // Validasi panjang minimum — password pendek mudah di-brute-force.
   if (pw.length < 16) {
-    if (process.env.NODE_ENV === "production" && process.env.VERCEL === "1") {
+    if (process.env.NODE_ENV === "production") {
       throw new Error(
         "ADMIN_PASSWORD harus minimal 16 karakter. " +
         "Gunakan: openssl rand -base64 24"
@@ -53,10 +53,17 @@ function secret() {
 // lama (`ADMIN_PASSWORD`) agar pengisian kunci baru tidak memutus sesi aktif;
 // `SESSION_SECRET_PREVIOUS` tersedia untuk rotasi kunci yang direncanakan.
 function kunciTandaTangan() {
-  return process.env.SESSION_SECRET || secret();
+  const key = process.env.SESSION_SECRET;
+  if (key && process.env.NODE_ENV === "production" && key.length < 32) {
+    throw new Error("SESSION_SECRET harus minimal 32 karakter di produksi.");
+  }
+  return key || secret();
 }
 
 function kunciVerifikasiPenjual() {
+  if (process.env.NODE_ENV === "production" && process.env.SESSION_SECRET && process.env.SESSION_SECRET.length < 32) {
+    throw new Error("SESSION_SECRET harus minimal 32 karakter di produksi.");
+  }
   const keys = [
     process.env.SESSION_SECRET,
     process.env.SESSION_SECRET_PREVIOUS,
@@ -70,7 +77,9 @@ function kunciVerifikasiPenjual() {
     keys.push(kunciTandaTangan());
   }
 
-  return [...new Set(keys.filter(Boolean))];
+  return [...new Set(keys.filter((key) => key && (
+    process.env.NODE_ENV !== "production" || key.length >= 16
+  )))];
 }
 
 // Perbandingan tahan-waktu. `===` pada string keluar di karakter pertama yang
@@ -187,7 +196,13 @@ function verifySellerToken(token) {
   const parts = token.split(".");
   if (parts.length !== 2) return null;
   const [payloadB64, signature] = parts;
-  const validSignature = kunciVerifikasiPenjual().some((key) => {
+  let verificationKeys;
+  try {
+    verificationKeys = kunciVerifikasiPenjual();
+  } catch {
+    return null;
+  }
+  const validSignature = verificationKeys.some((key) => {
     const expectedSig = crypto.createHmac("sha256", key).update(payloadB64).digest("base64url");
     return samaAman(signature, expectedSig);
   });

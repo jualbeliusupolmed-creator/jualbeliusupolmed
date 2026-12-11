@@ -35,6 +35,7 @@ afterEach(() => {
     if (originalEnv[key] === undefined) delete process.env[key];
     else process.env[key] = originalEnv[key];
   }
+  vi.unstubAllEnvs();
   cookieJar.value = undefined;
   cookieJar.options = undefined;
   headerJar.authorization = "";
@@ -98,5 +99,38 @@ describe("seller session cookie", () => {
 
     headerJar.authorization = "Bearer invalid.token";
     await expect(getSellerSessionAsync()).resolves.toBeNull();
+  });
+});
+
+
+describe("production seller sessions across hosting platforms", () => {
+  it("cannot sign sessions without secrets on Cloudflare or plain Node", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VERCEL", "");
+    for (const key of envKeys) delete process.env[key];
+    await expect(setSellerCookie("seller-id")).rejects.toThrow("ADMIN_PASSWORD");
+    cookieJar.value = tokenFor("seller-id", "unconfigured-key");
+    expect(getSellerSession()).toBeNull();
+  });
+
+  it("rejects a short production signing key", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    process.env.SESSION_SECRET = "short";
+    await expect(setSellerCookie("seller-id")).rejects.toThrow("SESSION_SECRET");
+    delete process.env.SESSION_SECRET;
+    process.env.ADMIN_PASSWORD = "short";
+    await expect(setSellerCookie("seller-id")).rejects.toThrow("16");
+    cookieJar.value = tokenFor("seller-id", "short");
+    expect(getSellerSession()).toBeNull();
+  });
+
+  it("uses a dedicated key and secure cookies without a legacy password", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VERCEL", "");
+    process.env.SESSION_SECRET = "test-only-dedicated-session-key-long-enough";
+    delete process.env.ADMIN_PASSWORD;
+    await setSellerCookie("seller-id");
+    expect(getSellerSession()).toBe("seller-id");
+    expect(cookieJar.options).toMatchObject({ secure: true, httpOnly: true, sameSite: "lax" });
   });
 });

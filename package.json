@@ -17,14 +17,16 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
-    "ci": "npm run check:meta-docs && npm run lint && npm run test && npm run build",
+    "ci": "npm run check:meta-docs && npm run lint && npm run typecheck && npm run test && npm run test:db:receipts && npm run build",
     "sync:meta-docs": "node scripts/sync-meta-docs.mjs sync",
     "check:meta-docs": "node scripts/sync-meta-docs.mjs check",
     "watch:meta-docs": "node scripts/sync-meta-docs.mjs watch",
     "dev:vinext": "vite dev --port 3001",
     "build:vinext": "vite build",
     "start:vinext": "vite preview",
-    "deploy:vinext": "vinext-cloudflare deploy"
+    "deploy:vinext": "vinext-cloudflare deploy",
+    "typecheck": "tsc --noEmit --incremental false",
+    "test:db:receipts": "node --test tests/sql/ai-receipt-settlement.test.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1161.0",
@@ -63,6 +65,7 @@
     "@babel/core": "^8.0.5",
     "@babel/preset-react": "^8.0.1",
     "@cloudflare/vite-plugin": "2.0.0-rc.3",
+    "@electric-sql/pglite": "0.6.3",
     "@img/sharp-wasm32": "^0.35.5",
     "@opennextjs/cloudflare": "^1.20.18",
     "@testing-library/dom": "^10.4.1",

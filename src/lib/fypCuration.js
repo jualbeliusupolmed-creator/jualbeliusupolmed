@@ -1,3 +1,4 @@
+import { isSuperadminActor } from "@/lib/admin-auth-policy";
 import { getActiveCampuses, getCampusProvinceId, getSettings } from "@/lib/settings";
 
 const MAX_FEATURED = 12;
@@ -8,7 +9,7 @@ export function normalizeProvinceId(value) {
 }
 
 export function provinceScopesForActor(actor) {
-  if (actor?.role === "superadmin") return null;
+  if (isSuperadminActor(actor)) return null;
   return [...new Set((actor?.scopes || [])
     .filter((scope) => scope.scope_type === "province")
     .map((scope) => normalizeProvinceId(scope.scope_id))
@@ -17,7 +18,7 @@ export function provinceScopesForActor(actor) {
 
 export function canManageFypProvince(actor, provinceId) {
   if (!actor) return false;
-  if (actor.role !== "superadmin" && !actor.roles?.some((role) => role.role_code === "province_admin")) return false;
+  if (!isSuperadminActor(actor) && !actor.roles?.some((role) => role.role_code === "province_admin")) return false;
   const allowed = provinceScopesForActor(actor);
   return allowed === null || allowed.includes(normalizeProvinceId(provinceId));
 }

@@ -1,3 +1,5 @@
+import { getAdminActor } from "@/lib/admin-access";
+import { isSuperadminActor, isSuperadminIdentity } from "@/lib/admin-auth-policy";
 import { NextRequest, NextResponse } from 'next/server';
 import type { User } from '@supabase/supabase-js';
 import {
@@ -14,7 +16,7 @@ export type AdminAuthorization =
   | {
       ok: true;
       client: AdminClient;
-      user: User;
+      user: Pick<User, 'id' | 'email'>;
     }
   | {
       ok: false;
@@ -35,25 +37,9 @@ export async function requireAdmin(
     };
   }
 
-  const allowlist = getAdminAllowlist();
-  const { data: dbAdmins, error: dbAdminError } = await client
-    .from('linusku_admin_users')
-    .select('email')
-    .eq('active', true);
-  const dbAllowlist = dbAdminError
-    ? []
-    : (dbAdmins ?? [])
-        .map((row) => String(row.email ?? '').trim().toLowerCase())
-        .filter(Boolean);
-  const effectiveAllowlist = dbAllowlist.length ? dbAllowlist : allowlist;
-  if (effectiveAllowlist.length === 0) {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: 'Daftar email admin belum dikonfigurasi di server.' },
-        { status: 503 }
-      ),
-    };
+  const platformActor = await getAdminActor();
+  if (isSuperadminActor(platformActor) && platformActor) {
+    return { ok: true, client, user: { id: platformActor.userId, email: platformActor.email } };
   }
 
   const authorization = request.headers.get('authorization');
@@ -81,12 +67,40 @@ export async function requireAdmin(
     };
   }
 
+  if (data.user.banned_until && new Date(data.user.banned_until).getTime() > Date.now()) {
+    return { ok: false, response: NextResponse.json({ error: 'Akun admin dinonaktifkan.' }, { status: 403 }) };
+  }
   if (!data.user.email_confirmed_at) {
     return {
       ok: false,
       response: NextResponse.json(
         { error: 'Email akun admin harus sudah diverifikasi.' },
         { status: 403 }
+      ),
+    };
+  }
+
+  if (isSuperadminIdentity(data.user.id, data.user.email)) {
+    return { ok: true, client, user: data.user };
+  }
+
+  const allowlist = getAdminAllowlist();
+  const { data: dbAdmins, error: dbAdminError } = await client
+    .from('linusku_admin_users')
+    .select('email')
+    .eq('active', true);
+  const dbAllowlist = dbAdminError
+    ? []
+    : (dbAdmins ?? [])
+        .map((row) => String(row.email ?? '').trim().toLowerCase())
+        .filter(Boolean);
+  const effectiveAllowlist = dbAllowlist.length ? dbAllowlist : allowlist;
+  if (effectiveAllowlist.length === 0) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: 'Daftar email admin belum dikonfigurasi di server.' },
+        { status: 503 }
       ),
     };
   }

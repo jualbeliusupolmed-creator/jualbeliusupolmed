@@ -30,7 +30,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function databaseUnavailable(error: unknown, operation: string) {
-  console.error(`LINUS feed ${operation} failed:`, error);
+  console.error(`LINUS feed ${operation} failed:`, {
+    name: error instanceof Error ? error.name : "DatabaseError",
+  });
   return NextResponse.json({ error: UNAVAILABLE_MESSAGE }, { status: 503 });
 }
 
@@ -211,8 +213,12 @@ export async function PATCH(request: NextRequest) {
       .from("linus_feed_posts")
       .update({ likes_count: currentLikes + 1 })
       .eq("id", id)
+      .eq("likes_count", currentLikes)
       .select("id, likes_count")
-      .single();
+      .maybeSingle();
+    if (!error && !data) {
+      return NextResponse.json({ error: "Jumlah suka berubah. Coba lagi." }, { status: 409 });
+    }
     if (error || !data) {
       return databaseUnavailable(error || new Error("Feed update returned no post."), "PATCH");
     }

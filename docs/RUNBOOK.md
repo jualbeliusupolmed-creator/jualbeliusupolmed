@@ -8,13 +8,67 @@ Tidak ada nilai rahasia di dokumen ini.
 1. Catat Git commit yang sedang berjalan dan target commit yang akan dirilis.
 2. Pastikan CI lulus: `npm run lint`, `npm test`, dan `npm run build` untuk web;
    `npm test` di `bot-wa/` untuk bot.
-3. Pastikan ada rollback: deployment Vercel sebelumnya atau commit bot terakhir
+3. Pastikan ada rollback: versi Cloudflare Workers sebelumnya atau commit bot terakhir
    yang tervalidasi.
 4. Jangan deploy dari worktree yang memiliki perubahan tak dikenal.
 5. Jangan menampilkan isi environment, session WhatsApp, data pelanggan, atau
    token pada terminal/log/screenshot.
 
-## Web (Vercel)
+## Web utama (OpenNext / Cloudflare Workers)
+
+Diperbarui 11 Desember 2026 berdasarkan workflow repositori, bukan inspeksi live.
+
+### Pre-deploy
+
+1. Catat commit rilis, versi Worker aktif, bindings KV/R2, nama environment,
+   dan versi Worker sehat yang akan dipakai untuk rollback. Jangan catat nilai secret.
+2. Jalankan `npm run ci` dan `npm --prefix mobile run typecheck`.
+3. Verifikasi `SESSION_SECRET` minimal 32 karakter tersedia di target. Kunci
+   sebelumnya hanya disimpan selama jendela rotasi yang direncanakan.
+   `ADMIN_PASSWORD` hanya fallback migrasi sesi lama, minimal 16 karakter.
+4. Cocokkan migrasi terpasang dengan SQL repositori. Verifikasi RLS, grants,
+   RPC, dan Security Advisors melalui akses resmi sebelum menyatakan aman.
+5. Uji akun pemilik, akun lain, admin kampus dan admin provinsi pada staging.
+   Pastikan staging tidak memakai bot atau tujuan distribusi produksi.
+
+### Rilis dan verifikasi
+
+1. Dari commit yang sudah ditinjau, jalankan `npm run deploy` pada target yang
+   disetujui. `npm run cloudflare:build` hanya membangun artefak.
+2. Jalankan `npm run smoke:production` untuk pemeriksaan HTTP halaman utama,
+   marketplace, Open PO, chat, blog, Jelajahi, dan LINUSKU pada kedua host.
+   Ini tidak menguji transaksi, autentikasi, isi halaman, atau integrasi bot.
+3. Uji login, pemasangan gratis/berbayar, detail, Open PO, chat, dan LINUSKU
+   memakai akun uji. Pengiriman WA nyata memerlukan persetujuan terpisah.
+4. Pantau agregat HTTP 5xx, error autentikasi, antrean distribusi yang tertahan,
+   serta pembayaran paid yang layanan terkaitnya belum aktif. Jangan log payload
+   pelanggan, token, nomor telepon, struk, atau isi chat.
+5. Catat waktu, commit, versi Worker dan hasil uji tanpa data pribadi.
+
+### Rollback
+
+Di Cloudflare Dashboard pilih Worker → Deployments → versi sehat → Rollback.
+Rollback mengembalikan kode Worker; database, KV, R2, dan integrasi eksternal
+harus direkonsiliasi terpisah. Pastikan versi lama kompatibel dengan skema
+serta aset yang masih diminta browser sebelum mengalihkan trafik.
+
+Rujukan: [Cloudflare rollbacks](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)
+dan [OpenNext Cloudflare](https://opennext.js.org/cloudflare/get-started).
+
+### Distribusi tertahan setelah kirim
+
+Jika penyedia telah menerima publikasi tetapi pencatatan database gagal,
+pekerjaan tetap `publishing`. Jangan mengubahnya menjadi `failed` atau
+mengirim ulang otomatis. Cocokkan waktu dan referensi publikasi melalui akses
+operator, lalu perbaiki status lewat prosedur yang diaudit. Hasil pengiriman
+ambigu juga memerlukan rekonsiliasi; tidak ada jaminan exactly-once lintas
+penyedia hanya dari claim database.
+
+## Web alternatif (Vercel, jika masih digunakan)
+
+Pastikan project dan domain yang relevan benar-benar masih aktif sebelum
+menggunakan prosedur historis berikut.
+
 
 ### Pre-deploy
 

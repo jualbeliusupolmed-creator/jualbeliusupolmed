@@ -1,5 +1,6 @@
 import * as Linking from "expo-linking";
 import { getAuthToken } from "./storage";
+import { requestJson } from "./apiTransport";
 
 export const BASE_URL = (
   process.env.EXPO_PUBLIC_BASE_URL || "https://www.kampuskita.my.id"
@@ -31,17 +32,7 @@ export async function apiFetch<T = any>(
     headers.set("Content-Type", "application/json");
   }
 
-  const res = await fetch(`${BASE_URL}${path}`, {
-    ...options,
-    headers,
-  });
-
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const message = data?.error || data?.message || `Request gagal (${res.status})`;
-    throw new Error(message);
-  }
-  return data as T;
+  return requestJson<T>(`${BASE_URL}${path}`, { ...options, headers });
 }
 
 export async function uploadWebpImage(uri: string): Promise<string> {

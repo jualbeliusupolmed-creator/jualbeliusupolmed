@@ -1,7 +1,7 @@
 import { autoPublishListingInstagram } from "@/lib/listingInstagram";
 import { siteOriginFromRequest } from "@/lib/instagramQueue";
 import { getSettings } from "@/lib/settings";
-import { postToGroup, sendWa } from "@/lib/fonnte";
+import { postToGroup, postWantedToGroup, sendWa } from "@/lib/fonnte";
 import { pushListingBaru } from "@/lib/webpush";
 import { registerBackgroundTask } from "@/lib/backgroundTasks";
 import { ADMIN_PAYMENT_STATUSES, canSettleAdminPaymentType } from "@/lib/admin-finance-policy";
@@ -25,17 +25,20 @@ export async function updateAdminPayment({ supa, paymentId, status, actorId, req
 
   const { data: current, error: readError } = await supa
     .from("payments")
-    .select("status,type")
+    .select("status,type,meta")
     .eq("id", paymentId)
     .maybeSingle();
   if (readError) return failure("Transaksi belum dapat diperiksa.", 503);
   if (!current) return failure("Transaksi tidak ditemukan.", 404);
-  if (status === "paid" && current.status === "paid") return failure("Transaksi sudah lunas.", 409);
-  if (status === "paid" && !canSettleAdminPaymentType(current.type)) {
+  if (current.status === "paid") return failure("Transaksi sudah lunas dan tidak dapat diubah melalui tindakan ini.", 409);
+  if (status === "paid" && !canSettleAdminPaymentType(current.type) && !(current.type === "wanted" && current.meta?.wanted_id)) {
     return failure("Tipe pembayaran ini harus diproses melalui alur khususnya.", 400);
   }
 
-  let update = supa.from("payments").update({ status }).eq("id", paymentId);
+  const updatePayload = status === "paid" && current.meta?.receipt_review === "pending"
+    ? { status, meta: { ...current.meta, receipt_review: "approved", verification_source: "manual_admin", reconciled_at: new Date().toISOString(), reconciled_by: actorId } }
+    : { status };
+  let update = supa.from("payments").update(updatePayload).eq("id", paymentId);
   update = current.status == null ? update.is("status", null) : update.eq("status", current.status);
   const { data: payment, error: updateError } = await update.select().maybeSingle();
   if (updateError) return failure("Status transaksi gagal diperbarui.", 503);
@@ -61,6 +64,14 @@ export async function updateAdminPayment({ supa, paymentId, status, actorId, req
       .select("wa")
       .maybeSingle();
     if (error || !profile) warning = "Pembayaran lunas, tetapi paket Pro gagal diaktifkan.";
+    return { ok: true, warning };
+  }
+
+  if (payment.meta?.wanted_id) {
+    const { data: wanted, error } = await supa.from("wanted_listings")
+      .update({ status: "active" }).eq("id", payment.meta.wanted_id).select().maybeSingle();
+    if (error || !wanted) return { ok: true, warning: "Pembayaran lunas, tetapi permintaan WTB gagal ditayangkan." };
+    await registerBackgroundTask(postWantedToGroup(wanted).catch(() => {}));
     return { ok: true, warning };
   }
 
@@ -147,7 +158,10 @@ export async function approveWantedContactUnlock({ supa, paymentId, actorId }) {
   if (wantedError) return failure("Postingan Dicari belum dapat diperiksa.", 503);
   if (!wanted) return failure("Postingan Dicari tidak ditemukan.", 404);
 
-  let update = supa.from("payments").update({ status: "paid" }).eq("id", paymentId);
+  const updatePayload = payment.meta?.receipt_review === "pending"
+    ? { status: "paid", meta: { ...payment.meta, receipt_review: "approved", verification_source: "manual_admin", reconciled_at: new Date().toISOString(), reconciled_by: actorId } }
+    : { status: "paid" };
+  let update = supa.from("payments").update(updatePayload).eq("id", paymentId);
   update = payment.status == null ? update.is("status", null) : update.eq("status", payment.status);
   const { data: approved, error: updateError } = await update.select("id,type").maybeSingle();
   if (updateError) return failure("Gagal memperbarui transaksi pembayaran.", 503);

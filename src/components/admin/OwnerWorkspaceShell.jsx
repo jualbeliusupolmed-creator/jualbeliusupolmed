@@ -8,7 +8,7 @@ import ScopeSwitcher from "@/components/admin/ScopeSwitcher";
 import {
   ArrowUpRight, BookOpenCheck, Boxes, ChartNoAxesCombined, Clock, Flag, LayoutDashboard, LogOut, Megaphone, Menu, MessageCircle, MessagesSquare, Sparkles,
   PanelLeftClose, Settings2, ShieldCheck, ShoppingBag, Smartphone, Users, WalletCards, BookOpen, X, MapPinned, ClipboardList, Layers,
-  ShieldAlert, Ticket, Search, Command, ArrowRight, Globe
+  ShieldAlert, Ticket, Search, Command, ArrowRight, Globe, Bus
 } from "lucide-react";
 
 const iconByKey = {
@@ -17,7 +17,7 @@ const iconByKey = {
   wabot: Smartphone, antrean: Clock, notifikasi: MessageCircle, broadcast: Megaphone,
   broadcast_grup: MessagesSquare, grouppost: MessagesSquare, fyp: Sparkles,
   kategori: Layers, transaksi: WalletCards, mading: MessagesSquare, rating: Sparkles, listings: ShoppingBag, roles: ShieldCheck,
-  emergency: ShieldAlert, vouchers: Ticket,
+  emergency: ShieldAlert, vouchers: Ticket, linusku: Bus,
 };
 
 const ADMIN_GROUPS = [
@@ -36,6 +36,7 @@ const ADMIN_GROUPS = [
     { key: "fyp", label: "Kurasi FYP provinsi", href: "/admin/fyp", roles: ["province_admin"] },
     { key: "reports", label: "Laporan pengguna", href: "/admin/reports", permission: "reports" },
     { key: "po", label: "Open PO", href: "/admin/po", permission: "po" },
+    { key: "linusku", label: "Operasional LINUSKU", href: "/linusku/admin", superadmin: true },
     { key: "finance", label: "Keuangan", href: "/admin/finance", permission: "finance" },
   ] },
   { label: "Pemantauan", items: [

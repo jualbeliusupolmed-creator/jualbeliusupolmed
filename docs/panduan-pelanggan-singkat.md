@@ -12,13 +12,13 @@
 2. Sertakan **deskripsi, harga, dan kondisi** di caption foto
 3. AI akan baca iklanmu otomatis → konfirmasi detail
 4. **Scan QRIS** untuk bayar biaya pasang
-5. Kirim **screenshot struk** → iklan langsung tayang ✅
+5. Kirim **screenshot struk** → jika lolos pemeriksaan AI, pembayaran disetujui dan iklan langsung aktif
 
 ### Via Website
 1. Buka **kampuskita.my.id/jual**
 2. Login dengan nomor WA + PIN / sandi (nomor baru: langsung buat sandi)
 3. Isi form iklan + upload foto
-4. Bayar QRIS + upload screenshot struk
+4. Bayar QRIS + upload screenshot struk; jika lolos pemeriksaan AI, iklan langsung aktif
 5. Iklan tayang ✅
 
 > Iklan aktif selama **14 hari**. Kode iklan dikirim ke WA setelah tayang.

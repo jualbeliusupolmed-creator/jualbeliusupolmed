@@ -257,6 +257,7 @@ export async function createOmnichannelDistributionPlans(listingId, plans = [], 
   const supa = getAdminClient();
   if (!supa) throw new Error("Database client not available");
 
+  if (scheduledAt && !Number.isFinite(Date.parse(scheduledAt))) throw new Error("Jadwal distribusi tidak valid.");
   const results = [];
   const status = scheduledAt && new Date(scheduledAt) > new Date() ? "scheduled" : "approved";
 
@@ -277,7 +278,7 @@ export async function createOmnichannelDistributionPlans(listingId, plans = [], 
 
     let existingQuery = supa
       .from("omnichannel_distributions")
-      .select("id")
+      .select("*")
       .eq("listing_id", listingId)
       .eq("channel_type", plan.channelType);
     existingQuery = payload.target_destination == null
@@ -286,16 +287,26 @@ export async function createOmnichannelDistributionPlans(listingId, plans = [], 
     const { data: existing, error: lookupError } = await existingQuery.maybeSingle();
     if (lookupError) throw lookupError;
 
+    // Re-saving a selection must never reopen a sent, running, or failed job.
+    // Failed jobs can only be retried explicitly, subject to attempt limits.
+    if (existing && !["draft", "pending_review", "approved", "scheduled"].includes(existing.status)) {
+      results.push(existing);
+      continue;
+    }
+
     // The database uniqueness index normalizes NULL with coalesce(), which
     // PostgREST cannot target as an ON CONFLICT column list. Resolve the row
     // directly, then update or insert using the same canonical destination.
     const writeQuery = existing
       ? supa.from("omnichannel_distributions").update(payload).eq("id", existing.id)
+        .in("status", ["draft", "pending_review", "approved", "scheduled"])
       : supa.from("omnichannel_distributions").insert(payload);
     const { data, error } = await writeQuery.select().maybeSingle();
 
+    if (error?.code === "23505") throw new Error("Rencana distribusi sudah dibuat oleh proses lain. Muat ulang daftar.");
+    if (existing && !error && !data) throw new Error("Status distribusi berubah. Muat ulang daftar.");
     if (error) {
-      console.error("[createOmnichannelDistributionPlans] Upsert error:", error);
+      console.error("[createOmnichannelDistributionPlans] Write failed.", { code: error.code });
       throw error;
     }
     results.push(data);
@@ -320,6 +331,19 @@ export async function executeOmnichannelPublish(distributionId, { origin = "http
   if (jobErr || !job) {
     throw new Error("Job distribusi tidak ditemukan");
   }
+
+  if (["published", "publishing", "cancelled", "draft", "pending_review"].includes(job.status)) {
+    return { ok: false, skipped: true, error: "Pekerjaan tidak siap diterbitkan." };
+  }
+  if ((job.attempts || 0) >= (job.max_attempts || 3)) {
+    return { ok: false, skipped: true, isMaxAttempts: true, error: "Batas percobaan distribusi tercapai." };
+  }
+  if (job.scheduled_at && Date.parse(job.scheduled_at) > Date.now()) {
+    return { ok: false, skipped: true, error: "Jadwal distribusi belum tiba." };
+  }
+  const supportedChannels = ["website", "instagram_university", "instagram_province", "instagram_national",
+    "whatsapp_channel_university", "whatsapp_channel_province", "whatsapp_group_community"];
+  if (!supportedChannels.includes(job.channel_type)) throw new Error("Jenis distribusi tidak didukung.");
 
   const listing = job.listings;
   if (!listing) {
@@ -364,9 +388,8 @@ export async function executeOmnichannelPublish(distributionId, { origin = "http
   if (claimError) throw claimError;
   if (!claimed) return { ok: false, skipped: true, error: "Pekerjaan sudah diproses atau tidak lagi siap diterbitkan." };
 
+  let externalRef = null;
   try {
-    let externalRef = null;
-
     if (listing.status !== "active") {
       throw new Error("Listing tidak lagi aktif; distribusi dihentikan.");
     }
@@ -426,7 +449,12 @@ export async function executeOmnichannelPublish(distributionId, { origin = "http
 
     return { ok: true, job: updated };
   } catch (err) {
-    console.error(`[executeOmnichannelPublish] Error publishing job ${distributionId}:`, err);
+    console.error("[executeOmnichannelPublish] Publication failed.", { name: err?.name || "UnknownError" });
+    // Delivery succeeded but persistence failed: keep the claim locked. A retry
+    // would send again. Operators must reconcile against the provider first.
+    if (externalRef) {
+      return { ok: false, reconciliationRequired: true, error: "Pengiriman berhasil, tetapi pencatatan hasil gagal. Perlu rekonsiliasi sebelum retry." };
+    }
     const nextAttempts = (job.attempts || 0) + 1;
     const isMax = nextAttempts >= (job.max_attempts || 3);
     const now = new Date().toISOString();
@@ -454,10 +482,14 @@ export async function retryOmnichannelDistribution(distributionId, { origin } = 
   const supa = getAdminClient();
   if (!supa) throw new Error("Database client not available");
 
-  await supa
-    .from("omnichannel_distributions")
-    .update({ status: "approved", last_error: null, updated_at: new Date().toISOString() })
-    .eq("id", distributionId);
+  // executeOmnichannelPublish claims failed jobs atomically. Never reset
+  // published/publishing jobs to approved, including concurrent retries.
+  const { data: job, error } = await supa.from("omnichannel_distributions")
+    .select("status").eq("id", distributionId).maybeSingle();
+  if (error) throw new Error("Status distribusi belum dapat diperiksa.");
+  if (!job || job.status !== "failed") {
+    return { ok: false, skipped: true, error: "Hanya distribusi gagal yang dapat dicoba kembali." };
+  }
 
   return executeOmnichannelPublish(distributionId, { origin });
 }
@@ -518,8 +550,11 @@ export async function processScheduledOmnichannelJobs({ origin = "https://www.ka
 
   const results = [];
   for (const job of dueJobs) {
-    const res = await executeOmnichannelPublish(job.id, { origin });
-    results.push(res);
+    try {
+      results.push(await executeOmnichannelPublish(job.id, { origin }));
+    } catch {
+      results.push({ ok: false, error: "Pekerjaan distribusi belum dapat diproses." });
+    }
   }
 
   return { processed: dueJobs.length, results };

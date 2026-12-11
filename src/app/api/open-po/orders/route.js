@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getOpenPoSession } from "@/lib/openPoSession";
 import { getAdminClient } from "@/lib/supabaseAdmin";
-import { rateLimit } from "@/lib/rateLimit";
+import { rateLimitDistributed } from "@/lib/rateLimit";
 import { sendWa } from "@/lib/fonnte";
 import { rupiah } from "@/lib/fees";
 import { formatWa } from "@/lib/constants";
@@ -12,10 +12,12 @@ import { pushToWa } from "@/lib/webpush";
 export const dynamic = "force-dynamic";
 
 export async function POST(req) {
+  try {
   const session = await getOpenPoSession();
   if (!session.wa) return NextResponse.json({ error: session.error }, { status: session.status });
   const buyerWa = session.wa;
-  const limit = rateLimit(`open-po-order:${buyerWa}`, { limit: 20, windowMs: 60 * 60 * 1000 });
+  const limit = await rateLimitDistributed(`open-po-order:${buyerWa}`, { limit: 20, windowMs: 60 * 60 * 1000, failClosed: true });
+  if (limit.unavailable) return NextResponse.json({ error: "Layanan reservasi sementara tidak tersedia. Coba lagi nanti." }, { status: 503 });
   if (!limit.ok) return NextResponse.json({ error: "Batas reservasi tercapai. Coba lagi nanti." }, { status: 429 });
 
   const body = await req.json().catch(() => ({}));
@@ -64,6 +66,10 @@ export async function POST(req) {
         : reason.includes("tidak menerima") ? "Batch sudah ditutup dan tidak menerima pesanan baru."
           : "Reservasi gagal diproses. Segarkan halaman dan coba lagi.";
     return NextResponse.json({ error: message }, { status: 409 });
+  }
+
+  if (!reserved?.id) {
+    return NextResponse.json({ error: "Reservasi belum dapat dikonfirmasi. Periksa keranjang sebelum mencoba lagi." }, { status: 503 });
   }
 
   // Tautkan user_id kanonikal pembeli ke open_po_orders
@@ -158,9 +164,14 @@ export async function POST(req) {
     sellerContact: batch?.product?.seller_contact_consent ? batch.seller_wa : null,
     productName,
   }, { status: 201 });
+  } catch {
+    console.error("[open-po-orders] Reservation request failed.");
+    return NextResponse.json({ error: "Reservasi belum dapat diproses. Periksa keranjang sebelum mencoba lagi." }, { status: 503 });
+  }
 }
 
 export async function PATCH(req) {
+  try {
   const session = await getOpenPoSession();
   if (!session.wa) return NextResponse.json({ error: session.error }, { status: session.status });
   const actorWa = session.wa;
@@ -176,7 +187,7 @@ export async function PATCH(req) {
     p_actor_wa: actorWa,
     p_status: status,
   });
-  if (error) return NextResponse.json({ error: "Status pesanan tidak dapat diperbarui. Pastikan pesanan masih dapat diubah." }, { status: 409 });
+  if (error || !data) return NextResponse.json({ error: "Status pesanan tidak dapat diperbarui. Pastikan pesanan masih dapat diubah." }, { status: 409 });
 
   // Notifikasi perubahan status pesanan ke pembeli via WhatsApp
   try {
@@ -240,4 +251,8 @@ export async function PATCH(req) {
   }
 
   return NextResponse.json({ ok: true, order: data });
+  } catch {
+    console.error("[open-po-orders] Status update failed.");
+    return NextResponse.json({ error: "Status pesanan belum dapat diperbarui. Muat ulang untuk memeriksa status terakhir." }, { status: 503 });
+  }
 }

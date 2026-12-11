@@ -39,3 +39,9 @@ export function resolveAdminLoginRole(userId, superadminId, hasActiveMembership,
   if (isSuperadminIdentity(userId, email, superadminId)) return "superadmin";
   return hasActiveMembership ? "owner" : null;
 }
+
+// Actors passed here must come from server-side authentication, never request bodies.
+export function isSuperadminActor(actor) {
+  return Boolean(actor && (actor.role === "superadmin" ||
+    actor.roles?.some((role) => role.role_code === "superadmin")));
+}

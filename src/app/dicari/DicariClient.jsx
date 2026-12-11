@@ -915,7 +915,10 @@ export default function DicariPage({ initialItems = [] }) {
                         const data = await res.json();
                         if (!res.ok || !data.success) throw new Error(data.error || "Gagal memverifikasi struk.");
 
-                        if (data.unlock) {
+                        if (data.pendingReview) {
+                          toast.success("Struk diterima. Menunggu admin memeriksa dana masuk.");
+                          setQrisModal(null);
+                        } else if (data.unlock) {
                           setUnlockResult(data.unlock);
                         } else {
                           toast.success("Pembayaran terverifikasi! Kontak pembeli dikirim ke WhatsApp Anda.");

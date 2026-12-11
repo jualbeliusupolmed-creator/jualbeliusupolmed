@@ -1,14 +1,14 @@
 # Kampus Kita 🛒
 
-Marketplace mahasiswa lintas kampus — jual-beli laptop, HP, buku, fashion, makanan, kos, dan jasa. Dibangun dengan Next.js 14 App Router, Supabase, Gemini AI, dan Baileys (WhatsApp). Web di-deploy di Vercel; bot WhatsApp jalan sebagai proses pm2 di VPS.
+Marketplace mahasiswa lintas kampus — jual-beli laptop, HP, buku, fashion, makanan, kos, dan jasa. Dibangun dengan Next.js 15 App Router, Supabase, Gemini AI, dan Baileys (WhatsApp). Jalur deploy utama memakai OpenNext di Cloudflare Workers; bot WhatsApp berjalan sebagai proses PM2 di VPS. Android native berada di `mobile/` (Expo/React Native). Status live harus diverifikasi terpisah.
 
 ---
 
 ## ✨ Fitur Utama
 
 ### Untuk Penjual & Pembeli
-- **Pasang iklan via WA** — kirim foto + caption ke bot, AI baca otomatis, bayar QRIS statis, kirim struk, iklan tayang
-- **Pasang iklan via Web** — login WA + sandi, isi form, upload foto, bayar QRIS, upload struk
+- **Pasang iklan via WA** — kirim foto + caption ke bot, AI baca otomatis, bayar QRIS statis, kirim struk, lolos AI langsung aktif
+- **Pasang iklan via Web** — login WA + sandi, isi form, upload foto, bayar QRIS, upload struk, lolos AI langsung aktif
 - **Dashboard penjual** — lihat semua iklan, statistik, tawaran, rating
 - **Profil publik** — halaman profil penjual dengan semua iklan aktif
 - **Upgrade iklan** — Featured (tampil di atas), Auto Bump, Bump manual
@@ -38,7 +38,7 @@ Marketplace mahasiswa lintas kampus — jual-beli laptop, HP, buku, fashion, mak
 
 | Layer | Teknologi |
 |---|---|
-| Web | Next.js 14 App Router (Vercel) |
+| Web | Next.js 15 App Router (OpenNext / Cloudflare Workers) |
 | WA Bot | Node.js + Baileys (VPS, dikelola pm2) |
 | Database | Supabase (PostgreSQL + Storage) |
 | AI | Google Gemini 2.5 Flash |
@@ -60,26 +60,26 @@ npm install
 ```
 
 ### 2. Supabase
-1. Buat project di [supabase.com](https://supabase.com)
-2. Buka **SQL Editor**, tempel **satu file**: `supabase/migration_semua_sekali_jalan.sql`
-   → Run. Isinya seluruh migrasi, urut dan lengkap, dan aman dijalankan
-   berulang — jadi ia juga cara memeriksa database yang sudah jalan: bagian
-   yang sudah ada dilewati, dan baris terakhirnya mencetak tabel ringkasan
-   berisi apa yang ada dan apa yang kurang.
-
-  Setelah migrasi dasar selesai, jalankan juga `supabase/migration_rls_kunci_publik.sql`.
-  Migration ini menutup akses langsung anon/authenticated ke tabel `public`; seluruh
-  akses aplikasi harus melewati API server yang memakai service-role secara server-only.
-
-  Dua file sengaja TIDAK ikut di dalam migrasi dasar:
-   - `supabase/seed_dummy_20.sql` — 20 iklan karangan untuk mencoba-coba.
-     Jangan dijalankan di produksi.
-   - `supabase/migration_security_rls.sql` — migration historis yang lebih sempit;
-     gunakan migration penguncian publik di atas sebagai baseline saat ini.
+1. Gunakan proyek pengembangan atau staging untuk pengujian.
+2. Tinjau baseline dan berkas di `supabase/migrations/` bersama riwayat migrasi
+   database target. Berkas `migration_*.sql` di akar `supabase/` adalah artefak
+   historis; jangan menjalankan bundel satu kali sebagai pengganti rekonsiliasi.
+   Eksekusi migrasi/RLS produksi memerlukan persetujuan. Gunakan koneksi
+   Supabase OAuth/MCP atau alur CLI yang disetujui, tanpa menaruh kredensial di
+   command line. Jangan gunakan seed dummy di produksi.
 3. Ambil dari **Project Settings → API**:
    - `Project URL` → `NEXT_PUBLIC_SUPABASE_URL`
    - `anon public` → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `service_role` → `SUPABASE_SERVICE_ROLE_KEY`
+
+### Pemeriksaan sebelum rilis
+
+Jalankan `npm run ci`, `npm --prefix mobile run typecheck`, dan tes pada checkout
+bot kanonis. Lihat [runbook](docs/RUNBOOK.md) dan
+[status penyempurnaan](docs/penyempurnaan-2026-12-12.md).
+`npm run deploy` melakukan build OpenNext dan deploy Cloudflare;
+`deploy:vinext` adalah jalur eksperimen terpisah. Jangan menjalankan keduanya
+sebagai prosedur rilis yang saling menggantikan.
 
 ### 3. WA Bot (VPS)
 1. Clone repo `wa-bot-usu` di VPS, `npm install`, lalu jalankan dengan pm2
@@ -130,11 +130,16 @@ npm run build    # cek build production
 
 ---
 
-## ☁️ Deploy ke Vercel
+## ☁️ Deploy utama ke Cloudflare Workers
 
-1. Push repo ke GitHub, import di [vercel.com](https://vercel.com)
-2. Tambahkan semua env di **Project Settings → Environment Variables**
-3. Deploy — cron auto-expire & reminder jalan otomatis via `vercel.json`
+1. Jalankan `npm run ci` dan `npm --prefix mobile run typecheck`.
+2. Verifikasi bindings dan secret target melalui platform yang disetujui.
+3. Setelah target rilis disetujui, jalankan `npm run deploy`.
+4. Ikuti smoke test dan rollback di [runbook](docs/RUNBOOK.md).
+
+Scheduler dan bot perlu diverifikasi terpisah; deploy web tidak membuktikan
+cron atau integrasi WhatsApp sudah berjalan. Vercel adalah jalur historis;
+konfirmasi project/domain aktif sebelum menggunakannya.
 
 ---
 

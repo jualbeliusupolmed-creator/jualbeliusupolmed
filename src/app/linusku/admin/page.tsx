@@ -430,6 +430,9 @@ function ageLabel(value: string | undefined, now: number): string {
 
 export default function AdminPage() {
   const [session, setSession] = useState<Session | null>(null);
+  const [platformSuperadmin, setPlatformSuperadmin] = useState(false);
+  const [platformAuthLoading, setPlatformAuthLoading] = useState(true);
+  const adminSignedIn = Boolean(session || platformSuperadmin);
   const [authLoading, setAuthLoading] = useState(true);
   const [authError, setAuthError] = useState('');
   const [data, setData] = useState<AdminData | null>(null);
@@ -536,16 +539,16 @@ export default function AdminPage() {
 
   const requestAdmin = useCallback(
     async <T,>(url: string, init: RequestInit = {}): Promise<T> => {
-      const supabase = getSupabaseClient();
-      if (!supabase) throw new Error('Supabase belum dikonfigurasi.');
-      const { data: sessionData, error: sessionError } =
-        await supabase.auth.getSession();
-      if (sessionError) throw new Error(`Sesi admin tidak dapat dibaca: ${sessionError.message}`);
-      const accessToken = sessionData.session?.access_token;
-      if (!accessToken) throw new Error('Sesi admin sudah berakhir. Masuk kembali.');
-
       const headers = new Headers(init.headers);
-      headers.set('Authorization', `Bearer ${accessToken}`);
+      if (!platformSuperadmin) {
+        const supabase = getSupabaseClient();
+        if (!supabase) throw new Error('Supabase belum dikonfigurasi.');
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw new Error('Sesi admin tidak dapat dibaca. Masuk kembali.');
+        const accessToken = sessionData.session?.access_token;
+        if (!accessToken) throw new Error('Sesi admin sudah berakhir. Masuk kembali.');
+        headers.set('Authorization', `Bearer ${accessToken}`);
+      }
       if (init.body) headers.set('Content-Type', 'application/json');
       const response = await fetch(`/linusku${url}`, { ...init, headers });
       const payload: unknown = await response.json().catch(() => null);
@@ -559,11 +562,11 @@ export default function AdminPage() {
       }
       return payload as T;
     },
-    []
+    [platformSuperadmin]
   );
 
   const loadSummary = useCallback(async (): Promise<boolean> => {
-    if (!session) return false;
+    if (!adminSignedIn) return false;
     setDataLoading(true);
     setDataError('');
     try {
@@ -577,10 +580,10 @@ export default function AdminPage() {
     } finally {
       setDataLoading(false);
     }
-  }, [requestAdmin, session]);
+  }, [requestAdmin, adminSignedIn]);
 
   const loadHealth = useCallback(async (): Promise<boolean> => {
-    if (!session) return false;
+    if (!adminSignedIn) return false;
     setHealthLoading(true);
     setHealthError('');
     try {
@@ -593,10 +596,10 @@ export default function AdminPage() {
     } finally {
       setHealthLoading(false);
     }
-  }, [requestAdmin, session]);
+  }, [requestAdmin, adminSignedIn]);
 
   const loadDriverRequests = useCallback(async (): Promise<boolean> => {
-    if (!session) return false;
+    if (!adminSignedIn) return false;
     setDriverRequestsLoading(true);
     setDriverRequestsError('');
     try {
@@ -618,7 +621,23 @@ export default function AdminPage() {
     } finally {
       setDriverRequestsLoading(false);
     }
-  }, [requestAdmin, session]);
+  }, [requestAdmin, adminSignedIn]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    fetch('/api/admin/scope-context', { cache: 'no-store', signal: controller.signal })
+      .then(async (response) => response.ok ? response.json() : null)
+      .then((context) => { if (!cancelled && context?.isSuperadmin === true) {
+        setPlatformSuperadmin(true);
+        setAuthLoading(false);
+        setAuthError('');
+      } })
+      .catch(() => {})
+      .finally(() => { clearTimeout(timeout); if (!cancelled) setPlatformAuthLoading(false); });
+    return () => { cancelled = true; clearTimeout(timeout); controller.abort(); };
+  }, []);
 
   useEffect(() => {
     const supabase = getSupabaseClient();
@@ -678,8 +697,8 @@ export default function AdminPage() {
   useEffect(() => {
     setData(null);
     setSummaryLoaded(false);
-    if (session) void loadSummary();
-  }, [loadSummary, session]);
+    if (adminSignedIn) void loadSummary();
+  }, [loadSummary, adminSignedIn]);
 
   useEffect(() => {
     if (!summaryLoaded) return;
@@ -738,7 +757,7 @@ export default function AdminPage() {
 
   // Load audit logs
   const loadAuditLogs = useCallback(async (requestedOffset = auditOffset) => {
-    if (!session) return;
+    if (!adminSignedIn) return;
     setAuditLoading(true);
     setAuditError('');
     try {
@@ -760,11 +779,11 @@ export default function AdminPage() {
     } finally {
       setAuditLoading(false);
     }
-  }, [session, requestAdmin, auditLimit, auditOffset, auditFilters]);
+  }, [adminSignedIn, requestAdmin, auditLimit, auditOffset, auditFilters]);
 
   // Load position history
   const loadPositionHistory = useCallback(async (requestedOffset = historyOffset) => {
-    if (!session) return;
+    if (!adminSignedIn) return;
     setHistoryLoading(true);
     setHistoryError('');
     try {
@@ -785,7 +804,7 @@ export default function AdminPage() {
     } finally {
       setHistoryLoading(false);
     }
-  }, [session, requestAdmin, historyLimit, historyOffset, historyFilters]);
+  }, [adminSignedIn, requestAdmin, historyLimit, historyOffset, historyFilters]);
 
   // Load audit logs when tab is active
   useEffect(() => {
@@ -1146,6 +1165,11 @@ export default function AdminPage() {
   };
 
   const signOut = async () => {
+    if (platformSuperadmin) {
+      const response = await fetch('/api/admin/login', { method: 'DELETE' });
+      if (!response.ok) { setAuthError('Keluar dari sesi platform gagal. Coba lagi.'); return; }
+      setPlatformSuperadmin(false);
+    }
     const supabase = getSupabaseClient();
     const { error } = (await supabase?.auth.signOut()) ?? { error: null };
     if (error) setAuthError(`Keluar gagal: ${error.message}`);
@@ -1748,7 +1772,7 @@ export default function AdminPage() {
     );
   };
 
-  if (authLoading) {
+  if (authLoading || platformAuthLoading) {
     return (
       <main className="admin-login-shell">
         <section className="admin-login" aria-busy="true">
@@ -1758,7 +1782,7 @@ export default function AdminPage() {
     );
   }
 
-  if (session && !data && dataLoading) {
+  if (adminSignedIn && !data && dataLoading) {
     return (
       <main className="admin-shell">
         <div className="admin-main">
@@ -1791,8 +1815,8 @@ export default function AdminPage() {
     );
   }
 
-  if (!session || !data) {
-    const isAuthenticated = Boolean(session);
+  if (!adminSignedIn || !data) {
+    const isAuthenticated = adminSignedIn;
     return (
       <main className="admin-login-shell">
         <section className="admin-login">
@@ -1816,10 +1840,10 @@ export default function AdminPage() {
               ? (
                 <>
                   {dataError || 'Akun ini sudah masuk, tetapi belum ditetapkan sebagai pengelola LINUSKU.'}
-                  {session?.user.email && (
+                  {session?.user.email && !platformSuperadmin && (
                     <>
                       <br />
-                      Akun yang aktif: <strong>{session.user.email}</strong>. Pilih akun admin yang benar.
+                      Akun yang aktif: <strong>{platformSuperadmin ? 'Superadmin platform' : session?.user.email}</strong>. Pilih akun admin yang benar.
                     </>
                   )}
                 </>
@@ -1922,7 +1946,7 @@ export default function AdminPage() {
             <span>LINUSKU <small>Panel operasional</small></span>
           </Link>
           <div className="admin-account">
-            <span>{session.user.email}</span>
+            <span>{platformSuperadmin ? 'Superadmin platform' : session?.user.email}</span>
             <button
               type="button"
               className="admin-icon-button"
@@ -3845,7 +3869,7 @@ export default function AdminPage() {
 
         <footer className="admin-footer">
           <span>LINUSKU, pengelolaan operasi</span>
-          <span>Masuk sebagai {session.user.email}</span>
+          <span>Masuk sebagai {platformSuperadmin ? 'Superadmin platform' : session?.user.email}</span>
         </footer>
       </div>
     </main>
@@ -3890,15 +3914,15 @@ function TablePagination({
 }
 
 async function downloadAdminFile(url: string, fallbackFilename: string): Promise<void> {
-  const supabase = getSupabaseClient();
-  if (!supabase) throw new Error('Supabase belum dikonfigurasi.');
-  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-  if (sessionError) throw new Error(`Sesi admin tidak dapat dibaca: ${sessionError.message}`);
-  const accessToken = sessionData.session?.access_token;
-  if (!accessToken) throw new Error('Sesi admin sudah berakhir. Masuk kembali.');
-  const response = await fetch(url, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
+  // Platform superadmins export with their existing cookie, even when no
+  // separate LINUSKU browser session is present or its local storage is stale.
+  let response = await fetch(url);
+  if (response.status === 401) {
+    const supabase = getSupabaseClient();
+    const { data: sessionData } = (await supabase?.auth.getSession()) ?? { data: { session: null } };
+    const accessToken = sessionData.session?.access_token;
+    if (accessToken) response = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
+  }
   if (!response.ok) {
     const payload: unknown = await response.json().catch(() => null);
     const message =

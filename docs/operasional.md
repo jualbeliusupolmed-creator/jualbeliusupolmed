@@ -1,4 +1,9 @@
 # Standar Operasional Prosedur (SOP) & Runbook Operasional
+
+> Dokumen historis. Untuk deployment Cloudflare dan prosedur rilis saat ini,
+> ikuti [RUNBOOK.md](RUNBOOK.md). Pernyataan backup, PITR, dan retensi di bawah
+> harus diverifikasi pada akun target; bukan bukti konfigurasi produksi aktif.
+
 **Produk: Kampusfess (Jual Beli USU & Polmed) & OpenPO**
 *Terakhir Diperbarui: 26 Oktober 2026*
 

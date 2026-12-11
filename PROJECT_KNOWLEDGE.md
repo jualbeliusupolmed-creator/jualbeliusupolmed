@@ -2096,3 +2096,93 @@ deployment atau verifikasi layanan produksi.
 - Verifikasi pascarilis: `/jual` dan `GET /api/listings` merespons HTTP 200; smoke production untuk domain utama, `www`, dan `/linusku` lulus HTTP 200.
 - APK Android belum dibangun atau dipublikasikan. Perubahan UI native yang mengganti label usang “Menunggu Peninjauan” menjadi status pembayaran masih berada di workspace; rilis ini hanya mengaktifkan dukungan backend yang dipakai aplikasi Android.
 - Tidak ada migrasi Supabase atau penulisan data iklan production.
+
+### 11 Desember 2026 — penguatan lokal dan gerbang penyempurnaan 1–7
+
+- Dokumentasi stack diselaraskan ke Next.js 15.5.29 / React 19.3.1 serta workflow
+  OpenNext–Cloudflare. Vinext tetap jalur eksperimen. Tidak ada verifikasi atau
+  perubahan deployment produksi pada pekerjaan ini.
+- Sesi penjual kini menolak kunci produksi hilang/lemah pada semua host; modul
+  service-role diberi `server-only`. Kompatibilitas kunci sesi lama yang valid
+  tetap ada selama rotasi terencana.
+- Pemeriksaan struk web dan webhook WhatsApp memakai `recordReceiptReview`:
+  AI hanya mencatat metadata, tagihan tetap `pending`, dan persetujuan admin
+  setelah pemeriksaan mutasi menjadi sumber konfirmasi. Web/Android membedakan
+  `pendingReview` dari pembayaran lunas. Gambar struk tidak diunggah ke media
+  publik oleh alur baru ini. Salinan `bot-wa/` tidak diubah.
+- Pemeriksaan pemilik pembayaran diperluas ke tagihan listing, langganan, dan
+  pembukaan kontak. Tagihan kedaluwarsa/nominal invalid ditolak. Pembayaran
+  lunas tidak dapat dibuka ulang melalui tindakan perubahan status umum.
+- Open PO memakai limiter bersama untuk reservasi dan menolak hasil RPC kosong;
+  pemeriksaan struk dan reservasi berhenti sementara bila limiter bersama tidak
+  tersedia. Chat tidak menampilkan kegagalan baca pesan sebagai daftar kosong.
+- Distribusi mempertahankan status published/publishing, membatasi percobaan,
+  dan tidak melepaskan claim jika kiriman diterima tetapi pencatatan gagal.
+  Job yang hasilnya ambigu memerlukan rekonsiliasi, bukan retry otomatis.
+- Transport Android memiliki timeout/pembatalan dan menolak respons bukan JSON
+  tanpa retry mutasi otomatis. LINUSKU memakai compare-and-set untuk like.
+  Detail produk kembali menampilkan nilai nol dengan benar.
+- CI menambahkan typecheck web/mobile. Runbook mencakup rilis/rollback Cloudflare,
+  smoke test, pemeriksaan secret berdasarkan nama, dan rekonsiliasi distribusi.
+- Build Next.js lulus; hasil verifikasi akhir dicatat pada
+  `docs/penyempurnaan-2026-12-11.md`. Build sebelumnya mengeluarkan diagnostik
+  dynamic-server-usage dari fallback getSettings; ini bukan bukti gangguan DB.
+- Pekerjaan ini belum membuktikan seluruh platform sempurna. Audit RLS/Advisor,
+  deployment live, checkout bot kanonis, E2E lintas akun/perangkat, dan atomic
+  fulfillment setelah pembayaran masih memerlukan pekerjaan serta bukti
+  terpisah. Tidak ada migrasi, restart VPS, atau pesan nyata yang dijalankan.
+
+- Verifikasi akhir tes lokal: 144 berkas / 682 tes web lulus, 7 tes bot lokal
+  lulus, lint dan typecheck web/mobile lulus. Versi Android lama yang belum
+  memahami `pendingReview` memerlukan penanganan rollout sebelum rilis backend.
+- Build adapter akhir `npm run cloudflare:build` lulus tanpa deployment.
+
+
+### 12 Desember 2026 — kebijakan pemilik: struk AI langsung disetujui
+
+- Pemilik secara eksplisit mengoreksi perubahan 11 Desember: struk yang lolos
+  AI harus langsung melunasi tagihan dan mengaktifkan layanan, tanpa antrean
+  persetujuan admin. Catatan manual sebelumnya adalah riwayat, bukan kebijakan
+  produk yang masih berlaku.
+- Web dan webhook WhatsApp memakai `settleReceiptPayment` dengan RPC
+  `settle_ai_receipt_payment`. Migrasi `20261212010000_atomic_ai_receipt_settlement.sql`
+  menyatukan klaim tagihan, deduplikasi hash/referensi, aktivasi layanan, status
+  paid, dan audit dalam satu transaksi; kegagalan membatalkan seluruhnya.
+- Sumber penerimaan tetap dicatat `ai_receipt`, bukan callback bank. Metode
+  manual admin dipertahankan untuk penanganan pengecualian bila diperlukan.
+- Migrasi baru hanya disiapkan dan diuji di PostgreSQL lokal terisolasi. Belum
+  dijalankan pada Supabase target; caller berhenti dengan 503 bila RPC belum ada.
+  Terapkan migrasi lewat koneksi resmi dengan persetujuan sebelum rilis aplikasi.
+- Notifikasi/publikasi dijalankan sesudah transaksi oleh permintaan pemenang;
+  kegagalannya tidak membatalkan aktivasi atau memicu aktivasi kedua.
+- Perbaikan aksesibilitas dialog: fokus keyboard dibatasi di modal, fokus awal
+  dan pemulihan fokus, scroll latar dikunci, pesan async memakai role status/alert.
+- HTTP smoke enam halaman lokal tanpa konfigurasi produksi lulus (200, elemen
+  main tersedia). Audit visual browser belum dapat dilakukan karena host
+  browser tidak tersedia; tidak ada klaim pengujian viewport/perangkat nyata.
+- Laporan rilis terbaru: `docs/penyempurnaan-2026-12-12.md`.
+- Verifikasi lokal 12 Desember: 686 tes aplikasi dan 20 tes PostgreSQL fixture
+  lulus; lint, typecheck web/mobile, serta check meta docs lulus. Koneksi Supabase
+  resmi masih perlu dipasang/dihubungkan untuk audit live dan penerapan migrasi.
+- Build akhir `npm run cloudflare:build` juga lulus; belum ada deployment.
+
+
+### 12 Desember 2026 — akses superadmin nasional tanpa pembatasan wilayah
+
+- Sesuai instruksi pemilik, superadmin yang diverifikasi server selalu mendapat
+  cakupan nasional di workspace, tanpa dibatasi assignment kampus/provinsi atau
+  cookie `kk_admin_active_scope`. Scope actor superadmin dinyatakan nasional.
+- Konteks scope dan label workspace menampilkan Semua Data (Nasional); scope
+  regional lama tidak menyempitkan data lagi. Admin lain tetap mengikuti grant.
+- LINUSKU menerima sesi superadmin platform yang sama, selain bearer Auth yang
+  valid. Superadmin tidak bergantung pada daftar admin LINUSKU lokal. UI admin
+  LINUSKU serta unduhan mendukung cookie platform, dan navigasi superadmin
+  menyediakan akses langsung ke panel LINUSKU.
+- Tidak ada penghapusan autentikasi, pembukaan RLS publik, atau pemaparan secret.
+  Nilai role dari browser/body tidak dipakai untuk memberi izin server.
+- Seleksi scope admin non-superadmin dicocokkan dengan assignment, sehingga
+  scope cookie tidak dapat memperluasnya menjadi akses provinsi lain.
+- Perubahan ini hanya di kode lokal; belum dirilis ke produksi.
+- Verifikasi akses superadmin: 147 berkas / 703 tes aplikasi lulus, lint dan
+  typecheck lulus. Tidak ada perubahan database atau RLS dalam batch akses ini.
+- Build Cloudflare untuk batch akses superadmin lulus. Belum dilakukan deployment.

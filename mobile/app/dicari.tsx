@@ -251,7 +251,7 @@ export default function DicariScreen() {
           type: "image/jpeg",
         } as unknown as Blob
       );
-      const result = await apiFetch<{ success?: boolean; alreadyPaid?: boolean }>(
+      const result = await apiFetch<{ success?: boolean; alreadyPaid?: boolean; pendingReview?: boolean }>(
         "/api/payments/verify-receipt",
         { method: "POST", body: form }
       );
@@ -263,8 +263,10 @@ export default function DicariScreen() {
       setReceiptAsset(null);
       await loadWanted(true);
       Alert.alert(
-        "Pembayaran terverifikasi",
-        result.alreadyPaid
+        result.pendingReview ? "Struk diterima" : "Pembayaran terverifikasi",
+        result.pendingReview
+          ? "Menunggu admin memeriksa dana masuk. Permintaan belum ditayangkan."
+          : result.alreadyPaid
           ? "Pembayaran WTB ini sudah pernah dikonfirmasi."
           : "Struk valid dan permintaan WTB kamu sudah ditayangkan."
       );

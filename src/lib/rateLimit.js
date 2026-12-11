@@ -45,7 +45,7 @@ export function rateLimit(key, { limit = 5, windowMs = 60_000 } = {}) {
 /**
  * Rate limiter serverless terdistribusi.
  */
-export async function rateLimitDistributed(key, { limit = 5, windowMs = 60_000 } = {}) {
+export async function rateLimitDistributed(key, { limit = 5, windowMs = 60_000, failClosed = false } = {}) {
   const windowSec = Math.max(1, Math.ceil(windowMs / 1000));
   const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
   const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -69,11 +69,12 @@ export async function rateLimitDistributed(key, { limit = 5, windowMs = 60_000 }
 
       if (res.ok) {
         const data = await res.json();
-        const count = Number(data?.[0]?.result || 1);
-        if (count > limit) {
-          return { ok: false, retryAfter: windowSec };
+        const count = Number(data?.[0]?.result);
+        const expirySet = Number(data?.[1]?.result) === 1;
+        if (Number.isSafeInteger(count) && count > 0 && expirySet) {
+          if (count > limit) return { ok: false, retryAfter: windowSec };
+          return { ok: true };
         }
-        return { ok: true };
       }
     } catch {
       // lanjut ke Supabase
@@ -89,7 +90,7 @@ export async function rateLimitDistributed(key, { limit = 5, windowMs = 60_000 }
         p_window_seconds: windowSec,
       });
 
-      if (!error && typeof data === "number") {
+      if (!error && Number.isSafeInteger(data) && data > 0) {
         if (data > limit) {
           return { ok: false, retryAfter: windowSec };
         }
@@ -100,6 +101,8 @@ export async function rateLimitDistributed(key, { limit = 5, windowMs = 60_000 }
     // lanjut ke in-memory
   }
 
-  // 3. Graceful fallback ke in-memory
+  // Critical mutations must not silently lose their shared abuse controls.
+  if (failClosed) return { ok: false, retryAfter: windowSec, unavailable: true };
+  // 3. Graceful fallback ke in-memory for non-critical callers.
   return rateLimit(key, { limit, windowMs });
 }

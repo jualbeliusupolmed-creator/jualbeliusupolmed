@@ -17,15 +17,14 @@ export const revalidate = 0;
 // ditulis oleh dua peserta yang dipertemukan matchmaking.
 async function ambilRoomUntuk(supa, roomId, userId) {
   if (!roomId) return { error: "Room ID wajib diisi", status: 400 };
+  const wa = await getUserSessionAsync();
+  if (!wa) return { error: "Unauthorized", status: 401 };
   const { data: room, error } = await supa
     .from("chat_rooms")
     .select("*")
     .eq("id", roomId)
     .single();
   if (error || !room) return { error: "Ruangan obrolan tidak ditemukan", status: 404 };
-  const wa = await getUserSessionAsync();
-  if (!wa) return { error: "Unauthorized", status: 401 };
-
   if (room.type === "marketplace" || room.type === "direct") {
     if (room.user1_id !== wa && room.user2_id !== wa) {
       return { error: "Kamu bukan peserta obrolan ini", status: 403 };
@@ -51,12 +50,15 @@ export async function GET(request, { params }) {
     const hasil = await ambilRoomUntuk(supa, roomId, userId);
     if (hasil.error) return NextResponse.json({ error: hasil.error }, { status: hasil.status });
 
-    const { data: messages } = await supa
+    const { data: messages, error: messagesError } = await supa
       .from("chat_messages")
       .select("*")
       .eq("room_id", roomId)
       .order("created_at", { ascending: true });
 
+    if (messagesError) {
+      return NextResponse.json({ error: "Pesan belum dapat dimuat. Coba lagi." }, { status: 503 });
+    }
     return NextResponse.json({
       room: hasil.room,
       messages: messages || [],

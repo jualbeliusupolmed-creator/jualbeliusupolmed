@@ -76,8 +76,8 @@ export default function ScopeSwitcher({ actor }) {
       ? MapPin
       : School;
 
-  // Don't render switcher dropdown if there are <= 1 options and not superadmin
-  if (!data.isSuperadmin && data.availableScopes.length <= 1) {
+  // Superadmins always see national data; do not offer a limiting scope cookie.
+  if (data.isSuperadmin || data.availableScopes.length <= 1) {
     return (
       <span className="hidden max-w-[220px] truncate rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-900 border border-emerald-200/60 md:inline-flex items-center gap-1.5">
         <IconComponent className="h-3 w-3 text-emerald-700" />

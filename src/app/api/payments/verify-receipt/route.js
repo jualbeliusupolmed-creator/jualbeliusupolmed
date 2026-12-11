@@ -1,27 +1,19 @@
+import { settleReceiptPayment } from "@/lib/receiptSettlement";
 import { NextResponse } from "next/server";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import { verifyReceiptImage, checkReceiverName } from "@/lib/gemini";
-import { sendWa, notifyAdminNewListing, postToGroup, postWantedToGroup, notifySellerProActivated } from "@/lib/fonnte";
-import { pushListingBaru } from "@/lib/webpush";
-import { buildSlug } from "@/lib/slug";
-import { rateLimit, getClientIp } from "@/lib/rateLimit";
+import { rateLimitDistributed, getClientIp } from "@/lib/rateLimit";
 import { formatWa } from "@/lib/constants";
 import { getSellerSessionAsync } from "@/lib/auth";
-import { loadLidPhoneMap, migrateLidToPhone } from "@/lib/lidMigrate";
-import { computeImageHash, checkReceiptHashDuplicate, saveReceiptHash } from "@/lib/receiptHash";
-import { notifyKeywordSubscribers } from "@/lib/keywordSubs";
-import { notifyWantedListingMatches } from "@/lib/wantedMatcher";
-import { autoPublishListingInstagram } from "@/lib/listingInstagram";
-import { siteOriginFromRequest } from "@/lib/instagramQueue";
-import { registerBackgroundTask } from "@/lib/backgroundTasks";
-import { getSettings } from "@/lib/settings";
+import { computeImageHash, checkReceiptHashDuplicate } from "@/lib/receiptHash";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 export async function POST(req) {
   try {
-    const rl = rateLimit(getClientIp(req), { limit: 5, windowMs: 60_000 });
+    const rl = await rateLimitDistributed(`receipt:${getClientIp(req)}`, { limit: 5, windowMs: 60_000, failClosed: true });
+    if (rl.unavailable) return NextResponse.json({ success: false, error: "Layanan verifikasi sementara tidak tersedia." }, { status: 503 });
     if (!rl.ok) return NextResponse.json({ error: "Terlalu banyak permintaan. Coba lagi sebentar." }, { status: 429, headers: { "Retry-After": String(rl.retryAfter) } });
 
     const formData = await req.formData();
@@ -32,27 +24,30 @@ export async function POST(req) {
     if (!receiptFile || typeof receiptFile === "string" || typeof receiptFile.arrayBuffer !== "function") {
       return NextResponse.json({ success: false, error: "Gambar struk tidak ditemukan." }, { status: 400 });
     }
-    if (!transactionId) {
+    if (typeof transactionId !== "string" || !transactionId.trim() || transactionId.length > 200) {
       return NextResponse.json({ success: false, error: "Transaksi tidak valid." }, { status: 400 });
     }
 
+    const sessionWa = formatWa(await getSellerSessionAsync() || "");
+    if (!sessionWa) {
+      return NextResponse.json({ success: false, error: "Masuk kembali untuk memverifikasi pembayaran." }, { status: 401 });
+    }
     const supa = getAdminClient();
 
     // Ambil tagihan dari SERVER. Idempoten: kalau sudah paid, jangan proses ulang.
-    const { data: payment0 } = await supa
+    const { data: payment0, error: lookupError } = await supa
       .from("payments")
-      .select("id, amount, status, meta")
+      .select("id, amount, status, meta, listing_id, type, listings(seller_wa)")
       .eq("midtrans_order_id", transactionId)
       .single();
+    if (lookupError) {
+      return NextResponse.json({ success: false, error: "Tagihan belum dapat diperiksa. Coba lagi nanti." }, { status: 503 });
+    }
     if (!payment0) {
       return NextResponse.json({ success: false, error: "Transaksi tidak ditemukan." }, { status: 404 });
     }
 
     if (payment0.meta?.wanted_id) {
-      const sessionWa = formatWa(await getSellerSessionAsync() || "");
-      if (!sessionWa) {
-        return NextResponse.json({ success: false, error: "Masuk kembali untuk memverifikasi pembayaran WTB." }, { status: 401 });
-      }
       const { data: wanted, error: wantedError } = await supa
         .from("wanted_listings")
         .select("buyer_wa")
@@ -67,10 +62,23 @@ export async function POST(req) {
       }
     }
 
+    if (!payment0.meta?.wanted_id) {
+      const ownerWa = formatWa(payment0.meta?.requester_wa || payment0.meta?.wa || payment0.listings?.seller_wa || "");
+      if (!ownerWa || ownerWa !== sessionWa) {
+        return NextResponse.json({ success: false, error: "Pembayaran ini bukan milik akun yang sedang masuk." }, { status: 403 });
+      }
+    }
+
     if (payment0.status === "paid") {
       return NextResponse.json({ success: true, alreadyPaid: true });
     }
-    const serverAmount = Number(payment0.meta?.final_amount || payment0.amount) || 0;
+    if (payment0.status !== "pending") {
+      return NextResponse.json({ success: false, error: "Transaksi tidak lagi menunggu pembayaran." }, { status: 409 });
+    }
+    const serverAmount = Number(payment0.meta?.final_amount ?? payment0.amount);
+    if (!Number.isSafeInteger(serverAmount) || serverAmount <= 0) {
+      return NextResponse.json({ success: false, error: "Nominal tagihan belum valid. Hubungi admin." }, { status: 409 });
+    }
 
     // Baca & hash struk via AI Vision
     // Vercel menolak body > ~4,5 MB, tapi pagar sendiri tetap dipasang: foto
@@ -130,206 +138,16 @@ export async function POST(req) {
       }
     }
 
-    // Aktivasi ATOMIK — hanya kalau masih pending (cegah double-fulfill saat retry).
-    const { data: payment } = await supa
-      .from("payments")
-      .update({ status: "paid", meta: { ...(payment0.meta || {}), receipt_ref: refId || null, receipt_nominal: nominal, paid_at: new Date().toISOString() } })
-      .eq("midtrans_order_id", transactionId)
-      .eq("status", "pending")
-      .select("*, listings(id, title, price, category, condition, seller_name, seller_wa, listing_code, image_url, expires_at)")
-      .single();
-
-    if (!payment) {
-      // Sudah diproses paralel — anggap sukses (idempoten).
-      return NextResponse.json({ success: true, alreadyPaid: true });
-    }
-
-    // Simpan image hash agar tidak bisa dipakai ulang
-    await saveReceiptHash(supa, imageHash, {
-      payment_id: payment.id,
-      wa: payment.listings?.seller_wa || payment.meta?.wa || payment.meta?.requester_wa,
-      amount: serverAmount,
+    const review = await settleReceiptPayment(supa, payment0, extractedData, imageHash);
+    if (!review.ok) return NextResponse.json({ success: false, error: review.error }, { status: review.status });
+    return NextResponse.json({
+      success: true,
+      alreadyPaid: review.alreadyPaid,
+      ...(review.unlock ? { unlock: review.unlock } : {}),
+      message: "Struk lolos pemeriksaan AI. Pembayaran disetujui dan layanan sudah diaktifkan.",
     });
-
-    // === Fulfillment (logika sama seperti webhook pembayaran) ===
-    let unlockContact = null;
-    if (payment.type === "subscribe") {
-      const until = new Date(Date.now() + 30 * 864e5).toISOString(); // 30 Hari
-      const waPro = payment.meta?.wa;
-      const { data: profilPro } = await supa
-        .from("seller_profiles")
-        .update({ subscription_tier: "pro", subscription_expires_at: until })
-        .eq("wa", waPro)
-        .select("name")
-        .maybeSingle();
-
-      // Sampai 26 Agustus 2026 alurnya berhenti di baris update: tier naik jadi
-      // "pro" dan pelanggannya tidak diberi tahu apa pun. Pesannya sendiri sudah
-      // lama ditulis di lib/fonnte.js, hanya tidak pernah dipanggil — orang
-      // membayar Rp49.000 lalu disambut kesunyian. Gagal kirim sengaja tidak
-      // membatalkan apa pun: langganannya sudah sah, notifikasi cuma kabar.
-      if (waPro) {
-        await notifySellerProActivated(waPro, profilPro?.name, until).catch(() => { });
-      }
-    } else if (payment.meta?.unlock_wanted_id) {
-      await supa.from("wanted_unlocks").insert({
-        wanted_id: payment.meta.unlock_wanted_id,
-        unlocked_by_wa: payment.meta.requester_wa || null
-      });
-
-      // Kirim kontak pembeli ke pemohon + balikan ke UI (pengganti approve admin)
-      const { data: wanted } = await supa
-        .from("wanted_listings")
-        .select("*")
-        .eq("id", payment.meta.unlock_wanted_id)
-        .single();
-      if (wanted) {
-        // Guard LID: JANGAN pernah tampilkan LID (ID internal WA) ke user.
-        let buyerWa = formatWa(wanted.buyer_wa) ? wanted.buyer_wa : null;
-        if (!buyerWa) {
-          const digits = String(wanted.buyer_wa || "").split("@")[0].replace(/:\d+$/, "");
-          const lidMap = await loadLidPhoneMap(supa);
-          const phone = lidMap.get(digits);
-          if (phone) {
-            await migrateLidToPhone(supa, digits, phone).catch(console.error);
-            buyerWa = phone;
-          }
-        }
-
-        if (buyerWa) {
-          unlockContact = { buyer_name: wanted.buyer_name, buyer_wa: buyerWa, title: wanted.title };
-          const buyerWaIntl = buyerWa.startsWith("0") ? "62" + buyerWa.slice(1) : buyerWa;
-          if (payment.meta?.requester_wa) {
-            const msg =
-              ` *PEMBAYARAN TERVERIFIKASI OTOMATIS*\n\n` +
-              `Halo, struk transfer Anda sudah diverifikasi AI untuk pencarian barang berikut:\n` +
-              ` *Cari Barang:* ${wanted.title}\n\n` +
-              `Berikut adalah kontak pembeli yang mengajukan pencarian:\n` +
-              ` *Nama:* ${wanted.buyer_name}\n` +
-              ` *No. WhatsApp:* ${buyerWa}\n\n` +
-              `Silakan langsung hubungi pembeli di atas melalui link berikut:\n` +
-              ` https://wa.me/${buyerWaIntl}?text=${encodeURIComponent(`Halo ${wanted.buyer_name}, saya melihat postingan Anda di Kampus Kita mencari "${wanted.title}". Saya ada barangnya.`)}\n\n` +
-              `Terima kasih telah menggunakan Kampus Kita!`;
-            sendWa(payment.meta.requester_wa, msg).catch(console.error);
-            await registerBackgroundTask(sendWa(payment.meta.requester_wa, msg).catch(console.error));
-          }
-        } else {
-          // Nomor pembeli belum diketahui (LID tanpa resolusi) — serahkan ke admin,
-          // jangan bocorkan LID ke pembayar.
-          unlockContact = { pending: true, title: wanted.title };
-          const adminWa = process.env.ADMIN_WA || process.env.SUPER_ADMIN_WA;
-          if (adminWa) {
-            sendWa(adminWa,
-              ` *UNLOCK KONTAK TERTAHAN (LID)*\n\n` +
-              `Pembayaran Rp ${serverAmount.toLocaleString("id-ID")} sudah lunas untuk buka kontak "${wanted.title}", ` +
-              `tapi buyer_wa postingan masih LID (${wanted.buyer_wa}) dan belum ada nomornya di wa_state.\n` +
-              `Pemohon: ${payment.meta?.requester_wa || (payment.meta?.requester_wa_diklaim ? payment.meta.requester_wa_diklaim + " (diketik sendiri, belum terverifikasi)" : "(tanpa WA)")} — order ${transactionId}.\n` +
-              `Tolong tindak lanjuti manual (cari nomornya / refund).`
-            ).catch(console.error);
-            await registerBackgroundTask(
-              sendWa(adminWa,
-                ` *UNLOCK KONTAK TERTAHAN (LID)*\n\n` +
-                `Pembayaran Rp ${serverAmount.toLocaleString("id-ID")} sudah lunas untuk buka kontak "${wanted.title}", ` +
-                `tapi buyer_wa postingan masih LID (${wanted.buyer_wa}) dan belum ada nomornya di wa_state.\n` +
-                `Pemohon: ${payment.meta?.requester_wa || (payment.meta?.requester_wa_diklaim ? payment.meta.requester_wa_diklaim + " (diketik sendiri, belum terverifikasi)" : "(tanpa WA)")} — order ${transactionId}.\n` +
-                `Tolong tindak lanjuti manual (cari nomornya / refund).`
-              ).catch(console.error)
-            );
-          }
-        }
-      }
-    } else if (payment.meta?.wanted_id) {
-      const { data: wanted } = await supa
-        .from("wanted_listings")
-        .update({ status: "active" })
-        .eq("id", payment.meta.wanted_id)
-        .select()
-        .single();
-      if (wanted) postWantedToGroup(wanted).catch(console.error);
-      if (wanted) await registerBackgroundTask(postWantedToGroup(wanted).catch(console.error));
-    } else if (payment.listing_id) {
-      if (payment.type === "iklan" || payment.type === "bump") {
-        const { data: listing } = await supa
-          .from("listings")
-          .update({ status: "active", bumped_at: new Date().toISOString() })
-          .eq("id", payment.listing_id)
-          .select()
-          .single();
-        if (listing && payment.type === "iklan") {
-          const settings = await getSettings().catch(() => null);
-          await registerBackgroundTask(
-            Promise.allSettled([
-              notifyAdminNewListing(listing),
-              postToGroup(listing, settings?.admin),
-              // Notifikasi peramban ke semua pelanggan. Jalur ini yang dilewati
-              // iklan berbayar biasa, dan sebelum ini ia satu-satunya jalur
-              // "iklan tayang" yang tidak mengirim push sama sekali.
-              pushListingBaru(supa, listing),
-              // Notifikasi subscriber kata kunci (Keyword Subscriptions) & auto-match WTB
-              notifyKeywordSubscribers(supa, listing),
-              notifyWantedListingMatches(supa, listing),
-            ])
-          );
-          await autoPublishListingInstagram({
-            origin: siteOriginFromRequest(req),
-            listingId: listing.id,
-          });
-        }
-      } else if (payment.type === "featured") {
-        const days = payment.meta?.days || 1;
-        const until = new Date(Date.now() + days * 864e5).toISOString();
-        await supa
-          .from("listings")
-          .update({ featured: true, featured_until: until, bumped_at: new Date().toISOString() })
-          .eq("id", payment.listing_id);
-      } else if (payment.type === "renewal") {
-        const until = new Date(Date.now() + 30 * 864e5).toISOString(); // 30 Hari
-        await supa
-          .from("listings")
-          .update({ status: "active", expires_at: until, bumped_at: new Date().toISOString() })
-          .eq("id", payment.listing_id);
-      } else if (payment.type === "autobump") {
-        const until = new Date(Date.now() + 7 * 864e5).toISOString(); // 7 Hari
-        await supa
-          .from("listings")
-          .update({ auto_bump_until: until, bumped_at: new Date().toISOString() })
-          .eq("id", payment.listing_id);
-      } else if (payment.type === "sold_fee") {
-        await supa
-          .from("listings")
-          .update({ status: "sold", stock: 0 })
-          .eq("id", payment.listing_id);
-      }
-
-      // Notifikasi sukses ke penjual
-      if (payment.listings?.seller_wa) {
-        const ls = payment.listings;
-        const productUrl = ls.id && ls.title
-          ? `${process.env.NEXT_PUBLIC_BASE_URL || "https://www.kampuskita.my.id"}/produk/${buildSlug(ls.title, ls.id)}`
-          : null;
-        const expDate = ls.expires_at
-          ? new Date(ls.expires_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })
-          : null;
-
-        const typeMessages = {
-          iklan: ` *Iklan Kamu Sudah Tayang!* \n\n *${ls.title}*\n${expDate ? ` Aktif hingga: *${expDate}*\n` : ""} Kode: *${ls.listing_code || "-"}*\n\nIklan sudah disebarkan ke grup WA marketplace!\n\n${productUrl ? ` ${productUrl}` : ""}`,
-          bump: ` *Iklan Berhasil Disundul!*\n\n *${ls.title}* sudah naik ke atas.\n\n${productUrl ? ` ${productUrl}` : ""}`,
-          renewal: ` *Iklan Diperpanjang!*\n\n *${ls.title}*\n${expDate ? ` Aktif hingga: *${expDate}*` : ""}`,
-          featured: `⭐ *Featured Aktif!*\n\n *${ls.title}* sekarang tampil sebagai Featured.\n\n${productUrl ? ` ${productUrl}` : ""}`,
-          autobump: ` *AutoBump Aktif!*\n\n *${ls.title}* akan otomatis disundul setiap hari.`,
-        };
-        const message = typeMessages[payment.type]
-          || ` *Pembayaran Sukses*\n\nLayanan untuk *"${ls.title}"* sudah diaktifkan! `;
-
-        sendWa(ls.seller_wa, message).catch(console.error);
-      }
-    }
-
-    return NextResponse.json({ success: true, data: extractedData, unlock: unlockContact });
-
-  } catch (e) {
-    console.error("verify-receipt error:", e);
-    console.error("[verify-receipt]", e?.stack || e);
-    return NextResponse.json({ success: false, error: "Gagal memproses struk. Coba lagi sebentar lagi." }, { status: 500 });
+  } catch {
+    console.error("[verify-receipt] Receipt review failed.");
+    return NextResponse.json({ success: false, error: "Struk belum dapat diproses. Coba lagi nanti." }, { status: 503 });
   }
 }

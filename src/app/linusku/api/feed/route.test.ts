@@ -187,7 +187,7 @@ describe("LINUS feed API", () => {
     const updateQuery = {
       eq: vi.fn(),
       select: vi.fn(),
-      single: vi.fn(async () => ({
+      maybeSingle: vi.fn(async () => ({
         data: { id: POST_ID, likes_count: 4 },
         error: null,
       })),
@@ -206,6 +206,7 @@ describe("LINUS feed API", () => {
     expect(response.status).toBe(200);
     expect(body).toEqual({ id: POST_ID, likes_count: 4 });
     expect(from).toHaveBeenCalledTimes(2);
+    expect(updateQuery.eq).toHaveBeenCalledWith("likes_count", 3);
   });
 
   it("does not claim a like succeeded when the lookup fails", async () => {
@@ -235,4 +236,16 @@ describe("LINUS feed API", () => {
     expect(response.status).toBe(429);
     expect(mocks.getSupabaseAdminClient).not.toHaveBeenCalled();
   });
+});
+
+
+it("returns a conflict when another request changed the like count", async () => {
+  mocks.rateLimitDistributed.mockResolvedValue({ ok: true });
+  const lookup = { eq: vi.fn().mockReturnThis(), maybeSingle: vi.fn(async () => ({ data: { likes_count: 3 } })) };
+  const write = { eq: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(), maybeSingle: vi.fn(async () => ({ data: null, error: null })) };
+  mocks.getSupabaseAdminClient.mockReturnValue({ from: vi.fn()
+    .mockReturnValueOnce({ select: () => lookup })
+    .mockReturnValueOnce({ update: () => write }) });
+  const response = await PATCH(request("PATCH", { id: POST_ID }));
+  expect(response.status).toBe(409);
 });

@@ -53,3 +53,23 @@ jobs:
 
       - name: Run Bot Tests
         run: npm test
+
+  mobile-typecheck:
+    name: Android API and screen types
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install mobile dependencies
+        run: npm ci
+      - name: Check native types
+        run: npm run typecheck

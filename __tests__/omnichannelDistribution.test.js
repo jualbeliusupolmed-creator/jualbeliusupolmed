@@ -41,6 +41,7 @@ import {
   resolveOmnichannelTargets,
   createOmnichannelDistributionPlans,
   executeOmnichannelPublish,
+  retryOmnichannelDistribution,
 } from "@/lib/omnichannelDistribution";
 import { GET, POST } from "@/app/api/admin/distribution/route";
 
@@ -180,6 +181,51 @@ describe("Phase 5: Central Distribution Manager (Omnichannel Product Publishing)
         }),
       };
     }
+
+    it.each(["published", "publishing", "cancelled"])("never re-sends a %s job", async (status) => {
+      vi.mocked(getAdminClient).mockReturnValue(executeMock({ id: "job-terminal", status }));
+      const result = await executeOmnichannelPublish("job-terminal");
+      expect(result.skipped).toBe(true);
+      expect(sendChannelWa).not.toHaveBeenCalled();
+    });
+
+    it("does not reset a published job when retry is requested", async () => {
+      const query = { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), maybeSingle: vi.fn(async () => ({ data: { status: "published" } })) };
+      const from = vi.fn(() => query);
+      vi.mocked(getAdminClient).mockReturnValue({ from });
+      expect((await retryOmnichannelDistribution("job-sent")).skipped).toBe(true);
+      expect(from).toHaveBeenCalledTimes(1);
+    });
+
+    it("enforces attempt limits before sending", async () => {
+      vi.mocked(getAdminClient).mockReturnValue(executeMock({ id: "job-exhausted", status: "failed", attempts: 3, max_attempts: 3 }));
+      const result = await executeOmnichannelPublish("job-exhausted");
+      expect(result.isMaxAttempts).toBe(true);
+      expect(sendChannelWa).not.toHaveBeenCalled();
+    });
+
+    it("preserves a published plan when the selection is saved again", async () => {
+      const existing = { id: "job-existing", status: "published" };
+      const query = { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), maybeSingle: vi.fn(async () => ({ data: existing })) };
+      const from = vi.fn(() => query);
+      vi.mocked(getAdminClient).mockReturnValue({ from });
+      const result = await createOmnichannelDistributionPlans("listing-1", [{ channelType: "website", targetDestination: "https://example.test" }]);
+      expect(result).toEqual([existing]);
+      expect(from).toHaveBeenCalledTimes(1);
+    });
+
+    it("leaves delivered jobs locked when recording publication fails", async () => {
+      const job = { id: "job-record-failure", status: "approved", channel_type: "website", listings: { id: "listing-1", status: "active" } };
+      let writes = 0;
+      const query = { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), in: vi.fn().mockReturnThis(),
+        update: vi.fn(() => { writes += 1; return query; }),
+        maybeSingle: vi.fn(async () => ({ data: { id: job.id } })),
+        single: vi.fn(async () => writes ? { data: null, error: { code: "database_error" } } : { data: job }) };
+      vi.mocked(getAdminClient).mockReturnValue({ from: () => query });
+      const result = await executeOmnichannelPublish(job.id);
+      expect(result.reconciliationRequired).toBe(true);
+      expect(query.update).toHaveBeenCalledTimes(2);
+    });
 
     it("publishes to WhatsApp Channel successfully and updates status to published", async () => {
       const mockJob = {

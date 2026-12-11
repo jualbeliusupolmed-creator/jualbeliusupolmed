@@ -60,6 +60,7 @@ describe("Chat Privacy & Authorization", () => {
       expect(res.status).toBe(401);
       const body = await res.json();
       expect(body.error).toBe("Unauthorized");
+      expect(from).not.toHaveBeenCalled();
     });
 
     it("rejects non-participant users with 403 Forbidden", async () => {

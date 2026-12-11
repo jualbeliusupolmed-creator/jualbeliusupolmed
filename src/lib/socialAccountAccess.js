@@ -1,3 +1,4 @@
+import { isSuperadminActor } from "@/lib/admin-auth-policy";
 const normalize = (value) => String(value || "").trim().toLowerCase();
 
 function assignedUniversity(actor, universityId, universityCode) {
@@ -16,8 +17,9 @@ function assignedProvince(actor, provinceId) {
 }
 
 export function canManageSocialScope(actor, scope) {
-  if (!actor || !scope) return false;
-  if (actor.role === "superadmin") return true;
+  if (!actor) return false;
+  if (isSuperadminActor(actor)) return true;
+  if (!scope) return false;
 
   if (scope.scope_type === "province") {
     return assignedProvince(actor, scope.province_id);
@@ -33,7 +35,7 @@ export function canManageSocialScope(actor, scope) {
 
 export function canManageSocialAccount(actor, account) {
   if (!actor || !account) return false;
-  if (actor.role === "superadmin") return true;
+  if (isSuperadminActor(actor)) return true;
 
   if (account.scope_type === "province") {
     return assignedProvince(actor, account.province_id);

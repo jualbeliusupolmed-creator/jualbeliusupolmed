@@ -1,3 +1,4 @@
+import { isSuperadminActor } from "@/lib/admin-auth-policy";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getAdminActor } from "@/lib/admin-access";
@@ -12,6 +13,10 @@ export async function GET() {
   const actor = await getAdminActor();
   if (!actor) return NextResponse.json({ error: "Sesi admin tidak valid." }, { status: 401 });
 
+  if (isSuperadminActor(actor)) return NextResponse.json({
+    activeScope: "all", isSuperadmin: true,
+    availableScopes: [{ id: "all", label: "Semua Data (Nasional)", type: "all" }],
+  });
   const cookieStore = await cookies();
   const activeScope = cookieStore.get(SCOPE_COOKIE)?.value || "all";
   const admin = getAdminClient();
@@ -99,7 +104,7 @@ export async function POST(request) {
   if (!actor) return NextResponse.json({ error: "Sesi admin tidak valid." }, { status: 401 });
 
   const body = await request.json().catch(() => ({}));
-  const requestedScope = String(body.scope || "all").trim().toLowerCase();
+  const requestedScope = isSuperadminActor(actor) ? "all" : String(body.scope || "all").trim().toLowerCase();
 
   const cookieStore = await cookies();
   cookieStore.set(SCOPE_COOKIE, requestedScope, {

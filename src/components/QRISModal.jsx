@@ -1,6 +1,6 @@
 "use client";
 import { rupiah } from "@/lib/fees";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useId } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "./Icons";
 
@@ -11,31 +11,57 @@ export default function QRISModal({ qrisUrl, fee, onClose, transactionId, onSucc
   const [successMsg, setSuccessMsg] = useState("");
   const [mounted, setMounted] = useState(false);
   const fileInputRef = useRef(null);
+  const dialogRef = useRef(null);
+  const inputId = useId();
+  const titleId = useId();
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   useEffect(() => {
-    if (!qrisUrl) return;
+    if (!qrisUrl || !mounted) return;
     const previouslyFocused = document.activeElement;
-    function handleKeyDown(e) {
-      if (e.key === "Escape" && !loading && !successMsg) {
-        onClose?.();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialogRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus?.();
+    };
+  }, [qrisUrl, mounted]);
+
+  useEffect(() => {
+    if (!qrisUrl || !mounted) return;
+    function handleKeyDown(event) {
+      if (event.key === "Escape" && !loading && !successMsg) onClose?.();
+      if (event.key !== "Tab") return;
+      const controls = [...dialogRef.current.querySelectorAll("*")].filter((element) =>
+        element.matches('button, input, a[href], [tabindex="0"]') && !element.disabled
+        && !element.closest('[hidden], [inert], [aria-hidden="true"]')
+      );
+      const first = controls[0];
+      const last = controls.at(-1);
+      if (!first) { event.preventDefault(); dialogRef.current.focus(); return; }
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.current)) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || document.activeElement === dialogRef.current)) {
+        event.preventDefault(); first.focus();
       }
     }
     window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      if (previouslyFocused && typeof previouslyFocused.focus === "function") {
-        previouslyFocused.focus();
-      }
-    };
-  }, [qrisUrl, loading, successMsg, onClose]);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [qrisUrl, mounted, loading, successMsg, onClose]);
 
   const handleFileChange = (e) => {
     if (e.target.files?.[0]) {
-      setFile(e.target.files[0]);
+      const selected = e.target.files[0];
+      if (!["image/jpeg", "image/png", "image/webp"].includes(selected.type) || selected.size > 8 * 1024 * 1024) {
+        setFile(null);
+        setError("Pilih struk JPG, PNG, atau WebP maksimal 8 MB.");
+        return;
+      }
+      setFile(selected);
       setError("");
     }
   };
@@ -59,9 +85,12 @@ export default function QRISModal({ qrisUrl, fee, onClose, transactionId, onSucc
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.error || "Gagal memverifikasi struk.");
 
-      setSuccessMsg(" Struk valid! Pembayaran berhasil dikonfirmasi oleh AI.");
+      setSuccessMsg(data.pendingReview
+        ? "Struk diterima. Menunggu admin memeriksa dana masuk."
+        : "Struk lolos pemeriksaan AI. Pembayaran disetujui dan layanan sudah aktif.");
       setTimeout(() => {
-        if (onSuccess) onSuccess(data);
+        if (data.pendingReview) onClose?.();
+        else if (onSuccess) onSuccess(data);
         else onClose();
       }, 2000);
     } catch (err) {
@@ -74,7 +103,7 @@ export default function QRISModal({ qrisUrl, fee, onClose, transactionId, onSucc
   if (!qrisUrl || !mounted) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm overflow-y-auto overscroll-contain" ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <div className="card w-full max-w-md bg-white p-6 shadow-2xl dark:bg-slate-900/95 dark:border-slate-800 animate-fade-in relative my-8">
         <button
           onClick={onClose}
@@ -86,7 +115,7 @@ export default function QRISModal({ qrisUrl, fee, onClose, transactionId, onSucc
         </button>
 
         <div className="text-center mt-2">
-          <h2 className="text-xl font-extrabold text-gray-900 dark:text-white flex items-center justify-center gap-2">
+          <h2 id={titleId} className="text-xl font-extrabold text-gray-900 dark:text-white flex items-center justify-center gap-2">
              Bayar via QRIS
           </h2>
           <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
@@ -106,27 +135,28 @@ export default function QRISModal({ qrisUrl, fee, onClose, transactionId, onSucc
           ) : null}
 
           {error && (
-            <div className="mt-3 p-3 rounded-lg bg-red-50 text-red-600 text-xs text-left border border-red-100 dark:bg-red-900/20 dark:border-red-800/50">
+            <div role="alert" className="mt-3 p-3 rounded-lg bg-red-50 text-red-600 text-xs text-left border border-red-100 dark:bg-red-900/20 dark:border-red-800/50">
                {error}
             </div>
           )}
 
           {successMsg ? (
-            <div className="mt-3 p-3 rounded-lg bg-green-50 text-green-700 text-sm font-bold text-center border border-green-200 dark:bg-green-900/20 dark:border-green-800/50 animate-pulse">
+            <div role="status" className="mt-3 p-3 rounded-lg bg-green-50 text-green-700 text-sm font-bold text-center border border-green-200 dark:bg-green-900/20 dark:border-green-800/50 animate-pulse">
               {successMsg}
             </div>
           ) : (
             <div className="mt-4 border-t border-gray-100 dark:border-slate-800 pt-4 text-left">
-              <label className="block text-sm font-semibold text-gray-700 dark:text-slate-300 mb-1">
+              <label htmlFor={inputId} className="block text-sm font-semibold text-gray-700 dark:text-slate-300 mb-1">
                  Sudah transfer? Upload struk untuk verifikasi
               </label>
               <p className="text-xs text-gray-500 dark:text-slate-400 mb-3">
-                Setelah transfer, kirim foto struk di sini. AI akan memverifikasi otomatis.
+                Setelah transfer, kirim foto struk. Jika lolos pemeriksaan AI, pembayaran disetujui dan layanan langsung diaktifkan.
               </p>
               <input
                 ref={fileInputRef}
+                id={inputId}
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 onChange={handleFileChange}
                 disabled={loading}
                 className="block w-full text-sm text-slate-500

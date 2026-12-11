@@ -1,3 +1,4 @@
+import { settleReceiptPayment } from "@/lib/receiptSettlement";
 import { NextResponse } from "next/server";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import { parseListingFromText, verifyReceiptImage, parseIntentWithAI, parseWantedFromText, checkReceiverName } from "@/lib/gemini";
@@ -10,7 +11,7 @@ import { rateLimit } from "@/lib/rateLimit";
 import { encodeSellerSlug } from "@/lib/sellerSlug";
 import { handleAdminCmd } from "@/lib/bot/adminHandlers";
 import { migrateLidToPhone } from "@/lib/lidMigrate";
-import { computeImageHash, checkReceiptHashDuplicate, saveReceiptHash } from "@/lib/receiptHash";
+import { computeImageHash, checkReceiptHashDuplicate } from "@/lib/receiptHash";
 import { addKeywordSubscription, removeKeywordSubscription, listKeywordSubscriptions, notifyKeywordSubscribers } from "@/lib/keywordSubs";
 import { jumlahTokenBot, tokenBotSah } from "@/lib/botTokens";
 import { registerBackgroundTask } from "@/lib/backgroundTasks";
@@ -513,6 +514,10 @@ export async function POST(req) {
       await sendWa(senderJid, "⏳ Bentar ya, lagi dicek…");
 
       try {
+        if (file.size > 8 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          await sendWa(senderJid, "Gunakan foto struk JPG, PNG, atau WebP maksimal 8 MB.");
+          return NextResponse.json({ ok: false, state: "invalid_receipt_file" });
+        }
         const arrayBuffer = await file.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);
         const imageHash = computeImageHash(buffer);
@@ -539,11 +544,11 @@ export async function POST(req) {
         }
 
         const nominalRcpt = Number(extractedData.nominal);
-        if (!Number.isFinite(nominalRcpt) || nominalRcpt < Number(pendingPayment.amount)) {
+        if (!Number.isFinite(nominalRcpt) || nominalRcpt < Number(pendingPayment.meta?.final_amount ?? pendingPayment.amount)) {
           await sendWa(senderJid,
             `❌ *Nominal Kurang / Tak Terbaca*\n\n` +
             `Nominal di struk: *Rp ${Number.isFinite(nominalRcpt) ? nominalRcpt.toLocaleString("id-ID") : "?"}*\n` +
-            `Tagihan: *Rp ${Number(pendingPayment.amount).toLocaleString("id-ID")}*\n\n` +
+            `Tagihan: *Rp ${Number(pendingPayment.meta?.final_amount ?? pendingPayment.amount).toLocaleString("id-ID")}*\n\n` +
             `Transfer kurang atau angkanya tak terbaca. Kirim ulang struk yang jelas ya kak.`
           );
           return NextResponse.json({ ok: true, state: "invalid_amount" });
@@ -559,166 +564,15 @@ export async function POST(req) {
           }
         }
 
-        // VERIFIKASI BERHASIL — klaim ATOMIK (hanya kalau masih pending, cegah double).
-        const { data: claimedRcpt } = await supa.from("payments")
-          .update({ status: "paid", meta: { ...(pendingPayment.meta || {}), receipt_ref: refIdRcpt || null } })
-          .eq("id", pendingPayment.id).eq("status", "pending").select("id").maybeSingle();
-        if (!claimedRcpt) return NextResponse.json({ ok: true, state: "already_paid" });
-
-        // Simpan hash struk
-        await saveReceiptHash(supa, imageHash, {
-          payment_id: pendingPayment.id,
-          wa: normalizedWa,
-          amount: pendingPayment.amount,
-        });
-
-        const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://www.kampuskita.my.id";
-
-        // Handle berbeda tergantung tipe payment
-        if (pendingPayment.type === "renewal") {
-          const renewDays = pendingPayment.meta?.renew_days || 14;
-          const newExpiry = new Date(Date.now() + renewDays * 24 * 60 * 60 * 1000).toISOString();
-          await supa.from("listings")
-            .update({ status: "active", expires_at: newExpiry, bumped_at: new Date().toISOString() })
-            .eq("id", pendingPayment.listings.id);
-          const expDate = new Date(newExpiry).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
-          await sendWa(senderJid,
-            `🎉 *Perpanjang Berhasil!*\n\n` +
-            `Iklan *"${pendingPayment.listings.title}"* sudah aktif kembali.\n` +
-            `📅 Aktif hingga: *${expDate}*\n\n` +
-            `Cek di: ${baseUrl}/dashboard`
-          );
-          return NextResponse.json({ ok: true, state: "renewal_verified" });
-
-        } else if (pendingPayment.type === "featured") {
-          const days = pendingPayment.meta?.days || 1;
-          const featuredUntil = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
-          await supa.from("listings").update({ featured: true, featured_until: featuredUntil }).eq("id", pendingPayment.listings.id);
-          await sendWa(senderJid,
-            `⭐ *Featured Aktif!*\n\n` +
-            `Iklan *"${pendingPayment.listings.title}"* sekarang tampil sebagai Featured selama *${days} hari*.\n\n` +
-            `Cek di: ${baseUrl}/dashboard`
-          );
-          return NextResponse.json({ ok: true, state: "featured_activated" });
-
-        } else if (pendingPayment.type === "autobump") {
-          const days = pendingPayment.meta?.days || 7;
-          const autoBumpUntil = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
-          await supa.from("listings").update({ auto_bump_until: autoBumpUntil }).eq("id", pendingPayment.listings.id);
-          await sendWa(senderJid,
-            `🔄 *AutoBump Aktif!*\n\n` +
-            `Iklan *"${pendingPayment.listings.title}"* akan otomatis disundul setiap hari selama *${days} hari*.\n\n` +
-            `Cek di: ${baseUrl}/dashboard`
-          );
-          return NextResponse.json({ ok: true, state: "autobump_activated" });
-
-        } else if (pendingPayment.type === "bulk_iklan") {
-          const listingIds = pendingPayment.meta?.listing_ids || [pendingPayment.listings.id];
-          
-          const { data: updatedListings } = await supa
-            .from("listings")
-            .update({ status: "active", bumped_at: new Date().toISOString() })
-            .in("id", listingIds)
-            .select();
-
-          if (updatedListings && updatedListings.length > 0) {
-            let confirmMsg = `🎉 *PEMBAYARAN BERHASIL!*\n\n` +
-              `Struk *Rp ${pendingPayment.amount.toLocaleString("id-ID")}* udah aku cek, aman 👍\n\n` +
-              `Iklan berikut sudah tayang dan disebarkan ke Grup WA! 🚀\n\n`;
-
-            for (const l of updatedListings) {
-              confirmMsg += `- *${l.title}*\n`;
-            }
-            await sendWa(senderJid, confirmMsg);
-
-            const to62 = n => (n || "").replace(/\D/g, "").replace(/^0/, "62");
-            const adminNumbers = getAdminNumbers();
-            
-            for (const l of updatedListings) {
-              const productSlug = buildSlug(l.title, l.id);
-              const shareMsg = `🛒 *${l.title}* — Rp ${Number(l.price).toLocaleString("id-ID")}\n` +
-                `🏷️ ${l.category}\n` +
-                `👉 ${baseUrl}/produk/${productSlug}\n\n` +
-                `_Klik & bagikan link iklanmu ke teman-teman!_ 📤`;
-                
-              await new Promise(r => setTimeout(r, 1500));
-              await sendWa(senderJid, shareMsg);
-
-              for (const adminNum of adminNumbers) {
-                await sendWa(adminNum, `📢 *Iklan Baru Tayang*\n\n${shareMsg}`).catch(() => {});
-              }
-
-              await Promise.all([
-                postToGroup(l, settings?.admin),
-                notifyMatchingWanted(supa, l),
-                notifyCategorySubscribers(supa, l),
-                notifyKeywordSubscribers(supa, l),
-                // Notifikasi peramban ke semua pelanggan — jalur ini (verifikasi
-                // struk lewat WhatsApp) sebelumnya tidak mengirim push sama sekali.
-                pushListingBaru(supa, l),
-              ].map(p => p.catch(() => {})));
-              await autoPublishListingInstagram({
-                origin: baseUrl,
-                listingId: l.id,
-              });
-            }
-          }
-          return NextResponse.json({ ok: true, state: "receipt_verified_bulk" });
-
-        } else {
-          // Default: pembayaran iklan baru
-          const { data: updatedListing } = await supa
-            .from("listings")
-            .update({ status: "active", bumped_at: new Date().toISOString() })
-            .eq("id", pendingPayment.listings.id)
-            .select()
-            .single();
-
-          if (updatedListing) {
-            const productSlug = buildSlug(updatedListing.title, updatedListing.id);
-            const productUrl = `${baseUrl}/produk/${productSlug}`;
-
-            await autoPublishListingInstagram({
-              origin: baseUrl,
-              listingId: updatedListing.id,
-            });
-
-            const confirmMsg = `🎉 *PEMBAYARAN BERHASIL!*\n\n` +
-              `Struk *Rp ${pendingPayment.amount.toLocaleString("id-ID")}* udah aku cek, aman 👍\n\n` +
-              `Iklan *"${updatedListing.title}"* sudah tayang dan disebarkan ke Grup WA! 🚀`;
-
-            const shareMsg = `🛒 *${updatedListing.title}* — Rp ${Number(updatedListing.price).toLocaleString("id-ID")}\n` +
-              `🏷️ ${updatedListing.category}\n` +
-              `👉 ${productUrl}\n\n` +
-              `_Klik & bagikan link iklanmu ke teman-teman!_ 📤`;
-
-            await sendWa(senderJid, confirmMsg);
-            await new Promise(r => setTimeout(r, 1500));
-            await sendWa(senderJid, shareMsg);
-
-            // Send notification to superadmins
-            const to62 = n => (n || "").replace(/\D/g, "").replace(/^0/, "62");
-            const adminNumbers = getAdminNumbers();
-            
-            for (const adminNum of adminNumbers) {
-              await sendWa(adminNum, `📢 *Iklan Baru Tayang*\n\n${shareMsg}`).catch(() => {});
-            }
-
-            await Promise.all([
-              postToGroup(updatedListing, settings?.admin),
-              notifyMatchingWanted(supa, updatedListing),
-              notifyCategorySubscribers(supa, updatedListing),
-              notifyKeywordSubscribers(supa, updatedListing),
-              pushListingBaru(supa, updatedListing),
-            ].map(p => p.catch(() => {})));
-          }
-          return NextResponse.json({ ok: true, state: "receipt_verified" });
-        }
-
+        const review = await settleReceiptPayment(supa, pendingPayment, extractedData, imageHash);
+        await sendWa(senderJid, review.ok
+          ? "Struk lolos pemeriksaan AI. Pembayaran disetujui otomatis dan layanan sudah aktif."
+          : review.error);
+        return NextResponse.json({ ok: review.ok, state: review.ok ? "receipt_verified" : "receipt_review_failed" });
       } catch (err) {
-        console.error("AI Receipt Error via Baileys:", err);
-        await sendWa(senderJid, "❌ Terjadi kendala saat membaca struk: " + err.message);
-        return NextResponse.json({ ok: true, error: err.message });
+        console.error("[baileys] Receipt review failed.");
+        await sendWa(senderJid, "Struk belum dapat diproses. Coba lagi nanti.");
+        return NextResponse.json({ ok: false, state: "receipt_review_failed" });
       }
     }
 
@@ -735,7 +589,7 @@ export async function POST(req) {
         await sendWa(senderJid,
           `⚠️ *Tagihan Belum Lunas*\n\n` +
           `🔍 Posting Dicari: *${pendingWantedPayment.wanted.title}*\n` +
-          `💳 Nominal: *Rp ${Number(pendingWantedPayment.amount).toLocaleString("id-ID")}*\n\n` +
+          `💳 Nominal: *Rp ${Number(pendingWantedPayment.meta?.final_amount ?? pendingWantedPayment.amount).toLocaleString("id-ID")}*\n\n` +
           `Scan QRIS di bawah dan transfer nominal di atas.\n` +
           `Setelah transfer, kirim *screenshot struk* ke sini.\n\n` +
           `_(Ketik *BATAL* untuk batalkan)_`,
@@ -746,6 +600,10 @@ export async function POST(req) {
 
       await sendWa(senderJid, "⏳ Bentar ya, lagi dicek…");
       try {
+        if (file.size > 8 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          await sendWa(senderJid, "Gunakan foto struk JPG, PNG, atau WebP maksimal 8 MB.");
+          return NextResponse.json({ ok: false, state: "invalid_receipt_file" });
+        }
         const arrayBuffer = await file.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);
 
@@ -771,10 +629,10 @@ export async function POST(req) {
           return NextResponse.json({ ok: true, state: "wanted_receiver_mismatch" });
         }
         const nominalW = Number(extractedData.nominal);
-        if (!Number.isFinite(nominalW) || nominalW < Number(pendingWantedPayment.amount)) {
+        if (!Number.isFinite(nominalW) || nominalW < Number(pendingWantedPayment.meta?.final_amount ?? pendingWantedPayment.amount)) {
           await sendWa(senderJid,
             `❌ *Nominal Kurang / Tak Terbaca*\n\nNominal di struk: *Rp ${Number.isFinite(nominalW) ? nominalW.toLocaleString("id-ID") : "?"}*\n` +
-            `Tagihan: *Rp ${Number(pendingWantedPayment.amount).toLocaleString("id-ID")}*\n\nTransfer kurang atau tak terbaca. Kirim ulang struk yang jelas ya kak.`
+            `Tagihan: *Rp ${Number(pendingWantedPayment.meta?.final_amount ?? pendingWantedPayment.amount).toLocaleString("id-ID")}*\n\nTransfer kurang atau tak terbaca. Kirim ulang struk yang jelas ya kak.`
           );
           return NextResponse.json({ ok: true, state: "wanted_invalid_amount" });
         }
@@ -787,31 +645,15 @@ export async function POST(req) {
             return NextResponse.json({ ok: true, state: "wanted_receipt_reused" });
           }
         }
-        const { data: claimedW } = await supa.from("payments")
-          .update({ status: "paid", meta: { ...(pendingWantedPayment.meta || {}), receipt_ref: refIdW || null } })
-          .eq("id", pendingWantedPayment.id).eq("status", "pending").select("id").maybeSingle();
-        if (!claimedW) return NextResponse.json({ ok: true, state: "already_paid" });
-        // Disimpan SETELAH klaim atomik berhasil — struk yang gagal di tengah
-        // jalan tidak boleh "hangus" untuk percobaan ulang yang sah.
-        await saveReceiptHash(supa, imageHashW, {
-          payment_id: pendingWantedPayment.id,
-          wa: normalizedWa,
-          amount: pendingWantedPayment.amount,
-        });
-        await supa.from("wanted_listings").update({ status: "active" }).eq("id", pendingWantedPayment.wanted.id);
-        const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://www.kampuskita.my.id";
-        const confirmMsg =
-          `🎉 *Pembayaran Berhasil!*\n\n` +
-          `🔍 Permintaan *"${pendingWantedPayment.wanted.title}"* sekarang aktif tayang.\n\n` +
-          `Cek di: ${baseUrl}/dicari`;
-        await sendWa(senderJid, confirmMsg);
-        const { data: activeWanted } = await supa.from("wanted_listings").select("*").eq("id", pendingWantedPayment.wanted.id).single();
-        if (activeWanted) await postWantedToGroup(activeWanted).catch(() => {});
-        return NextResponse.json({ ok: true, state: "wanted_payment_verified" });
+        const review = await settleReceiptPayment(supa, pendingWantedPayment, extractedData, imageHashW);
+        await sendWa(senderJid, review.ok
+          ? "Struk lolos pemeriksaan AI. Pembayaran disetujui otomatis dan permintaan WTB sudah ditayangkan."
+          : review.error);
+        return NextResponse.json({ ok: review.ok, state: review.ok ? "wanted_payment_verified" : "receipt_review_failed" });
       } catch (err) {
-        console.error("Wanted receipt error:", err);
-        await sendWa(senderJid, "❌ Terjadi kendala saat membaca struk: " + err.message);
-        return NextResponse.json({ ok: true, error: err.message });
+        console.error("[baileys] Wanted receipt review failed.");
+        await sendWa(senderJid, "Struk belum dapat diproses. Coba lagi nanti.");
+        return NextResponse.json({ ok: false, state: "receipt_review_failed" });
       }
     }
 

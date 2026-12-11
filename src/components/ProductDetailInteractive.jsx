@@ -313,7 +313,7 @@ export default function ProductDetailInteractive({
               {viewCount !== null && (
                 <div className="flex items-center gap-1 text-xs text-[#59645c] dark:text-slate-400 shrink-0">
                   <Icon.Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{viewCount.toLocaleString("id-ID")} dilihat</span>
+                  <span>{viewCount.toLocaleString("id-ID")} kali dilihat</span>
                 </div>
               )}
             </div>

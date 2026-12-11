@@ -9,6 +9,7 @@ import { rupiah } from "@/lib/fees";
 export default function ApprovePaymentClient({ payment: initialPayment, listing, wanted }) {
   const [payment, setPayment] = useState(initialPayment);
   const [submitting, setSubmitting] = useState(false);
+  const [fundsChecked, setFundsChecked] = useState(false);
 
   if (!payment) {
     return (
@@ -24,6 +25,7 @@ export default function ApprovePaymentClient({ payment: initialPayment, listing,
   }
 
   const handleApprove = async () => {
+    if (!fundsChecked) return;
     setSubmitting(true);
     try {
       // Tentukan action berdasarkan tipe pembayaran
@@ -130,12 +132,27 @@ export default function ApprovePaymentClient({ payment: initialPayment, listing,
             </div>
           )}
 
+          {payment.meta?.receipt_review === "pending" && (
+            <div className="rounded-xl border border-amber-200 p-3 text-sm dark:border-amber-800">
+              <p className="font-semibold">Struk menunggu rekonsiliasi</p>
+              <p>Nominal terbaca: {rupiah(payment.meta.receipt_nominal || 0)}</p>
+              <p>Referensi terbaca: {payment.meta.receipt_ref || "Tidak tersedia"}</p>
+              <p>Hasil pembacaan AI belum membuktikan dana masuk. Cocokkan dengan mutasi rekening penerima.</p>
+            </div>
+          )}
+          {payment.status !== "paid" && (
+            <label className="flex gap-2 items-start text-sm">
+              <input type="checkbox" checked={fundsChecked} onChange={(event) => setFundsChecked(event.target.checked)} />
+              Saya sudah mencocokkan nominal dan referensi dengan dana masuk di rekening penerima.
+            </label>
+          )}
+
           {/* Action buttons */}
           <div className="pt-4 border-t border-gray-100 dark:border-slate-800 flex flex-col gap-2">
             {payment.status !== "paid" ? (
               <button
                 onClick={handleApprove}
-                disabled={submitting}
+                disabled={submitting || !fundsChecked}
                 className="btn-primary w-full py-2.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg flex items-center justify-center gap-1.5"
               >
                 {submitting ? (

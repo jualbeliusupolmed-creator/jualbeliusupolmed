@@ -23,6 +23,8 @@ vi.mock("@/lib/gemini", () => ({
   checkReceiverName: mocks.checkReceiverName,
 }));
 
+vi.mock("@/lib/receiptActivationNotifications", () => ({ notifyReceiptActivation: vi.fn(async () => {}) }));
+
 vi.mock("@/lib/receiptHash", () => ({
   computeImageHash: vi.fn(() => "redacted-receipt-hash"),
   checkReceiptHashDuplicate: vi.fn(async () => ({ isDuplicate: false })),
@@ -30,7 +32,7 @@ vi.mock("@/lib/receiptHash", () => ({
 }));
 
 vi.mock("@/lib/rateLimit", () => ({
-  rateLimit: mocks.rateLimit,
+  rateLimitDistributed: mocks.rateLimit,
   getClientIp: mocks.getClientIp,
 }));
 
@@ -52,7 +54,7 @@ function createRequest() {
   };
 }
 
-function mockPaymentLookup(status = "pending") {
+function mockPaymentLookup(status = "pending", overrides = {}) {
   const supa = {
     from: vi.fn((table) => {
       if (table === "payments") {
@@ -65,6 +67,7 @@ function mockPaymentLookup(status = "pending") {
                   amount: 1000,
                   status,
                   meta: { wanted_id: "wanted-id" },
+                  ...overrides,
                 },
               })),
             })),
@@ -130,5 +133,73 @@ describe("POST /api/payments/verify-receipt WTB authorization", () => {
     expect(response.status).toBe(400);
     expect(body.error).toContain("bukan struk transfer");
     expect(mocks.verifyReceiptImage).toHaveBeenCalledOnce();
+  });
+});
+
+
+describe("receipt ownership for other payment types", () => {
+  beforeEach(() => { vi.clearAllMocks(); mocks.rateLimit.mockReturnValue({ ok: true }); });
+  it.each([
+    { type: "iklan", listings: { seller_wa: "6281234567890" }, meta: {} },
+    { type: "subscribe", meta: { wa: "6281234567890" } },
+    { type: "wanted", meta: { requester_wa: "6281234567890", unlock_wanted_id: "wanted-id" } },
+  ])("does not expose paid status for $type to another account", async (payment) => {
+    mockPaymentLookup("paid", payment);
+    mocks.getSellerSessionAsync.mockResolvedValue("6289999999999");
+    const response = await POST(createRequest());
+    expect(response.status).toBe(403);
+    expect(mocks.verifyReceiptImage).not.toHaveBeenCalled();
+  });
+
+  it("rejects expired bills before running AI", async () => {
+    mockPaymentLookup("expired");
+    mocks.getSellerSessionAsync.mockResolvedValue("6281234567890");
+    expect((await POST(createRequest())).status).toBe(409);
+    expect(mocks.verifyReceiptImage).not.toHaveBeenCalled();
+  });
+
+  it("rejects an invalid server amount rather than treating it as zero", async () => {
+    mockPaymentLookup("pending", { amount: "invalid" });
+    mocks.getSellerSessionAsync.mockResolvedValue("6281234567890");
+    expect((await POST(createRequest())).status).toBe(409);
+    expect(mocks.verifyReceiptImage).not.toHaveBeenCalled();
+  });
+});
+
+describe("AI receipt automatic approval", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.rateLimit.mockReturnValue({ ok: true });
+    mocks.getSellerSessionAsync.mockResolvedValue("6281234567890");
+    mocks.verifyReceiptImage.mockResolvedValue({ is_struk_valid: true, nominal: 1000 });
+  });
+
+  function settlementDatabase(result) {
+    const readClient = mockPaymentLookup();
+    const rpc = vi.fn(async () => result);
+    mocks.getAdminClient.mockReturnValue({ ...readClient, rpc });
+    return rpc;
+  }
+
+  it("approves and activates a valid receipt without waiting for admin", async () => {
+    const rpc = settlementDatabase({ data: { ok: true, already_paid: false }, error: null });
+    const response = await POST(createRequest());
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body).toMatchObject({ success: true, alreadyPaid: false });
+    expect(body.pendingReview).toBeUndefined();
+    expect(rpc).toHaveBeenCalledWith("settle_ai_receipt_payment", expect.objectContaining({ p_payment_id: "payment-id", p_receipt_nominal: 1000 }));
+  });
+
+  it("does not return success if the atomic settlement failed", async () => {
+    settlementDatabase({ data: null, error: { code: "database_error" } });
+    const response = await POST(createRequest());
+    expect(response.status).toBe(503);
+    expect((await response.json()).success).toBe(false);
+  });
+
+  it("rejects an expired bill detected during concurrent processing", async () => {
+    settlementDatabase({ data: null, error: { message: "payment_not_pending" } });
+    expect((await POST(createRequest())).status).toBe(409);
   });
 });
