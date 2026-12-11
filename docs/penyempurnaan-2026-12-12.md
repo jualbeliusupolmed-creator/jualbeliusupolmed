@@ -1,5 +1,41 @@
 # Penyempurnaan lanjutan — 12 Desember 2026
 
+## Status rilis produksi
+
+- Kode dipush ke branch `feat/kampuskita-redesign-restoration-20261128`, commit
+  `200f8b18`. Branch `main` tidak diubah.
+- Worker `kampuskita` dirilis ke version `5905aa4c-f3b0-4ad9-b6b1-5755c76dead3`,
+  tag `200f8b18`, dan terverifikasi menerima 100% trafik pada metadata deployment.
+- Migrasi `20261212010000_atomic_ai_receipt_settlement.sql` sudah diterapkan
+  setelah persetujuan pemilik dan inspeksi skema/privilege melalui CLI resmi.
+  Sumber pada ledger cocok dengan berkas yang dipush. `anon` dan `authenticated`
+  tidak mendapat execute; `service_role` mendapat execute, security invoker dan
+  search_path tetap diverifikasi. Probe struk invalid ditolak dalam transaksi
+  read-only, tanpa memakai atau menulis pembayaran nyata.
+- Smoke: 14 halaman publik pada apex/www HTTP 200. Tujuh pemeriksaan tambahan
+  mencakup `/jual`, login, admin overview, browse, serta batas akses admin dan
+  metode endpoint pembayaran; semuanya merespons status yang diharapkan.
+- Target rollback kode sebelum rilis ini:
+  `a2890ca4-5858-4ea8-8ee4-22d71fd2d88a`. Fungsi/index database bersifat tambahan;
+  rollback aplikasi tidak membatalkan pembayaran yang telah diproses.
+- Tidak ada restart bot VPS atau pengiriman pesan WhatsApp uji.
+
+### Catatan operasional database
+
+Dry-run migrasi mendeteksi versi historis `20261117234410` di produksi yang belum
+ada di direktori lokal. Riwayat tersebut tidak di-repair atau dijalankan ulang.
+Hanya SQL baru yang disetujui diterapkan melalui `supabase db query --remote`,
+dibungkus transaksi yang sekaligus mencatat `supabase_migrations.schema_migrations`.
+Rekonsiliasi sumber migrasi historis masih menjadi pekerjaan terpisah.
+
+Inspeksi metadata menunjukkan seluruh 93 tabel publik memiliki RLS. Security
+Advisors sebelum/sesudah tetap memuat 8 warning: 7 fungsi security definer yang
+executable oleh authenticated dan 1 konfigurasi leaked password protection.
+Tidak ada perbaikan kebijakan/Auth di luar migrasi yang disetujui, dan ini bukan
+klaim bahwa seluruh keamanan database telah tuntas diaudit.
+
+Bagian berikut menjelaskan rancangan dan riwayat verifikasi sebelum rilis.
+
 ## Kebijakan dan hasil kode
 
 Sesuai instruksi pemilik, struk yang lolos pemeriksaan AI langsung disetujui
@@ -22,8 +58,8 @@ kebijakan sementara pada snapshot 11 Desember.
 ## Prasyarat rilis
 
 Migrasi [atomic AI receipt settlement](../supabase/migrations/20261212010000_atomic_ai_receipt_settlement.sql)
-belum diterapkan ke Supabase. Kode baru membutuhkan RPC ini dan mengembalikan
-503 jika belum tersedia; tidak ada fallback persetujuan non-atomik.
+sudah diterapkan ke Supabase pada rilis ini. Kode membutuhkan RPC ini dan
+mengembalikan 503 jika tidak tersedia; tidak ada fallback persetujuan non-atomik.
 
 Urutan rilis:
 
@@ -80,9 +116,11 @@ admin, sedangkan kebijakan pemilik saat ini adalah kelulusan AI otomatis.
 - HTTP smoke lokal enam halaman: lulus; bukan pengujian transaksi happy-path.
 - `npm run cloudflare:build`: lulus pada kode akhir, tanpa deployment.
 
-Migrasi produksi, audit skema/RLS live, uji beberapa koneksi database, pengiriman
-WA nyata dan verifikasi visual perangkat tetap belum dilakukan. Supabase tersedia
-sebagai integrasi resmi tetapi belum terpasang/terhubung pada saat pemeriksaan.
+Pada snapshot pengembangan, migrasi produksi dan inspeksi live belum dilakukan.
+Keduanya kemudian dilakukan melalui sesi CLI resmi pada rilis yang dicatat di
+atas. Uji multi-koneksi, pembayaran/pengiriman WA nyata, dan visual perangkat
+masih belum dilakukan. Integrasi ChatGPT Supabase belum dipasang; CLI memiliki
+sesi login valid dan dipakai tanpa menyalin kredensial ke command line.
 
 ## Akses superadmin tanpa pembatasan wilayah
 
@@ -98,6 +136,6 @@ dan bearer palsu tidak memperoleh hak global.
 
 Pengujian terbaru: 147 berkas / 703 tes aplikasi lulus; lint dan typecheck lulus.
 Batch akses ini tidak mengubah skema/RLS atau memberikan akses database publik.
-Perubahan masih lokal dan belum dirilis ke produksi.
+Perubahan kemudian dirilis sesuai catatan status produksi di atas.
 
-Build Cloudflare untuk perubahan akses superadmin juga lulus; belum ada deployment.
+Build Cloudflare untuk perubahan akses superadmin lulus dan dipakai pada rilis di atas.

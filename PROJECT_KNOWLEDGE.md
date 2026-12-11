@@ -2186,3 +2186,31 @@ deployment atau verifikasi layanan produksi.
 - Verifikasi akses superadmin: 147 berkas / 703 tes aplikasi lulus, lint dan
   typecheck lulus. Tidak ada perubahan database atau RLS dalam batch akses ini.
 - Build Cloudflare untuk batch akses superadmin lulus. Belum dilakukan deployment.
+
+
+### 12 Desember 2026 — push GitHub dan rilis Cloudflare dengan persetujuan migrasi
+
+- Pemilik memerintahkan push GitHub/Cloudflare dan secara eksplisit menyetujui
+  migrasi setelah verifikasi. Kode dipush ke branch aktif
+  `feat/kampuskita-redesign-restoration-20261128`, commit `200f8b18`; main tidak diubah.
+- CLI Supabase memiliki sesi login valid. Proyek tertaut cocok dengan konfigurasi
+  aplikasi. Semua kolom/privilege prasyarat serta kompatibilitas kolom insert
+  diverifikasi melalui metadata saja, tanpa menampilkan data pelanggan.
+- Migrasi `20261212010000_atomic_ai_receipt_settlement.sql` diterapkan atomik dan
+  dicatat pada ledger. MD5 sumber ledger cocok dengan berkas repo. Execute hanya
+  service_role; anon/authenticated ditolak. Probe negatif di transaksi read-only
+  membuktikan guard struk invalid tanpa transaksi pelanggan nyata.
+- Dry-run menemukan migrasi historis `20261117234410` yang belum ada lokal. Tidak
+  dilakukan repair/rerun riwayat lama. Eksekusi hanya migrasi baru yang disetujui,
+  melalui CLI db query dengan transaksi SQL + pencatatan ledger yang sama.
+- Worker `kampuskita` version `5905aa4c-f3b0-4ad9-b6b1-5755c76dead3`, tag `200f8b18`,
+  aktif 100% menurut metadata deployment. Variabel Worker dipertahankan saat deploy.
+  Versi sebelum rilis untuk rollback: `a2890ca4-5858-4ea8-8ee4-22d71fd2d88a`.
+- Smoke publik 14 URL lulus HTTP 200. Tujuh pemeriksaan tambahan lulus, termasuk
+  halaman jual/login, browse, admin tanpa sesi 401 dan GET verifikasi struk 405.
+- Semua 93 tabel publik memiliki RLS aktif menurut metadata. Advisor sebelum dan
+  sesudah tetap 8 warning (7 authenticated security-definer execution, 1 leaked
+  password protection). Peringatan lama tidak diubah oleh rilis ini; tidak ada
+  klaim audit keamanan menyeluruh sudah selesai.
+- Tidak ada restart bot VPS, perubahan sesi WA, pengiriman pesan uji, atau uji
+  pembayaran pelanggan nyata. Detail rilis: `docs/penyempurnaan-2026-12-12.md`.
