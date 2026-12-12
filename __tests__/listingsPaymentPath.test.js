@@ -29,6 +29,7 @@ let mockProfileOverride = null;
 let mockProfileOrError = null;
 let mockUniversityOverride = undefined;
 let mockListingInsertOverride = null;
+const mockSellerProfileSelectCalls = [];
 
 vi.mock("@/lib/supabaseAdmin", () => ({
   getAdminClient: vi.fn(() => ({
@@ -80,20 +81,23 @@ vi.mock("@/lib/supabaseAdmin", () => ({
             ? { wa: "081234567890", name: "Ahmad Dani", store_status: "draf", home_university_id: "ui" }
             : null;
         return {
-          select: vi.fn(() => ({
-            eq: vi.fn(() => ({
-              maybeSingle: vi.fn(() => Promise.resolve({ data: profile, error: null })),
-            })),
-            or: vi.fn(() => ({
-              maybeSingle: vi.fn(() =>
-                Promise.resolve(
-                  mockProfileOrError
-                    ? { data: null, error: mockProfileOrError }
-                    : { data: profile, error: null }
-                )
-              ),
-            })),
-          })),
+          select: vi.fn((columns) => {
+            if (columns) mockSellerProfileSelectCalls.push(columns);
+            return {
+              eq: vi.fn(() => ({
+                maybeSingle: vi.fn(() => Promise.resolve({ data: profile, error: null })),
+              })),
+              or: vi.fn(() => ({
+                maybeSingle: vi.fn(() =>
+                  Promise.resolve(
+                    mockProfileOrError
+                      ? { data: null, error: mockProfileOrError }
+                      : { data: profile, error: null }
+                  )
+                ),
+              })),
+            };
+          }),
           upsert: vi.fn(() => Promise.resolve({ data: null, error: null })),
         };
       }
@@ -153,6 +157,7 @@ describe("Tahap 4 - Listing Route Paid vs Free Path Integrity", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockPayments.length = 0;
+    mockSellerProfileSelectCalls.length = 0;
     mockProfileOverride = null;
     mockUniversityOverride = undefined;
     vi.spyOn(authLib, "getSellerSessionAsync").mockResolvedValue("081234567890");
@@ -460,5 +465,80 @@ describe("Tahap 4 - Listing Route Paid vs Free Path Integrity", () => {
     expect(res.status).toBe(200);
     expect(attempts).toBe(2);
     expect(json.listing?.seller_wa).toBe("google_user_999");
+  });
+
+  it("allows posting when requireSellerWaForListing is enabled and seller profile has wa_verified=true (queries wa_verified)", async () => {
+    mockProfileOverride = {
+      wa: "082274348630",
+      phone_wa: "082274348630",
+      wa_verified: true,
+      name: "Penjual Terverifikasi",
+      store_status: "draf",
+      home_university_id: "ui",
+    };
+    vi.spyOn(authLib, "getSellerSessionAsync").mockResolvedValue("082274348630");
+    mockSettingsPricing = { freeMode: true, adFee: 0, listingDays: 14 };
+    vi.mocked(settingsLib.getSettings).mockResolvedValue({
+      pricing: { freeMode: true, adFee: 0, listingDays: 14 },
+      admin: { requireSellerWaForListing: true },
+    });
+
+    const req = new Request("https://test.com/api/listings", {
+      method: "POST",
+      body: JSON.stringify({
+        seller_name: "Penjual Terverifikasi",
+        seller_wa: "082274348630",
+        title: "Kamera Mirrorless Sony A6000",
+        description: "Fungsi normal lengkap box",
+        price: "4200000",
+        stock: 1,
+        category: "Elektronik",
+        type: "barang",
+      }),
+    });
+
+    const res = await listingsPost(req);
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(json.listing?.title).toBe("Kamera Mirrorless Sony A6000");
+    expect(mockSellerProfileSelectCalls.some((cols) => String(cols).includes("wa_verified"))).toBe(true);
+  });
+
+  it("rejects posting with SELLER_WA_REQUIRED when requireSellerWaForListing is enabled and wa_verified=false", async () => {
+    mockProfileOverride = {
+      wa: "082274348630",
+      phone_wa: "082274348630",
+      wa_verified: false,
+      name: "Penjual Belum OTP",
+      store_status: "draf",
+      home_university_id: "ui",
+    };
+    vi.spyOn(authLib, "getSellerSessionAsync").mockResolvedValue("082274348630");
+    mockSettingsPricing = { freeMode: true, adFee: 0, listingDays: 14 };
+    vi.mocked(settingsLib.getSettings).mockResolvedValue({
+      pricing: { freeMode: true, adFee: 0, listingDays: 14 },
+      admin: { requireSellerWaForListing: true },
+    });
+
+    const req = new Request("https://test.com/api/listings", {
+      method: "POST",
+      body: JSON.stringify({
+        seller_name: "Penjual Belum OTP",
+        seller_wa: "082274348630",
+        title: "Kamera Mirrorless Sony A6000",
+        description: "Fungsi normal lengkap box",
+        price: "4200000",
+        stock: 1,
+        category: "Elektronik",
+        type: "barang",
+      }),
+    });
+
+    const res = await listingsPost(req);
+    const json = await res.json();
+
+    expect(res.status).toBe(409);
+    expect(json.code).toBe("SELLER_WA_REQUIRED");
   });
 });

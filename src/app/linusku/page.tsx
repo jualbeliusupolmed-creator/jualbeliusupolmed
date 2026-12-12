@@ -468,41 +468,60 @@ export default function LinuskuPage() {
     }
   };
 
-  const renderCrowdAndFeedSection = () => (
-    <div className="flex flex-col gap-3">
-      {/* Mode Penumpang Aktif ("Saya di Dalam Linus") */}
-      <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-xl p-3.5 border border-[var(--border-hairline)] shadow-xs space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-[var(--bg-surface-2)] text-[var(--text-ink)] flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[18px]">my_location</span>
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-[13px] font-bold text-[var(--text-ink)] leading-tight">
-                Saya di Dalam Linus
-              </h2>
-              <p className="text-[10.5px] text-[var(--text-subtle)] truncate">
-                Bagikan GPS anonim (digabung otomatis per 30m)
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={togglePassengerMode}
-            className={`min-h-11 px-3 py-1.5 rounded-lg text-[11.5px] font-bold transition-colors shrink-0 ${passengerSharing
-                ? "bg-[#ba1a1a] text-white hover:opacity-90"
-                : "bg-[#134e35] text-white hover:bg-[#134e35]"
-              }`}
-          >
-            {passengerSharing ? "Berhenti" : "Aktifkan GPS"}
-          </button>
-        </div>
+  const statusSummaryText = useMemo(() => {
+    if (settings.features.maintenanceMode) {
+      return "Layanan bus sedang pemeliharaan sementara.";
+    }
+    if (selectedStop) {
+      if (nearestBusEstimate) {
+        return `${selectedStop.name}: Bus terdekat ~${nearestBusEstimate.estMin} mnt (${nearestBusEstimate.estStops} halte lagi)`;
+      }
+      return `${selectedStop.name} • Jadwal rutin ±${settings.schedule.headwayMinutes} mnt (${settings.service.openingTime}–${settings.service.closingTime})`;
+    }
+    if (buses.length > 0) {
+      return averageSpeed !== null
+        ? `${buses.length} bus sedang jalan • Lancar (${averageSpeed} km/jam)`
+        : `${buses.length} bus sedang jalan di area kampus`;
+    }
+    return `Jadwal ${settings.service.openingTime}–${settings.service.closingTime} WIB (tiap ±${settings.schedule.headwayMinutes} mnt)`;
+  }, [settings, selectedStop, nearestBusEstimate, buses.length, averageSpeed]);
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--border-hairline)]">
-          <span className="text-[10.5px] font-semibold text-[var(--text-subtle)]">
-            Kapasitas bus:
+  const renderPassengerShareCard = () => (
+    <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-2xl p-3.5 shadow-xs space-y-2.5">
+      <div className="flex items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-[#134e35] dark:text-[#34d399] flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[19px]">directions_bus</span>
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-[13px] font-bold text-[var(--text-ink)] leading-tight">
+              Lagi naik bus sekarang?
+            </h2>
+            <p className="text-[11px] text-[var(--text-subtle)] truncate mt-0.5">
+              {passengerSharing
+                ? "Lokasi bus sedang dibagikan ke teman kampus"
+                : "Bantu teman lain pantau posisi bus"}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={togglePassengerMode}
+          className={`min-h-10 px-3.5 py-1.5 rounded-full text-[11.5px] font-bold transition-colors shrink-0 ${passengerSharing
+              ? "bg-[#ba1a1a] text-white hover:opacity-90"
+              : "bg-[#134e35] text-white hover:bg-[#0b3826]"
+            }`}
+        >
+          {passengerSharing ? "Turun / Berhenti" : "Saya di Bus"}
+        </button>
+      </div>
+
+      {passengerSharing && (
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-hairline)]">
+          <span className="text-[11px] font-semibold text-[var(--text-subtle)]">
+            Kondisi bus sekarang:
           </span>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             {(
               [
                 { id: "low", label: "Lega" },
@@ -514,7 +533,7 @@ export default function LinuskuPage() {
                 key={cap.id}
                 type="button"
                 onClick={() => setPassengerCapacity(cap.id)}
-                className={`min-h-11 min-w-11 px-3 py-1.5 rounded text-[10.5px] font-bold transition-colors inline-flex items-center justify-center ${passengerCapacity === cap.id
+                className={`min-h-9 px-3 py-1 rounded-full text-[11px] font-bold transition-colors inline-flex items-center justify-center ${passengerCapacity === cap.id
                     ? "bg-[#134e35] text-white"
                     : "bg-[var(--bg-surface-2)] text-[var(--text-subtle)]"
                   }`}
@@ -524,171 +543,191 @@ export default function LinuskuPage() {
             ))}
           </div>
         </div>
+      )}
 
-        {passengerStatusMsg && (
-          <p className="text-[11px] font-medium text-[var(--text-ink)] dark:text-[#34d399] bg-[var(--bg-surface-2)] px-2.5 py-1.5 rounded-lg">
-            {passengerStatusMsg}
+      {passengerStatusMsg && (
+        <p className="text-[11px] font-medium text-[var(--text-ink)] dark:text-[#34d399] bg-[var(--bg-surface-2)] px-3 py-2 rounded-xl">
+          {passengerStatusMsg}
+        </p>
+      )}
+    </div>
+  );
+
+  const renderCampusFeedCard = () => (
+    <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-2xl p-3.5 shadow-xs space-y-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <span className="material-symbols-outlined text-[#134e35] dark:text-[#34d399] text-[18px]">forum</span>
+            <h2 className="text-[13.5px] font-bold text-[var(--text-ink)]">
+              Kabar Kondisi Bus
+            </h2>
+          </div>
+          <p className="text-[11px] text-[var(--text-subtle)] mt-0.5">
+            Info langsung dari sesama mahasiswa yang menunggu atau naik bus.
           </p>
+        </div>
+        {selectedStop && (
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="text-[10px] font-bold text-[#134e35] dark:text-[#34d399] bg-[#134e35]/10 dark:bg-[#10b981]/15 px-2 py-0.5 rounded-full">
+              @{selectedStop.name}
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedStop(null)}
+              className="text-[10px] font-semibold text-[var(--text-subtle)] hover:text-[var(--text-ink)] underline"
+            >
+              Reset
+            </button>
+          </div>
         )}
       </div>
 
-      {/* Global Feed & Quick-Report */}
-      <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-xl p-3.5 border border-[var(--border-hairline)] shadow-xs space-y-2.5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <span className="material-symbols-outlined text-[#134e35] dark:text-[#34d399] text-[18px]">forum</span>
-            <h2 className="text-[13px] font-bold text-[var(--text-ink)]">
-              Live Campus Feed &amp; Quick-Report
-            </h2>
-          </div>
-          {selectedStop && (
-            <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-bold text-[#134e35] dark:text-[#34d399] bg-[#134e35]/10 dark:bg-[#10b981]/15 px-2 py-0.5 rounded">
-                @{selectedStop.name}
-              </span>
-              <button
-                type="button"
-                onClick={() => setSelectedStop(null)}
-                className="text-[10px] font-semibold text-[var(--text-subtle)] hover:text-[var(--text-ink)] underline"
-              >
-                Reset Pilihan
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* 1-Click Quick-Report Tags */}
-        <div className="flex flex-wrap gap-1.5">
-          {QUICK_REPORT_TAGS.map((qt) => (
-            <button
-              key={qt.label}
-              type="button"
-              disabled={feedSubmitting}
-              onClick={() => submitQuickReport(qt.label, "")}
-              className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] dark:bg-white/5 text-[var(--text-ink)] text-[10.5px] font-bold border border-[var(--border-hairline)] transition-colors disabled:opacity-50"
-            >
-              <span className="material-symbols-outlined text-[13px]">{qt.icon}</span>
-              <span>{qt.label}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* Optional Note Input */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            submitQuickReport("Info Umum");
-          }}
-          className="flex items-center gap-1.5"
-        >
-          <input
-            type="text"
-            aria-label="Catatan laporan kondisi bus"
-            value={feedNote}
-            onChange={(e) => setFeedNote(e.target.value)}
-            placeholder="Tulis info singkat (misal: macet di depan Teknik)..."
-            maxLength={240}
-            className="min-h-11 flex-1 bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-lg px-2.5 py-1.5 text-[11.5px] text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
-          />
+      {/* 1-Click Quick-Report Tags */}
+      <div className="flex flex-wrap gap-1.5">
+        {QUICK_REPORT_TAGS.map((qt) => (
           <button
-            type="submit"
-            disabled={feedSubmitting || !feedNote.trim()}
-            className="min-h-11 px-3 py-1.5 rounded-lg bg-[#134e35] text-white text-[11px] font-bold disabled:opacity-40 hover:bg-[#134e35] transition-colors shrink-0"
+            key={qt.label}
+            type="button"
+            disabled={feedSubmitting}
+            onClick={() => submitQuickReport(qt.label, "")}
+            className="min-h-9 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] dark:bg-white/5 text-[var(--text-ink)] text-[11px] font-semibold border border-[var(--border-hairline)] transition-colors disabled:opacity-50"
           >
-            Kirim
+            <span className="material-symbols-outlined text-[13px]">{qt.icon}</span>
+            <span>{qt.label}</span>
           </button>
-        </form>
+        ))}
+      </div>
 
-        {feedNotice && (
-          <p className="text-[10.5px] font-semibold text-[#134e35] dark:text-[#34d399]">{feedNotice}</p>
-        )}
+      {/* Optional Note Input */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          submitQuickReport("Info Umum");
+        }}
+        className="flex items-center gap-1.5"
+      >
+        <input
+          type="text"
+          aria-label="Catatan kondisi bus"
+          value={feedNote}
+          onChange={(e) => setFeedNote(e.target.value)}
+          placeholder="Tulis kabar singkat (misal: bus baru lewat FMIPA)..."
+          maxLength={240}
+          className="min-h-10 flex-1 bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] rounded-xl px-3 py-1.5 text-[12px] text-[var(--text-ink)] placeholder:text-[var(--text-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134e35]"
+        />
+        <button
+          type="submit"
+          disabled={feedSubmitting || !feedNote.trim()}
+          className="min-h-10 px-3.5 py-1.5 rounded-xl bg-[#134e35] text-white text-[11.5px] font-bold disabled:opacity-40 hover:bg-[#0b3826] transition-colors shrink-0"
+        >
+          Kirim
+        </button>
+      </form>
 
-        {/* Feed Timeline */}
-        <div className="space-y-2 pt-1 max-h-72 overflow-y-auto pr-0.5">
-          {feedLoading ? (
-            <p className="text-[11px] text-[var(--text-subtle)]">Memuat feed kampus...</p>
-          ) : feedError ? (
-            <div className="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-200 text-[11px] flex items-center justify-between gap-2">
-              <span>{feedError}</span>
-              <button
-                type="button"
-                onClick={() => loadFeed()}
-                className="min-h-11 px-2 font-bold underline shrink-0"
-              >
-                Coba lagi
-              </button>
-            </div>
-          ) : feedPosts.length === 0 ? (
-            <p className="text-[11px] text-[var(--text-subtle)]">Belum ada laporan terbaru.</p>
-          ) : (
-            feedPosts.map((post) => (
-              <div
-                key={post.id}
-                className="p-2.5 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] flex flex-col gap-1"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="px-1.5 py-0.5 rounded bg-[#134e35] text-white text-[9.5px] font-bold shrink-0">
-                      {post.tag}
-                    </span>
-                    {post.stop_name && (
-                      <span className="text-[10px] font-semibold text-[#134e35] dark:text-[#34d399] truncate">
-                        {post.stop_name}
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-[9.5px] text-[var(--text-subtle)] shrink-0">
-                    {formatRelativeTime(post.created_at)}
+      {feedNotice && (
+        <p className="text-[11px] font-semibold text-[#134e35] dark:text-[#34d399]">{feedNotice}</p>
+      )}
+
+      {/* Feed Timeline */}
+      <div className="space-y-2 pt-1 max-h-72 overflow-y-auto pr-0.5">
+        {feedLoading ? (
+          <p className="text-[11px] text-[var(--text-subtle)]">Memuat kabar terbaru...</p>
+        ) : feedError ? (
+          <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-200 text-[11px] flex items-center justify-between gap-2">
+            <span>{feedError}</span>
+            <button
+              type="button"
+              onClick={() => loadFeed()}
+              className="min-h-9 px-2 font-bold underline shrink-0"
+            >
+              Coba lagi
+            </button>
+          </div>
+        ) : feedPosts.length === 0 ? (
+          <p className="text-[11px] text-[var(--text-subtle)]">Belum ada kabar terbaru hari ini.</p>
+        ) : (
+          feedPosts.map((post) => (
+            <div
+              key={post.id}
+              className="p-2.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] flex flex-col gap-1"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="px-2 py-0.5 rounded-full bg-[#134e35] text-white text-[9.5px] font-bold shrink-0">
+                    {post.tag}
                   </span>
+                  {post.stop_name && (
+                    <span className="text-[10px] font-semibold text-[#134e35] dark:text-[#34d399] truncate">
+                      {post.stop_name}
+                    </span>
+                  )}
                 </div>
+                <span className="text-[9.5px] text-[var(--text-subtle)] shrink-0">
+                  {formatRelativeTime(post.created_at)}
+                </span>
+              </div>
+              {post.content && (
                 <p className="text-[11.5px] text-[var(--text-ink)] leading-snug">
                   {post.content}
                 </p>
-                <div className="flex items-center justify-between pt-0.5">
-                  <span className="text-[10px] text-[var(--text-subtle)]">{post.author_label}</span>
-                  <button
-                    type="button"
-                    onClick={() => likeFeedPost(post.id)}
-                    className="min-h-11 min-w-11 px-2 inline-flex items-center justify-center gap-1 text-[10.5px] font-bold text-[#134e35] dark:text-[#34d399] hover:underline"
-                  >
-                    <span className="material-symbols-outlined text-[13px]">thumb_up</span>
-                    <span>{post.likes_count}</span>
-                  </button>
-                </div>
+              )}
+              <div className="flex items-center justify-between pt-0.5">
+                <span className="text-[10px] text-[var(--text-subtle)]">{post.author_label}</span>
+                <button
+                  type="button"
+                  onClick={() => likeFeedPost(post.id)}
+                  className="min-h-8 px-2 inline-flex items-center justify-center gap-1 text-[10.5px] font-bold text-[#134e35] dark:text-[#34d399] hover:underline"
+                >
+                  <span className="material-symbols-outlined text-[13px]">thumb_up</span>
+                  <span>{post.likes_count}</span>
+                </button>
               </div>
-            ))
-          )}
-        </div>
-
-        {feedCursor && (
-          <button
-            type="button"
-            onClick={() => loadFeed(feedCursor)}
-            className="min-h-11 w-full py-1.5 rounded-lg bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] text-[var(--text-ink)] text-[11px] font-bold transition-colors"
-          >
-            Muat laporan lainnya
-          </button>
+            </div>
+          ))
         )}
       </div>
+
+      {feedCursor && (
+        <button
+          type="button"
+          onClick={() => loadFeed(feedCursor)}
+          className="min-h-10 w-full py-1.5 rounded-xl bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-3)] text-[var(--text-ink)] text-[11px] font-bold transition-colors"
+        >
+          Muat kabar lainnya
+        </button>
+      )}
+    </div>
+  );
+
+  const renderCrowdAndFeedSection = () => (
+    <div className="flex flex-col gap-3">
+      {renderPassengerShareCard()}
+      {renderCampusFeedCard()}
     </div>
   );
 
   return (
     <div className="w-full min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)]">
-      {/* MOBILE VIEW (< lg) — 100% STITCH linusku_maps_layanan */}
-      <div className="lg:hidden w-full max-w-md mx-auto px-3.5 pt-3 pb-28 flex flex-col gap-3.5">
+      {/* MOBILE VIEW (< lg) — Ringkas & Mudah Dipahami */}
+      <div className="lg:hidden w-full max-w-md mx-auto px-3.5 pt-3 pb-28 flex flex-col gap-3">
         {/* Mobile Brand Header */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-full bg-[#134e35] flex items-center justify-center text-white shadow-sm shrink-0">
-              <span className="material-symbols-outlined text-[20px]">directions_bus</span>
+            <div className="w-9 h-9 rounded-full bg-[#134e35] flex items-center justify-center text-white shadow-xs shrink-0">
+              <span className="material-symbols-outlined text-[19px]">directions_bus</span>
             </div>
             <div className="min-w-0">
-              <p className="text-[17px] font-bold text-[var(--text-ink)] tracking-tight leading-tight">
-                LINUSKU
-              </p>
+              <div className="flex items-center gap-1.5">
+                <h1 className="text-[16px] font-extrabold text-[var(--text-ink)] tracking-tight leading-tight">
+                  Bus Kampus USU
+                </h1>
+                <span className="rounded-full bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 text-[10px] font-bold text-[#134e35] dark:text-[#34d399]">
+                  Gratis
+                </span>
+              </div>
               <p className="text-[11px] text-[var(--text-subtle)] font-medium leading-none mt-0.5 truncate">
-                Layanan transportasi kampus USU
+                LINUSKU • Pantau posisi &amp; halte bus
               </p>
             </div>
           </div>
@@ -697,83 +736,68 @@ export default function LinuskuPage() {
               type="button"
               onClick={handleShare}
               aria-label="Bagikan Rute"
-              className="w-11 h-11 min-w-11 min-h-11 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] flex items-center justify-center shadow-xs"
+              className="w-10 h-10 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] flex items-center justify-center shadow-xs"
             >
-              <span className="material-symbols-outlined text-[18px]">share</span>
+              <span className="material-symbols-outlined text-[17px]">share</span>
             </button>
             <button
               type="button"
-              onClick={() => setFullscreen((v) => !v)}
+              onClick={() => {
+                setActiveNav("map");
+                setFullscreen((v) => !v);
+              }}
               aria-label="Layar Penuh Peta"
-              className="w-11 h-11 min-w-11 min-h-11 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] flex items-center justify-center shadow-xs"
+              className="w-10 h-10 rounded-full bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] text-[var(--text-ink)] flex items-center justify-center shadow-xs"
             >
-              <span className="material-symbols-outlined text-[18px]">open_in_new</span>
+              <span className="material-symbols-outlined text-[17px]">open_in_full</span>
             </button>
           </div>
         </div>
 
-        {/* 1. Segmented Pill Tabs: Peta Live / Rute / Halte */}
-        <div className="flex items-center gap-2" role="tablist" aria-label="Tampilan LINUSKU Mobile">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeNav === "map"}
-            onClick={() => setActiveNav("map")}
-            className={`min-h-11 flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] font-bold transition-all ${activeNav === "map"
-                ? "bg-[#134e35] text-white shadow-xs"
-                : "bg-[var(--bg-surface-1)] text-[var(--text-subtle)] border border-[var(--border-hairline)]"
-              }`}
-          >
-            <span className={`material-symbols-outlined text-[15px] ${activeNav === "map" ? "text-emerald-100" : "text-[var(--text-ink)]"}`}>
-              location_on
-            </span>
-            <span>Peta Live</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeNav === "routes"}
-            onClick={() => setActiveNav("routes")}
-            className={`min-h-11 flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] font-semibold transition-all ${activeNav === "routes"
-                ? "bg-[#134e35] text-white shadow-xs"
-                : "bg-[var(--bg-surface-1)] text-[var(--text-subtle)] border border-[var(--border-hairline)]"
-              }`}
-          >
-            <span className={`material-symbols-outlined text-[15px] ${activeNav === "routes" ? "text-emerald-100" : "text-[var(--text-ink)]"}`}>
-              alt_route
-            </span>
-            <span>Rute</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeNav === "stops"}
-            onClick={() => setActiveNav("stops")}
-            className={`min-h-11 flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] font-semibold transition-all ${activeNav === "stops"
-                ? "bg-[#134e35] text-white shadow-xs"
-                : "bg-[var(--bg-surface-1)] text-[var(--text-subtle)] border border-[var(--border-hairline)]"
-              }`}
-          >
-            <span className={`material-symbols-outlined text-[15px] ${activeNav === "stops" ? "text-emerald-100" : "text-[var(--text-ink)]"}`}>
-              departure_board
-            </span>
-            <span>Halte</span>
-          </button>
+        {/* 1. Tab Sederhana 1 Baris: Peta Bus / Halte / Rute / Kabar */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Tampilan LINUSKU Mobile">
+          {[
+            { id: "map" as const, label: "Peta Bus", icon: "location_on" },
+            { id: "stops" as const, label: `Halte (${stops.length})`, icon: "departure_board" },
+            { id: "routes" as const, label: "Rute", icon: "alt_route" },
+            { id: "info" as const, label: "Kabar Bus", icon: "forum" },
+          ].map((tab) => {
+            const active = activeNav === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveNav(tab.id)}
+                className={`min-h-10 shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] transition-all ${
+                  active
+                    ? "bg-[#134e35] text-white font-bold shadow-xs"
+                    : "bg-[var(--bg-surface-1)] text-[var(--text-subtle)] font-semibold border border-[var(--border-hairline)]"
+                }`}
+              >
+                <span className={`material-symbols-outlined text-[15px] ${active ? "text-emerald-100" : "text-[var(--text-ink)]"}`}>
+                  {tab.icon}
+                </span>
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* 2. Mobile Tab Content: Rute / Halte / Peta Live */}
+        {/* 2. Mobile Tab Content */}
         {activeNav === "routes" ? (
-          <section className="flex flex-col gap-2.5" aria-label="Daftar Rute dan Koridor">
+          <section className="flex flex-col gap-2.5" aria-label="Daftar Rute Bus">
             <div className="flex items-center justify-between px-0.5">
               <h2 className="text-[14px] font-bold text-[var(--text-ink)] tracking-tight">
-                Rute &amp; Koridor ({POPULAR_ROUTES.length})
+                Rute Bus ({POPULAR_ROUTES.length})
               </h2>
               <button
                 type="button"
                 onClick={() => setActiveNav("map")}
-                className="min-h-11 px-2 text-[11px] font-semibold text-[#134e35] dark:text-[#34d399] hover:underline"
+                className="min-h-10 px-2 text-[11px] font-semibold text-[#134e35] dark:text-[#34d399] hover:underline"
               >
-                Lihat Peta Live
+                Kembali ke Peta
               </button>
             </div>
             {POPULAR_ROUTES.map((route) => (
@@ -792,7 +816,7 @@ export default function LinuskuPage() {
                     <p className="text-[11px] text-[var(--text-subtle)] truncate">{route.stopsText}</p>
                   </div>
                 </div>
-                <span className="text-[11px] font-bold text-[#134e35] dark:text-[#34d399] shrink-0">Fokus Peta</span>
+                <span className="text-[11px] font-bold text-[#134e35] dark:text-[#34d399] shrink-0">Lihat di Peta</span>
               </button>
             ))}
           </section>
@@ -800,14 +824,14 @@ export default function LinuskuPage() {
           <section className="flex flex-col gap-2.5" aria-label="Daftar Semua Halte">
             <div className="flex items-center justify-between px-0.5">
               <h2 className="text-[14px] font-bold text-[var(--text-ink)] tracking-tight">
-                Semua Halte ({filteredStops.length})
+                Pilih Halte ({filteredStops.length})
               </h2>
               <button
                 type="button"
                 onClick={() => setActiveNav("map")}
-                className="min-h-11 px-2 text-[11px] font-semibold text-[#134e35] dark:text-[#34d399] hover:underline"
+                className="min-h-10 px-2 text-[11px] font-semibold text-[#134e35] dark:text-[#34d399] hover:underline"
               >
-                Lihat Peta Live
+                Kembali ke Peta
               </button>
             </div>
 
@@ -862,18 +886,28 @@ export default function LinuskuPage() {
                     <span className="text-[12px] font-bold text-[#134e35] dark:text-[#34d399]">
                       ± {settings.schedule.headwayMinutes} mnt
                     </span>
-                    <span className="text-[10px] font-medium text-[var(--text-ink)] bg-[var(--bg-surface-2)] px-1.5 py-0.5 rounded">
-                      Fokus Peta
+                    <span className="text-[10px] font-medium text-[var(--text-subtle)]">
+                      Lihat di peta
                     </span>
                   </div>
                 </button>
               ))
             )}
           </section>
+        ) : activeNav === "info" ? (
+          <section className="flex flex-col gap-3" aria-label="Kabar Bus & Info Jadwal">
+            {renderCampusFeedCard()}
+            <div className="bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] rounded-2xl p-3.5 space-y-1.5">
+              <p className="text-[12.5px] font-bold text-[var(--text-ink)]">Info Singkat LINUSKU</p>
+              <p className="text-[11.5px] text-[var(--text-subtle)] leading-relaxed">
+                Bus listrik gratis untuk mahasiswa USU. Beroperasi {settings.service.openingTime}–{settings.service.closingTime} WIB (datang tiap ±{settings.schedule.headwayMinutes} menit). Naik &amp; turun hanya di halte resmi.
+              </p>
+            </div>
+          </section>
         ) : (
           <>
-            {/* 2. Live Campus Bus Map Widget */}
-            <section className="relative w-full rounded-2xl bg-[var(--bg-surface-2)] dark:bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] overflow-hidden shadow-sm flex flex-col">
+            {/* 2. Peta Bus + 1 Baris Status Jelas */}
+            <section className="relative w-full rounded-2xl bg-[var(--bg-surface-2)] dark:bg-[var(--bg-surface-1)] border border-[var(--border-hairline)] overflow-hidden shadow-xs flex flex-col">
               <CartoLinusMap
                 buses={buses}
                 stops={stops}
@@ -887,23 +921,24 @@ export default function LinuskuPage() {
               />
               <div className="bg-[var(--bg-surface-1)] px-3.5 py-2.5 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-6 h-6 rounded-full bg-[#134e35] text-white flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-[15px]">campaign</span>
-                  </div>
+                  <span
+                    className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                      settings.features.maintenanceMode
+                        ? "bg-amber-500"
+                        : buses.length > 0
+                          ? "bg-emerald-500 animate-pulse"
+                          : "bg-slate-400"
+                    }`}
+                    aria-hidden="true"
+                  />
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold text-[var(--text-ink)] truncate leading-tight">
-                      {settings.features.maintenanceMode
-                        ? "Layanan dalam pemeliharaan sementara"
-                        : selectedStop
-                          ? nearestBusEstimate
-                            ? `${selectedStop.name}: ${nearestBusEstimate.bus.name || nearestBusEstimate.bus.busId} ± ${nearestBusEstimate.estStops} halte (~${nearestBusEstimate.estMin} mnt)`
-                            : `${selectedStop.name}: Belum ada bus aktif`
-                          : averageSpeed !== null
-                            ? `Lalu lintas kampus: Lancar (${averageSpeed} km/jam)`
-                            : "Menunggu armada aktif"}
+                    <p className="text-[11.5px] font-bold text-[var(--text-ink)] truncate leading-tight">
+                      {statusSummaryText}
                     </p>
-                    <p className="text-[10px] text-[var(--text-subtle)] truncate leading-tight">
-                      Pembaruan {liveClock} • {stops.length} Halte aktif
+                    <p className="text-[10.5px] text-[var(--text-subtle)] truncate leading-tight mt-0.5">
+                      {buses.length > 0
+                        ? `${buses.length} bus live • Update ${liveClock}`
+                        : `Belum ada bus yang berbagi lokasi • Update ${liveClock}`}
                     </p>
                   </div>
                 </div>
@@ -911,99 +946,73 @@ export default function LinuskuPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedStop(null)}
-                    className="shrink-0 min-h-9 px-2.5 py-1 rounded-full bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-[10px] font-bold text-[#134e35] dark:text-[#34d399] hover:bg-[var(--bg-surface-3)]"
+                    className="shrink-0 min-h-8 px-2.5 py-1 rounded-full bg-[var(--bg-surface-2)] border border-[var(--border-hairline)] text-[10.5px] font-bold text-[#134e35] dark:text-[#34d399]"
                   >
-                    Reset Pilihan
+                    Reset
                   </button>
                 )}
               </div>
+              {buses.length > 0 && (
+                <div className="bg-[var(--bg-surface-1)] px-3.5 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                  {buses.map((bus, idx) => (
+                    <button
+                      key={bus.busId}
+                      type="button"
+                      onClick={() => handleFocusBus(bus)}
+                      className="shrink-0 inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-2)] px-2.5 py-1 text-[10.5px] font-bold text-[var(--text-ink)] hover:border-[#134e35]"
+                    >
+                      <span className="material-symbols-outlined text-[13px] text-[#134e35] dark:text-[#34d399]">directions_bus</span>
+                      <span>{bus.name || `Bus ${String(idx + 1).padStart(2, "0")}`}</span>
+                      <span className="text-[var(--text-subtle)]">
+                        · {bus.occupancy === "low" ? "Lega" : bus.occupancy === "full" ? "Penuh" : "Sedang"}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </section>
 
-            {/* 3. Bus Status Stats Grid (3 Quick Stat Cards) */}
-            <section className="grid grid-cols-3 gap-2.5">
-              <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-3 flex flex-col items-center text-center border border-[var(--border-hairline)] shadow-xs">
-                <div className="w-7 h-7 rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)] flex items-center justify-center mb-1">
-                  <span className="material-symbols-outlined text-[17px]">directions_bus</span>
-                </div>
-                <span className="text-[10px] font-medium text-[var(--text-subtle)]">Bus Aktif</span>
-                <span className="text-[14px] font-bold text-[var(--text-ink)] mt-0.5">{buses.length} unit</span>
-              </div>
-              <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-3 flex flex-col items-center text-center border border-[var(--border-hairline)] shadow-xs">
-                <div className="w-7 h-7 rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)] flex items-center justify-center mb-1">
-                  <span className="material-symbols-outlined text-[17px]">alt_route</span>
-                </div>
-                <span className="text-[10px] font-medium text-[var(--text-subtle)]">Rute Aktif</span>
-                <span className="text-[14px] font-bold text-[var(--text-ink)] mt-0.5">{POPULAR_ROUTES.length} Koridor</span>
-              </div>
-              <div className="bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-3 flex flex-col items-center text-center border border-[var(--border-hairline)] shadow-xs">
-                <div className="w-7 h-7 rounded-full bg-[var(--bg-surface-2)] text-[var(--text-ink)] flex items-center justify-center mb-1">
-                  <span className="material-symbols-outlined text-[17px]">schedule</span>
-                </div>
-                <span className="text-[10px] font-medium text-[var(--text-subtle)]">Operasional</span>
-                <span className="text-[12px] font-bold text-[var(--text-ink)] mt-0.5 whitespace-nowrap">
-                  {settings.service.openingTime} - {settings.service.closingTime}
-                </span>
-              </div>
-            </section>
+            {/* 3. Kontribusi Penumpang (Ringkas & Tidak Membingungkan) */}
+            {renderPassengerShareCard()}
 
-            {/* Crowdsourcing & Global Feed (Mobile) */}
-            {renderCrowdAndFeedSection()}
-
-            {/* 4. CTA Button: Lihat Detail Rute */}
-            <section>
-              <button
-                type="button"
-                onClick={() => setActiveNav("routes")}
-                className="w-full py-3 px-4 rounded-xl bg-[#134e35] hover:bg-[#0b3826] dark:hover:bg-[#059669] text-white text-[13px] font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
-              >
-                <span>Lihat Detail Rute</span>
-              </button>
-            </section>
-
-            {/* 5. Halte Terdekat Kamu List */}
-            <section className="flex flex-col gap-2.5 pt-1">
+            {/* 4. Halte Terdekat (Langsung terlihat tanpa scroll panjang) */}
+            <section className="flex flex-col gap-2 pt-0.5">
               <div className="flex items-center justify-between px-0.5">
-                <h2 className="text-[14px] font-bold text-[var(--text-ink)] tracking-tight">
-                  Halte Terdekat Kamu
+                <h2 className="text-[13.5px] font-bold text-[var(--text-ink)] tracking-tight">
+                  Mau naik dari halte mana?
                 </h2>
                 <button
                   type="button"
                   onClick={() => setActiveNav("stops")}
-                  className="min-h-11 px-2 text-[11px] font-semibold text-[#134e35] dark:text-[#34d399] hover:underline flex items-center gap-0.5"
+                  className="min-h-9 px-2 text-[11px] font-bold text-[#134e35] dark:text-[#34d399] hover:underline flex items-center gap-0.5"
                 >
-                  <span>Semua Halte</span>
-                  <span className="material-symbols-outlined text-[13px]">chevron_right</span>
+                  <span>Semua ({stops.length})</span>
+                  <span className="material-symbols-outlined text-[14px]">chevron_right</span>
                 </button>
               </div>
-              {stops.slice(0, 3).map((stop, idx) => (
+              {stops.slice(0, 4).map((stop, idx) => (
                 <button
                   key={stop.id}
                   type="button"
                   onClick={() => handleFocusStop(stop)}
-                  className="w-full text-left bg-[var(--bg-surface-1)] border-[var(--border-hairline)] rounded-2xl p-3.5 border border-[var(--border-hairline)] shadow-xs flex items-center justify-between hover:border-[#134e35]/30 transition-all"
+                  className={`w-full text-left rounded-2xl p-3 border shadow-xs flex items-center justify-between transition-all ${
+                    selectedStop?.id === stop.id
+                      ? "bg-emerald-50/70 border-[#134e35] dark:bg-emerald-950/30 dark:border-[#34d399]"
+                      : "bg-[var(--bg-surface-1)] border-[var(--border-hairline)] hover:border-[#134e35]/30"
+                  }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-[var(--bg-surface-2)] text-[var(--text-ink)] flex items-center justify-center shrink-0 border border-[var(--border-hairline)]">
-                      <span className="material-symbols-outlined text-[20px]">departure_board</span>
-                    </div>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="w-8 h-8 rounded-xl bg-[#134e35]/10 dark:bg-[#10b981]/15 text-[#134e35] dark:text-[#34d399] text-[11px] font-extrabold flex items-center justify-center shrink-0">
+                      #{stop.sequenceOrder || idx + 1}
+                    </span>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <h3 className="text-[13px] font-bold text-[var(--text-ink)] truncate">{stop.name}</h3>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#134e35]/10 dark:bg-[#10b981]/15 text-[var(--text-ink)]">
-                          #{stop.sequenceOrder || idx + 1}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-[var(--text-subtle)] mt-0.5 truncate">{stop.area}</p>
+                      <h3 className="text-[13px] font-bold text-[var(--text-ink)] truncate">{stop.name}</h3>
+                      <p className="text-[11px] text-[var(--text-subtle)] truncate">{stop.area}</p>
                     </div>
                   </div>
-                  <div className="flex flex-col items-end shrink-0 pl-2">
-                    <span className="text-[12px] font-bold text-[#134e35] dark:text-[#34d399]">
-                      ± {settings.schedule.headwayMinutes} mnt
-                    </span>
-                    <span className="text-[10px] font-medium text-[var(--text-ink)] bg-[var(--bg-surface-2)] px-1.5 py-0.5 rounded">
-                      Fokus Peta
-                    </span>
-                  </div>
+                  <span className="text-[11px] font-semibold text-[#134e35] dark:text-[#34d399] shrink-0 pl-2">
+                    Lihat di peta
+                  </span>
                 </button>
               ))}
             </section>
@@ -1210,15 +1219,7 @@ export default function LinuskuPage() {
               <div className="mt-3 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[var(--text-subtle)] text-[11px] bg-[var(--bg-surface-2)] rounded-xl">
                 <div className="flex items-center gap-2">
                   <span className="material-symbols-outlined text-[16px] text-[#134e35] dark:text-[#34d399]">verified</span>
-                  <span>
-                    {selectedStop
-                      ? nearestBusEstimate
-                        ? `${selectedStop.name}: ${nearestBusEstimate.bus.name || nearestBusEstimate.bus.busId} ± ${nearestBusEstimate.estStops} halte (~${nearestBusEstimate.estMin} mnt)`
-                        : `${selectedStop.name}: Belum ada bus aktif`
-                      : averageSpeed !== null
-                        ? `Lalu lintas kampus: Lancar (Kecepatan rata-rata ${averageSpeed} km/jam)`
-                        : "Menunggu armada aktif"}
-                  </span>
+                  <span className="font-medium text-[var(--text-ink)]">{statusSummaryText}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   {selectedStop && (
@@ -1394,7 +1395,9 @@ export default function LinuskuPage() {
                   </button>
                 </div>
               ) : buses.length === 0 ? (
-                <p className="text-xs text-[var(--text-subtle)]">Belum ada armada aktif saat ini.</p>
+                <p className="text-xs text-[var(--text-subtle)] leading-relaxed">
+                  Belum ada bus yang berbagi posisi live. Jadwal rutin beroperasi pukul {settings.service.openingTime}–{settings.service.closingTime} WIB.
+                </p>
               ) : (
                 <div className="flex flex-col gap-3">
                   {buses.map((bus, idx) => (

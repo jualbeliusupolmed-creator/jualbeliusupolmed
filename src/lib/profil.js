@@ -24,7 +24,7 @@ import { BATAS, potong, normalisasiInstagram, normalisasiGmaps, aksenAman } from
 // pernah dipakai kode dan tidak satu pun ada di tabel. Nomor pemilik adalah
 // kunci utama `wa`; fotonya `avatar_url`.
 export const KOLOM_PROFIL =
-  "wa, phone_wa, name, bio, campus, faculty, avatar_url, anonymous_name, " +
+  "wa, phone_wa, wa_verified, name, bio, campus, faculty, avatar_url, anonymous_name, " +
   "account_type, ukm_name, ukm_category, ukm_instagram, ukm_verified, " +
   "slug, store_name, tagline, logo_url, banner_url, store_area, store_hours, " +
   "store_instagram, store_gmaps, store_accent, store_open, store_announcement, " +

@@ -186,14 +186,14 @@ export async function POST(req) {
       const res = await findSellerProfileBySession(
         supa,
         sessionWa,
-        "wa, phone_wa, distributor, name, subscription_tier, subscription_expires_at, user_id, home_university_id, verified_university_id, affiliation_status, campus, fyp_province_id"
+        "wa, phone_wa, wa_verified, distributor, name, subscription_tier, subscription_expires_at, user_id, home_university_id, verified_university_id, affiliation_status, campus, fyp_province_id"
       );
       if (res?.data) {
         profileCheck = res.data;
       } else if (res?.error) {
         const directQuery = supa
           .from("seller_profiles")
-          .select("wa, phone_wa, distributor, name, subscription_tier, subscription_expires_at, user_id, home_university_id, verified_university_id, affiliation_status, campus, fyp_province_id")
+          .select("wa, phone_wa, wa_verified, distributor, name, subscription_tier, subscription_expires_at, user_id, home_university_id, verified_university_id, affiliation_status, campus, fyp_province_id")
           .eq("wa", sessionWa);
         const directRes = typeof directQuery?.maybeSingle === "function" ? await directQuery.maybeSingle() : null;
         if (directRes?.data) profileCheck = directRes.data;

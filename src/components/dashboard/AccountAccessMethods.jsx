@@ -12,7 +12,12 @@ export default function AccountAccessMethods({ profil }) {
   const [otpSent, setOtpSent] = useState(false);
   const [googleOtp, setGoogleOtp] = useState("");
   const [googleOtpSent, setGoogleOtpSent] = useState(false);
+  const [existingOtp, setExistingOtp] = useState("");
+  const [existingOtpSent, setExistingOtpSent] = useState(false);
   const hasWhatsApp = !profil?.peran?.tanpaNomor;
+  const waNumber = profil?.nomor || profil?.phone_wa || profil?.wa || "";
+  const isWaVerified = hasWhatsApp && profil?.wa_verified === true;
+  const needsWaOtpVerification = hasWhatsApp && profil?.wa_verified !== true;
   const isGoogleOnly =
     !hasWhatsApp &&
     (profil?.auth_provider === "google" || String(profil?.wa || "").startsWith("google_"));
@@ -118,25 +123,116 @@ export default function AccountAccessMethods({ profil }) {
     }
   }
 
+  async function requestExistingWaOtp() {
+    if (!waNumber) return;
+    setBusy(true);
+    try {
+      const response = await fetch("/api/auth/otp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ wa: waNumber }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Kode OTP gagal dikirim.");
+      setExistingOtpSent(true);
+      toast.success("Kode OTP dikirim ke WhatsApp kamu.");
+    } catch (error) {
+      toast.error(error.message || "Kode OTP gagal dikirim.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function verifyExistingWaOtp() {
+    if (!waNumber || existingOtp.length !== 6) return;
+    setBusy(true);
+    try {
+      const response = await fetch("/api/auth/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ wa: waNumber, otp: existingOtp }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Kode OTP salah atau kedaluwarsa.");
+      toast.success("Nomor WhatsApp berhasil diverifikasi OTP.");
+      window.location.reload();
+    } catch (error) {
+      toast.error(error.message || "Verifikasi OTP gagal.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <Kartu
       judul="Metode masuk"
       catatan="Gunakan WhatsApp, Google, atau keduanya untuk masuk ke profil yang sama."
     >
       <div className="divide-y divide-black/[0.05] dark:divide-white/[0.08]">
-        <div className="flex items-center justify-between gap-3 px-4 py-3">
+        <div className="flex flex-col gap-2.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <Icon.MessageCircle className="h-4 w-4 shrink-0 text-emerald-700" />
             <div className="min-w-0">
               <p className="text-[13px] font-semibold text-[#1d1d1f] dark:text-white">WhatsApp</p>
               <p className="truncate text-[11px] text-gray-500 dark:text-slate-400">
-                {hasWhatsApp ? profil?.nomor || profil?.wa : "Belum terhubung"}
+                {hasWhatsApp ? waNumber : "Belum terhubung"}
               </p>
             </div>
           </div>
-          <span className="shrink-0 text-[11px] font-semibold text-gray-500 dark:text-slate-400">
-            {hasWhatsApp ? "Aktif" : "Tidak ditautkan"}
-          </span>
+          {isWaVerified ? (
+            <span className="shrink-0 self-start sm:self-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+              Terverifikasi OTP
+            </span>
+          ) : needsWaOtpVerification && !existingOtpSent ? (
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+                Belum verifikasi OTP
+              </span>
+              <button
+                type="button"
+                onClick={requestExistingWaOtp}
+                disabled={busy}
+                className="rounded-full bg-emerald-700 px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
+              >
+                {busy ? "Mengirim..." : "Verifikasi OTP"}
+              </button>
+            </div>
+          ) : needsWaOtpVerification ? (
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={existingOtp}
+                onChange={(event) => setExistingOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                placeholder="Kode OTP 6 digit"
+                aria-label="Kode OTP WhatsApp"
+                className="min-w-0 rounded-xl border border-black/10 bg-white px-3 py-2 text-xs text-gray-900 outline-none focus:border-emerald-600 dark:border-white/10 dark:bg-[#1c1c1e] dark:text-white sm:w-36"
+                disabled={busy}
+              />
+              <button
+                type="button"
+                onClick={verifyExistingWaOtp}
+                disabled={busy || existingOtp.length !== 6}
+                className="shrink-0 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white disabled:opacity-50"
+              >
+                {busy ? "Memeriksa..." : "Verifikasi"}
+              </button>
+              <button
+                type="button"
+                onClick={requestExistingWaOtp}
+                disabled={busy}
+                className="shrink-0 px-2 py-1.5 text-[11px] font-semibold text-emerald-700 hover:underline disabled:opacity-50 dark:text-emerald-400"
+              >
+                Kirim ulang
+              </button>
+            </div>
+          ) : (
+            <span className="shrink-0 text-[11px] font-semibold text-gray-500 dark:text-slate-400">
+              Tidak ditautkan
+            </span>
+          )}
         </div>
 
         <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
