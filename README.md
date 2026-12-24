@@ -257,3 +257,15 @@ vercel.json                     Cron config
 ---
 
 Dibuat untuk komunitas **Jual Beli USU Polmed** · [chat.whatsapp.com/DQMZK2qSgq2D0WvH7BlBSA](https://chat.whatsapp.com/DQMZK2qSgq2D0WvH7BlBSA)
+
+---
+
+## Dampak Proyek
+
+KampusKITA membantu mahasiswa Universitas Sumatera Utara (USU) dan Politeknik Negeri Medan (Polmed) jual-beli kebutuhan kampus dengan lebih mudah, cepat, dan aman di satu marketplace khusus kampus. Dengan membuka kode sumbernya, proyek ini juga menjadi ruang belajar dan kolaborasi bagi mahasiswa yang ingin berkontribusi pada produk nyata untuk komunitas kampusnya.
+
+Ingin ikut berkontribusi? Baca [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+Proyek ini dilisensikan di bawah [MIT License](LICENSE). Copyright (c) 2026 Ridho Robbi Pasi.
